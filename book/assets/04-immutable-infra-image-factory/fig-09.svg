@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 756" width="1200" height="756">
+<rect x="0" y="0" width="1200" height="756" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">手动漏布第8台与回滚误触僵尸码在45分钟致损4.6亿美元</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Knight Capital SMARS 事故（2012-08-01，SEC File No. 3-15570）：雪花部署与回滚不对称如何放大故障</text>
+<line x1="180" y1="186" x2="180" y2="692" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="80" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="180" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">发布运维</text>
+<text x="180" y="172" font-size="12" fill="#646A73" text-anchor="middle">手动逐机拷贝</text>
+<line x1="460" y1="186" x2="460" y2="692" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="360" y="128" width="200" height="58" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="actor"/>
+<text x="460" y="153" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">7台已更新机</text>
+<text x="460" y="172" font-size="12" fill="#646A73" text-anchor="middle">新RLP代码</text>
+<line x1="740" y1="186" x2="740" y2="692" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="640" y="128" width="200" height="58" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="actor"/>
+<text x="740" y="153" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">第8台漏更机</text>
+<text x="740" y="172" font-size="12" fill="#646A73" text-anchor="middle">残留Power Peg</text>
+<line x1="1020" y1="186" x2="1020" y2="692" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="920" y="128" width="200" height="58" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="actor"/>
+<text x="1020" y="153" font-size="14" fill="#D46B08" font-weight="bold" text-anchor="middle">监控与市场</text>
+<text x="1020" y="172" font-size="12" fill="#646A73" text-anchor="middle">BNET/交易所</text>
+<rect x="40" y="204" width="241.6" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="160.8" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段1：7月27日手动部署形成雪花漂移</text>
+<line x1="289.6" y1="216" x2="1160" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="254.6" font-size="13" fill="#1F2329">手动复制新 RLP 代码（无复核）</text>
+<polyline points="180,263 448,263" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,257 458,263 448,269" fill="#8F959E"/>
+<text x="190" y="295.6" font-size="13" fill="#1F2329">漏复制，复用标志位仍指向2003僵尸码</text>
+<polyline points="180,304 728,304" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="728,298 738,304 728,310" fill="#8F959E"/>
+<rect x="40" y="320" width="247.1" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="163.6" y="336.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段2：8月1日盘前告警沉没与开盘引爆</text>
+<line x1="295.1" y1="332" x2="1160" y2="332" stroke="#EFF0F1" stroke-width="1"/>
+<text x="750" y="370.6" font-size="13" fill="#1F2329">08:01 盘前发97封 Power Peg 邮件（未</text>
+<text x="750" y="390.6" font-size="13" fill="#1F2329">作告警）</text>
+<polyline points="740,399 1008,399" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,393 1018,399 1008,405" fill="#8F959E"/>
+<text x="1010" y="431.6" font-size="13" fill="#1F2329" text-anchor="end">09:30 开盘 RLP 订单正常处理</text>
+<polyline points="1020,440 472,440" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="472,434 462,440 472,446" fill="#8F959E"/>
+<text x="1010" y="472.6" font-size="13" fill="#1F2329" text-anchor="end">命中第8台触发无限拆单循环</text>
+<polyline points="1020,481 752,481" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="752,475 742,481 752,487" fill="#8F959E"/>
+<rect x="40" y="497" width="290.8" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="185.4" y="513.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段3：手动卸载回滚把单机故障放大到全部8台</text>
+<line x1="338.8" y1="509" x2="1160" y2="509" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="547.5" font-size="13" fill="#1F2329">应急卸载新 RLP 代码试图回滚</text>
+<polyline points="180,556 448,556" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,550 458,556 448,562" fill="#8F959E"/>
+<text x="470" y="588.5" font-size="13" fill="#1F2329">全部8台激活僵尸码，45分钟成交超400</text>
+<text x="470" y="608.5" font-size="13" fill="#1F2329">万笔</text>
+<polyline points="460,617 1008,617" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,611 1018,617 1008,623" fill="#8F959E"/>
+<text x="1010" y="649.5" font-size="13" fill="#1F2329" text-anchor="end">35亿多/31.5亿空头寸，最终亏损超4.6亿</text>
+<text x="1010" y="669.5" font-size="13" fill="#1F2329" text-anchor="end">美元</text>
+<polyline points="1020,678 192,678" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,672 182,678 192,684" fill="#8F959E"/>
+<text x="40" y="732" font-size="12" fill="#646A73" data-role="source">来源：U.S. SEC Order Release No. 34-70694（File No. 3-15570，2013-10-16）</text>
+</svg>

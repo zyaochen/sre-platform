@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 628" width="1200" height="628">
+<rect x="0" y="0" width="1200" height="628" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">分层镜像工厂将月均AMI构建量从480份压低40倍至12份</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按变化频率切分 OS 基线、运行时与业务容器层，40 个服务月均构建总耗时由 176.00 h 降至 17.73 h</text>
+<rect x="40" y="128" width="904.8" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="168.8" font-size="18" fill="#646A73" font-weight="bold">L3 启动注入</text>
+<text x="60" y="190.2" font-size="12" fill="#646A73">秒级动态配置</text>
+<rect x="232.1" y="144" width="224.2" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="344.2" y="167" font-size="14" fill="#1F2329" text-anchor="middle">＜=16 KB User-Data</text>
+<text x="344.2" y="187" font-size="12" fill="#646A73" text-anchor="middle">只传集群名/区域/标签</text>
+<rect x="468.3" y="144" width="224.2" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="580.5" y="167" font-size="14" fill="#1F2329" text-anchor="middle">短期 OIDC 凭证</text>
+<text x="580.5" y="187" font-size="12" fill="#646A73" text-anchor="middle">运行时拉取密钥不落盘</text>
+<rect x="704.6" y="144" width="224.2" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="816.7" y="167" font-size="14" fill="#1F2329" text-anchor="middle">业务 OCI 容器</text>
+<text x="816.7" y="187" font-size="12" fill="#646A73" text-anchor="middle">320次/月，耗时800.0 min</text>
+<polyline points="492.4,219 492.4,231" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="486.4,231 492.4,241 498.4,231" fill="#8F959E"/>
+<rect x="40" y="244" width="904.8" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="284.8" font-size="18" fill="#646A73" font-weight="bold">L2 分发与目录</text>
+<text x="60" y="306.2" font-size="12" fill="#646A73">跨区跨账号</text>
+<rect x="232.1" y="260" width="342.3" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="403.3" y="283" font-size="14" fill="#1F2329" text-anchor="middle">HCP Packer / SSM</text>
+<text x="403.3" y="303" font-size="12" fill="#646A73" text-anchor="middle">绑定 Git Commit 与撤销策略</text>
+<rect x="586.5" y="260" width="342.3" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="757.6" y="283" font-size="14" fill="#1F2329" text-anchor="middle">编号版启动模板</text>
+<text x="757.6" y="303" font-size="12" fill="#646A73" text-anchor="middle">禁用 $Latest 以保留自动回滚</text>
+<polyline points="492.4,335 492.4,347" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="486.4,347 492.4,357 498.4,347" fill="#8F959E"/>
+<rect x="40" y="360" width="904.8" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="400.8" font-size="18" fill="#245BDB" font-weight="bold">L1 运行时层</text>
+<text x="60" y="422.2" font-size="12" fill="#646A73">周度/月度烘焙</text>
+<rect x="232.1" y="376" width="342.3" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="403.3" y="399" font-size="14" fill="#1F2329" text-anchor="middle">containerd / kubelet</text>
+<text x="403.3" y="419" font-size="12" fill="#646A73" text-anchor="middle">预拉核心系统镜像</text>
+<rect x="586.5" y="376" width="342.3" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="757.6" y="399" font-size="14" fill="#1F2329" text-anchor="middle">安全与观测代理</text>
+<text x="757.6" y="419" font-size="12" fill="#646A73" text-anchor="middle">统一基线与固定版本</text>
+<polyline points="492.4,451 492.4,463" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="486.4,463 492.4,473 498.4,463" fill="#8F959E"/>
+<rect x="40" y="476" width="904.8" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="516.8" font-size="18" fill="#245BDB" font-weight="bold">L0 不可变 OS</text>
+<text x="60" y="538.2" font-size="12" fill="#646A73">12份 AMI/月</text>
+<rect x="232.1" y="492" width="342.3" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="403.3" y="515" font-size="14" fill="#1F2329" text-anchor="middle">加固内核 + 只读根</text>
+<text x="403.3" y="535" font-size="12" fill="#646A73" text-anchor="middle">Bottlerocket dm-verity / Talos SquashFS</text>
+<rect x="586.5" y="492" width="342.3" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="757.6" y="515" font-size="14" fill="#1F2329" text-anchor="middle">A/B 双分区</text>
+<text x="757.6" y="535" font-size="12" fill="#646A73" text-anchor="middle">原子切换与启动失败自动回退</text>
+<rect x="956.8" y="128" width="203.2" height="436" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="side"/>
+<text x="1058.4" y="162" font-size="18" fill="#D46B08" font-weight="bold" text-anchor="middle">安全与生命周期</text>
+<rect x="972.8" y="184" width="171.2" height="44" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1"/>
+<text x="1058.4" y="211" font-size="14" fill="#1F2329" text-anchor="middle">CVE 扫描阻断</text>
+<rect x="972.8" y="238" width="171.2" height="44" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1"/>
+<text x="1058.4" y="265" font-size="14" fill="#1F2329" text-anchor="middle">SBOM 归档</text>
+<rect x="972.8" y="292" width="171.2" height="44" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1"/>
+<text x="1058.4" y="319" font-size="14" fill="#1F2329" text-anchor="middle">30天滚动重建</text>
+<rect x="972.8" y="346" width="171.2" height="44" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1"/>
+<text x="1058.4" y="373" font-size="14" fill="#1F2329" text-anchor="middle">废弃并注销旧图</text>
+<text x="40" y="604" font-size="12" fill="#646A73" data-role="source">来源：calc/04.py（40服务×8次发布/月）、Bottlerocket 与 Talos 官方架构文档</text>
+</svg>

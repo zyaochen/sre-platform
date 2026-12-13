@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 524" width="1200" height="524">
+<rect x="0" y="0" width="1200" height="524" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">EBS FSR三可用区仅覆盖6至30台即时恢复，其余回退懒加载</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">200 台跨 3 AZ 突发扩容时，不同根快照容量按 AWS 公式 MIN(10, 1024/S) 获得的即时卷数与懒加载回退数</text>
+<rect x="216.6" y="130" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="234.6" y="141" font-size="13" fill="#646A73">3 AZ 即时 FSR 初始化卷数</text>
+<rect x="428.7" y="130" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="446.7" y="141" font-size="13" fill="#646A73">耗尽积分回退 S3 懒加载卷数</text>
+<text x="202.6" y="186.9" font-size="14" fill="#1F2329" text-anchor="end">32 GiB 快照（10/AZ）</text>
+<rect x="216.6" y="160" width="943.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.6" y="160" width="135" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="359.6" y="174.5" font-size="13" fill="#646A73">30 台</text>
+<rect x="216.6" y="184" width="943.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.6" y="184" width="765.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="989.7" y="198.5" font-size="13" fill="#646A73">170 台</text>
+<text x="202.6" y="250.9" font-size="14" fill="#1F2329" text-anchor="end">64 GiB 快照（10/AZ）</text>
+<rect x="216.6" y="224" width="943.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.6" y="224" width="135" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="359.6" y="238.5" font-size="13" fill="#646A73">30 台</text>
+<rect x="216.6" y="248" width="943.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.6" y="248" width="765.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="989.7" y="262.5" font-size="13" fill="#646A73">170 台</text>
+<text x="202.6" y="314.9" font-size="14" fill="#1F2329" text-anchor="end">128 GiB 快照（8/AZ）</text>
+<rect x="216.6" y="288" width="943.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.6" y="288" width="108" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="332.6" y="302.5" font-size="13" fill="#646A73">24 台</text>
+<rect x="216.6" y="312" width="943.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.6" y="312" width="792.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1016.7" y="326.5" font-size="13" fill="#646A73">176 台</text>
+<text x="202.6" y="378.9" font-size="14" fill="#1F2329" text-anchor="end">256 GiB 快照（4/AZ）</text>
+<rect x="216.6" y="352" width="943.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.6" y="352" width="54" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="278.6" y="366.5" font-size="13" fill="#646A73">12 台</text>
+<rect x="216.6" y="376" width="943.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.6" y="376" width="846.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1070.7" y="390.5" font-size="13" fill="#646A73">188 台</text>
+<text x="202.6" y="442.9" font-size="14" fill="#1F2329" text-anchor="end">512 GiB 快照（2/AZ）</text>
+<rect x="216.6" y="416" width="943.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.6" y="416" width="27" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="251.6" y="430.5" font-size="13" fill="#646A73">6 台</text>
+<rect x="216.6" y="440" width="943.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.6" y="440" width="873.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1097.7" y="454.5" font-size="13" fill="#646A73">194 台</text>
+<text x="40" y="500" font-size="12" fill="#646A73" data-role="source">来源：AWS EBS Fast Snapshot Restore Volume Creation Credits 官方公式与 calc/04.py</text>
+</svg>

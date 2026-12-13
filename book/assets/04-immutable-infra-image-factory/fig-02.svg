@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">100台可变主机12周漂移21.3台，52周升至64.7台</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">100 台可变主机、全舰队每周 2.0 次未记录改动下的雪花漂移累积（calc/04.py）</text>
+<text x="40" y="140" font-size="12" fill="#646A73">主机数 / 百分比</text>
+<line x1="79.6" y1="452" x2="896.5" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="69.6" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="79.6" y1="392" x2="896.5" y2="392" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="396" font-size="12" fill="#646A73" text-anchor="end">20</text>
+<line x1="79.6" y1="332" x2="896.5" y2="332" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="336" font-size="12" fill="#646A73" text-anchor="end">40</text>
+<line x1="79.6" y1="272" x2="896.5" y2="272" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="276" font-size="12" fill="#646A73" text-anchor="end">60</text>
+<line x1="79.6" y1="212" x2="896.5" y2="212" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="216" font-size="12" fill="#646A73" text-anchor="end">80</text>
+<line x1="79.6" y1="152" x2="896.5" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="156" font-size="12" fill="#646A73" text-anchor="end">100</text>
+<text x="79.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">第1周</text>
+<text x="283.8" y="474" font-size="12" fill="#646A73" text-anchor="middle">第4周</text>
+<text x="488.1" y="474" font-size="12" fill="#646A73" text-anchor="middle">第12周</text>
+<text x="692.3" y="474" font-size="12" fill="#646A73" text-anchor="middle">第26周</text>
+<text x="896.5" y="474" font-size="12" fill="#646A73" text-anchor="middle">第52周</text>
+<text x="488.1" y="498" font-size="12" fill="#646A73" text-anchor="middle">持续运行周数</text>
+<polyline points="79.6,446 283.8,428.9 488.1,388.1 692.3,330.5 896.5,257.9" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="79.6" cy="446" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="87.6" y="436" font-size="12" fill="#D83931" font-weight="bold">2</text>
+<circle cx="283.8" cy="428.9" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="283.8" y="416.9" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">7.7</text>
+<circle cx="488.1" cy="388.1" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="488.1" y="376.1" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">21.3</text>
+<circle cx="692.3" cy="330.5" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="692.3" y="352.5" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">40.5</text>
+<circle cx="896.5" cy="257.9" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,411.5 283.8,451.9 488.1,452 692.3,452 896.5,452" fill="none" stroke="#3370FF" stroke-width="2.5"/>
+<circle cx="79.6" cy="411.5" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="283.8" cy="451.9" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="488.1" cy="452" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="692.3" cy="452" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="896.5" cy="452" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="908.5" y="258.9" font-size="13" fill="#D83931" font-weight="bold">期望已漂移主机数（台）</text>
+<text x="908.5" y="274.9" font-size="12" fill="#D83931">64.7</text>
+<text x="908.5" y="456.5" font-size="13" fill="#245BDB" font-weight="bold">全舰队100台零漂移概率（%）</text>
+<text x="888.5" y="247.9" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">1年后64.65%主机已成雪花</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：calc/04.py 泊松漂移模型（锚定 Martin Fowler SnowflakeServer 机制）</text>
+</svg>

@@ -1,0 +1,54 @@
+{
+  "type": "bars",
+  "title": "EBS FSR三可用区仅覆盖6至30台即时恢复，其余回退懒加载",
+  "subtitle": "200 台跨 3 AZ 突发扩容时，不同根快照容量按 AWS 公式 MIN(10, 1024/S) 获得的即时卷数与懒加载回退数",
+  "unit": " 台",
+  "series": [
+    {
+      "name": "3 AZ 即时 FSR 初始化卷数",
+      "tone": "main"
+    },
+    {
+      "name": "耗尽积分回退 S3 懒加载卷数",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "32 GiB 快照（10/AZ）",
+      "values": [
+        30,
+        170
+      ]
+    },
+    {
+      "label": "64 GiB 快照（10/AZ）",
+      "values": [
+        30,
+        170
+      ]
+    },
+    {
+      "label": "128 GiB 快照（8/AZ）",
+      "values": [
+        24,
+        176
+      ]
+    },
+    {
+      "label": "256 GiB 快照（4/AZ）",
+      "values": [
+        12,
+        188
+      ]
+    },
+    {
+      "label": "512 GiB 快照（2/AZ）",
+      "values": [
+        6,
+        194
+      ]
+    }
+  ],
+  "source": "来源：AWS EBS Fast Snapshot Restore Volume Creation Credits 官方公式与 calc/04.py"
+}

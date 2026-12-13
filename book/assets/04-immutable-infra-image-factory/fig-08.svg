@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 488" width="1200" height="488">
+<rect x="0" y="0" width="1200" height="488" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">月度重建若仅靠30天被动TTL，高危CVE最坏暴露达60天</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对比不同 Golden Image 构建周期与节点退服策略下的最大存活年龄与未修补高危 CVE 暴露窗口（calc/04.py）</text>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="382" width="1118" height="41" rx="11" fill="#F0FBEF"/>
+<rect x="41" y="382" width="11" height="11" fill="#F0FBEF"/>
+<rect x="1148" y="382" width="11" height="11" fill="#F0FBEF"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1159" y2="298" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1159" y2="340" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="382" x2="1159" y2="382" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="382" x2="1159" y2="382" stroke="#8EE085" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">重建与退服策略</text>
+<text x="333.7" y="155" font-size="14" fill="#1F2329" font-weight="bold">镜像周期</text>
+<text x="465.7" y="155" font-size="14" fill="#1F2329" font-weight="bold">单节点最大年龄</text>
+<text x="648" y="155" font-size="14" fill="#1F2329" font-weight="bold">内核/包最大年龄</text>
+<text x="841.5" y="155" font-size="14" fill="#1F2329" font-weight="bold">最坏CVE暴露</text>
+<text x="1009.7" y="155" font-size="14" fill="#1F2329" font-weight="bold">平均CVE暴露</text>
+<text x="58" y="197.9" font-size="14" fill="#1F2329">月度构建 + 30天被动TTL</text>
+<text x="333.7" y="197.9" font-size="14" fill="#1F2329">30 天</text>
+<text x="465.7" y="197.9" font-size="14" fill="#1F2329">30.00 天</text>
+<text x="648" y="197.9" font-size="14" fill="#D83931" font-weight="bold">60.00 天</text>
+<text x="841.5" y="197.9" font-size="14" fill="#D83931" font-weight="bold">60.00 天</text>
+<text x="1009.7" y="197.9" font-size="14" fill="#1F2329">30.00 天</text>
+<text x="58" y="239.9" font-size="14" fill="#1F2329">月度构建 + 主动AMI Drift</text>
+<text x="333.7" y="239.9" font-size="14" fill="#1F2329">30 天</text>
+<text x="465.7" y="239.9" font-size="14" fill="#1F2329">30.27 天</text>
+<text x="648" y="239.9" font-size="14" fill="#1F2329">30.27 天</text>
+<text x="841.5" y="239.9" font-size="14" fill="#1F2329">30.27 天</text>
+<text x="1009.7" y="239.9" font-size="14" fill="#1F2329">15.27 天</text>
+<text x="58" y="281.9" font-size="14" fill="#1F2329">双周构建 + 14天被动TTL</text>
+<text x="333.7" y="281.9" font-size="14" fill="#1F2329">14 天</text>
+<text x="465.7" y="281.9" font-size="14" fill="#1F2329">14.00 天</text>
+<text x="648" y="281.9" font-size="14" fill="#1F2329">28.00 天</text>
+<text x="841.5" y="281.9" font-size="14" fill="#1F2329">28.00 天</text>
+<text x="1009.7" y="281.9" font-size="14" fill="#1F2329">14.00 天</text>
+<text x="58" y="323.9" font-size="14" fill="#1F2329">双周构建 + 主动AMI Drift</text>
+<text x="333.7" y="323.9" font-size="14" fill="#1F2329">14 天</text>
+<text x="465.7" y="323.9" font-size="14" fill="#1F2329">14.27 天</text>
+<text x="648" y="323.9" font-size="14" fill="#1F2329">14.27 天</text>
+<text x="841.5" y="323.9" font-size="14" fill="#1F2329">14.27 天</text>
+<text x="1009.7" y="323.9" font-size="14" fill="#1F2329">7.27 天</text>
+<text x="58" y="365.9" font-size="14" fill="#1F2329">周度构建 + 主动AMI Drift</text>
+<text x="333.7" y="365.9" font-size="14" fill="#1F2329">7 天</text>
+<text x="465.7" y="365.9" font-size="14" fill="#1F2329">7.27 天</text>
+<text x="648" y="365.9" font-size="14" fill="#1F2329">7.27 天</text>
+<text x="841.5" y="365.9" font-size="14" fill="#1F2329">7.27 天</text>
+<text x="1009.7" y="365.9" font-size="14" fill="#1F2329">3.77 天</text>
+<text x="58" y="407.9" font-size="14" fill="#2EA121" font-weight="bold">事件驱动紧急CVE通道</text>
+<text x="333.7" y="407.9" font-size="14" fill="#2EA121" font-weight="bold">按需触发</text>
+<text x="465.7" y="407.9" font-size="14" fill="#2EA121" font-weight="bold">0.35 天</text>
+<text x="648" y="407.9" font-size="14" fill="#2EA121" font-weight="bold">0.35 天</text>
+<text x="841.5" y="407.9" font-size="14" fill="#2EA121" font-weight="bold">8.42 小时</text>
+<text x="1009.7" y="407.9" font-size="14" fill="#2EA121" font-weight="bold">8.42 小时</text>
+<text x="40" y="464" font-size="12" fill="#646A73" data-role="source">来源：calc/04.py（主动推进按 1,000 节点 5% 波次 6.42 h，紧急通道含 2.00 h 构建扫描）</text>
+</svg>

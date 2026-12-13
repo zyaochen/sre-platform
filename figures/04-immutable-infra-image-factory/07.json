@@ -1,0 +1,131 @@
+{
+  "type": "timeline",
+  "title": "1000节点升级改用渐进检查点可将6.42小时窗口压缩至2.68小时",
+  "subtitle": "单批替换 4.25 min（75 s 启动 + 180 s 排空）；均匀 5% 需 20 波（385.0 min），渐进检查点仅 5 波（161.0 min）",
+  "axis": {
+    "min": 0,
+    "max": 400,
+    "ticks": [
+      0,
+      60,
+      120,
+      180,
+      240,
+      300,
+      360,
+      400
+    ],
+    "unit": "min"
+  },
+  "lanes": [
+    {
+      "label": "均匀 5%（20波）",
+      "spans": [
+        {
+          "start": 0,
+          "end": 77,
+          "text": "波1-4 (20%)",
+          "tone": "base"
+        },
+        {
+          "start": 77,
+          "end": 192.5,
+          "text": "波5-10 (50%)",
+          "tone": "contrast"
+        },
+        {
+          "start": 192.5,
+          "end": 385,
+          "text": "波11-20 (100%，总 6.42 h)",
+          "tone": "risk",
+          "emph": true
+        }
+      ]
+    },
+    {
+      "label": "均匀 10%（10波）",
+      "spans": [
+        {
+          "start": 0,
+          "end": 96.25,
+          "text": "波1-5 (50%)",
+          "tone": "base"
+        },
+        {
+          "start": 96.25,
+          "end": 192.5,
+          "text": "波6-10 (100%，总 3.21 h)",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "label": "渐进检查点（5波）",
+      "spans": [
+        {
+          "start": 0,
+          "end": 34.25,
+          "text": "1%",
+          "tone": "main"
+        },
+        {
+          "start": 34.25,
+          "end": 68.5,
+          "text": "5%",
+          "tone": "main"
+        },
+        {
+          "start": 68.5,
+          "end": 97.0,
+          "text": "20%",
+          "tone": "good"
+        },
+        {
+          "start": 97.0,
+          "end": 124.75,
+          "text": "50%",
+          "tone": "good"
+        },
+        {
+          "start": 124.75,
+          "end": 161.0,
+          "text": "100% (2.68 h)",
+          "tone": "good",
+          "emph": true
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "at": 161,
+      "label": "渐进完工 161 min",
+      "tone": "good"
+    },
+    {
+      "at": 300,
+      "label": "5%纯验证下限 300 min",
+      "tone": "contrast"
+    },
+    {
+      "at": 385,
+      "label": "5%全窗完工 385 min",
+      "tone": "risk"
+    }
+  ],
+  "legend": [
+    {
+      "label": "早期金丝雀观察",
+      "tone": "main"
+    },
+    {
+      "label": "渐进放量完工",
+      "tone": "good"
+    },
+    {
+      "label": "固定波次拖尾",
+      "tone": "risk"
+    }
+  ],
+  "source": "来源：calc/04.py（1,000 节点，单批替换 4.25 min，验证 15–30 min）"
+}

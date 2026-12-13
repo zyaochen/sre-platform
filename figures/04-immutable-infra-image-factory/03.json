@@ -1,0 +1,83 @@
+{
+  "type": "layers",
+  "title": "分层镜像工厂将月均AMI构建量从480份压低40倍至12份",
+  "subtitle": "按变化频率切分 OS 基线、运行时与业务容器层，40 个服务月均构建总耗时由 176.00 h 降至 17.73 h",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "L3 启动注入",
+      "note": "秒级动态配置",
+      "tone": "base",
+      "items": [
+        {
+          "label": "<=16 KB User-Data",
+          "sub": "只传集群名/区域/标签"
+        },
+        {
+          "label": "短期 OIDC 凭证",
+          "sub": "运行时拉取密钥不落盘"
+        },
+        {
+          "label": "业务 OCI 容器",
+          "sub": "320次/月，耗时800.0 min"
+        }
+      ]
+    },
+    {
+      "name": "L2 分发与目录",
+      "note": "跨区跨账号",
+      "tone": "base",
+      "items": [
+        {
+          "label": "HCP Packer / SSM",
+          "sub": "绑定 Git Commit 与撤销策略"
+        },
+        {
+          "label": "编号版启动模板",
+          "sub": "禁用 $Latest 以保留自动回滚"
+        }
+      ]
+    },
+    {
+      "name": "L1 运行时层",
+      "note": "周度/月度烘焙",
+      "tone": "main",
+      "items": [
+        {
+          "label": "containerd / kubelet",
+          "sub": "预拉核心系统镜像"
+        },
+        {
+          "label": "安全与观测代理",
+          "sub": "统一基线与固定版本"
+        }
+      ]
+    },
+    {
+      "name": "L0 不可变 OS",
+      "note": "12份 AMI/月",
+      "tone": "main",
+      "items": [
+        {
+          "label": "加固内核 + 只读根",
+          "sub": "Bottlerocket dm-verity / Talos SquashFS"
+        },
+        {
+          "label": "A/B 双分区",
+          "sub": "原子切换与启动失败自动回退"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "安全与生命周期",
+    "tone": "contrast",
+    "items": [
+      "CVE 扫描阻断",
+      "SBOM 归档",
+      "30天滚动重建",
+      "废弃并注销旧图"
+    ]
+  },
+  "source": "来源：calc/04.py（40服务×8次发布/月）、Bottlerocket 与 Talos 官方架构文档"
+}

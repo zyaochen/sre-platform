@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 422" width="1200" height="422">
+<rect x="0" y="0" width="1200" height="422" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">1000节点升级改用渐进检查点可将6.42小时窗口压缩至2.68小时</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">单批替换 4.25 min（75 s 启动 + 180 s 排空）；均匀 5% 需 20 波（385.0 min），渐进检查点仅 5 波（161.0 min）</text>
+<rect x="40" y="129" width="14" height="14" rx="3" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5"/>
+<text x="62" y="141" font-size="13" fill="#646A73">早期金丝雀观察</text>
+<rect x="190.5" y="129" width="14" height="14" rx="3" fill="#E4FAE1" stroke="#8EE085" stroke-width="1.5"/>
+<text x="212.5" y="141" font-size="13" fill="#646A73">渐进放量完工</text>
+<rect x="327.1" y="129" width="14" height="14" rx="3" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5"/>
+<text x="349.1" y="141" font-size="13" fill="#646A73">固定波次拖尾</text>
+<line x1="553.5" y1="186" x2="553.5" y2="322" stroke="#34C724" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="553.5" y="180" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">渐进完工 161 min</text>
+<line x1="863" y1="186" x2="863" y2="322" stroke="#FF8800" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="863" y="180" font-size="12" fill="#D46B08" font-weight="bold" text-anchor="middle">5%纯验证下限 300 min</text>
+<line x1="1052.2" y1="186" x2="1052.2" y2="322" stroke="#F54A45" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1052.2" y="180" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">5%全窗完工 385 min</text>
+<text x="181.1" y="214" font-size="14" fill="#1F2329" text-anchor="end">均匀 5%（20波）</text>
+<rect x="196.1" y="192" width="169.4" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="280.8" y="213.5" font-size="13" fill="#646A73" text-anchor="middle">波1-4 (20%)</text>
+<rect x="367.5" y="192" width="255.1" height="34" rx="6" fill="#FFF1E0" stroke="#FFBA6B" stroke-width="1.5" data-role="span"/>
+<text x="495.1" y="213.5" font-size="13" fill="#D46B08" text-anchor="middle">波5-10 (50%)</text>
+<rect x="624.6" y="192" width="426.5" height="34" rx="6" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="span"/>
+<text x="837.9" y="213.5" font-size="13" fill="#D83931" text-anchor="middle">波11-20 (100%，总 6.42 h)</text>
+<text x="181.1" y="258" font-size="14" fill="#1F2329" text-anchor="end">均匀 10%（10波）</text>
+<rect x="196.1" y="236" width="212.3" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="302.3" y="257.5" font-size="13" fill="#646A73" text-anchor="middle">波1-5 (50%)</text>
+<rect x="410.4" y="236" width="212.3" height="34" rx="6" fill="#FFF1E0" stroke="#FFBA6B" stroke-width="1.5" data-role="span"/>
+<text x="516.5" y="257.5" font-size="13" fill="#D46B08" text-anchor="middle">波6-10 (100%，总 3.21 h)</text>
+<text x="181.1" y="302" font-size="14" fill="#1F2329" text-anchor="end">渐进检查点（5波）</text>
+<rect x="196.1" y="280" width="74.2" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<text x="233.2" y="301.5" font-size="13" fill="#245BDB" text-anchor="middle">1%</text>
+<rect x="272.4" y="280" width="74.2" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<text x="309.5" y="301.5" font-size="13" fill="#245BDB" text-anchor="middle">5%</text>
+<rect x="348.6" y="280" width="61.4" height="34" rx="6" fill="#E4FAE1" stroke="#8EE085" stroke-width="1.5" data-role="span"/>
+<text x="379.3" y="301.5" font-size="13" fill="#2EA121" text-anchor="middle">20%</text>
+<rect x="412.1" y="280" width="59.8" height="34" rx="6" fill="#E4FAE1" stroke="#8EE085" stroke-width="1.5" data-role="span"/>
+<text x="441.9" y="301.5" font-size="13" fill="#2EA121" text-anchor="middle">50%</text>
+<rect x="473.8" y="280" width="78.7" height="34" rx="6" fill="#E4FAE1" stroke="#34C724" stroke-width="2" data-role="span"/>
+<polyline points="195.1,332 1103.6,332" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="1103.6,326 1113.6,332 1103.6,338" fill="#8F959E"/>
+<line x1="195.1" y1="328" x2="195.1" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="195.1" y="352" font-size="12" fill="#646A73" text-anchor="middle">0</text>
+<line x1="328.7" y1="328" x2="328.7" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="328.7" y="352" font-size="12" fill="#646A73" text-anchor="middle">60</text>
+<line x1="462.3" y1="328" x2="462.3" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="462.3" y="352" font-size="12" fill="#646A73" text-anchor="middle">120</text>
+<line x1="595.8" y1="328" x2="595.8" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="595.8" y="352" font-size="12" fill="#646A73" text-anchor="middle">180</text>
+<line x1="729.4" y1="328" x2="729.4" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="729.4" y="352" font-size="12" fill="#646A73" text-anchor="middle">240</text>
+<line x1="863" y1="328" x2="863" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="863" y="352" font-size="12" fill="#646A73" text-anchor="middle">300</text>
+<line x1="996.5" y1="328" x2="996.5" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="996.5" y="352" font-size="12" fill="#646A73" text-anchor="middle">360</text>
+<line x1="1085.6" y1="328" x2="1085.6" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="1085.6" y="352" font-size="12" fill="#646A73" text-anchor="middle">400</text>
+<text x="1121.6" y="336.5" font-size="12" fill="#646A73">min</text>
+<text x="40" y="398" font-size="12" fill="#646A73" data-role="source">来源：calc/04.py（1,000 节点，单批替换 4.25 min，验证 15–30 min）</text>
+</svg>

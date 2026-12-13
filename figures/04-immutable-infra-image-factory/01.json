@@ -1,0 +1,65 @@
+{
+  "type": "flow",
+  "title": "镜像工厂把宿主机变更前移为构建、扫描、金丝雀与波次替换闭环",
+  "subtitle": "Golden Image 六阶段流水线：把易碎的在线 SSH 补丁转为可审计、可回滚的离线制品替换",
+  "numbered": true,
+  "per_row": 3,
+  "steps": [
+    {
+      "title": "基线拉取",
+      "lines": [
+        "官方最小 OS 源",
+        "锁定内核与哈希"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "离线烘焙",
+      "lines": [
+        "Packer/Image Builder",
+        "装运行时与观测代理"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "CVE 扫描",
+      "lines": [
+        "SBOM + 漏洞阻断",
+        "高危漏洞直接打回"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "金丝雀验证",
+      "lines": [
+        "隔离区实机启动",
+        "跑健康与基线测试"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "多区复制",
+      "lines": [
+        "KMS 加密跨区共享",
+        "版本化 Launch Template"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "波次替换",
+      "lines": [
+        "5% 波次或渐进灰度",
+        "到期废弃并注销旧图"
+      ],
+      "tone": "good"
+    }
+  ],
+  "labels": [
+    "HCL2 触发",
+    "生成快照",
+    "门禁通过",
+    "签名注册",
+    "写入模板"
+  ],
+  "source": "来源：HashiCorp Packer 与 AWS EC2 Image Builder 官方架构文档"
+}
