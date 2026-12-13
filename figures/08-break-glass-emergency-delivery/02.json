@@ -1,0 +1,43 @@
+{
+  "type": "bars",
+  "title": "控制面受损时常规路径单次耗尽 133.18% 年度预算",
+  "subtitle": "Sev-1 止损总耗时（含 3.0 min 检测）对比 99.99% SLO 年度错误预算 52.56 min",
+  "source": "来源：calc/08.py 模型 1（示意工程基线，365 天年度预算）",
+  "unit": " min",
+  "ref": {
+    "value": 52.56,
+    "label": "99.99% 年度错误预算 52.56 min"
+  },
+  "rows": [
+    {
+      "label": "常规路径（IdP/CI 受损）",
+      "value": 70.0,
+      "tone": "risk",
+      "note": "占预算 133.18%"
+    },
+    {
+      "label": "无预建破窗（临时急救）",
+      "value": 66.0,
+      "tone": "risk",
+      "note": "占预算 125.57%"
+    },
+    {
+      "label": "常规 CI/CD（控制面正常）",
+      "value": 35.0,
+      "tone": "contrast",
+      "note": "占预算 66.59%"
+    },
+    {
+      "label": "Tier-0 硬件密钥+静态开关",
+      "value": 11.5,
+      "tone": "base",
+      "note": "占预算 21.88%"
+    },
+    {
+      "label": "Tier-1 日历 JIT+离线回滚",
+      "value": 8.0,
+      "tone": "good",
+      "note": "占预算 15.22%"
+    }
+  ]
+}

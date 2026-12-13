@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">遗忘恢复同步 72 小时即让漂移碰撞概率达 69.88%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">单应用日常变更率 0.4 次/天，暂停自动同步后至少累积 1 条冲突提交的概率曲线</text>
+<text x="40" y="140" font-size="12" fill="#646A73">至少 1 次漂移碰撞概率（%）</text>
+<line x1="79.6" y1="452" x2="992" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="69.6" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="79.6" y1="392" x2="992" y2="392" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="396" font-size="12" fill="#646A73" text-anchor="end">20</text>
+<line x1="79.6" y1="332" x2="992" y2="332" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="336" font-size="12" fill="#646A73" text-anchor="end">40</text>
+<line x1="79.6" y1="272" x2="992" y2="272" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="276" font-size="12" fill="#646A73" text-anchor="end">60</text>
+<line x1="79.6" y1="212" x2="992" y2="212" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="216" font-size="12" fill="#646A73" text-anchor="end">80</text>
+<line x1="79.6" y1="152" x2="992" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="156" font-size="12" fill="#646A73" text-anchor="end">100</text>
+<text x="79.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">4h</text>
+<text x="262.1" y="474" font-size="12" fill="#646A73" text-anchor="middle">12h</text>
+<text x="444.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">24h</text>
+<text x="627.1" y="474" font-size="12" fill="#646A73" text-anchor="middle">72h</text>
+<text x="809.5" y="474" font-size="12" fill="#646A73" text-anchor="middle">168h</text>
+<text x="992" y="474" font-size="12" fill="#646A73" text-anchor="middle">720h</text>
+<text x="535.8" y="498" font-size="12" fill="#646A73" text-anchor="middle">自动同步暂停时长</text>
+<polygon points="79.6,432.6 262.1,397.6 444.6,353.1 627.1,242.4 809.5,170.2 992,152 992,452 79.6,452" fill="#FEF1F1" fill-opacity="0.6"/>
+<polyline points="79.6,432.6 262.1,397.6 444.6,353.1 627.1,242.4 809.5,170.2 992,152" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="79.6" cy="432.6" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="262.1" cy="397.6" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="262.1" y="419.6" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">18.13%</text>
+<circle cx="444.6" cy="353.1" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="444.6" y="375.1" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">32.97%</text>
+<circle cx="627.1" cy="242.4" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="635.1" y="262.4" font-size="12" fill="#D83931" font-weight="bold">69.88%</text>
+<circle cx="809.5" cy="170.2" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="809.5" y="158.2" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">93.92%</text>
+<circle cx="992" cy="152" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="1004" y="153" font-size="13" fill="#D83931" font-weight="bold">碰撞概率 P(collide)</text>
+<text x="1004" y="169" font-size="12" fill="#D83931">100%</text>
+<text x="436.6" y="343.1" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">24h 回填 SLA 红线</text>
+<text x="619.1" y="232.4" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">72h 遗忘：1.20 次冲突</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：calc/08.py 模型 4（泊松到达冲突概率公式）</text>
+</svg>

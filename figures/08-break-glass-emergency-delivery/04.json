@@ -1,0 +1,40 @@
+{
+  "type": "bars",
+  "title": "1 小时 JIT 把年权限暴露从 350400 降至 24 人时",
+  "subtitle": "对数坐标（log10）；40 名工程师、年均 24 次应急、单次有效操作 0.5 h 基线",
+  "source": "来源：Google Cloud PAM 文档与 calc/08.py 模型 2",
+  "unit": " h",
+  "log": true,
+  "rows": [
+    {
+      "label": "常驻永久超管（40 人）",
+      "value": 350400.0,
+      "tone": "risk",
+      "note": "基线 1.0x"
+    },
+    {
+      "label": "静态破窗（人工 72h 回收）",
+      "value": 1728.0,
+      "tone": "contrast",
+      "note": "年漏撤率 97.98%"
+    },
+    {
+      "label": "JIT 自动到期（TTL 24h）",
+      "value": 576.0,
+      "tone": "base",
+      "note": "缩减 608.3x"
+    },
+    {
+      "label": "JIT 自动到期（TTL 4h）",
+      "value": 96.0,
+      "tone": "main",
+      "note": "缩减 3650.0x"
+    },
+    {
+      "label": "JIT 自动到期（TTL 1h）",
+      "value": 24.0,
+      "tone": "good",
+      "note": "缩减 14600.0x"
+    }
+  ]
+}

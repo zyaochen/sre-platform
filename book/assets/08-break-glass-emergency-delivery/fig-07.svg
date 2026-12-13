@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 823" width="1200" height="823">
+<rect x="0" y="0" width="1200" height="823" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">未先拉源就恢复 Flux 会在 40 秒内覆写应急止损</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对照 Flux #6168 实测竞态（上）与强制先拉源再恢复的安全回填顺序（下）</text>
+<line x1="152" y1="186" x2="152" y2="759" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="52" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="152" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">值班员</text>
+<text x="152" y="172" font-size="12" fill="#646A73" text-anchor="middle">Break-Glass</text>
+<line x1="376" y1="186" x2="376" y2="759" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="276" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="376" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Git 仓库</text>
+<text x="376" y="172" font-size="12" fill="#646A73" text-anchor="middle">事实源</text>
+<line x1="600" y1="186" x2="600" y2="759" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="500" y="128" width="200" height="58" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="actor"/>
+<text x="600" y="153" font-size="14" fill="#D46B08" font-weight="bold" text-anchor="middle">source-ctrl</text>
+<text x="600" y="172" font-size="12" fill="#646A73" text-anchor="middle">轮询 60 s</text>
+<line x1="824" y1="186" x2="824" y2="759" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="724" y="128" width="200" height="58" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="actor"/>
+<text x="824" y="153" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">kustomize-ctrl</text>
+<text x="824" y="172" font-size="12" fill="#646A73" text-anchor="middle">协调器</text>
+<line x1="1048" y1="186" x2="1048" y2="759" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="948" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="1048" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">生产集群</text>
+<text x="1048" y="172" font-size="12" fill="#646A73" text-anchor="middle">数据面</text>
+<rect x="40" y="204" width="386.6" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="233.3" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">错误顺序：合入 PR 后直接 flux resume（66.67% 命中旧缓存）</text>
+<line x1="434.6" y1="216" x2="1160" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="162" y="254.6" font-size="13" fill="#1F2329">11:02:01 合入回填 PR（新版</text>
+<text x="162" y="274.6" font-size="13" fill="#1F2329">本）</text>
+<polyline points="152,283 364,283" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="364,277 374,283 364,289" fill="#8F959E"/>
+<text x="162" y="315.6" font-size="13" fill="#1F2329">11:02:24 执行 flux resume ks</text>
+<polyline points="152,324 812,324" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="812,318 822,324 812,330" fill="#8F959E"/>
+<text x="814" y="356.6" font-size="13" fill="#1F2329" text-anchor="end">读取当前缓存（仍是旧故障制</text>
+<text x="814" y="376.6" font-size="13" fill="#1F2329" text-anchor="end">品）</text>
+<polyline points="824,385 612,385" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="612,379 602,385 612,391" fill="#8F959E"/>
+<text x="834" y="417.6" font-size="13" fill="#1F2329">立即覆写回旧故障态（持续约</text>
+<text x="834" y="437.6" font-size="13" fill="#1F2329">40 s）</text>
+<polyline points="824,446 1036,446" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1036,440 1046,446 1036,452" fill="#8F959E"/>
+<text x="610" y="478.6" font-size="13" fill="#1F2329">11:02:41 才轮询到新制品，</text>
+<text x="610" y="498.6" font-size="13" fill="#1F2329">11:03:02 纠偏</text>
+<polyline points="600,507 812,507" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="812,501 822,507 812,513" fill="#8F959E"/>
+<rect x="40" y="523" width="305.4" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="192.7" y="539.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">安全顺序：先强制拉取新源并验 Diff，再解除暂停</text>
+<line x1="353.4" y1="535" x2="1160" y2="535" stroke="#EFF0F1" stroke-width="1"/>
+<text x="162" y="573.5" font-size="13" fill="#1F2329">先跑 flux reconcile source git</text>
+<polyline points="152,582 588,582" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="588,576 598,582 588,588" fill="#8F959E"/>
+<text x="590" y="614.5" font-size="13" fill="#1F2329" text-anchor="end">同步最新 commit 并更新制品</text>
+<text x="590" y="634.5" font-size="13" fill="#1F2329" text-anchor="end">摘要</text>
+<polyline points="600,643 388,643" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="388,637 378,643 388,649" fill="#8F959E"/>
+<text x="162" y="675.5" font-size="13" fill="#1F2329">核验 Diff 零差异后执行 flux</text>
+<text x="162" y="695.5" font-size="13" fill="#1F2329">resume</text>
+<polyline points="152,704 812,704" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="812,698 822,704 812,710" fill="#8F959E"/>
+<text x="834" y="736.5" font-size="13" fill="#1F2329">平滑对齐事实源，零故障回退</text>
+<polyline points="824,745 1036,745" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1036,739 1046,745 1036,751" fill="#8F959E"/>
+<text x="40" y="799" font-size="12" fill="#646A73" data-role="source">来源：fluxcd/flux2#6168（Flux CLI v2.9.0 实测）与本文整理</text>
+</svg>

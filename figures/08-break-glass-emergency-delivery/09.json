@@ -1,0 +1,54 @@
+{
+  "type": "milestones",
+  "title": "Cloudflare 两次配置事故倒逼 18 个服务重建破窗",
+  "subtitle": "从 2025 年 11 月循环依赖自锁到 2026 年 5 月「Code Orange: Fail Small」落地",
+  "source": "来源：Cloudflare 官方博客 2025-11-18 / 2025-12-05 / 2026-05-01",
+  "items": [
+    {
+      "when": "2025-11-18",
+      "title": "特征文件超 200 上限",
+      "tone": "risk",
+      "lines": [
+        "11:20 UTC 中断，14:30 核心恢复",
+        "Turnstile/Zero Trust 循环自锁"
+      ]
+    },
+    {
+      "when": "2025-12-05",
+      "title": "killswitch 触发 25 分钟故障",
+      "tone": "risk",
+      "lines": [
+        "08:47-09:12 UTC 波及 28% 流量",
+        "全局开关击中 FL1 潜伏缺陷"
+      ]
+    },
+    {
+      "when": "2025-12",
+      "title": "启动 Code Orange 计划",
+      "tone": "main",
+      "lines": [
+        "暂停常规研发转向韧性改造",
+        "确立配置灰度与破窗重构三主线"
+      ]
+    },
+    {
+      "when": "2026-04-07",
+      "title": "200+ 工程师破窗演练",
+      "tone": "good",
+      "lines": [
+        "全工程演练备用授权路径",
+        "检验断网下排障与变更肌忆"
+      ]
+    },
+    {
+      "when": "2026-05-01",
+      "title": "18 服务破窗与 Snapstone 完工",
+      "tone": "good",
+      "now": true,
+      "lines": [
+        "18 个核心服务上线独立授权通路",
+        "配置全面启用 fail-stale 与灰度"
+      ]
+    }
+  ]
+}

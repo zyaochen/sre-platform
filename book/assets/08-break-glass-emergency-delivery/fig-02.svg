@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">控制面受损时常规路径单次耗尽 133.18% 年度预算</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Sev-1 止损总耗时（含 3.0 min 检测）对比 99.99% SLO 年度错误预算 52.56 min</text>
+<text x="229.5" y="148.5" font-size="14" fill="#1F2329" text-anchor="end">常规路径（IdP/CI 受损）</text>
+<rect x="243.5" y="129.6" width="916.5" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.5" y="129.6" width="704.6" height="28" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="956" y="148.1" font-size="13" fill="#D83931" font-weight="bold">70 min</text>
+<text x="1017.7" y="148.1" font-size="13" fill="#646A73">· 占预算 133.18%</text>
+<text x="229.5" y="190.5" font-size="14" fill="#1F2329" text-anchor="end">无预建破窗（临时急救）</text>
+<rect x="243.5" y="171.6" width="916.5" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.5" y="171.6" width="664.3" height="28" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="915.8" y="190.1" font-size="13" fill="#D83931" font-weight="bold">66 min</text>
+<text x="977.4" y="190.1" font-size="13" fill="#646A73">· 占预算 125.57%</text>
+<text x="229.5" y="232.5" font-size="14" fill="#1F2329" text-anchor="end">常规 CI/CD（控制面正常）</text>
+<rect x="243.5" y="213.6" width="916.5" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.5" y="213.6" width="352.3" height="28" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="603.8" y="232.1" font-size="13" fill="#D46B08" font-weight="bold">35 min</text>
+<text x="665.4" y="232.1" font-size="13" fill="#646A73">· 占预算 66.59%</text>
+<text x="229.5" y="274.5" font-size="14" fill="#1F2329" text-anchor="end">Tier-0 硬件密钥+静态开关</text>
+<rect x="243.5" y="255.6" width="916.5" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.5" y="255.6" width="115.7" height="28" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="367.2" y="274.1" font-size="13" fill="#646A73">11.5 min</text>
+<text x="429" y="274.1" font-size="13" fill="#646A73">· 占预算 21.88%</text>
+<text x="229.5" y="316.5" font-size="14" fill="#1F2329" text-anchor="end">Tier-1 日历 JIT+离线回滚</text>
+<rect x="243.5" y="297.6" width="916.5" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="243.5" y="297.6" width="80.5" height="28" rx="4" fill="#34C724" data-role="bar"/>
+<text x="332" y="316.1" font-size="13" fill="#2EA121" font-weight="bold">8 min</text>
+<text x="383.7" y="316.1" font-size="13" fill="#646A73">· 占预算 15.22%</text>
+<line x1="772.5" y1="123.6" x2="772.5" y2="211.6" stroke="#8F959E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="772.5" y1="243.6" x2="772.5" y2="331.6" stroke="#8F959E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="772.5" y="349.6" font-size="12" fill="#646A73" text-anchor="middle">99.99% 年度错误预算 52.56 min</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：calc/08.py 模型 1（示意工程基线，365 天年度预算）</text>
+</svg>

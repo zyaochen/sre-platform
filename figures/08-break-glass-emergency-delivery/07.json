@@ -1,0 +1,89 @@
+{
+  "type": "sequence",
+  "title": "未先拉源就恢复 Flux 会在 40 秒内覆写应急止损",
+  "subtitle": "对照 Flux #6168 实测竞态（上）与强制先拉源再恢复的安全回填顺序（下）",
+  "source": "来源：fluxcd/flux2#6168（Flux CLI v2.9.0 实测）与本文整理",
+  "actors": [
+    {
+      "name": "值班员",
+      "sub": "Break-Glass"
+    },
+    {
+      "name": "Git 仓库",
+      "sub": "事实源"
+    },
+    {
+      "name": "source-ctrl",
+      "sub": "轮询 60 s",
+      "tone": "contrast"
+    },
+    {
+      "name": "kustomize-ctrl",
+      "sub": "协调器",
+      "tone": "main"
+    },
+    {
+      "name": "生产集群",
+      "sub": "数据面"
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "错误顺序：合入 PR 后直接 flux resume（66.67% 命中旧缓存）"
+    },
+    {
+      "at": 5,
+      "label": "安全顺序：先强制拉取新源并验 Diff，再解除暂停"
+    }
+  ],
+  "messages": [
+    {
+      "from": "值班员",
+      "to": "Git 仓库",
+      "text": "11:02:01 合入回填 PR（新版本）"
+    },
+    {
+      "from": "值班员",
+      "to": "kustomize-ctrl",
+      "text": "11:02:24 执行 flux resume ks"
+    },
+    {
+      "from": "kustomize-ctrl",
+      "to": "source-ctrl",
+      "text": "读取当前缓存（仍是旧故障制品）",
+      "reply": true
+    },
+    {
+      "from": "kustomize-ctrl",
+      "to": "生产集群",
+      "text": "立即覆写回旧故障态（持续约 40 s）"
+    },
+    {
+      "from": "source-ctrl",
+      "to": "kustomize-ctrl",
+      "text": "11:02:41 才轮询到新制品，11:03:02 纠偏"
+    },
+    {
+      "from": "值班员",
+      "to": "source-ctrl",
+      "text": "先跑 flux reconcile source git"
+    },
+    {
+      "from": "source-ctrl",
+      "to": "Git 仓库",
+      "text": "同步最新 commit 并更新制品摘要",
+      "reply": true
+    },
+    {
+      "from": "值班员",
+      "to": "kustomize-ctrl",
+      "text": "核验 Diff 零差异后执行 flux resume"
+    },
+    {
+      "from": "kustomize-ctrl",
+      "to": "生产集群",
+      "text": "平滑对齐事实源，零故障回退"
+    }
+  ]
+}

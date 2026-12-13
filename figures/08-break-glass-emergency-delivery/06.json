@@ -1,0 +1,127 @@
+{
+  "type": "graph",
+  "title": "跳过七跳控制面让故障期恢复存活率提升 8.06 倍",
+  "subtitle": "故障期组件条件可用率下，串联跳数决定止损通道能否打通",
+  "source": "来源：AWS REL11-BP05 / Kubernetes Admission 文档与 calc/08.py 模型 3",
+  "stages": [
+    {
+      "name": "入口与身份",
+      "nodes": [
+        {
+          "id": "idp",
+          "title": "主 IdP / SSO",
+          "sub": "故障期 60%",
+          "tone": "risk"
+        },
+        {
+          "id": "offline_id",
+          "title": "离线短期证书",
+          "sub": "绕过 SSO",
+          "tone": "main"
+        },
+        {
+          "id": "lever_op",
+          "title": "静态逃生入口",
+          "sub": "独立认证",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "name": "构建与制品",
+      "nodes": [
+        {
+          "id": "ci",
+          "title": "Git+CI+外部库",
+          "sub": "三跳 34.1%",
+          "tone": "risk"
+        },
+        {
+          "id": "bundle",
+          "title": "本地回滚包",
+          "sub": "26.37 MiB / 99%",
+          "tone": "main",
+          "emph": true
+        }
+      ]
+    },
+    {
+      "name": "协调与准入",
+      "nodes": [
+        {
+          "id": "gitops",
+          "title": "GitOps+Webhook",
+          "sub": "两跳 60.0%",
+          "tone": "contrast"
+        },
+        {
+          "id": "exempt",
+          "title": "Webhook 豁免",
+          "sub": "免死锁直通",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "目标执行面",
+      "nodes": [
+        {
+          "id": "k8s_norm",
+          "title": "常规 K8s API",
+          "sub": "总存活 11.67%",
+          "tone": "risk"
+        },
+        {
+          "id": "k8s_bg",
+          "title": "破窗直连 API",
+          "sub": "总存活 94.05%",
+          "tone": "main",
+          "emph": true
+        },
+        {
+          "id": "dataplane",
+          "title": "数据面开关",
+          "sub": "总存活 99.50%",
+          "tone": "good"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "idp",
+      "to": "ci",
+      "label": "常规 PR"
+    },
+    {
+      "from": "ci",
+      "to": "gitops",
+      "label": "推镜像"
+    },
+    {
+      "from": "gitops",
+      "to": "k8s_norm",
+      "label": "7 跳"
+    },
+    {
+      "from": "offline_id",
+      "to": "bundle",
+      "label": "验签"
+    },
+    {
+      "from": "bundle",
+      "to": "exempt",
+      "label": "直推"
+    },
+    {
+      "from": "exempt",
+      "to": "k8s_bg",
+      "label": "2 跳 8.06x"
+    },
+    {
+      "from": "lever_op",
+      "to": "dataplane",
+      "label": "1 跳 Zonal Shift"
+    }
+  ]
+}

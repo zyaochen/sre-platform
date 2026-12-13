@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 446" width="1200" height="446">
+<rect x="0" y="0" width="1200" height="446" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">2-of-2 固定双审让凌晨审批锁定风险升至 27.75%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">单人指数响应均值 12.0 min、凌晨失联率 15.0% 下的顺序统计等待耗时与锁定概率</text>
+<rect x="40" y="128" width="1120" height="254" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="340" width="1118" height="41" rx="11" fill="#F0FBEF"/>
+<rect x="41" y="340" width="11" height="11" fill="#F0FBEF"/>
+<rect x="1148" y="340" width="11" height="11" fill="#F0FBEF"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1159" y2="298" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1159" y2="340" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1159" y2="340" stroke="#8EE085" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="254" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">审批拓扑</text>
+<text x="310.1" y="155" font-size="14" fill="#1F2329" font-weight="bold">门限 k-of-n</text>
+<text x="610.4" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">预期等待</text>
+<text x="803.6" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">锁定概率</text>
+<text x="913.2" y="155" font-size="14" fill="#1F2329" font-weight="bold">适用分级</text>
+<text x="58" y="197.9" font-size="14" fill="#1F2329">固定双审</text>
+<text x="310.1" y="197.9" font-size="14" fill="#1F2329">2-of-2</text>
+<text x="610.4" y="197.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">18.00 min</text>
+<text x="803.6" y="197.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">27.75%</text>
+<text x="913.2" y="197.9" font-size="14" fill="#1F2329">仅日常高危变更</text>
+<text x="58" y="239.9" font-size="14" fill="#1F2329">三人池化双审</text>
+<text x="310.1" y="239.9" font-size="14" fill="#1F2329">2-of-3</text>
+<text x="610.4" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">10.00 min</text>
+<text x="803.6" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">6.08%</text>
+<text x="913.2" y="239.9" font-size="14" fill="#1F2329">Sev-2 区域维护</text>
+<text x="58" y="281.9" font-size="14" fill="#1F2329">五人池化双审</text>
+<text x="310.1" y="281.9" font-size="14" fill="#1F2329">2-of-5</text>
+<text x="610.4" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">5.40 min</text>
+<text x="803.6" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">0.22%</text>
+<text x="913.2" y="281.9" font-size="14" fill="#1F2329">Tier-0 根令牌生成</text>
+<text x="58" y="323.9" font-size="14" fill="#1F2329">三人单审+事后审</text>
+<text x="310.1" y="323.9" font-size="14" fill="#1F2329">1-of-3</text>
+<text x="610.4" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">4.00 min</text>
+<text x="803.6" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">0.34%</text>
+<text x="913.2" y="323.9" font-size="14" fill="#1F2329">跨区流量切流</text>
+<text x="58" y="365.9" font-size="14" fill="#2EA121" font-weight="bold">值班日历自动 JIT</text>
+<text x="310.1" y="365.9" font-size="14" fill="#2EA121" font-weight="bold">机器核验</text>
+<text x="610.4" y="365.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">1.00 min</text>
+<text x="803.6" y="365.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">0.00%</text>
+<text x="913.2" y="365.9" font-size="14" fill="#2EA121" font-weight="bold">Sev-1 应急止损</text>
+<text x="40" y="422" font-size="12" fill="#646A73" data-role="source">来源：calc/08.py 模型 1（顺序统计量与二项分布计算）</text>
+</svg>

@@ -1,0 +1,78 @@
+{
+  "type": "layers",
+  "title": "三层正交破窗架构把止损从 35.0 分钟压至 8.0 分钟",
+  "subtitle": "常规 GitOps 与两级应急通道彼此正交；右侧审计与 24h 回填闭环贯穿全部层级",
+  "source": "来源：AWS Well-Architected SEC03-BP03/REL05-BP07 与 calc/08.py",
+  "layers": [
+    {
+      "name": "Tier-2 常规",
+      "note": "耗时 35.0 min",
+      "tone": "base",
+      "items": [
+        {
+          "label": "SSO + PR 审批",
+          "sub": "8.5 min 流程"
+        },
+        {
+          "label": "CI 构建镜像",
+          "sub": "18.0 min 流水线"
+        },
+        {
+          "label": "GitOps 自动同步",
+          "sub": "5.5 min 收敛"
+        }
+      ]
+    },
+    {
+      "name": "Tier-1 破窗",
+      "note": "耗时 8.0 min",
+      "tone": "main",
+      "items": [
+        {
+          "label": "值班日历 JIT",
+          "sub": "TTL 1 h 自动撤销",
+          "tone": "main",
+          "emph": true
+        },
+        {
+          "label": "暂停自动同步",
+          "sub": "防 selfHeal 覆写"
+        },
+        {
+          "label": "离线回滚包",
+          "sub": "26.37 MiB 免编译"
+        }
+      ]
+    },
+    {
+      "name": "Tier-0 逃生",
+      "note": "耗时 11.5 min",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "硬件 MFA / 门限",
+          "sub": "2-of-5 物理分持",
+          "tone": "contrast"
+        },
+        {
+          "label": "直连 API 豁免",
+          "sub": "绕过故障 Webhook"
+        },
+        {
+          "label": "静态逃生开关",
+          "sub": "Zonal Shift / LKG"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "闭环护栏",
+    "items": [
+      "带外实时告警",
+      "WORM 审计流",
+      "24h 补 PR 回填",
+      "先拉源再恢复"
+    ],
+    "tone": "good"
+  }
+}

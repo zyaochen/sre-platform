@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 480" width="1200" height="480">
+<rect x="0" y="0" width="1200" height="480" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三层正交破窗架构把止损从 35.0 分钟压至 8.0 分钟</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">常规 GitOps 与两级应急通道彼此正交；右侧审计与 24h 回填闭环贯穿全部层级</text>
+<rect x="40" y="128" width="955.2" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="168.8" font-size="18" fill="#646A73" font-weight="bold">Tier-2 常规</text>
+<text x="60" y="190.2" font-size="12" fill="#646A73">耗时 35.0 min</text>
+<rect x="214.4" y="144" width="246.9" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="337.9" y="167" font-size="14" fill="#1F2329" text-anchor="middle">SSO + PR 审批</text>
+<text x="337.9" y="187" font-size="12" fill="#646A73" text-anchor="middle">8.5 min 流程</text>
+<rect x="473.3" y="144" width="246.9" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="596.8" y="167" font-size="14" fill="#1F2329" text-anchor="middle">CI 构建镜像</text>
+<text x="596.8" y="187" font-size="12" fill="#646A73" text-anchor="middle">18.0 min 流水线</text>
+<rect x="732.3" y="144" width="246.9" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="855.7" y="167" font-size="14" fill="#1F2329" text-anchor="middle">GitOps 自动同步</text>
+<text x="855.7" y="187" font-size="12" fill="#646A73" text-anchor="middle">5.5 min 收敛</text>
+<rect x="40" y="228" width="955.2" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="268.8" font-size="18" fill="#245BDB" font-weight="bold">Tier-1 破窗</text>
+<text x="60" y="290.2" font-size="12" fill="#646A73">耗时 8.0 min</text>
+<rect x="214.4" y="244" width="246.9" height="56" rx="8" fill="#E1EAFF" stroke="#3370FF" stroke-width="2" data-role="layer-chip"/>
+<text x="337.9" y="267" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">值班日历 JIT</text>
+<text x="337.9" y="287" font-size="12" fill="#646A73" text-anchor="middle">TTL 1 h 自动撤销</text>
+<rect x="473.3" y="244" width="246.9" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="596.8" y="267" font-size="14" fill="#1F2329" text-anchor="middle">暂停自动同步</text>
+<text x="596.8" y="287" font-size="12" fill="#646A73" text-anchor="middle">防 selfHeal 覆写</text>
+<rect x="732.3" y="244" width="246.9" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="855.7" y="267" font-size="14" fill="#1F2329" text-anchor="middle">离线回滚包</text>
+<text x="855.7" y="287" font-size="12" fill="#646A73" text-anchor="middle">26.37 MiB 免编译</text>
+<rect x="40" y="328" width="955.2" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="368.8" font-size="18" fill="#D46B08" font-weight="bold">Tier-0 逃生</text>
+<text x="60" y="390.2" font-size="12" fill="#646A73">耗时 11.5 min</text>
+<rect x="214.4" y="344" width="246.9" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="337.9" y="367" font-size="14" fill="#1F2329" text-anchor="middle">硬件 MFA / 门限</text>
+<text x="337.9" y="387" font-size="12" fill="#646A73" text-anchor="middle">2-of-5 物理分持</text>
+<rect x="473.3" y="344" width="246.9" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="596.8" y="367" font-size="14" fill="#1F2329" text-anchor="middle">直连 API 豁免</text>
+<text x="596.8" y="387" font-size="12" fill="#646A73" text-anchor="middle">绕过故障 Webhook</text>
+<rect x="732.3" y="344" width="246.9" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="855.7" y="367" font-size="14" fill="#1F2329" text-anchor="middle">静态逃生开关</text>
+<text x="855.7" y="387" font-size="12" fill="#646A73" text-anchor="middle">Zonal Shift / LKG</text>
+<rect x="1007.2" y="128" width="152.8" height="288" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="side"/>
+<text x="1083.6" y="162" font-size="18" fill="#2EA121" font-weight="bold" text-anchor="middle">闭环护栏</text>
+<rect x="1023.2" y="184" width="120.8" height="44" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1"/>
+<text x="1083.6" y="211" font-size="14" fill="#1F2329" text-anchor="middle">带外实时告警</text>
+<rect x="1023.2" y="238" width="120.8" height="44" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1"/>
+<text x="1083.6" y="265" font-size="14" fill="#1F2329" text-anchor="middle">WORM 审计流</text>
+<rect x="1023.2" y="292" width="120.8" height="44" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1"/>
+<text x="1083.6" y="319" font-size="14" fill="#1F2329" text-anchor="middle">24h 补 PR 回填</text>
+<rect x="1023.2" y="346" width="120.8" height="44" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1"/>
+<text x="1083.6" y="373" font-size="14" fill="#1F2329" text-anchor="middle">先拉源再恢复</text>
+<text x="40" y="456" font-size="12" fill="#646A73" data-role="source">来源：AWS Well-Architected SEC03-BP03/REL05-BP07 与 calc/08.py</text>
+</svg>
