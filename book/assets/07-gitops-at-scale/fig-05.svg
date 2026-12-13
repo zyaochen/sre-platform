@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 580" width="1200" height="580">
+<rect x="0" y="0" width="1200" height="580" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">Watch 断链触发全量 List 并阻塞集群同步</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">未分片与未过滤场景下 Watch 中断引发的 Re-List 风暴（单分片 6.01 GiB vs 6 分片过滤后 0.54 GiB）</text>
+<line x1="180" y1="186" x2="180" y2="516" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="80" y="128" width="200" height="58" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="actor"/>
+<text x="180" y="153" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">Controller 分片</text>
+<text x="180" y="172" font-size="12" fill="#646A73" text-anchor="middle">Informer 缓存</text>
+<line x1="460" y1="186" x2="460" y2="516" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="360" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="460" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">目标 API Server</text>
+<text x="460" y="172" font-size="12" fill="#646A73" text-anchor="middle">120 集群</text>
+<line x1="740" y1="186" x2="740" y2="516" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="640" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="740" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">etcd</text>
+<text x="740" y="172" font-size="12" fill="#646A73" text-anchor="middle">底层存储</text>
+<line x1="1020" y1="186" x2="1020" y2="516" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="920" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="1020" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">同步队列</text>
+<text x="1020" y="172" font-size="12" fill="#646A73" text-anchor="middle">25 并发</text>
+<rect x="40" y="204" width="111" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="95.5" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">断链与重拉风暴</text>
+<line x1="159" y1="216" x2="1160" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="254.6" font-size="13" fill="#1F2329">长连接 Watch 中断 / Pod 重启</text>
+<polyline points="180,263 448,263" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,257 458,263 448,269" fill="#8F959E"/>
+<text x="190" y="295.6" font-size="13" fill="#1F2329">并发发起全量 List (450k 对象)</text>
+<polyline points="180,304 448,304" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,298 458,304 448,310" fill="#8F959E"/>
+<text x="470" y="336.6" font-size="13" fill="#1F2329">高吞吐读穿透 (6.01 GiB 载荷)</text>
+<polyline points="460,345 728,345" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="728,339 738,345 728,351" fill="#8F959E"/>
+<text x="730" y="377.6" font-size="13" fill="#1F2329" text-anchor="end">延迟攀升 / 429 限流</text>
+<polyline points="740,386 472,386" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="472,380 462,386 472,392" fill="#8F959E"/>
+<rect x="40" y="402" width="149.2" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="114.6" y="418.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">控制面反压与延迟放大</text>
+<line x1="197.2" y1="414" x2="1160" y2="414" stroke="#EFF0F1" stroke-width="1"/>
+<text x="450" y="452.6" font-size="13" fill="#1F2329" text-anchor="end">分批返回，Go GC 内存飙高</text>
+<polyline points="460,461 192,461" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,455 182,461 192,467" fill="#8F959E"/>
+<text x="190" y="493.6" font-size="13" fill="#1F2329">全量同步耗时拖至 12.80 min</text>
+<polyline points="180,502 1008,502" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,496 1018,502 1008,508" fill="#8F959E"/>
+<text x="40" y="556" font-size="12" fill="#646A73" data-role="source">来源：calc/07.py 算例与 Kubernetes/Argo CD 架构文档</text>
+</svg>

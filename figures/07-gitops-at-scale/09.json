@@ -1,0 +1,43 @@
+{
+  "type": "tree",
+  "title": "遇大面积同步异常先判空输出误删还是控制面失速",
+  "subtitle": "值班首 5 分钟分流树；红色分支须立即冻结自动同步再排根因",
+  "source": "来源：Argo CD #18781 / #3484 / #28558 与 Flux #3148 根因整理",
+  "root": {
+    "label": "大规模同步异常",
+    "sub": "首 5 分钟止血",
+    "tone": "main",
+    "children": [
+      {
+        "label": "资源大面积被删",
+        "sub": "先禁 auto-sync",
+        "tone": "risk",
+        "emph": true,
+        "children": [
+          {
+            "label": "空输出 / 管道误清",
+            "sub": "查 CI pipefail 与 allowEmpty"
+          },
+          {
+            "label": "Generator 部分报错",
+            "sub": "查 appset 策略与版本"
+          }
+        ]
+      },
+      {
+        "label": "同步停滞 / 失速",
+        "sub": "查控制面瓶颈",
+        "children": [
+          {
+            "label": "Repo Server 积压",
+            "sub": "查并发锁与 Git 429"
+          },
+          {
+            "label": "分片孤儿 / OOM",
+            "sub": "查 cluster 归属与缓存对象"
+          }
+        ]
+      }
+    ]
+  }
+}

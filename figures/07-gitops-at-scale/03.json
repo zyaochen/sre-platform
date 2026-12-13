@@ -1,0 +1,51 @@
+{
+  "type": "flow",
+  "title": "未配路径注解让 1 次提交触发 2000 应用重渲染",
+  "subtitle": "单体配置仓 12 次/h 提交下的 Repo Server 渲染链路；红色为无路径隔离瓶颈",
+  "source": "来源：calc/07.py 算例与 Argo CD HA 文档",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "单仓提交",
+      "lines": [
+        "12 次/h 推送",
+        "改 5 个应用"
+      ],
+      "metric": "1 commit",
+      "tone": "base"
+    },
+    {
+      "title": "缓存全失效",
+      "lines": [
+        "无路径注解",
+        "2000 应用全失效"
+      ],
+      "metric": "2000 次",
+      "tone": "risk",
+      "emph": true
+    },
+    {
+      "title": "渲染打满",
+      "lines": [
+        "3×10 并发清空",
+        "无限制 9.29 GiB"
+      ],
+      "metric": "106.7 s",
+      "tone": "risk"
+    },
+    {
+      "title": "路径隔离后",
+      "lines": [
+        "仅渲染 5 应用",
+        "限流峰值 2.26 GiB"
+      ],
+      "metric": "1.6 s",
+      "tone": "good"
+    }
+  ],
+  "labels": [
+    "未隔离",
+    "fork 风暴",
+    "加注解+限流"
+  ]
+}

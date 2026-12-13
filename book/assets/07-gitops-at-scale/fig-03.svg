@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">未配路径注解让 1 次提交触发 2000 应用重渲染</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">单体配置仓 12 次/h 提交下的 Repo Server 渲染链路；红色为无路径隔离瓶颈</text>
+<rect x="40" y="156" width="208.7" height="158" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<circle cx="224.7" cy="182" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>
+<text x="224.7" y="186.5" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">1</text>
+<text x="60" y="196.3" font-size="18" fill="#1F2329" font-weight="bold">单仓提交</text>
+<text x="60" y="233.1" font-size="26" fill="#646A73" font-weight="bold">1 commit</text>
+<text x="60" y="265.9" font-size="14" fill="#646A73">12 次/h 推送</text>
+<text x="60" y="287.9" font-size="14" fill="#646A73">改 5 个应用</text>
+<rect x="343.8" y="156" width="208.7" height="158" rx="12" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="step"/>
+<circle cx="528.5" cy="182" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="528.5" y="186.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">2</text>
+<text x="363.8" y="196.3" font-size="18" fill="#1F2329" font-weight="bold">缓存全失效</text>
+<text x="363.8" y="233.1" font-size="26" fill="#D83931" font-weight="bold">2000 次</text>
+<text x="363.8" y="265.9" font-size="14" fill="#646A73">无路径注解</text>
+<text x="363.8" y="287.9" font-size="14" fill="#646A73">2000 应用全失效</text>
+<rect x="647.5" y="156" width="208.7" height="158" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<circle cx="832.2" cy="182" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="832.2" y="186.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">3</text>
+<text x="667.5" y="196.3" font-size="18" fill="#1F2329" font-weight="bold">渲染打满</text>
+<text x="667.5" y="233.1" font-size="26" fill="#D83931" font-weight="bold">106.7 s</text>
+<text x="667.5" y="265.9" font-size="14" fill="#646A73">3×10 并发清空</text>
+<text x="667.5" y="287.9" font-size="14" fill="#646A73">无限制 9.29 GiB</text>
+<rect x="951.3" y="156" width="208.7" height="158" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<circle cx="1136" cy="182" r="13" fill="#E4FAE1" stroke="#34C724" stroke-width="2"/>
+<text x="1136" y="186.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">4</text>
+<text x="971.3" y="196.3" font-size="18" fill="#1F2329" font-weight="bold">路径隔离后</text>
+<text x="971.3" y="233.1" font-size="26" fill="#2EA121" font-weight="bold">1.6 s</text>
+<text x="971.3" y="265.9" font-size="14" fill="#646A73">仅渲染 5 应用</text>
+<text x="971.3" y="287.9" font-size="14" fill="#646A73">限流峰值 2.26 GiB</text>
+<polyline points="254.7,235 327.8,235" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="327.8,229 337.8,235 327.8,241" fill="#8F959E"/>
+<text x="296.2" y="226" font-size="12" fill="#646A73" text-anchor="middle">未隔离</text>
+<polyline points="558.5,235 631.5,235" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="631.5,229 641.5,235 631.5,241" fill="#8F959E"/>
+<text x="600" y="226" font-size="12" fill="#646A73" text-anchor="middle">fork 风暴</text>
+<polyline points="862.2,235 935.3,235" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="935.3,229 945.3,235 935.3,241" fill="#8F959E"/>
+<text x="903.8" y="226" font-size="12" fill="#646A73" text-anchor="middle">加注解+限流</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：calc/07.py 算例与 Argo CD HA 文档</text>
+</svg>

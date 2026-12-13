@@ -1,0 +1,69 @@
+{
+  "type": "sequence",
+  "title": "Watch 断链触发全量 List 并阻塞集群同步",
+  "subtitle": "未分片与未过滤场景下 Watch 中断引发的 Re-List 风暴（单分片 6.01 GiB vs 6 分片过滤后 0.54 GiB）",
+  "source": "来源：calc/07.py 算例与 Kubernetes/Argo CD 架构文档",
+  "actors": [
+    {
+      "name": "Controller 分片",
+      "sub": "Informer 缓存",
+      "tone": "risk"
+    },
+    {
+      "name": "目标 API Server",
+      "sub": "120 集群"
+    },
+    {
+      "name": "etcd",
+      "sub": "底层存储"
+    },
+    {
+      "name": "同步队列",
+      "sub": "25 并发"
+    }
+  ],
+  "messages": [
+    {
+      "from": "Controller 分片",
+      "to": "目标 API Server",
+      "text": "长连接 Watch 中断 / Pod 重启"
+    },
+    {
+      "from": "Controller 分片",
+      "to": "目标 API Server",
+      "text": "并发发起全量 List (450k 对象)"
+    },
+    {
+      "from": "目标 API Server",
+      "to": "etcd",
+      "text": "高吞吐读穿透 (6.01 GiB 载荷)"
+    },
+    {
+      "from": "etcd",
+      "to": "目标 API Server",
+      "text": "延迟攀升 / 429 限流",
+      "reply": true
+    },
+    {
+      "from": "目标 API Server",
+      "to": "Controller 分片",
+      "text": "分批返回，Go GC 内存飙高",
+      "reply": true
+    },
+    {
+      "from": "Controller 分片",
+      "to": "同步队列",
+      "text": "全量同步耗时拖至 12.80 min"
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "断链与重拉风暴"
+    },
+    {
+      "at": 4,
+      "label": "控制面反压与延迟放大"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "type": "line",
+  "title": "资源过滤加 6 分片把控制器内存从 14.63 压到 1.98 GiB",
+  "subtitle": "120 集群 6000 应用场景下最重分片有效内存随分片数变化（含 Go GC 2× 余量）",
+  "source": "来源：calc/07.py 算例（120 集群、450k vs 210k 缓存对象）",
+  "x": {
+    "labels": [
+      "1",
+      "2",
+      "4",
+      "6",
+      "8",
+      "12"
+    ],
+    "title": "Controller 分片数 (S)"
+  },
+  "y": {
+    "title": "最重分片内存",
+    "unit": " GiB",
+    "min": 0
+  },
+  "series": [
+    {
+      "name": "无过滤 legacy",
+      "values": [
+        14.63,
+        10.74,
+        5.62,
+        3.91,
+        3.06,
+        2.21
+      ],
+      "tone": "risk",
+      "labels": true
+    },
+    {
+      "name": "过滤 legacy",
+      "values": [
+        8.22,
+        6.09,
+        3.3,
+        2.36,
+        1.9,
+        1.43
+      ],
+      "tone": "contrast",
+      "labels": false
+    },
+    {
+      "name": "过滤 一致哈希",
+      "values": [
+        8.22,
+        4.94,
+        2.72,
+        1.98,
+        1.61,
+        1.24
+      ],
+      "tone": "main",
+      "area": true,
+      "labels": true
+    }
+  ],
+  "notes": [
+    {
+      "series": 2,
+      "index": 3,
+      "text": "推荐拐点 1.98 GiB"
+    }
+  ]
+}

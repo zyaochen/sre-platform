@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 446" width="1200" height="446">
+<rect x="0" y="0" width="1200" height="446" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">拉模式守终态收敛，推模式擅强时序，混合架构取长补短</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">GitOps Pull、CI Push 与混合模式（CI 推 OCI + GitOps 拉收敛）的适用边界对比</text>
+<rect x="40" y="128" width="1120" height="254" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="856.2" y="129" width="302.8" height="252" rx="11" fill="#F0FBEF"/>
+<rect x="856.2" y="129" width="11" height="11" fill="#F0FBEF"/>
+<rect x="856.2" y="370" width="11" height="11" fill="#F0FBEF"/>
+<rect x="856.2" y="129" width="302.8" height="43" rx="11" fill="#E4FAE1"/>
+<rect x="856.2" y="129" width="11" height="11" fill="#E4FAE1"/>
+<rect x="856.2" y="161" width="11" height="11" fill="#E4FAE1"/>
+<rect x="1148" y="161" width="11" height="11" fill="#E4FAE1"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1159" y2="298" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1159" y2="340" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="856.2" y1="129" x2="856.2" y2="381" stroke="#8EE085" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="254" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">对比维度</text>
+<text x="283.7" y="155" font-size="14" fill="#1F2329" font-weight="bold">纯 CI 推模式 (Push)</text>
+<text x="570.6" y="155" font-size="14" fill="#1F2329" font-weight="bold">纯 GitOps 拉模式 (Pull)</text>
+<text x="874.2" y="155" font-size="14" fill="#2EA121" font-weight="bold">混合架构 (CI→OCI→GitOps)</text>
+<text x="58" y="197.9" font-size="14" fill="#1F2329">集群凭据暴露</text>
+<text x="283.7" y="197.9" font-size="14" fill="#D83931" font-weight="bold">CI 持高权 kubeconfig</text>
+<text x="570.6" y="197.9" font-size="14" fill="#1F2329">集群内拉取，凭据不出网</text>
+<text x="874.2" y="197.9" font-size="14" fill="#2EA121" font-weight="bold">凭据隔离 + 制品验签</text>
+<text x="58" y="239.9" font-size="14" fill="#1F2329">漂移检测自愈</text>
+<text x="283.7" y="239.9" font-size="14" fill="#1F2329">弱（仅执行时覆写）</text>
+<text x="570.6" y="239.9" font-size="14" fill="#1F2329">强（连续协调收敛）</text>
+<text x="874.2" y="239.9" font-size="14" fill="#2EA121" font-weight="bold">强（保留声明式自愈）</text>
+<text x="58" y="281.9" font-size="14" fill="#1F2329">强时序 / DB 迁移</text>
+<text x="283.7" y="281.9" font-size="14" fill="#1F2329">强（步骤依赖清晰）</text>
+<text x="570.6" y="281.9" font-size="14" fill="#D46B08" font-weight="bold">弱（Job 不可变难回滚）</text>
+<text x="874.2" y="281.9" font-size="14" fill="#2EA121" font-weight="bold">CI 跑迁移，GitOps 管应用</text>
+<text x="58" y="323.9" font-size="14" fill="#1F2329">大规模集群扩展</text>
+<text x="283.7" y="323.9" font-size="14" fill="#1F2329">CI Runner 线性阻塞</text>
+<text x="570.6" y="323.9" font-size="14" fill="#1F2329">按集群分片或 Agent 拉取</text>
+<text x="874.2" y="323.9" font-size="14" fill="#2EA121" font-weight="bold">OCI 分发省 99.49% 带宽</text>
+<text x="58" y="365.9" font-size="14" fill="#1F2329">紧急回滚路径</text>
+<text x="283.7" y="365.9" font-size="14" fill="#1F2329">重跑流水线（受 CI 影响）</text>
+<text x="570.6" y="365.9" font-size="14" fill="#1F2329">git revert（受 Git 影响）</text>
+<text x="874.2" y="365.9" font-size="14" fill="#2EA121" font-weight="bold">支持 Break-Glass 旁路</text>
+<text x="40" y="422" font-size="12" fill="#646A73" data-role="source">来源：CNCF OpenGitOps 原则与本文工程边界分析</text>
+</svg>

@@ -1,0 +1,96 @@
+{
+  "type": "layers",
+  "title": "大规模 GitOps 靠四层隔离守住性能与爆炸半径",
+  "subtitle": "自上而下是声明流向；右侧可观测性闭环拦截空输出与分片失衡",
+  "source": "来源：Argo CD / Flux CD 官方文档与本文整理",
+  "layers": [
+    {
+      "name": "声明源层",
+      "note": "触发与分发",
+      "tone": "base",
+      "items": [
+        {
+          "label": "Webhook 推送",
+          "sub": "兜底 3600s"
+        },
+        {
+          "label": "路径注解",
+          "sub": "范围隔离"
+        },
+        {
+          "label": "OCI 制品",
+          "sub": "免 Git 克隆"
+        }
+      ]
+    },
+    {
+      "name": "渲染缓存层",
+      "note": "防 OOM",
+      "items": [
+        {
+          "label": "Repo Server",
+          "sub": "并发上限 10",
+          "tone": "main",
+          "emph": true
+        },
+        {
+          "label": "Redis 缓存",
+          "sub": "24h 清单缓存"
+        },
+        {
+          "label": "浅克隆",
+          "sub": "depth=1"
+        }
+      ]
+    },
+    {
+      "name": "分片协调层",
+      "note": "防内存爆炸",
+      "items": [
+        {
+          "label": "Controller 分片",
+          "sub": "按集群切分",
+          "tone": "main"
+        },
+        {
+          "label": "资源排除",
+          "sub": "过滤噪声对象"
+        },
+        {
+          "label": "Watch 缓存",
+          "sub": "防重拉风暴"
+        }
+      ]
+    },
+    {
+      "name": "波次护栏层",
+      "note": "控爆炸半径",
+      "tone": "base",
+      "items": [
+        {
+          "label": "三波次晋级",
+          "sub": "1→20→200"
+        },
+        {
+          "label": "SLO 门禁",
+          "sub": "观察窗拦截"
+        },
+        {
+          "label": "Fail-Closed",
+          "sub": "禁空输出删库",
+          "tone": "risk"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "关键观测",
+    "items": [
+      "队列积压",
+      "Git 限流",
+      "分片覆盖",
+      "Prune 告警"
+    ],
+    "tone": "good"
+  }
+}

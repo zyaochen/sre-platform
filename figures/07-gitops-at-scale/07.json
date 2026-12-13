@@ -1,0 +1,51 @@
+{
+  "type": "table",
+  "title": "拉模式守终态收敛，推模式擅强时序，混合架构取长补短",
+  "subtitle": "GitOps Pull、CI Push 与混合模式（CI 推 OCI + GitOps 拉收敛）的适用边界对比",
+  "source": "来源：CNCF OpenGitOps 原则与本文工程边界分析",
+  "columns": [
+    "对比维度",
+    "纯 CI 推模式 (Push)",
+    "纯 GitOps 拉模式 (Pull)",
+    "混合架构 (CI→OCI→GitOps)"
+  ],
+  "rows": [
+    [
+      "集群凭据暴露",
+      {
+        "text": "CI 持高权 kubeconfig",
+        "tone": "risk"
+      },
+      "集群内拉取，凭据不出网",
+      "凭据隔离 + 制品验签"
+    ],
+    [
+      "漂移检测自愈",
+      "弱（仅执行时覆写）",
+      "强（连续协调收敛）",
+      "强（保留声明式自愈）"
+    ],
+    [
+      "强时序 / DB 迁移",
+      "强（步骤依赖清晰）",
+      {
+        "text": "弱（Job 不可变难回滚）",
+        "tone": "contrast"
+      },
+      "CI 跑迁移，GitOps 管应用"
+    ],
+    [
+      "大规模集群扩展",
+      "CI Runner 线性阻塞",
+      "按集群分片或 Agent 拉取",
+      "OCI 分发省 99.49% 带宽"
+    ],
+    [
+      "紧急回滚路径",
+      "重跑流水线（受 CI 影响）",
+      "git revert（受 Git 影响）",
+      "支持 Break-Glass 旁路"
+    ]
+  ],
+  "highlight_col": 3
+}

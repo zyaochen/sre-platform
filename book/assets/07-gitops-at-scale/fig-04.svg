@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">资源过滤加 6 分片把控制器内存从 14.63 压到 1.98 GiB</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">120 集群 6000 应用场景下最重分片有效内存随分片数变化（含 Go GC 2× 余量）</text>
+<text x="40" y="140" font-size="12" fill="#646A73">最重分片内存（GiB）</text>
+<line x1="72.4" y1="452" x2="973.7" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="62.4" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="72.4" y1="352" x2="973.7" y2="352" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="356" font-size="12" fill="#646A73" text-anchor="end">5</text>
+<line x1="72.4" y1="252" x2="973.7" y2="252" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="256" font-size="12" fill="#646A73" text-anchor="end">10</text>
+<line x1="72.4" y1="152" x2="973.7" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="156" font-size="12" fill="#646A73" text-anchor="end">15</text>
+<text x="72.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">1</text>
+<text x="252.7" y="474" font-size="12" fill="#646A73" text-anchor="middle">2</text>
+<text x="432.9" y="474" font-size="12" fill="#646A73" text-anchor="middle">4</text>
+<text x="613.2" y="474" font-size="12" fill="#646A73" text-anchor="middle">6</text>
+<text x="793.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">8</text>
+<text x="973.7" y="474" font-size="12" fill="#646A73" text-anchor="middle">12</text>
+<text x="523" y="498" font-size="12" fill="#646A73" text-anchor="middle">Controller 分片数 (S)</text>
+<polygon points="72.4,287.6 252.7,353.2 432.9,397.6 613.2,412.4 793.4,419.8 973.7,427.2 973.7,452 72.4,452" fill="#E1EAFF" fill-opacity="0.6"/>
+<polyline points="72.4,159.4 252.7,237.2 432.9,339.6 613.2,373.8 793.4,390.8 973.7,407.8" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="72.4" cy="159.4" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="252.7" cy="237.2" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="260.7" y="227.2" font-size="12" fill="#D83931" font-weight="bold">10.74GiB</text>
+<circle cx="432.9" cy="339.6" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="432.9" y="361.6" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">5.62GiB</text>
+<circle cx="613.2" cy="373.8" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="613.2" y="361.8" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">3.91GiB</text>
+<circle cx="793.4" cy="390.8" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="793.4" y="378.8" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">3.06GiB</text>
+<circle cx="973.7" cy="407.8" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="72.4,287.6 252.7,330.2 432.9,386 613.2,404.8 793.4,414 973.7,423.4" fill="none" stroke="#FF8800" stroke-width="2.5"/>
+<circle cx="72.4" cy="287.6" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="252.7" cy="330.2" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="432.9" cy="386" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="613.2" cy="404.8" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="793.4" cy="414" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="973.7" cy="423.4" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<polyline points="72.4,287.6 252.7,353.2 432.9,397.6 613.2,412.4 793.4,419.8 973.7,427.2" fill="none" stroke="#3370FF" stroke-width="2.5"/>
+<circle cx="72.4" cy="287.6" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="80.4" y="277.6" font-size="12" fill="#245BDB" font-weight="bold">8.22GiB</text>
+<circle cx="252.7" cy="353.2" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="252.7" y="375.2" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">4.94GiB</text>
+<circle cx="432.9" cy="397.6" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="432.9" y="419.6" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">2.72GiB</text>
+<circle cx="613.2" cy="412.4" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="613.2" y="434.4" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">1.98GiB</text>
+<circle cx="793.4" cy="419.8" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="793.4" y="441.8" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">1.61GiB</text>
+<circle cx="973.7" cy="427.2" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="985.7" y="408.8" font-size="13" fill="#D83931" font-weight="bold">无过滤 legacy</text>
+<text x="985.7" y="424.8" font-size="12" fill="#D83931">2.21GiB</text>
+<text x="985.7" y="446.3" font-size="13" fill="#D46B08" font-weight="bold">过滤 legacy</text>
+<text x="985.7" y="476.8" font-size="13" fill="#245BDB" font-weight="bold">过滤 一致哈希</text>
+<text x="985.7" y="492.8" font-size="12" fill="#245BDB">1.24GiB</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：calc/07.py 算例（120 集群、450k vs 210k 缓存对象）</text>
+</svg>

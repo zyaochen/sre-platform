@@ -1,0 +1,88 @@
+{
+  "type": "compare",
+  "title": "目录分层与独立部署仓比环境分支更适配波次晋级",
+  "subtitle": "三种主流 GitOps 仓库拓扑的冲突成本、权限隔离与爆炸半径对比",
+  "source": "来源：Argo CD Best Practices 与 Flux Repository Structure 文档",
+  "cards": [
+    {
+      "title": "单仓目录分层",
+      "subtitle": "Monorepo + Overlays",
+      "id": "①",
+      "icon": "✓",
+      "verdict": "中小舰队高效",
+      "rows": [
+        [
+          "晋级方式",
+          "跨目录 PR 复制"
+        ],
+        [
+          "合并冲突",
+          "低（无长分支）"
+        ],
+        [
+          "权限隔离",
+          "弱（全员可读生产）"
+        ],
+        [
+          "关键前提",
+          "必配路径注解"
+        ]
+      ]
+    },
+    {
+      "title": "独立部署仓 + OCI",
+      "subtitle": "按域拆分 + OCIRepository",
+      "id": "②",
+      "icon": "✓",
+      "primary": true,
+      "tone": "main",
+      "verdict": "大规模推荐",
+      "rows": [
+        [
+          "晋级方式",
+          "不可变 Digest 推进"
+        ],
+        [
+          "合并冲突",
+          "极低（按团队解耦）"
+        ],
+        [
+          "权限隔离",
+          "强（仓库级 RBAC）"
+        ],
+        [
+          "源传输量",
+          "降 99.49% (0.35 GiB)"
+        ]
+      ]
+    },
+    {
+      "title": "环境长寿命分支",
+      "subtitle": "dev → stage → prod",
+      "id": "③",
+      "icon": "✗",
+      "verdict": "官方不推荐",
+      "rows": [
+        [
+          "晋级方式",
+          "跨分支 git merge"
+        ],
+        [
+          "合并冲突",
+          {
+            "v": "极高（易覆盖配置）",
+            "tone": "risk"
+          }
+        ],
+        [
+          "权限隔离",
+          "中（分支保护规则）"
+        ],
+        [
+          "典型故障",
+          "热修反合污染下级"
+        ]
+      ]
+    }
+  ]
+}

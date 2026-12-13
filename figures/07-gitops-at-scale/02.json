@@ -1,0 +1,37 @@
+{
+  "type": "bars",
+  "title": "Webhook 加 1 小时兜底把 Git 请求压降 98.75%",
+  "subtitle": "2000 应用场景下每小时 Git API/ls-remote 请求量；参考线为 GitHub 标准 5000 req/h",
+  "source": "来源：calc/07.py 算例与 GitHub REST API 限流文档",
+  "unit": " req/h",
+  "rows": [
+    {
+      "label": "按应用轮询 (150s 均值)",
+      "value": 48000,
+      "tone": "risk",
+      "note": "9.6× 超限"
+    },
+    {
+      "label": "按应用轮询 (180s 默认)",
+      "value": 40000,
+      "tone": "risk",
+      "note": "8.0× 超限"
+    },
+    {
+      "label": "200 仓共享缓存 (180s)",
+      "value": 4000,
+      "tone": "contrast",
+      "note": "80% 配额"
+    },
+    {
+      "label": "Webhook + 3600s 兜底",
+      "value": 500,
+      "tone": "main",
+      "note": "10% 配额"
+    }
+  ],
+  "ref": {
+    "value": 5000,
+    "label": "GitHub 标准限额 5000"
+  }
+}
