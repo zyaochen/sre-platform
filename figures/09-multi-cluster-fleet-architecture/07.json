@@ -1,0 +1,41 @@
+{
+  "type": "bars",
+  "title": "4×500 集群平台税仅占算力 5.40%，却把爆炸半径压低 75%",
+  "subtitle": "2,000 基线 Worker（440,000 USD/mo）在 EKS 标准支持下的月度平台附加税占比",
+  "source": "来源：AWS EKS Pricing（2026-12）与 calc/09.py",
+  "unit": "%",
+  "rows": [
+    {
+      "label": "1×2,000（半径 100%）",
+      "value": 3.37,
+      "tone": "base"
+    },
+    {
+      "label": "4×500（半径 25%）",
+      "value": 5.4,
+      "tone": "main",
+      "note": "高性价比"
+    },
+    {
+      "label": "10×200（半径 10%）",
+      "value": 9.28,
+      "tone": "good",
+      "note": "Cell 甜蜜区"
+    },
+    {
+      "label": "20×100（半径 5%）",
+      "value": 13.9,
+      "tone": "contrast"
+    },
+    {
+      "label": "40×50（半径 2.5%）",
+      "value": 22.14,
+      "tone": "risk",
+      "note": "过度拆分"
+    }
+  ],
+  "ref": {
+    "value": 10,
+    "label": "平台税 10% 警戒线"
+  }
+}

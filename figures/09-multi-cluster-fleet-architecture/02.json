@@ -1,0 +1,55 @@
+{
+  "type": "line",
+  "title": "传统 Endpoints 平方放大，EndpointSlice 降为线性",
+  "subtitle": "全节点服务每秒 0.5 次变更时的 API Server WATCH 广播带宽（MiB/s）",
+  "source": "来源：calc/09.py（150 B/端点，默认 100 端点/分片）",
+  "x": {
+    "labels": [
+      "200",
+      "500",
+      "1,000",
+      "2,000",
+      "5,000"
+    ],
+    "title": "集群节点数 N"
+  },
+  "y": {
+    "title": "WATCH 广播带宽",
+    "unit": " MiB/s",
+    "min": 0
+  },
+  "series": [
+    {
+      "name": "传统 Endpoints O(N²)",
+      "values": [
+        2.86,
+        17.88,
+        71.53,
+        286.1,
+        1788.14
+      ],
+      "tone": "risk",
+      "area": true,
+      "labels": true
+    },
+    {
+      "name": "EndpointSlice O(N)",
+      "values": [
+        1.43,
+        3.58,
+        7.15,
+        14.31,
+        35.76
+      ],
+      "tone": "good",
+      "labels": true
+    }
+  ],
+  "notes": [
+    {
+      "series": 0,
+      "index": 4,
+      "text": "50× 差距"
+    }
+  ]
+}

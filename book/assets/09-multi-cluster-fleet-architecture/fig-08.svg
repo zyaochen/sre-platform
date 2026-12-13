@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 436" width="1200" height="436">
+<rect x="0" y="0" width="1200" height="436" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">跨集群流量治理、配置分发与可观测聚合构成舰队三大新面</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">拆分后新增的全局数据面与控制面耦合点，需独立设防避免成为新单点</text>
+<text x="144" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">全局入口</text>
+<text x="448" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">舰队中枢</text>
+<text x="752" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">集群单元</text>
+<text x="1056" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">全局观测</text>
+<polyline points="556,240.5 634,240.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,234.5 644,240.5 634,246.5" fill="#8F959E"/>
+<polyline points="556,240.5 601.5,240.5 601.5,339.5 634,339.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,333.5 644,339.5 634,345.5" fill="#8F959E"/>
+<polyline points="556,339.5 592.5,339.5 592.5,240.5 634,240.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,234.5 644,240.5 634,246.5" fill="#8F959E"/>
+<polyline points="556,339.5 634,339.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,333.5 644,339.5 634,345.5" fill="#8F959E"/>
+<polyline points="860,240.5 901,240.5 901,290 938,290" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="938,284 948,290 938,296" fill="#8F959E"/>
+<polyline points="860,339.5 901,339.5 901,290 938,290" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="938,284 948,290 938,296" fill="#8F959E"/>
+<polyline points="181.4,303 181.4,182 714.6,182 714.6,194" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="708.6,194 714.6,204 720.6,194" fill="#8F959E"/>
+<polyline points="198.1,303 198.1,174 714.6,174 714.6,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="708.6,293 714.6,303 720.6,293" fill="#8F959E"/>
+<polyline points="144,277 144,293" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="138,293 144,303 150,293" fill="#8F959E"/>
+<rect x="40" y="208" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
+<text x="144" y="235.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Global DNS</text>
+<text x="144" y="255.7" font-size="12" fill="#646A73" text-anchor="middle">健康探测切流</text>
+<rect x="40" y="307" width="208" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="144" y="334.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Cell Router</text>
+<text x="144" y="354.7" font-size="12" fill="#646A73" text-anchor="middle">分区键直达</text>
+<rect x="344" y="208" width="208" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="448" y="235.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">GitOps 分波</text>
+<text x="448" y="255.7" font-size="12" fill="#646A73" text-anchor="middle">金丝雀 Cell 先行</text>
+<rect x="344" y="307" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
+<text x="448" y="334.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">MCS / Mesh</text>
+<text x="448" y="354.7" font-size="12" fill="#646A73" text-anchor="middle">Export / Import</text>
+<rect x="648" y="208" width="208" height="65" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="node"/>
+<text x="752" y="235.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Cell 1 集群</text>
+<text x="752" y="255.7" font-size="12" fill="#646A73" text-anchor="middle">独立 etcd / CNI</text>
+<rect x="648" y="307" width="208" height="65" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="node"/>
+<text x="752" y="334.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Cell K 集群</text>
+<text x="752" y="354.7" font-size="12" fill="#646A73" text-anchor="middle">独立 etcd / CNI</text>
+<rect x="952" y="257.5" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
+<text x="1056" y="285.4" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Thanos Query</text>
+<text x="1056" y="305.2" font-size="12" fill="#646A73" text-anchor="middle">去重与对象块</text>
+<text x="595" y="231.5" font-size="12" fill="#646A73" text-anchor="middle">波次 1</text>
+<text x="609.5" y="294" font-size="12" fill="#646A73">波次 N</text>
+<text x="40" y="412" font-size="12" fill="#646A73" data-role="source">来源：KEP-1645、Cilium 1.16 与 Thanos 架构文档</text>
+</svg>

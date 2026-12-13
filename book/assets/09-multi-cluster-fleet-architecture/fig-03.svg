@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 458" width="1200" height="458">
+<rect x="0" y="0" width="1200" height="458" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">Event 混布与 CRD 膨胀提前突破 etcd 8 GiB 上限</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">每节点 30 Pods、5 min 压缩窗口与 2.2× 碎片放大下的 etcd 体积估算（GiB）</text>
+<text x="213.8" y="146.9" font-size="14" fill="#1F2329" text-anchor="end">500 节点 · Event 拆分</text>
+<rect x="227.8" y="128" width="932.2" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.8" y="128" width="70.9" height="28" rx="4" fill="#34C724" data-role="bar"/>
+<text x="306.7" y="146.5" font-size="13" fill="#2EA121" font-weight="bold">0.96 GiB</text>
+<text x="213.8" y="188.9" font-size="14" fill="#1F2329" text-anchor="end">2,000 节点 · Event 拆分</text>
+<rect x="227.8" y="170" width="932.2" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.8" y="170" width="229" height="28" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="464.8" y="188.5" font-size="13" fill="#245BDB" font-weight="bold">3.1 GiB</text>
+<text x="213.8" y="230.9" font-size="14" fill="#1F2329" text-anchor="end">2,000 节点 · Event 混布</text>
+<rect x="227.8" y="212" width="932.2" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.8" y="212" width="303.6" height="28" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="539.4" y="230.5" font-size="13" fill="#D46B08" font-weight="bold">4.11 GiB</text>
+<text x="213.8" y="272.9" font-size="14" fill="#1F2329" text-anchor="end">5,000 节点 · Event 拆分</text>
+<rect x="227.8" y="254" width="932.2" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.8" y="254" width="545.2" height="28" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="781" y="272.5" font-size="13" fill="#245BDB" font-weight="bold">7.38 GiB</text>
+<text x="854.6" y="272.5" font-size="13" fill="#646A73">· 逼近红线</text>
+<text x="213.8" y="314.9" font-size="14" fill="#1F2329" text-anchor="end">5,000 节点 · Event 混布</text>
+<rect x="227.8" y="296" width="932.2" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.8" y="296" width="731.3" height="28" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="967.1" y="314.5" font-size="13" fill="#D83931" font-weight="bold">9.9 GiB</text>
+<text x="1030.9" y="314.5" font-size="13" fill="#646A73">· 触发 NOSPACE</text>
+<text x="213.8" y="356.9" font-size="14" fill="#1F2329" text-anchor="end">2,000 节点 · CRD 膨胀</text>
+<rect x="227.8" y="338" width="932.2" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="227.8" y="338" width="729.1" height="28" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="964.9" y="356.5" font-size="13" fill="#D83931" font-weight="bold">9.87 GiB</text>
+<text x="1038.6" y="356.5" font-size="13" fill="#646A73">· 提前越限</text>
+<line x1="818.8" y1="122" x2="818.8" y2="252" stroke="#8F959E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="818.8" y1="284" x2="818.8" y2="372" stroke="#8F959E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="818.8" y="390" font-size="12" fill="#646A73" text-anchor="middle">建议上限 8 GiB</text>
+<text x="40" y="434" font-size="12" fill="#646A73" data-role="source">来源：etcd v3.5 System limits 与 calc/09.py</text>
+</svg>

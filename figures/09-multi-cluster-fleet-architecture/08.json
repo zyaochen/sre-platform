@@ -1,0 +1,110 @@
+{
+  "type": "graph",
+  "title": "跨集群流量治理、配置分发与可观测聚合构成舰队三大新面",
+  "subtitle": "拆分后新增的全局数据面与控制面耦合点，需独立设防避免成为新单点",
+  "source": "来源：KEP-1645、Cilium 1.16 与 Thanos 架构文档",
+  "stages": [
+    {
+      "name": "全局入口",
+      "nodes": [
+        {
+          "id": "dns",
+          "title": "Global DNS",
+          "sub": "健康探测切流",
+          "tone": "base"
+        },
+        {
+          "id": "router",
+          "title": "Cell Router",
+          "sub": "分区键直达",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "舰队中枢",
+      "nodes": [
+        {
+          "id": "gitops",
+          "title": "GitOps 分波",
+          "sub": "金丝雀 Cell 先行",
+          "tone": "main"
+        },
+        {
+          "id": "mcs",
+          "title": "MCS / Mesh",
+          "sub": "Export / Import",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "name": "集群单元",
+      "nodes": [
+        {
+          "id": "c1",
+          "title": "Cell 1 集群",
+          "sub": "独立 etcd / CNI",
+          "tone": "good"
+        },
+        {
+          "id": "c2",
+          "title": "Cell K 集群",
+          "sub": "独立 etcd / CNI",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "name": "全局观测",
+      "nodes": [
+        {
+          "id": "thanos",
+          "title": "Thanos Query",
+          "sub": "去重与对象块",
+          "tone": "base"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "dns",
+      "to": "router"
+    },
+    {
+      "from": "router",
+      "to": "c1"
+    },
+    {
+      "from": "router",
+      "to": "c2"
+    },
+    {
+      "from": "gitops",
+      "to": "c1",
+      "label": "波次 1"
+    },
+    {
+      "from": "gitops",
+      "to": "c2",
+      "label": "波次 N"
+    },
+    {
+      "from": "mcs",
+      "to": "c1"
+    },
+    {
+      "from": "mcs",
+      "to": "c2"
+    },
+    {
+      "from": "c1",
+      "to": "thanos"
+    },
+    {
+      "from": "c2",
+      "to": "thanos"
+    }
+  ]
+}

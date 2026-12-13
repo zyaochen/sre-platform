@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 490" width="1200" height="490">
+<rect x="0" y="0" width="1200" height="490" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">OpenAI 2024 事故：DNS 缓存延后 20 分钟暴露</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">2024-12-11（PST）新遥测服务全舰队推送压垮大集群 API Server 的 4 小时 22 分钟处置链</text>
+<line x1="40" y1="277" x2="1160" y2="277" stroke="#C9CDD4" stroke-width="2"/>
+<line x1="133.3" y1="269" x2="133.3" y2="249" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="45.3" y="128" width="176" height="121" rx="12" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="milestone"/>
+<circle cx="133.3" cy="277" r="7" fill="#FF8800" stroke="#FFFFFF" stroke-width="2"/>
+<text x="61.3" y="156.6" font-size="13" fill="#D46B08" font-weight="bold">15:12</text>
+<text x="61.3" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">推送遥测</text>
+<text x="61.3" y="205.6" font-size="13" fill="#646A73">全舰队下发</text>
+<text x="61.3" y="225.6" font-size="13" fill="#646A73">按集群规模放量</text>
+<line x1="320" y1="285" x2="320" y2="305" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="232" y="305" width="176" height="121" rx="12" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="milestone"/>
+<circle cx="320" cy="277" r="7" fill="#F54A45" stroke="#FFFFFF" stroke-width="2"/>
+<text x="248" y="333.6" font-size="13" fill="#D83931" font-weight="bold">15:16</text>
+<text x="248" y="361.1" font-size="16" fill="#1F2329" font-weight="bold">影响显现</text>
+<text x="248" y="382.6" font-size="13" fill="#646A73">15:13 触发告警</text>
+<text x="248" y="402.6" font-size="13" fill="#646A73">全线开始降级</text>
+<line x1="506.7" y1="269" x2="506.7" y2="249" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="418.7" y="128" width="176" height="121" rx="12" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="milestone"/>
+<circle cx="506.7" cy="277" r="13" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1"/>
+<circle cx="506.7" cy="277" r="7" fill="#F54A45" stroke="#FFFFFF" stroke-width="2"/>
+<text x="434.7" y="156.6" font-size="13" fill="#D83931" font-weight="bold">15:40</text>
+<text x="434.7" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">影响见顶</text>
+<text x="434.7" y="205.6" font-size="13" fill="#646A73">20 min DNS 过期</text>
+<text x="434.7" y="225.6" font-size="13" fill="#646A73">控制面锁死回滚</text>
+<line x1="693.3" y1="285" x2="693.3" y2="305" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="605.3" y="305" width="176" height="121" rx="12" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="milestone"/>
+<circle cx="693.3" cy="277" r="7" fill="#3370FF" stroke="#FFFFFF" stroke-width="2"/>
+<text x="621.3" y="333.6" font-size="13" fill="#245BDB" font-weight="bold">16:36</text>
+<text x="621.3" y="361.1" font-size="16" fill="#1F2329" font-weight="bold">首群恢复</text>
+<text x="621.3" y="382.6" font-size="13" fill="#646A73">缩容 + 阻断管理</text>
+<text x="621.3" y="402.6" font-size="13" fill="#646A73">扩容 API Server</text>
+<line x1="880" y1="269" x2="880" y2="249" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="792" y="128" width="176" height="121" rx="12" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="milestone"/>
+<circle cx="880" cy="277" r="7" fill="#34C724" stroke="#FFFFFF" stroke-width="2"/>
+<text x="808" y="156.6" font-size="13" fill="#2EA121" font-weight="bold">17:45</text>
+<text x="808" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">主体恢复</text>
+<text x="808" y="205.6" font-size="13" fill="#646A73">API 17:36</text>
+<text x="808" y="225.6" font-size="13" fill="#646A73">ChatGPT 17:45</text>
+<line x1="1066.7" y1="285" x2="1066.7" y2="305" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="978.7" y="305" width="176" height="121" rx="12" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="milestone"/>
+<circle cx="1066.7" cy="277" r="7" fill="#34C724" stroke="#FFFFFF" stroke-width="2"/>
+<text x="994.7" y="333.6" font-size="13" fill="#2EA121" font-weight="bold">19:38</text>
+<text x="994.7" y="361.1" font-size="16" fill="#1F2329" font-weight="bold">全量恢复</text>
+<text x="994.7" y="382.6" font-size="13" fill="#646A73">Sora 19:01</text>
+<text x="994.7" y="402.6" font-size="13" fill="#646A73">耗时 4h22m</text>
+<text x="40" y="466" font-size="12" fill="#646A73" data-role="source">来源：OpenAI Status 官方复盘（ctrsv3lwd797）</text>
+</svg>

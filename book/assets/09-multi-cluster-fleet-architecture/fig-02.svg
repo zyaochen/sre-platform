@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">传统 Endpoints 平方放大，EndpointSlice 降为线性</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">全节点服务每秒 0.5 次变更时的 API Server WATCH 广播带宽（MiB/s）</text>
+<text x="40" y="140" font-size="12" fill="#646A73">WATCH 广播带宽（MiB/s）</text>
+<line x1="90.6" y1="452" x2="968.7" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="80.6" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="90.6" y1="377" x2="968.7" y2="377" stroke="#EFF0F1" stroke-width="1"/>
+<text x="80.6" y="381" font-size="12" fill="#646A73" text-anchor="end">500</text>
+<line x1="90.6" y1="302" x2="968.7" y2="302" stroke="#EFF0F1" stroke-width="1"/>
+<text x="80.6" y="306" font-size="12" fill="#646A73" text-anchor="end">1,000</text>
+<line x1="90.6" y1="227" x2="968.7" y2="227" stroke="#EFF0F1" stroke-width="1"/>
+<text x="80.6" y="231" font-size="12" fill="#646A73" text-anchor="end">1,500</text>
+<line x1="90.6" y1="152" x2="968.7" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="80.6" y="156" font-size="12" fill="#646A73" text-anchor="end">2,000</text>
+<text x="90.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">200</text>
+<text x="310.2" y="474" font-size="12" fill="#646A73" text-anchor="middle">500</text>
+<text x="529.7" y="474" font-size="12" fill="#646A73" text-anchor="middle">1,000</text>
+<text x="749.2" y="474" font-size="12" fill="#646A73" text-anchor="middle">2,000</text>
+<text x="968.7" y="474" font-size="12" fill="#646A73" text-anchor="middle">5,000</text>
+<text x="529.7" y="498" font-size="12" fill="#646A73" text-anchor="middle">集群节点数 N</text>
+<polygon points="90.6,451.6 310.2,449.3 529.7,441.3 749.2,409.1 968.7,183.8 968.7,452 90.6,452" fill="#FEF1F1" fill-opacity="0.6"/>
+<polyline points="90.6,451.6 310.2,449.3 529.7,441.3 749.2,409.1 968.7,183.8" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="90.6" cy="451.6" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="98.6" y="441.6" font-size="12" fill="#D83931" font-weight="bold">2.86MiB/s</text>
+<circle cx="310.2" cy="449.3" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="310.2" y="437.3" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">17.88MiB/s</text>
+<circle cx="529.7" cy="441.3" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="521.7" y="431.3" font-size="12" fill="#D83931" font-weight="bold" text-anchor="end">71.53MiB/s</text>
+<circle cx="749.2" cy="409.1" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="749.2" y="431.1" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">286.1MiB/s</text>
+<circle cx="968.7" cy="183.8" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="90.6,451.8 310.2,451.5 529.7,450.9 749.2,449.9 968.7,446.6" fill="none" stroke="#34C724" stroke-width="2.5"/>
+<circle cx="90.6" cy="451.8" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="310.2" cy="451.5" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="529.7" cy="450.9" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="749.2" cy="449.9" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="968.7" cy="446.6" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="980.7" y="184.8" font-size="13" fill="#D83931" font-weight="bold">传统 Endpoints O(N²)</text>
+<text x="980.7" y="200.8" font-size="12" fill="#D83931">1788.14MiB/s</text>
+<text x="980.7" y="447.6" font-size="13" fill="#2EA121" font-weight="bold">EndpointSlice O(N)</text>
+<text x="980.7" y="463.6" font-size="12" fill="#2EA121">35.76MiB/s</text>
+<text x="960.7" y="173.8" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">50× 差距</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：calc/09.py（150 B/端点，默认 100 端点/分片）</text>
+</svg>

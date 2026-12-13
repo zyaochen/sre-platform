@@ -1,0 +1,46 @@
+{
+  "type": "bars",
+  "title": "Event 混布与 CRD 膨胀提前突破 etcd 8 GiB 上限",
+  "subtitle": "每节点 30 Pods、5 min 压缩窗口与 2.2× 碎片放大下的 etcd 体积估算（GiB）",
+  "source": "来源：etcd v3.5 System limits 与 calc/09.py",
+  "unit": " GiB",
+  "rows": [
+    {
+      "label": "500 节点 · Event 拆分",
+      "value": 0.96,
+      "tone": "good"
+    },
+    {
+      "label": "2,000 节点 · Event 拆分",
+      "value": 3.1,
+      "tone": "main"
+    },
+    {
+      "label": "2,000 节点 · Event 混布",
+      "value": 4.11,
+      "tone": "contrast"
+    },
+    {
+      "label": "5,000 节点 · Event 拆分",
+      "value": 7.38,
+      "tone": "main",
+      "note": "逼近红线"
+    },
+    {
+      "label": "5,000 节点 · Event 混布",
+      "value": 9.9,
+      "tone": "risk",
+      "note": "触发 NOSPACE"
+    },
+    {
+      "label": "2,000 节点 · CRD 膨胀",
+      "value": 9.87,
+      "tone": "risk",
+      "note": "提前越限"
+    }
+  ],
+  "ref": {
+    "value": 8,
+    "label": "建议上限 8 GiB"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "type": "layers",
+  "title": "多集群舰队在单集群上限、Cell 拆分与治理税之间求稳",
+  "subtitle": "自上而下为流量与管控方向；标红层为单大集群最先失稳的物理拐点",
+  "source": "来源：Kubernetes Large Clusters 与本文多集群框架",
+  "layers": [
+    {
+      "name": "全局流量",
+      "note": "跨区路由",
+      "tone": "base",
+      "items": [
+        {
+          "label": "Global DNS",
+          "sub": "地理与健康切流"
+        },
+        {
+          "label": "Cell Router",
+          "sub": "按分区键定址"
+        },
+        {
+          "label": "Gateway API",
+          "sub": "多集群入口"
+        }
+      ]
+    },
+    {
+      "name": "舰队治理",
+      "note": "一致分发",
+      "tone": "main",
+      "items": [
+        {
+          "label": "Fleet Hub",
+          "sub": "分波次升级"
+        },
+        {
+          "label": "GitOps 分发",
+          "sub": "声明式配置"
+        },
+        {
+          "label": "MCS / Mesh",
+          "sub": "跨集群发现"
+        }
+      ]
+    },
+    {
+      "name": "集群单元",
+      "note": "规模拐点",
+      "items": [
+        {
+          "label": "API / etcd",
+          "sub": "8 GiB 与 WATCH",
+          "tone": "risk",
+          "emph": true
+        },
+        {
+          "label": "EndpointSlice",
+          "sub": "100 端点分片"
+        },
+        {
+          "label": "Worker 池",
+          "sub": "≤80% 水位"
+        }
+      ]
+    },
+    {
+      "name": "底层域",
+      "note": "故障隔离",
+      "tone": "base",
+      "items": [
+        {
+          "label": "云账号",
+          "sub": "配额与 IAM"
+        },
+        {
+          "label": "VPC / CIDR",
+          "sub": "防 /24 耗尽"
+        },
+        {
+          "label": "独立 AZ",
+          "sub": "物理故障域"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "可观测聚合",
+    "items": [
+      "Thanos Query",
+      "对象存储块",
+      "联邦告警"
+    ],
+    "tone": "good"
+  }
+}

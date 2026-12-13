@@ -1,0 +1,63 @@
+{
+  "type": "milestones",
+  "title": "OpenAI 2024 事故：DNS 缓存延后 20 分钟暴露",
+  "subtitle": "2024-12-11（PST）新遥测服务全舰队推送压垮大集群 API Server 的 4 小时 22 分钟处置链",
+  "source": "来源：OpenAI Status 官方复盘（ctrsv3lwd797）",
+  "items": [
+    {
+      "when": "15:12",
+      "title": "推送遥测",
+      "lines": [
+        "全舰队下发",
+        "按集群规模放量"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "when": "15:16",
+      "title": "影响显现",
+      "lines": [
+        "15:13 触发告警",
+        "全线开始降级"
+      ],
+      "tone": "risk"
+    },
+    {
+      "when": "15:40",
+      "title": "影响见顶",
+      "lines": [
+        "20 min DNS 过期",
+        "控制面锁死回滚"
+      ],
+      "tone": "risk",
+      "now": true
+    },
+    {
+      "when": "16:36",
+      "title": "首群恢复",
+      "lines": [
+        "缩容 + 阻断管理",
+        "扩容 API Server"
+      ],
+      "tone": "main"
+    },
+    {
+      "when": "17:45",
+      "title": "主体恢复",
+      "lines": [
+        "API 17:36",
+        "ChatGPT 17:45"
+      ],
+      "tone": "good"
+    },
+    {
+      "when": "19:38",
+      "title": "全量恢复",
+      "lines": [
+        "Sora 19:01",
+        "耗时 4h22m"
+      ],
+      "tone": "good"
+    }
+  ]
+}
