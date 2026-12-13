@@ -1,0 +1,54 @@
+{
+  "type": "milestones",
+  "title": "CircleCI 事故中漂移巡检在 79 分钟后定位带外 WAF 变更",
+  "subtitle": "2025 年 4 月 4 日（UTC）CircleCI 公开复盘时间线；总中断 1 小时 33 分钟",
+  "source": "来源：CircleCI Post Incident Report (2025-05-02)",
+  "items": [
+    {
+      "when": "00:16 UTC",
+      "title": "带外手改 WAF",
+      "lines": [
+        "IAM 漏洞绕过 Terraform",
+        "阻断 UI 与 API 流量"
+      ],
+      "tone": "risk"
+    },
+    {
+      "when": "00:52 UTC",
+      "title": "确认独立事故",
+      "lines": [
+        "先入为主排除 WAF",
+        "追查部署与 CORS"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "when": "01:35 UTC",
+      "title": "漂移巡检命中",
+      "lines": [
+        "耗时 79 分钟发现差异",
+        "锁定两处 CloudFront"
+      ],
+      "tone": "main",
+      "now": true
+    },
+    {
+      "when": "01:41 UTC",
+      "title": "回滚错误规则",
+      "lines": [
+        "移除异常 WAF 规则",
+        "流量恢复路由"
+      ],
+      "tone": "good"
+    },
+    {
+      "when": "01:49 UTC",
+      "title": "服务恢复正常",
+      "lines": [
+        "错误率全面下降",
+        "01:55 确认完全恢复"
+      ],
+      "tone": "good"
+    }
+  ]
+}

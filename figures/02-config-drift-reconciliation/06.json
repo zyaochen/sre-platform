@@ -1,0 +1,55 @@
+{
+  "type": "matrix",
+  "title": "按合法急救占比与误覆盖代价划定自动纠偏四象限边界",
+  "subtitle": "横轴为漂移中合法应急急救的占比，纵轴为自动回写误伤急救的潜在故障代价",
+  "source": "来源：本文 calc/02.py 分级决策模型",
+  "x": {
+    "label": "合法急救占比 q",
+    "low": "低（< 5%）",
+    "high": "高（30%–90%）"
+  },
+  "y": {
+    "label": "误回写故障代价",
+    "low": "低（合规/弹性）",
+    "high": "高（全站中断）"
+  },
+  "quadrants": [
+    {
+      "title": "告警 + 双人复核（Tier D 边界）",
+      "items": [
+        "罕见手工改 IAM/KMS",
+        "误删或回滚代价极高",
+        "强制 CloudTrail 溯源"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "严禁自动回写（Tier C & D）",
+      "items": [
+        "安全组/WAF/路由（45.0%）",
+        "RDS/IAM 核心配置（30.0%）",
+        "只读告警 + 自动开 PR"
+      ],
+      "tone": "risk",
+      "highlight": true
+    },
+    {
+      "title": "受限自动纠偏（Tier A）",
+      "items": [
+        "S3 禁公网开关（2.0%）",
+        "审计日志/强制标签",
+        "白名单内可自动回写"
+      ],
+      "tone": "good"
+    },
+    {
+      "title": "移交所有权（Tier B）",
+      "items": [
+        "ASG/HPA 副本数（90.0%）",
+        "RDS 自动存储扩容",
+        "配 ignore_changes"
+      ],
+      "tone": "base"
+    }
+  ]
+}

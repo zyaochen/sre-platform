@@ -1,0 +1,69 @@
+{
+  "type": "sequence",
+  "title": "手工急救未回填会在例行发布时被无声覆盖引发复发",
+  "subtitle": "线上故障急救与数周后例行 Apply 的交互时序；红色角色是盲目回写放大器",
+  "source": "来源：配置漂移事故共性机理模型",
+  "actors": [
+    {
+      "name": "值班 SRE",
+      "sub": "应急止血"
+    },
+    {
+      "name": "云控制台",
+      "sub": "真实基础设施"
+    },
+    {
+      "name": "IaC 仓库",
+      "sub": "HCL + State",
+      "tone": "risk"
+    },
+    {
+      "name": "例行 CI",
+      "sub": "terraform apply"
+    }
+  ],
+  "messages": [
+    {
+      "from": "值班 SRE",
+      "to": "云控制台",
+      "text": "T0：手改安全组与路由急救"
+    },
+    {
+      "from": "云控制台",
+      "to": "值班 SRE",
+      "text": "业务恢复（未回填 Git）",
+      "reply": true
+    },
+    {
+      "from": "IaC 仓库",
+      "to": "IaC 仓库",
+      "text": "潜伏期：HCL 仍存旧配置"
+    },
+    {
+      "from": "例行 CI",
+      "to": "IaC 仓库",
+      "text": "T0+14 天：发起常规需求发布"
+    },
+    {
+      "from": "例行 CI",
+      "to": "云控制台",
+      "text": "Plan 刷出带外差异并强行回写"
+    },
+    {
+      "from": "云控制台",
+      "to": "例行 CI",
+      "text": "急救规则被抹除，旧故障复发",
+      "reply": true
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "阶段 1：ClickOps 急救产生漂移"
+    },
+    {
+      "at": 3,
+      "label": "阶段 2：例行发布触发盲目回写"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "type": "compare",
+  "title": "声明式 Import 块把 120 个存量资源的纳管工时压缩 81.86%",
+  "subtitle": "120 个 ClickOps 存量资源分 6 批（每批 20 个）纳管的工程效率与安全对比",
+  "source": "来源：Terraform v1.5+/v1.7+ 文档与 calc/02.py",
+  "cards": [
+    {
+      "title": "命令式 CLI 纳管",
+      "subtitle": "terraform import + state rm",
+      "id": "①",
+      "icon": "✗",
+      "verdict": "无 Plan 评审且返工高",
+      "rows": [
+        [
+          "单资源耗时",
+          "18.0 min"
+        ],
+        [
+          "总投入工时",
+          {
+            "v": "40.80 h",
+            "tone": "risk"
+          }
+        ],
+        [
+          "配置返工率",
+          {
+            "v": "8.0%",
+            "tone": "risk"
+          }
+        ],
+        [
+          "变更评审",
+          "直接改写远端 State"
+        ],
+        [
+          "跨状态迁移",
+          "易漏删触发重建"
+        ]
+      ]
+    },
+    {
+      "title": "声明式块级纳管",
+      "subtitle": "import + moved + removed",
+      "id": "②",
+      "icon": "✓",
+      "primary": true,
+      "tone": "main",
+      "verdict": "提速 5.51 倍且可审计",
+      "rows": [
+        [
+          "单资源耗时",
+          "3.5 min"
+        ],
+        [
+          "总投入工时",
+          {
+            "v": "7.40 h",
+            "tone": "good"
+          }
+        ],
+        [
+          "配置返工率",
+          "1.0%"
+        ],
+        [
+          "变更评审",
+          "PR 审零 ForceNew"
+        ],
+        [
+          "跨状态迁移",
+          "import + destroy=false"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 606" width="1200" height="606">
+<rect x="0" y="0" width="1200" height="606" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">手工急救未回填会在例行发布时被无声覆盖引发复发</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">线上故障急救与数周后例行 Apply 的交互时序；红色角色是盲目回写放大器</text>
+<line x1="180" y1="186" x2="180" y2="542" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="80" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="180" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">值班 SRE</text>
+<text x="180" y="172" font-size="12" fill="#646A73" text-anchor="middle">应急止血</text>
+<line x1="460" y1="186" x2="460" y2="542" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="360" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="460" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">云控制台</text>
+<text x="460" y="172" font-size="12" fill="#646A73" text-anchor="middle">真实基础设施</text>
+<line x1="740" y1="186" x2="740" y2="542" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="640" y="128" width="200" height="58" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="actor"/>
+<text x="740" y="153" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">IaC 仓库</text>
+<text x="740" y="172" font-size="12" fill="#646A73" text-anchor="middle">HCL + State</text>
+<line x1="1020" y1="186" x2="1020" y2="542" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="920" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="1020" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">例行 CI</text>
+<text x="1020" y="172" font-size="12" fill="#646A73" text-anchor="middle">terraform apply</text>
+<rect x="40" y="204" width="201.8" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="140.9" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 1：ClickOps 急救产生漂移</text>
+<line x1="249.8" y1="216" x2="1160" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="254.6" font-size="13" fill="#1F2329">T0：手改安全组与路由急救</text>
+<polyline points="180,263 448,263" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,257 458,263 448,269" fill="#8F959E"/>
+<text x="450" y="295.6" font-size="13" fill="#1F2329" text-anchor="end">业务恢复（未回填 Git）</text>
+<polyline points="460,304 192,304" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,298 182,304 192,310" fill="#8F959E"/>
+<text x="750" y="336.6" font-size="13" fill="#1F2329">潜伏期：HCL 仍存旧配置</text>
+<polyline points="740,345 766,345 766,363 754,363" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="754,357 744,363 754,369" fill="#8F959E"/>
+<rect x="40" y="387" width="198.2" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="139.1" y="403.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 2：例行发布触发盲目回写</text>
+<line x1="246.2" y1="399" x2="1160" y2="399" stroke="#EFF0F1" stroke-width="1"/>
+<text x="1010" y="437.6" font-size="13" fill="#1F2329" text-anchor="end">T0+14 天：发起常规需求发布</text>
+<polyline points="1020,446 752,446" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="752,440 742,446 752,452" fill="#8F959E"/>
+<text x="1010" y="478.6" font-size="13" fill="#1F2329" text-anchor="end">Plan 刷出带外差异并强行回写</text>
+<polyline points="1020,487 472,487" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="472,481 462,487 472,493" fill="#8F959E"/>
+<text x="470" y="519.5" font-size="13" fill="#1F2329">急救规则被抹除，旧故障复发</text>
+<polyline points="460,528 1008,528" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="1008,522 1018,528 1008,534" fill="#8F959E"/>
+<text x="40" y="582" font-size="12" fill="#646A73" data-role="source">来源：配置漂移事故共性机理模型</text>
+</svg>

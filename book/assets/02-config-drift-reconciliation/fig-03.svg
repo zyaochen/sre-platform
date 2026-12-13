@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">周检让单次急救漂移的发布碰撞概率高达 72.29%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">漂移速率 0.10 次/天、发布速率 0.50 次/天；蓝线为发布碰撞概率，橙线为稳态漂移概率</text>
+<text x="40" y="140" font-size="12" fill="#646A73">概率（%）</text>
+<line x1="79.6" y1="452" x2="978" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="69.6" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="79.6" y1="392" x2="978" y2="392" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="396" font-size="12" fill="#646A73" text-anchor="end">20</text>
+<line x1="79.6" y1="332" x2="978" y2="332" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="336" font-size="12" fill="#646A73" text-anchor="end">40</text>
+<line x1="79.6" y1="272" x2="978" y2="272" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="276" font-size="12" fill="#646A73" text-anchor="end">60</text>
+<line x1="79.6" y1="212" x2="978" y2="212" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="216" font-size="12" fill="#646A73" text-anchor="end">80</text>
+<line x1="79.6" y1="152" x2="978" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="156" font-size="12" fill="#646A73" text-anchor="end">100</text>
+<text x="79.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">1 h</text>
+<text x="259.3" y="474" font-size="12" fill="#646A73" text-anchor="middle">4 h</text>
+<text x="439" y="474" font-size="12" fill="#646A73" text-anchor="middle">12 h</text>
+<text x="618.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">24 h</text>
+<text x="798.3" y="474" font-size="12" fill="#646A73" text-anchor="middle">72 h</text>
+<text x="978" y="474" font-size="12" fill="#646A73" text-anchor="middle">168 h</text>
+<text x="528.8" y="498" font-size="12" fill="#646A73" text-anchor="middle">只读 Drift 巡检周期 Tc</text>
+<polygon points="79.6,448.9 259.3,439.9 439,417.4 618.6,388.1 798.3,307.4 978,235.1 978,452 79.6,452" fill="#FEF1F1" fill-opacity="0.6"/>
+<polyline points="79.6,448.9 259.3,439.9 439,417.4 618.6,388.1 798.3,307.4 978,235.1" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="79.6" cy="448.9" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="87.6" y="438.9" font-size="12" fill="#D83931" font-weight="bold">1.03%</text>
+<circle cx="259.3" cy="439.9" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="259.3" y="427.9" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">4.05%</text>
+<circle cx="439" cy="417.4" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="439" y="405.4" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">11.52%</text>
+<circle cx="618.6" cy="388.1" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="618.6" y="410.1" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">21.31%</text>
+<circle cx="798.3" cy="307.4" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="806.3" y="327.4" font-size="12" fill="#D83931" font-weight="bold">48.21%</text>
+<circle cx="978" cy="235.1" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,451.4 259.3,449.5 439,444.6 618.6,437.5 798.3,411.2 978,367.8" fill="none" stroke="#3370FF" stroke-width="2.5"/>
+<circle cx="79.6" cy="451.4" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="259.3" cy="449.5" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="439" cy="444.6" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="447" y="434.6" font-size="12" fill="#245BDB" font-weight="bold">2.46%</text>
+<circle cx="618.6" cy="437.5" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="618.6" y="425.5" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">4.84%</text>
+<circle cx="798.3" cy="411.2" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="798.3" y="433.2" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">13.61%</text>
+<circle cx="978" cy="367.8" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="990" y="236.1" font-size="13" fill="#D83931" font-weight="bold">巡检前发布碰撞概率</text>
+<text x="990" y="252.1" font-size="12" fill="#D83931">72.29%</text>
+<text x="990" y="368.8" font-size="13" fill="#245BDB" font-weight="bold">任意时刻存在漂移概率</text>
+<text x="990" y="384.8" font-size="12" fill="#245BDB">28.08%</text>
+<text x="610.6" y="378.1" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">日检 21.31%</text>
+<text x="970" y="225.1" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">周检 72.29%</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：本文 calc/02.py 泊松巡检碰撞模型</text>
+</svg>

@@ -1,0 +1,37 @@
+{
+  "type": "bars",
+  "title": "事件驱动增量巡检把大型集群日 API 消耗压降 93.8%",
+  "subtitle": "15,000 资源（60 State）单区域日读 API 消耗；参考线为 20 req/s 日配额上限 172.8 万次/天",
+  "source": "来源：AWS EC2 令牌桶文档与本文 calc/02.py",
+  "unit": " 万次/天",
+  "rows": [
+    {
+      "label": "每小时全量轮询（24 次/天）",
+      "value": 144.0,
+      "tone": "risk",
+      "note": "占配额 83.33%"
+    },
+    {
+      "label": "每 4 小时全量（6 次/天）",
+      "value": 36.0,
+      "tone": "contrast",
+      "note": "占配额 20.83%"
+    },
+    {
+      "label": "事件增量 + 日兜底（推荐）",
+      "value": 8.88,
+      "tone": "main",
+      "note": "较小时全量降 93.8%"
+    },
+    {
+      "label": "仅每日全量巡检（1 次/天）",
+      "value": 6.0,
+      "tone": "base",
+      "note": "MTTD 12.0 h"
+    }
+  ],
+  "ref": {
+    "value": 172.8,
+    "label": "单区日上限 172.8 万"
+  }
+}

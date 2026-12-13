@@ -1,0 +1,86 @@
+{
+  "type": "layers",
+  "title": "漂移治理用检测、分级决策与声明式纳管封住盲目回写链路",
+  "subtitle": "自上而下是漂移发现到闭环回填的四层架构；右侧是贯穿全链路的审计与门禁",
+  "source": "来源：Terraform/OpenTofu 官方文档与本文治理框架",
+  "layers": [
+    {
+      "name": "事件与巡检",
+      "note": "发现层",
+      "tone": "main",
+      "items": [
+        {
+          "label": "CloudTrail 事件",
+          "sub": "实时触发增量"
+        },
+        {
+          "label": "refresh-only",
+          "sub": "只读 Plan JSON"
+        },
+        {
+          "label": "resource_drift",
+          "sub": "绕过退出码坑"
+        }
+      ]
+    },
+    {
+      "name": "分类与裁决",
+      "note": "决策层",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "Tier A 基线",
+          "sub": "受限自动纠偏"
+        },
+        {
+          "label": "Tier B 弹性",
+          "sub": "ignore_changes"
+        },
+        {
+          "label": "Tier C/D 资产",
+          "sub": "告警+人工审批",
+          "tone": "risk",
+          "emph": true
+        }
+      ]
+    },
+    {
+      "name": "声明式回填",
+      "note": "执行层",
+      "tone": "good",
+      "items": [
+        {
+          "label": "import 块",
+          "sub": "批量纳管存量"
+        },
+        {
+          "label": "moved 块",
+          "sub": "状态内无损重构"
+        },
+        {
+          "label": "removed 块",
+          "sub": "安全移交托管"
+        }
+      ]
+    },
+    {
+      "name": "云端约束",
+      "note": "底座层",
+      "tone": "base",
+      "items": [
+        "IAM/SCP 阻写",
+        "Break-Glass 票据",
+        "S3 版本化 State"
+      ]
+    }
+  ],
+  "side": {
+    "title": "门禁与审计",
+    "items": [
+      "Plan 漂移拦截",
+      "工单 SLA 追踪",
+      "零 ForceNew"
+    ],
+    "tone": "main"
+  }
+}

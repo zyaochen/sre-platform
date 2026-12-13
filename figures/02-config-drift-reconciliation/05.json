@@ -1,0 +1,51 @@
+{
+  "type": "flow",
+  "title": "只读巡检解析 Plan JSON 的漂移字段可避免退出码静默失明",
+  "subtitle": "只读凭证触发 Plan 后直读 resource_drift 数组，规避 OpenTofu #3107 返回码 0 盲区",
+  "source": "来源：Terraform JSON Format 文档与 OpenTofu #3107",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "错峰触发",
+      "lines": [
+        "CloudTrail 事件或定时",
+        "禁用整点并发惊群"
+      ],
+      "metric": "只读凭证",
+      "tone": "base"
+    },
+    {
+      "title": "只读规划",
+      "lines": [
+        "plan -refresh-only",
+        "不改云端不写 State"
+      ],
+      "metric": "-out=plan",
+      "tone": "main"
+    },
+    {
+      "title": "JSON 解析",
+      "lines": [
+        "查 resource_drift",
+        "不单靠退出码 2"
+      ],
+      "metric": "jq 校验",
+      "tone": "risk",
+      "emph": true
+    },
+    {
+      "title": "分级路由",
+      "lines": [
+        "建工单+自动提 PR",
+        "变更前门禁拦 85%"
+      ],
+      "metric": "SLA 闭环",
+      "tone": "good"
+    }
+  ],
+  "labels": [
+    "队列平滑",
+    "生成计划",
+    "非空即告警"
+  ]
+}
