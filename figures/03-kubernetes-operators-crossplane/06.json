@@ -1,0 +1,43 @@
+{
+  "type": "bars",
+  "title": "1 分钟轮询 400 个 RDS 资源会在 56.25 秒内打穿账号配额",
+  "subtitle": "单账号 RDS 总读 QPS（控制器 + 4.0 req/s 业务基线）对比 AWS 12 req/s 稳态限额",
+  "unit": " req/s",
+  "ref": {
+    "value": 12.0,
+    "label": "AWS RDS 账号稳态配额 12 req/s"
+  },
+  "rows": [
+    {
+      "label": "1m 轮询（Crossplane 默认）",
+      "value": 17.33,
+      "tone": "risk",
+      "note": "144.4%，56.25 s 打空突发桶"
+    },
+    {
+      "label": "3m 轮询（激进巡检）",
+      "value": 8.44,
+      "tone": "contrast",
+      "note": "70.4%，突发重试易触顶"
+    },
+    {
+      "label": "10m 轮询（Upjet / CC 默认）",
+      "value": 5.33,
+      "tone": "main",
+      "note": "44.4%，常态安全"
+    },
+    {
+      "label": "30m 轮询（生产调优）",
+      "value": 4.44,
+      "tone": "good",
+      "note": "37.0%，充裕余量"
+    },
+    {
+      "label": "10h 轮询（ACK 默认）",
+      "value": 4.02,
+      "tone": "good",
+      "note": "33.5%，几乎零轮询税"
+    }
+  ],
+  "source": "来源：AWS RDS API Throttling 官方文档（300 突发 / 12 req/s）与 calc/03.py"
+}

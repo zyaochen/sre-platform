@@ -1,0 +1,81 @@
+{
+  "type": "layers",
+  "title": "声明式云资源控制器把状态迁入集群并叠加三道控制面防线",
+  "subtitle": "从平台抽象层到云端配额与删除护栏的四层架构",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "平台抽象层",
+      "tone": "main",
+      "items": [
+        {
+          "label": "XR / Composition",
+          "sub": "v2 Namespaced 组合"
+        },
+        {
+          "label": "Function 流水线",
+          "sub": "渲染与依赖声明"
+        },
+        {
+          "label": "VAP 准入拦截",
+          "sub": "阻断无注解误删"
+        }
+      ]
+    },
+    {
+      "name": "托管资源层",
+      "tone": "base",
+      "items": [
+        {
+          "label": "MRD / MRAP",
+          "sub": "1200 MRD 仅激活 45"
+        },
+        {
+          "label": "managementPolicies",
+          "sub": "去 Delete 防物理删"
+        },
+        {
+          "label": "Usage 依赖锁",
+          "sub": "删除排序与保护"
+        }
+      ]
+    },
+    {
+      "name": "控制器运行层",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "Provider 协调循环",
+          "sub": "poll 调优 10m-30m"
+        },
+        {
+          "label": "客户端缓存",
+          "sub": "防重复聚合发现"
+        },
+        {
+          "label": "APF 流控隔离",
+          "sub": "限制列表与读风暴"
+        }
+      ]
+    },
+    {
+      "name": "云端隔离层",
+      "tone": "good",
+      "items": [
+        {
+          "label": "多 Account 拆分",
+          "sub": "隔离 12 req/s 桶"
+        },
+        {
+          "label": "云端删除保护",
+          "sub": "RDS 禁删与独立备份"
+        },
+        {
+          "label": "IAM 最小权限",
+          "sub": "按命名空间分权"
+        }
+      ]
+    }
+  ],
+  "source": "来源：Crossplane v2、ACK、Config Connector 官方文档与本文架构"
+}

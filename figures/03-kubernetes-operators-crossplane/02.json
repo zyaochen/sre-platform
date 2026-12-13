@@ -1,0 +1,96 @@
+{
+  "type": "compare",
+  "title": "持续协调把离线状态锁换成常驻轮询与集群控制面负载",
+  "subtitle": "Push-based IaC 与三类 Kubernetes 云资源控制器核心权衡",
+  "cards": [
+    {
+      "id": "①",
+      "title": "Terraform / OpenTofu",
+      "subtitle": "一次性 Push 执行",
+      "tone": "base",
+      "verdict": "零常驻 API 税",
+      "rows": [
+        [
+          "状态位置",
+          "远端 S3/GCS"
+        ],
+        [
+          "漂移发现",
+          "仅 CI plan 时"
+        ],
+        [
+          "默认周期",
+          "无常驻轮询"
+        ],
+        [
+          "删库护栏",
+          "Plan + OPA"
+        ],
+        [
+          "控制面税",
+          "无 CRD 负担"
+        ]
+      ]
+    },
+    {
+      "id": "②",
+      "title": "Crossplane v2",
+      "subtitle": "多云编排 + Composition",
+      "tone": "main",
+      "primary": true,
+      "verdict": "抽象强，需控 CRD",
+      "rows": [
+        [
+          "状态位置",
+          "集群 etcd"
+        ],
+        [
+          "漂移发现",
+          "持续轮询自愈"
+        ],
+        [
+          "默认周期",
+          "1m / Upjet 10m"
+        ],
+        [
+          "删库护栏",
+          "策略 + Usage"
+        ],
+        [
+          "控制面税",
+          "3 MiB/CRD"
+        ]
+      ]
+    },
+    {
+      "id": "③",
+      "title": "AWS ACK / GCP CC",
+      "subtitle": "云厂商原生控制器",
+      "tone": "base",
+      "verdict": "轻 CRD、单云原生",
+      "rows": [
+        [
+          "状态位置",
+          "集群 etcd"
+        ],
+        [
+          "漂移发现",
+          "低频对账自愈"
+        ],
+        [
+          "默认周期",
+          "10h / 约 10m"
+        ],
+        [
+          "删库护栏",
+          "retain/abandon"
+        ],
+        [
+          "控制面税",
+          "按服务装 CRD"
+        ]
+      ]
+    }
+  ],
+  "source": "来源：Crossplane v2.5、AWS ACK、GCP Config Connector 官方文档"
+}

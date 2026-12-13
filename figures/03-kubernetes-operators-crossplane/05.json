@@ -1,0 +1,78 @@
+{
+  "type": "sequence",
+  "title": "每次协调重建客户端会把聚合发现放大为数百次全量拉取",
+  "subtitle": "provider-kubernetes#541 在 1572 个 CRD 集群上的真实回归链路（2026-08）",
+  "actors": [
+    {
+      "name": "Provider Reconciler",
+      "sub": "300 个 Object",
+      "tone": "main"
+    },
+    {
+      "name": "RESTMapper",
+      "sub": "controller-runtime v0.23",
+      "tone": "contrast"
+    },
+    {
+      "name": "kube-apiserver",
+      "sub": "1572 个 CRD",
+      "tone": "risk"
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "修复前：每轮 Connect 重建客户端"
+    },
+    {
+      "at": 5,
+      "label": "PR #543 修复后：按凭据 LRU 缓存客户端"
+    }
+  ],
+  "messages": [
+    {
+      "from": "Provider Reconciler",
+      "to": "RESTMapper",
+      "text": "每次 reconcile 调 client.New()"
+    },
+    {
+      "from": "RESTMapper",
+      "to": "kube-apiserver",
+      "text": "GET /api + GET /apis 聚合发现"
+    },
+    {
+      "from": "kube-apiserver",
+      "to": "RESTMapper",
+      "text": "返回全部 1572 CRD 多 MB 载荷",
+      "reply": true
+    },
+    {
+      "from": "RESTMapper",
+      "to": "Provider Reconciler",
+      "text": "单轮 614 次 GET，堆峰 2276 MiB",
+      "reply": true
+    },
+    {
+      "from": "Provider Reconciler",
+      "to": "Provider Reconciler",
+      "text": "稳态内存 2.8x，CPU 约 5x"
+    },
+    {
+      "from": "Provider Reconciler",
+      "to": "RESTMapper",
+      "text": "按凭据命中缓存，复用 Mapper"
+    },
+    {
+      "from": "RESTMapper",
+      "to": "kube-apiserver",
+      "text": "仅首次拉取，免去 614 次重复 GET"
+    },
+    {
+      "from": "kube-apiserver",
+      "to": "Provider Reconciler",
+      "text": "回归 v1.2.1 级 3 次发现请求",
+      "reply": true
+    }
+  ],
+  "source": "来源：crossplane-contrib/provider-kubernetes#541 与 PR #543（2026）"
+}

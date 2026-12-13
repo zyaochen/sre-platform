@@ -1,0 +1,67 @@
+{
+  "type": "flow",
+  "title": "Foreground 级联删除与自引用 Usage 形成无法自解的双向死锁",
+  "subtitle": "crossplane/crossplane#7943（v2.4.2，2026-10 仍开放）环路死锁复现路径",
+  "direction": "right",
+  "per_row": 3,
+  "numbered": true,
+  "steps": [
+    {
+      "title": "触发 Foreground 删除",
+      "lines": [
+        "kubectl --cascade=foreground",
+        "或 Helm foreground 卸载"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "GC 挂起父 XR",
+      "lines": [
+        "写入 foregroundDeletion",
+        "等待阻断型子 Usage 消失"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "子 Usage 进入删除",
+      "lines": [
+        "带 blockOwnerDeletion=true",
+        "持有 usage Finalizer"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "Usage 等父 XR 消失",
+      "lines": [
+        "仅查 NotFound 不看时间戳",
+        "每 30 s 刷 WaitingUsingDeleted"
+      ],
+      "tone": "risk",
+      "emph": true
+    },
+    {
+      "title": "双向环路锁死",
+      "lines": [
+        "复现等待约 100 分钟不退出",
+        "两端互等永不收敛"
+      ],
+      "tone": "risk"
+    },
+    {
+      "title": "下游回放中断",
+      "lines": [
+        "replayDeletion 永不触发",
+        "被保护生产资源连带卡住"
+      ],
+      "tone": "extra"
+    }
+  ],
+  "labels": [
+    "写入删除时间戳",
+    "下发级联删除",
+    "进入 Reconcile",
+    "无法归零",
+    "阻塞下游"
+  ],
+  "source": "来源：crossplane/crossplane#7943 与 #5962 一手社区缺陷报告"
+}

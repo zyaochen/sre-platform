@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 628" width="1200" height="628">
+<rect x="0" y="0" width="1200" height="628" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">声明式云资源控制器把状态迁入集群并叠加三道控制面防线</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">从平台抽象层到云端配额与删除护栏的四层架构</text>
+<rect x="40" y="128" width="1120" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="178.3" font-size="18" fill="#245BDB" font-weight="bold">平台抽象层</text>
+<rect x="217.6" y="144" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="368" y="167" font-size="14" fill="#1F2329" text-anchor="middle">XR / Composition</text>
+<text x="368" y="187" font-size="12" fill="#646A73" text-anchor="middle">v2 Namespaced 组合</text>
+<rect x="530.4" y="144" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="680.8" y="167" font-size="14" fill="#1F2329" text-anchor="middle">Function 流水线</text>
+<text x="680.8" y="187" font-size="12" fill="#646A73" text-anchor="middle">渲染与依赖声明</text>
+<rect x="843.2" y="144" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="993.6" y="167" font-size="14" fill="#1F2329" text-anchor="middle">VAP 准入拦截</text>
+<text x="993.6" y="187" font-size="12" fill="#646A73" text-anchor="middle">阻断无注解误删</text>
+<polyline points="600,219 600,231" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="594,231 600,241 606,231" fill="#8F959E"/>
+<rect x="40" y="244" width="1120" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="294.3" font-size="18" fill="#646A73" font-weight="bold">托管资源层</text>
+<rect x="217.6" y="260" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="368" y="283" font-size="14" fill="#1F2329" text-anchor="middle">MRD / MRAP</text>
+<text x="368" y="303" font-size="12" fill="#646A73" text-anchor="middle">1200 MRD 仅激活 45</text>
+<rect x="530.4" y="260" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="680.8" y="283" font-size="14" fill="#1F2329" text-anchor="middle">managementPolicies</text>
+<text x="680.8" y="303" font-size="12" fill="#646A73" text-anchor="middle">去 Delete 防物理删</text>
+<rect x="843.2" y="260" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="993.6" y="283" font-size="14" fill="#1F2329" text-anchor="middle">Usage 依赖锁</text>
+<text x="993.6" y="303" font-size="12" fill="#646A73" text-anchor="middle">删除排序与保护</text>
+<polyline points="600,335 600,347" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="594,347 600,357 606,347" fill="#8F959E"/>
+<rect x="40" y="360" width="1120" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="410.3" font-size="18" fill="#D46B08" font-weight="bold">控制器运行层</text>
+<rect x="217.6" y="376" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="368" y="399" font-size="14" fill="#1F2329" text-anchor="middle">Provider 协调循环</text>
+<text x="368" y="419" font-size="12" fill="#646A73" text-anchor="middle">poll 调优 10m-30m</text>
+<rect x="530.4" y="376" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="680.8" y="399" font-size="14" fill="#1F2329" text-anchor="middle">客户端缓存</text>
+<text x="680.8" y="419" font-size="12" fill="#646A73" text-anchor="middle">防重复聚合发现</text>
+<rect x="843.2" y="376" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="993.6" y="399" font-size="14" fill="#1F2329" text-anchor="middle">APF 流控隔离</text>
+<text x="993.6" y="419" font-size="12" fill="#646A73" text-anchor="middle">限制列表与读风暴</text>
+<polyline points="600,451 600,463" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="594,463 600,473 606,463" fill="#8F959E"/>
+<rect x="40" y="476" width="1120" height="88" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="526.3" font-size="18" fill="#2EA121" font-weight="bold">云端隔离层</text>
+<rect x="217.6" y="492" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="368" y="515" font-size="14" fill="#1F2329" text-anchor="middle">多 Account 拆分</text>
+<text x="368" y="535" font-size="12" fill="#646A73" text-anchor="middle">隔离 12 req/s 桶</text>
+<rect x="530.4" y="492" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="680.8" y="515" font-size="14" fill="#1F2329" text-anchor="middle">云端删除保护</text>
+<text x="680.8" y="535" font-size="12" fill="#646A73" text-anchor="middle">RDS 禁删与独立备份</text>
+<rect x="843.2" y="492" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="993.6" y="515" font-size="14" fill="#1F2329" text-anchor="middle">IAM 最小权限</text>
+<text x="993.6" y="535" font-size="12" fill="#646A73" text-anchor="middle">按命名空间分权</text>
+<text x="40" y="604" font-size="12" fill="#646A73" data-role="source">来源：Crossplane v2、ACK、Config Connector 官方文档与本文架构</text>
+</svg>

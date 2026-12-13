@@ -1,0 +1,63 @@
+{
+  "type": "line",
+  "title": "600 个 CRD 让 API Server 内存升至 2250 MiB 且占比达 80%",
+  "subtitle": "按单 CRD 约 3 MiB 官方基线与 450 MiB 基础内存估算（calc/03.py）",
+  "x": {
+    "title": "集群已激活 CRD 数量（个）",
+    "labels": [
+      "50",
+      "150",
+      "300",
+      "600",
+      "1000",
+      "1500"
+    ]
+  },
+  "y": {
+    "title": "kube-apiserver 稳态内存（MiB）",
+    "min": 0,
+    "max": 5200,
+    "unit": " MiB"
+  },
+  "series": [
+    {
+      "name": "API Server 总内存",
+      "values": [
+        600,
+        900,
+        1350,
+        2250,
+        3450,
+        4950
+      ],
+      "tone": "risk",
+      "labels": true
+    },
+    {
+      "name": "CRD 独占内存",
+      "values": [
+        150,
+        450,
+        900,
+        1800,
+        3000,
+        4500
+      ],
+      "tone": "main",
+      "area": true
+    }
+  ],
+  "notes": [
+    {
+      "series": 0,
+      "index": 3,
+      "text": "600 CRD：2250 MiB（占比 80.0%）"
+    },
+    {
+      "series": 1,
+      "index": 0,
+      "text": "MRAP 仅激活 45 CRD：135 MiB"
+    }
+  ],
+  "source": "来源：Crossplane MRD 官方文档（3 MiB/CRD）与 calc/03.py"
+}

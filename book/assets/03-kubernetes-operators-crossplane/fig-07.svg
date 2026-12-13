@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 488" width="1200" height="488">
+<rect x="0" y="0" width="1200" height="488" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">多账号拆分与调大轮询间隔可把单账号 RDS 占用压至 37%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">400 个 RDS 资源按账号拆分与按周期调优的配额对比（业务基线 4.0 req/s）</text>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="382" width="1118" height="41" rx="11" fill="#F0FBEF"/>
+<rect x="41" y="382" width="11" height="11" fill="#F0FBEF"/>
+<rect x="1148" y="382" width="11" height="11" fill="#F0FBEF"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1159" y2="298" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1159" y2="340" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="382" x2="1159" y2="382" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="382" x2="1159" y2="382" stroke="#8EE085" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">治理策略</text>
+<text x="368.2" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">单账号 RDS 数</text>
+<text x="552.6" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">控制器 QPS</text>
+<text x="726" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">账号总 QPS</text>
+<text x="886.9" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">配额占比</text>
+<text x="979.2" y="155" font-size="14" fill="#1F2329" font-weight="bold">安全上限(70%)</text>
+<text x="58" y="197.9" font-size="14" fill="#1F2329">1 账号 · 1m 轮询</text>
+<text x="368.2" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">400</text>
+<text x="552.6" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">13.33</text>
+<text x="726" y="197.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">17.33</text>
+<text x="886.9" y="197.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">144.4%</text>
+<text x="979.2" y="197.9" font-size="14" fill="#1F2329">132 个</text>
+<text x="58" y="239.9" font-size="14" fill="#1F2329">2 账号 · 1m 轮询</text>
+<text x="368.2" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">200</text>
+<text x="552.6" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">6.67</text>
+<text x="726" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">10.67</text>
+<text x="886.9" y="239.9" font-size="14" fill="#D46B08" font-weight="bold" text-anchor="middle">88.9%</text>
+<text x="979.2" y="239.9" font-size="14" fill="#1F2329">132 个/账号</text>
+<text x="58" y="281.9" font-size="14" fill="#1F2329">4 账号 · 1m 轮询</text>
+<text x="368.2" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">100</text>
+<text x="552.6" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">3.33</text>
+<text x="726" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">7.33</text>
+<text x="886.9" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">61.1%</text>
+<text x="979.2" y="281.9" font-size="14" fill="#1F2329">132 个/账号</text>
+<text x="58" y="323.9" font-size="14" fill="#1F2329">8 账号 · 1m 轮询</text>
+<text x="368.2" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">50</text>
+<text x="552.6" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">1.67</text>
+<text x="726" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">5.67</text>
+<text x="886.9" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">47.2%</text>
+<text x="979.2" y="323.9" font-size="14" fill="#1F2329">132 个/账号</text>
+<text x="58" y="365.9" font-size="14" fill="#1F2329">1 账号 · 10m 轮询</text>
+<text x="368.2" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">400</text>
+<text x="552.6" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">1.33</text>
+<text x="726" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">5.33</text>
+<text x="886.9" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">44.4%</text>
+<text x="979.2" y="365.9" font-size="14" fill="#1F2329">1320 个</text>
+<text x="58" y="407.9" font-size="14" fill="#2EA121" font-weight="bold">1 账号 · 30m 轮询</text>
+<text x="368.2" y="407.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">400</text>
+<text x="552.6" y="407.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">0.44</text>
+<text x="726" y="407.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">4.44</text>
+<text x="886.9" y="407.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">37.0%</text>
+<text x="979.2" y="407.9" font-size="14" fill="#2EA121" font-weight="bold">3960 个</text>
+<text x="40" y="464" font-size="12" fill="#646A73" data-role="source">来源：AWS RDS 配额基线与 calc/03.py</text>
+</svg>

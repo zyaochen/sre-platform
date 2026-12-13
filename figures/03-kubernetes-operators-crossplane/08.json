@@ -1,0 +1,63 @@
+{
+  "type": "tree",
+  "title": "误删 Namespace 时仅靠单点策略无法同时保住数据与防卡死",
+  "subtitle": "80 个生产云资源（12 核心存储 + 24 网络身份 + 44 外围）在不同防线下的结局",
+  "root": {
+    "label": "误删 Namespace (80 资源)",
+    "sub": "kubectl delete ns 或 GitOps 误删",
+    "tone": "risk",
+    "children": [
+      {
+        "label": "A. 默认 Delete",
+        "sub": "无护栏，直接级联删除",
+        "tone": "risk",
+        "children": [
+          {
+            "label": "留存 0/80 (0.0%)",
+            "sub": "12 核心库全毁",
+            "tone": "risk",
+            "emph": true
+          }
+        ]
+      },
+      {
+        "label": "B. 分层 Orphan",
+        "sub": "核心+网络留存，外围可删",
+        "tone": "contrast",
+        "children": [
+          {
+            "label": "留存 36/80 (45.0%)",
+            "sub": "核心 100% 留存，44 外围重建",
+            "tone": "contrast"
+          }
+        ]
+      },
+      {
+        "label": "C. Orphan+Usage+VAP",
+        "sub": "准入拦截 + 策略兜底",
+        "tone": "good",
+        "children": [
+          {
+            "label": "留存 80/80 (100.0%)",
+            "sub": "零误删且控制面健康",
+            "tone": "good",
+            "emph": true
+          }
+        ]
+      },
+      {
+        "label": "D. Orphan 但控制面失联",
+        "sub": "Provider 宕机或 RBAC 失效",
+        "tone": "extra",
+        "children": [
+          {
+            "label": "留存 80/80 但永久卡死",
+            "sub": "Finalizer 无人摘除，NS 滞留",
+            "tone": "extra"
+          }
+        ]
+      }
+    ]
+  },
+  "source": "来源：Crossplane、ACK、Config Connector 删除语义与 calc/03.py"
+}

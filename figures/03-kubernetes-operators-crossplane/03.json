@@ -1,0 +1,40 @@
+{
+  "type": "cycle",
+  "title": "持续协调循环把一次状态刷新变成永不停歇的云 API 轮询",
+  "subtitle": "单 Managed Resource 在声明式控制器中的闭环生命周期",
+  "center": "2000 MR × 2.5 次读\n1m 轮询 = 83.33 req/s",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "Watch/定时触发",
+      "sub": "事件或 poll 到期入队",
+      "tone": "main"
+    },
+    {
+      "title": "Observe 读云端",
+      "sub": "调用 Describe/Get API",
+      "tone": "contrast"
+    },
+    {
+      "title": "Diff 比对漂移",
+      "sub": "比对 spec 与真实状态",
+      "tone": "base"
+    },
+    {
+      "title": "执行云端写操作",
+      "sub": "Create/Update/Delete",
+      "tone": "risk"
+    },
+    {
+      "title": "Patch Status",
+      "sub": "写回 etcd 触发写放大",
+      "tone": "contrast"
+    },
+    {
+      "title": "Requeue 定时",
+      "sub": "1m / 10m / 10h 后重入",
+      "tone": "good"
+    }
+  ],
+  "source": "来源：Crossplane、ACK 与 Config Connector 协调器源码与文档"
+}
