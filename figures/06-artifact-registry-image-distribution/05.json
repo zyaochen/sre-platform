@@ -1,0 +1,86 @@
+{
+  "type": "graph",
+  "title": "生产节点经 hosts.toml 汇入区域代理缓存，切断公网直连依赖",
+  "subtitle": "优先集群内 P2P 命中，未命中走同区 Pull-Through Cache，受控回源并缓存",
+  "source": "来源：containerd hosts.toml 与 AWS ECR / Harbor 文档",
+  "stages": [
+    {
+      "name": "工作节点",
+      "nodes": [
+        {
+          "id": "ctd",
+          "title": "containerd",
+          "sub": "hosts.toml 路由",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "name": "集群加速",
+      "nodes": [
+        {
+          "id": "p2p",
+          "title": "集群 P2P 镜像",
+          "sub": "Spegel / Dragonfly",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "name": "区域缓存",
+      "nodes": [
+        {
+          "id": "ptc",
+          "title": "Pull-Through Cache",
+          "sub": "ECR / Harbor / GAR",
+          "tone": "main",
+          "emph": true
+        }
+      ]
+    },
+    {
+      "name": "区域与上游",
+      "nodes": [
+        {
+          "id": "obj",
+          "title": "同区对象存储",
+          "sub": "同区拉取免出网费",
+          "tone": "good"
+        },
+        {
+          "id": "up",
+          "title": "公网 Registry",
+          "sub": "仅未命中受控回源",
+          "tone": "base"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "ctd",
+      "to": "p2p",
+      "label": "优先 P2P"
+    },
+    {
+      "from": "p2p",
+      "to": "ptc",
+      "label": "未命中"
+    },
+    {
+      "from": "ctd",
+      "to": "ptc",
+      "label": "降级"
+    },
+    {
+      "from": "ptc",
+      "to": "obj",
+      "label": "缓存读写"
+    },
+    {
+      "from": "ptc",
+      "to": "up",
+      "label": "24h 同步"
+    }
+  ]
+}

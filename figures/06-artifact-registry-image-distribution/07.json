@@ -1,0 +1,85 @@
+{
+  "type": "compare",
+  "title": "三类 P2P 分发方案在控制面复杂度与无状态部署上各有取舍",
+  "subtitle": "按集群规模、现有运行时约束与运维人力选择落地路径",
+  "source": "来源：CNCF Dragonfly、Uber Kraken 与 Spegel 官方文档",
+  "cards": [
+    {
+      "title": "CNCF Dragonfly",
+      "subtitle": "企业级 P2P + Nydus",
+      "id": "①",
+      "icon": "✓",
+      "primary": true,
+      "tone": "main",
+      "verdict": "超大规模首选",
+      "rows": [
+        [
+          "架构",
+          "Manager + Scheduler + Peer"
+        ],
+        [
+          "回源削减",
+          "官方称最高 90%"
+        ],
+        [
+          "适用",
+          "多集群 · 大镜像 · AI 权重"
+        ],
+        [
+          "代价",
+          "需独立维护控制面"
+        ]
+      ]
+    },
+    {
+      "title": "Uber Kraken",
+      "subtitle": "混合云 P2P Registry",
+      "id": "②",
+      "icon": "○",
+      "verdict": "自建全栈 Registry",
+      "rows": [
+        [
+          "架构",
+          "Origin + Tracker + Agent"
+        ],
+        [
+          "拓扑",
+          "伪随机正则图互联"
+        ],
+        [
+          "适用",
+          "多数据中心镜像同步"
+        ],
+        [
+          "代价",
+          "独立替换 Registry 链路"
+        ]
+      ]
+    },
+    {
+      "title": "Spegel",
+      "subtitle": "无状态集群本地镜像",
+      "id": "③",
+      "icon": "✓",
+      "verdict": "轻量 K8s 首选",
+      "rows": [
+        [
+          "架构",
+          "DaemonSet + DHT 发现"
+        ],
+        [
+          "存储",
+          "复用 containerd 内容库"
+        ],
+        [
+          "适用",
+          "中小集群零外部依赖"
+        ],
+        [
+          "前提",
+          "discard_unpacked_layers=false"
+        ]
+      ]
+    }
+  ]
+}

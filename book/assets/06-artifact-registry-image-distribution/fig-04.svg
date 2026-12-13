@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 500" width="1200" height="500">
+<rect x="0" y="0" width="1200" height="500" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">共享单 NAT 匿名拉取时，每节点 8 镜像第 11 台即触发 429</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Docker Hub 6 小时窗口扣减背景消耗后的并发扩容临界节点数 N_crit</text>
+<text x="198.4" y="146.9" font-size="14" fill="#1F2329" text-anchor="end">3 NAT 匿名 · 3 镜像</text>
+<rect x="212.4" y="128" width="947.6" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="212.4" y="128" width="789.1" height="28" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="1009.5" y="146.5" font-size="13" fill="#646A73">80 台</text>
+<text x="198.4" y="188.9" font-size="14" fill="#1F2329" text-anchor="end">3 NAT 匿名 · 5 镜像</text>
+<rect x="212.4" y="170" width="947.6" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="212.4" y="170" width="473.5" height="28" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="693.9" y="188.5" font-size="13" fill="#646A73">48 台</text>
+<text x="198.4" y="230.9" font-size="14" fill="#1F2329" text-anchor="end">免费认证共享 · 5 镜像</text>
+<rect x="212.4" y="212" width="947.6" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="212.4" y="212" width="355.1" height="28" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="575.5" y="230.5" font-size="13" fill="#D46B08" font-weight="bold">36 台</text>
+<text x="198.4" y="272.9" font-size="14" fill="#1F2329" text-anchor="end">3 NAT 匿名 · 8 镜像</text>
+<rect x="212.4" y="254" width="947.6" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="212.4" y="254" width="295.9" height="28" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="516.3" y="272.5" font-size="13" fill="#D46B08" font-weight="bold">30 台</text>
+<text x="198.4" y="314.9" font-size="14" fill="#1F2329" text-anchor="end">免费认证共享 · 8 镜像</text>
+<rect x="212.4" y="296" width="947.6" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="212.4" y="296" width="217" height="28" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="437.4" y="314.5" font-size="13" fill="#D83931" font-weight="bold">22 台</text>
+<text x="198.4" y="356.9" font-size="14" fill="#1F2329" text-anchor="end">单 NAT 匿名 · 5 镜像</text>
+<rect x="212.4" y="338" width="947.6" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="212.4" y="338" width="157.8" height="28" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="378.2" y="356.5" font-size="13" fill="#D83931" font-weight="bold">16 台</text>
+<text x="198.4" y="398.9" font-size="14" fill="#1F2329" text-anchor="end">单 NAT 匿名 · 8 镜像</text>
+<rect x="212.4" y="380" width="947.6" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="212.4" y="380" width="98.6" height="28" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="319" y="398.5" font-size="13" fill="#D83931" font-weight="bold">10 台</text>
+<text x="365.4" y="398.5" font-size="13" fill="#646A73">· 第 11 台 429</text>
+<line x1="705.6" y1="122" x2="705.6" y2="168" stroke="#8F959E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="705.6" y1="200" x2="705.6" y2="414" stroke="#8F959E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="705.6" y="432" font-size="12" fill="#646A73" text-anchor="middle">50 节点常规扩容</text>
+<text x="40" y="476" font-size="12" fill="#646A73" data-role="source">来源：Docker Hub Limits 文档与 calc/06.py 模型 3</text>
+</svg>

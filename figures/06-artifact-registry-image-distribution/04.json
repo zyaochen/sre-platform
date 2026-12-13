@@ -1,0 +1,49 @@
+{
+  "type": "bars",
+  "title": "共享单 NAT 匿名拉取时，每节点 8 镜像第 11 台即触发 429",
+  "subtitle": "Docker Hub 6 小时窗口扣减背景消耗后的并发扩容临界节点数 N_crit",
+  "source": "来源：Docker Hub Limits 文档与 calc/06.py 模型 3",
+  "unit": " 台",
+  "rows": [
+    {
+      "label": "3 NAT 匿名 · 3 镜像",
+      "value": 80,
+      "tone": "base"
+    },
+    {
+      "label": "3 NAT 匿名 · 5 镜像",
+      "value": 48,
+      "tone": "base"
+    },
+    {
+      "label": "免费认证共享 · 5 镜像",
+      "value": 36,
+      "tone": "contrast"
+    },
+    {
+      "label": "3 NAT 匿名 · 8 镜像",
+      "value": 30,
+      "tone": "contrast"
+    },
+    {
+      "label": "免费认证共享 · 8 镜像",
+      "value": 22,
+      "tone": "risk"
+    },
+    {
+      "label": "单 NAT 匿名 · 5 镜像",
+      "value": 16,
+      "tone": "risk"
+    },
+    {
+      "label": "单 NAT 匿名 · 8 镜像",
+      "value": 10,
+      "tone": "risk",
+      "note": "第 11 台 429"
+    }
+  ],
+  "ref": {
+    "value": 50,
+    "label": "50 节点常规扩容"
+  }
+}

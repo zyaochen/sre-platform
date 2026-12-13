@@ -1,0 +1,95 @@
+{
+  "type": "layers",
+  "title": "制品分发四层防线把大规模拉取风暴消化在集群本地",
+  "subtitle": "自上而下是镜像从构建到容器启动的分发路径；蓝色是核心治理层",
+  "source": "来源：OCI Distribution Spec v1.1.1 与本文 calc/06.py",
+  "layers": [
+    {
+      "name": "构建寻址",
+      "note": "源头减量",
+      "tone": "base",
+      "items": [
+        {
+          "label": "多阶段瘦身",
+          "sub": "1.8 GiB → 220 MiB"
+        },
+        {
+          "label": "Digest 锁定",
+          "sub": "@sha256 防漂移"
+        },
+        {
+          "label": "基础层复用",
+          "sub": "削减重复传输"
+        }
+      ]
+    },
+    {
+      "name": "代理缓存",
+      "note": "隔离公网",
+      "tone": "main",
+      "items": [
+        {
+          "label": "Pull-Through Cache",
+          "sub": "禁直连公网",
+          "emph": true,
+          "tone": "main"
+        },
+        {
+          "label": "同区对象存储",
+          "sub": "302 直连读"
+        },
+        {
+          "label": "留存与清理",
+          "sub": "默认 7 天策略"
+        }
+      ]
+    },
+    {
+      "name": "集群 P2P",
+      "note": "横向卸压",
+      "tone": "good",
+      "items": [
+        {
+          "label": "分片树状分发",
+          "sub": "256 × 8 MiB"
+        },
+        {
+          "label": "回源削减",
+          "sub": "降 99.4% 出口"
+        },
+        {
+          "label": "节点限速",
+          "sub": "2 Gbps 保护业务"
+        }
+      ]
+    },
+    {
+      "name": "节点运行",
+      "note": "按需与护栏",
+      "tone": "base",
+      "items": [
+        {
+          "label": "惰性加载",
+          "sub": "eStargz / SOCI"
+        },
+        {
+          "label": "并发上限",
+          "sub": "maxParallelImagePulls"
+        },
+        {
+          "label": "本地内容库",
+          "sub": "IfNotPresent 复用"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "观测与熔断",
+    "items": [
+      "429 配额监控",
+      "回源率告警",
+      "异常直连回退"
+    ],
+    "tone": "contrast"
+  }
+}

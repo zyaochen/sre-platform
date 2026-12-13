@@ -1,0 +1,86 @@
+{
+  "type": "sequence",
+  "title": "一次 OCI 拉取经鉴权与 302 重定向把流量压向对象存储与 NAT",
+  "subtitle": "containerd 默认单镜像并发拉取 3 个层；缓存未命中时回源公网触发限流风险",
+  "source": "来源：OCI Distribution Spec v1.1.1 与 containerd CRI 文档",
+  "actors": [
+    {
+      "name": "containerd",
+      "sub": "节点运行时"
+    },
+    {
+      "name": "内部 Registry",
+      "sub": "元数据与鉴权"
+    },
+    {
+      "name": "对象存储",
+      "sub": "S3 / GCS / OSS"
+    },
+    {
+      "name": "公网 NAT",
+      "sub": "共享 IP 出口",
+      "tone": "risk"
+    }
+  ],
+  "messages": [
+    {
+      "from": "containerd",
+      "to": "内部 Registry",
+      "text": "GET /v2/ 请求令牌"
+    },
+    {
+      "from": "内部 Registry",
+      "to": "containerd",
+      "text": "401 + Bearer Token",
+      "reply": true
+    },
+    {
+      "from": "containerd",
+      "to": "内部 Registry",
+      "text": "GET Manifest (@sha256)"
+    },
+    {
+      "from": "内部 Registry",
+      "to": "containerd",
+      "text": "返回层 Digest 清单",
+      "reply": true
+    },
+    {
+      "from": "containerd",
+      "to": "内部 Registry",
+      "text": "GET /blobs/sha256:..."
+    },
+    {
+      "from": "内部 Registry",
+      "to": "containerd",
+      "text": "302 预签名地址",
+      "reply": true
+    },
+    {
+      "from": "containerd",
+      "to": "对象存储",
+      "text": "并发拉取 3 层 Blob"
+    },
+    {
+      "from": "对象存储",
+      "to": "公网 NAT",
+      "text": "未命中时回源公网"
+    },
+    {
+      "from": "公网 NAT",
+      "to": "containerd",
+      "text": "429 限流或带宽拥塞",
+      "reply": true
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "控制面鉴权与清单解析"
+    },
+    {
+      "at": 4,
+      "label": "数据面重定向与层传输"
+    }
+  ]
+}

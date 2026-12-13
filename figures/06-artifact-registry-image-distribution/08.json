@@ -1,0 +1,36 @@
+{
+  "type": "bars",
+  "title": "惰性加载在启动读 15% 时快 4.1 倍，读 85% 时反慢于全量",
+  "subtitle": "1.8 GiB 镜像在 1 Gbps 带宽下冷启动耗时（含 1.5 s 鉴权与解压）",
+  "source": "来源：USENIX FAST '16 Slacker、AWS SOCI 与 calc/06.py",
+  "unit": " s",
+  "rows": [
+    {
+      "label": "瘦身 220 MiB (全量)",
+      "value": 4.81,
+      "tone": "good",
+      "note": "最优基线"
+    },
+    {
+      "label": "SOCI / eStargz (读 15%)",
+      "value": 7.2,
+      "tone": "main",
+      "note": "快 4.1 倍"
+    },
+    {
+      "label": "原始 1.8 GiB (全量)",
+      "value": 29.25,
+      "tone": "base"
+    },
+    {
+      "label": "SOCI / eStargz (读 85%)",
+      "value": 32.24,
+      "tone": "risk",
+      "note": "260 次 Range RTT"
+    }
+  ],
+  "ref": {
+    "value": 29.25,
+    "label": "全量基准 29.25 s"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "type": "milestones",
+  "title": "AWS 单区故障引发 Docker Hub 12 小时级联中断",
+  "subtitle": "时间均为 UTC；依赖直连公网 Registry 的跨云集群拉取同步受阻",
+  "source": "来源：Docker Hub Incident Report (2025-10-24)",
+  "items": [
+    {
+      "when": "06:48 UTC",
+      "title": "上游 API 降级",
+      "lines": [
+        "US-East-1 DynamoDB 异常",
+        "Hub 失败率上升"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "when": "08:01 UTC",
+      "title": "全线服务中断",
+      "lines": [
+        "Hub / Scout / Build Cloud",
+        "全面不可用"
+      ],
+      "tone": "risk"
+    },
+    {
+      "when": "09:40 UTC",
+      "title": "拉取部分恢复",
+      "lines": [
+        "DynamoDB 开始恢复",
+        "错误率降至 20% 下"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "when": "18:52 UTC",
+      "title": "Hub 完全恢复",
+      "lines": [
+        "历时约 12 小时",
+        "Build Cloud 仍 ~50%"
+      ],
+      "tone": "good"
+    },
+    {
+      "when": "次日 09:42",
+      "title": "全产品线恢复",
+      "lines": [
+        "全部服务恢复正常",
+        "启动多区读冗余改造"
+      ],
+      "tone": "main"
+    }
+  ]
+}

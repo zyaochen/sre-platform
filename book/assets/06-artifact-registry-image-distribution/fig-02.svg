@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 703" width="1200" height="703">
+<rect x="0" y="0" width="1200" height="703" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">一次 OCI 拉取经鉴权与 302 重定向把流量压向对象存储与 NAT</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">containerd 默认单镜像并发拉取 3 个层；缓存未命中时回源公网触发限流风险</text>
+<line x1="180" y1="186" x2="180" y2="639" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="80" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="180" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">containerd</text>
+<text x="180" y="172" font-size="12" fill="#646A73" text-anchor="middle">节点运行时</text>
+<line x1="460" y1="186" x2="460" y2="639" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="360" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="460" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">内部 Registry</text>
+<text x="460" y="172" font-size="12" fill="#646A73" text-anchor="middle">元数据与鉴权</text>
+<line x1="740" y1="186" x2="740" y2="639" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="640" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="740" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">对象存储</text>
+<text x="740" y="172" font-size="12" fill="#646A73" text-anchor="middle">S3 / GCS / OSS</text>
+<line x1="1020" y1="186" x2="1020" y2="639" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="920" y="128" width="200" height="58" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="actor"/>
+<text x="1020" y="153" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">公网 NAT</text>
+<text x="1020" y="172" font-size="12" fill="#646A73" text-anchor="middle">共享 IP 出口</text>
+<rect x="40" y="204" width="149.2" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="114.6" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">控制面鉴权与清单解析</text>
+<line x1="197.2" y1="216" x2="1160" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="254.6" font-size="13" fill="#1F2329">GET /v2/ 请求令牌</text>
+<polyline points="180,263 448,263" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,257 458,263 448,269" fill="#8F959E"/>
+<text x="450" y="295.6" font-size="13" fill="#1F2329" text-anchor="end">401 + Bearer Token</text>
+<polyline points="460,304 192,304" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,298 182,304 192,310" fill="#8F959E"/>
+<text x="190" y="336.6" font-size="13" fill="#1F2329">GET Manifest (@sha256)</text>
+<polyline points="180,345 448,345" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,339 458,345 448,351" fill="#8F959E"/>
+<text x="450" y="377.6" font-size="13" fill="#1F2329" text-anchor="end">返回层 Digest 清单</text>
+<polyline points="460,386 192,386" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,380 182,386 192,392" fill="#8F959E"/>
+<rect x="40" y="402" width="149.2" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="114.6" y="418.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">数据面重定向与层传输</text>
+<line x1="197.2" y1="414" x2="1160" y2="414" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="452.6" font-size="13" fill="#1F2329">GET /blobs/sha256:...</text>
+<polyline points="180,461 448,461" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,455 458,461 448,467" fill="#8F959E"/>
+<text x="450" y="493.6" font-size="13" fill="#1F2329" text-anchor="end">302 预签名地址</text>
+<polyline points="460,502 192,502" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,496 182,502 192,508" fill="#8F959E"/>
+<text x="190" y="534.5" font-size="13" fill="#1F2329">并发拉取 3 层 Blob</text>
+<polyline points="180,543 728,543" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="728,537 738,543 728,549" fill="#8F959E"/>
+<text x="750" y="575.5" font-size="13" fill="#1F2329">未命中时回源公网</text>
+<polyline points="740,584 1008,584" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,578 1018,584 1008,590" fill="#8F959E"/>
+<text x="1010" y="616.5" font-size="13" fill="#1F2329" text-anchor="end">429 限流或带宽拥塞</text>
+<polyline points="1020,625 192,625" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,619 182,625 192,631" fill="#8F959E"/>
+<text x="40" y="679" font-size="12" fill="#646A73" data-role="source">来源：OCI Distribution Spec v1.1.1 与 containerd CRI 文档</text>
+</svg>
