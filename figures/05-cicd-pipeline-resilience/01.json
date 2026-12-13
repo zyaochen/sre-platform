@@ -1,0 +1,64 @@
+{
+  "type": "layers",
+  "title": "打破交付自依赖需隔离控制面、固化制品并缓存外源",
+  "subtitle": "四层正交交付架构将构建、外源依赖与应急回滚解耦",
+  "source": "来源：AWS Builders' Library 与本文架构模型",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "独立控制面",
+      "note": "独立账号与正交区",
+      "tone": "main",
+      "items": [
+        {"label": "Git 镜像源", "sub": "跨区热备"},
+        {"label": "独立应急身份", "sub": "绕过常规 SSO"},
+        {"label": "隔离 CI 集群", "sub": "短生命周期 Runner"}
+      ]
+    },
+    {
+      "name": "缓存与制品",
+      "note": "消除外源单点",
+      "tone": "base",
+      "items": [
+        {"label": "本地代理缓存", "sub": "npm / PyPI / Maven"},
+        {"label": "OCI 代理镜像", "sub": "HEAD 校验防限流"},
+        {"label": "不可变主库", "sub": "按 sha256 固化"}
+      ]
+    },
+    {
+      "name": "静态回滚层",
+      "note": "2 min 零编译切换",
+      "tone": "good",
+      "items": [
+        {"label": "区域镜像副本", "sub": "同区只读预置"},
+        {"label": "多区 CD 控制", "sub": "分片独立部署"},
+        {"label": "保留历史版", "sub": "默认 10 份 ReplicaSet"}
+      ]
+    },
+    {
+      "name": "生产数据面",
+      "note": "与控制面故障隔离",
+      "tone": "base",
+      "items": [
+        {"label": "生产集群 A", "sub": "Region-1 业务"},
+        {"label": "生产集群 B", "sub": "Region-2 业务"},
+        {"label": "静态稳态兜底", "sub": "控制面失灵不中断"}
+      ]
+    }
+  ],
+  "side": {
+    "title": "跨层红线",
+    "tone": "contrast",
+    "items": [
+      "零生产同船",
+      "零重建回滚",
+      "零公网硬依赖",
+      "定期断网演练"
+    ]
+  },
+  "callout": {
+    "label": "核心原则",
+    "tone": "main",
+    "text": "紧急止损路径仅保留区域镜像副本与独立 CD 控制器两跳，把联合可用性从 99.40% 提升至 99.90%。"
+  }
+}

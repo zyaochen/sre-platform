@@ -1,0 +1,52 @@
+{
+  "type": "flow",
+  "title": "单次发版串联 6 个控制面组件将联合可用性拉低至 99.40%",
+  "subtitle": "常规改代码发布路径上任一环节失灵即阻断止损（单组件 99.9% 基线）",
+  "source": "来源：本文算例 calc/05.py（单组件可用性 99.90%）",
+  "direction": "right",
+  "per_row": 3,
+  "numbered": true,
+  "steps": [
+    {
+      "title": "Git 代码平台",
+      "lines": ["合入修复 PR", "Webhook 触发"],
+      "metric": "99.9%",
+      "tone": "base"
+    },
+    {
+      "title": "身份与 SSO",
+      "lines": ["OIDC 换签发", "IAM 权限校验"],
+      "metric": "99.9%",
+      "tone": "risk"
+    },
+    {
+      "title": "CI Runner",
+      "lines": ["拉代码与编译", "执行单测套件"],
+      "metric": "99.9%",
+      "tone": "risk"
+    },
+    {
+      "title": "公网依赖源",
+      "lines": ["npm / PyPI / Maven", "Docker Hub 基镜像"],
+      "metric": "99.9%",
+      "tone": "contrast"
+    },
+    {
+      "title": "制品镜像库",
+      "lines": ["推送新容器层", "写入清单摘要"],
+      "metric": "99.9%",
+      "tone": "base"
+    },
+    {
+      "title": "CD 控制器",
+      "lines": ["同步目标声明", "驱动滚动更新"],
+      "metric": "99.9%",
+      "tone": "base"
+    }
+  ],
+  "callout": {
+    "label": "串联衰减",
+    "tone": "risk",
+    "text": "6 组件独立串联可用性为 0.999^6 = 99.40%（年停发 52.43 h）；若红色标注的 2 组件与生产共故障域，故障期发版阻塞率最高升至 99.00%–100.00%。"
+  }
+}

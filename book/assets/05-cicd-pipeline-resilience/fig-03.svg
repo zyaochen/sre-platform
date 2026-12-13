@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 638" width="1200" height="638">
+<rect x="0" y="0" width="1200" height="638" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">2 个组件与生产共故障域可让事故期发版阻塞率达 99.00%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">发生共享故障域事故时，不同混部组件数 m 随共因耦合度 c 变化的无法发布条件概率</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">隔离收益：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">当共享域事故占总事故 30% 且 c=0.90 时，m=2 综合发版阻塞率达 30.12%，比 m=0 隔离基线（0.60%）高 50.3 倍。</text>
+<text x="40" y="210" font-size="12" fill="#646A73">事故期无法发版条件概率（%）</text>
+<line x1="79.6" y1="522" x2="1014.6" y2="522" stroke="#C9CDD4" stroke-width="1"/>
+<text x="69.6" y="526" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="79.6" y1="462" x2="1014.6" y2="462" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="466" font-size="12" fill="#646A73" text-anchor="end">25</text>
+<line x1="79.6" y1="402" x2="1014.6" y2="402" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="406" font-size="12" fill="#646A73" text-anchor="end">50</text>
+<line x1="79.6" y1="342" x2="1014.6" y2="342" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="346" font-size="12" fill="#646A73" text-anchor="end">75</text>
+<line x1="79.6" y1="282" x2="1014.6" y2="282" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="286" font-size="12" fill="#646A73" text-anchor="end">100</text>
+<line x1="79.6" y1="222" x2="1014.6" y2="222" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="226" font-size="12" fill="#646A73" text-anchor="end">125</text>
+<text x="79.6" y="544" font-size="12" fill="#646A73" text-anchor="middle">0.50</text>
+<text x="391.3" y="544" font-size="12" fill="#646A73" text-anchor="middle">0.80</text>
+<text x="702.9" y="544" font-size="12" fill="#646A73" text-anchor="middle">0.90</text>
+<text x="1014.6" y="544" font-size="12" fill="#646A73" text-anchor="middle">1.00</text>
+<text x="547.1" y="568" font-size="12" fill="#646A73" text-anchor="middle">共故障域内单组件失效耦合概率 c</text>
+<polyline points="79.6,341.8 391.3,291.6 702.9,284.4 1014.6,282" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="79.6" cy="341.8" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="87.6" y="361.8" font-size="12" fill="#D83931" font-weight="bold">75.1%</text>
+<circle cx="391.3" cy="291.6" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="391.3" y="279.6" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">96.02%</text>
+<circle cx="702.9" cy="284.4" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="702.9" y="272.4" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">99%</text>
+<circle cx="1014.6" cy="282" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,401.4 391.3,329.8 702.9,305.9 1014.6,282" fill="none" stroke="#FF8800" stroke-width="2.5"/>
+<circle cx="79.6" cy="401.4" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<text x="87.6" y="421.4" font-size="12" fill="#D46B08" font-weight="bold">50.25%</text>
+<circle cx="391.3" cy="329.8" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<text x="391.3" y="317.8" font-size="12" fill="#D46B08" font-weight="bold" text-anchor="middle">80.1%</text>
+<circle cx="702.9" cy="305.9" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<text x="702.9" y="327.9" font-size="12" fill="#D46B08" font-weight="bold" text-anchor="middle">90.05%</text>
+<circle cx="1014.6" cy="282" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,520.6 391.3,520.6 702.9,520.6 1014.6,520.6" fill="none" stroke="#34C724" stroke-width="2.5"/>
+<circle cx="79.6" cy="520.6" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="87.6" y="510.6" font-size="12" fill="#2EA121" font-weight="bold">0.6%</text>
+<circle cx="391.3" cy="520.6" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="391.3" y="508.6" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">0.6%</text>
+<circle cx="702.9" cy="520.6" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="702.9" y="508.6" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">0.6%</text>
+<circle cx="1014.6" cy="520.6" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="1026.6" y="283" font-size="13" fill="#D83931" font-weight="bold">m=2 双组件混部</text>
+<text x="1026.6" y="299" font-size="12" fill="#D83931">100%</text>
+<text x="1026.6" y="317" font-size="13" fill="#D46B08" font-weight="bold">m=1 单组件混部</text>
+<text x="1026.6" y="333" font-size="12" fill="#D46B08">100%</text>
+<text x="1026.6" y="521.6" font-size="13" fill="#2EA121" font-weight="bold">m=0 故障域隔离</text>
+<text x="1026.6" y="537.6" font-size="12" fill="#2EA121">0.6%</text>
+<text x="40" y="614" font-size="12" fill="#646A73" data-role="source">来源：本文算例 calc/05.py（n=6 串联组件，单组件独立可用性 99.9%）</text>
+</svg>

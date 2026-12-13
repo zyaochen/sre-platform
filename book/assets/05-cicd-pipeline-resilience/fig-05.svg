@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 494" width="1200" height="494">
+<rect x="0" y="0" width="1200" height="494" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">不可变制品 2 分钟回滚单次省下 8.75% 年度错误预算</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">99.95% SLO（年预算 262.80 min）下，含 5 min 发现耗时的单次与年均 6 次事故预算占比</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#34C724"/>
+<text x="60" y="155.9" font-size="14" fill="#2EA121" font-weight="bold">预算差距：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">纯执行阶段 2 min（0.76%）对比 25 min（9.51%）快 12.5 倍；按年均 6 次发布事故计，净省 138.0 min（52.51% 年度预算）。</text>
+<rect x="291.6" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="309.6" y="211" font-size="13" fill="#646A73">单次事故 MTTR 预算占比</text>
+<rect x="497.1" y="200" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="515.1" y="211" font-size="13" fill="#646A73">年均 6 次事故累计占比</text>
+<text x="277.6" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">不可变回滚 (2m+5m=7m)</text>
+<rect x="291.6" y="230" width="868.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="291.6" y="230" width="12.1" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="311.7" y="244.5" font-size="13" fill="#646A73">2.66%</text>
+<rect x="291.6" y="254" width="868.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="291.6" y="254" width="72.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="372.2" y="268.5" font-size="13" fill="#646A73">15.98%</text>
+<text x="277.6" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">改码重编发布 (25m+5m=30m)</text>
+<rect x="291.6" y="294" width="868.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="291.6" y="294" width="51.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="351.5" y="308.5" font-size="13" fill="#646A73">11.42%</text>
+<rect x="291.6" y="318" width="868.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="291.6" y="318" width="310.9" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="610.5" y="332.5" font-size="13" fill="#646A73">68.49%</text>
+<text x="277.6" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">自依赖卡死 (45m+25m+5m=75m)</text>
+<rect x="291.6" y="358" width="868.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="291.6" y="358" width="129.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="429.2" y="372.5" font-size="13" fill="#646A73">28.54%</text>
+<rect x="291.6" y="382" width="868.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="291.6" y="382" width="777.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1076.8" y="396.5" font-size="13" fill="#646A73">171.23%</text>
+<line x1="745.5" y1="224" x2="745.5" y2="408" stroke="#8F959E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="745.5" y="426" font-size="12" fill="#646A73" text-anchor="middle">100% 年度错误预算耗尽线</text>
+<text x="40" y="470" font-size="12" fill="#646A73" data-role="source">来源：本文算例 calc/05.py（365 天 = 525,600 min）</text>
+</svg>

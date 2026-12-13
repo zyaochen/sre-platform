@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 656" width="1200" height="656">
+<rect x="0" y="0" width="1200" height="656" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">单次发版串联 6 个控制面组件将联合可用性拉低至 99.40%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">常规改代码发布路径上任一环节失灵即阻断止损（单组件 99.9% 基线）</text>
+<rect x="40" y="128" width="1120" height="68" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="68" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">串联衰减：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">6 组件独立串联可用性为 0.999^6 = 99.40%（年停发 52.43 h）；若红色标注的 2 组件与生产共故障域，故障期发版阻塞率最高升至</text>
+<text x="148" y="177.9" font-size="14" fill="#1F2329">99.00%–100.00%。</text>
+<rect x="40" y="220" width="336" height="158" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<circle cx="352" cy="246" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>
+<text x="352" y="250.5" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">1</text>
+<text x="60" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">Git 代码平台</text>
+<text x="60" y="297.1" font-size="26" fill="#646A73" font-weight="bold">99.9%</text>
+<text x="60" y="329.9" font-size="14" fill="#646A73">合入修复 PR</text>
+<text x="60" y="351.9" font-size="14" fill="#646A73">Webhook 触发</text>
+<rect x="432" y="220" width="336" height="158" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<circle cx="744" cy="246" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="744" y="250.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">2</text>
+<text x="452" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">身份与 SSO</text>
+<text x="452" y="297.1" font-size="26" fill="#D83931" font-weight="bold">99.9%</text>
+<text x="452" y="329.9" font-size="14" fill="#646A73">OIDC 换签发</text>
+<text x="452" y="351.9" font-size="14" fill="#646A73">IAM 权限校验</text>
+<rect x="824" y="220" width="336" height="158" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<circle cx="1136" cy="246" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="1136" y="250.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">3</text>
+<text x="844" y="260.3" font-size="18" fill="#1F2329" font-weight="bold">CI Runner</text>
+<text x="844" y="297.1" font-size="26" fill="#D83931" font-weight="bold">99.9%</text>
+<text x="844" y="329.9" font-size="14" fill="#646A73">拉代码与编译</text>
+<text x="844" y="351.9" font-size="14" fill="#646A73">执行单测套件</text>
+<rect x="40" y="434" width="336" height="158" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<circle cx="352" cy="460" r="13" fill="#FFF1E0" stroke="#FF8800" stroke-width="2"/>
+<text x="352" y="464.5" font-size="13" fill="#D46B08" font-weight="bold" text-anchor="middle">4</text>
+<text x="60" y="474.3" font-size="18" fill="#1F2329" font-weight="bold">公网依赖源</text>
+<text x="60" y="511.1" font-size="26" fill="#D46B08" font-weight="bold">99.9%</text>
+<text x="60" y="543.9" font-size="14" fill="#646A73">npm / PyPI / Maven</text>
+<text x="60" y="565.9" font-size="14" fill="#646A73">Docker Hub 基镜像</text>
+<rect x="432" y="434" width="336" height="158" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<circle cx="744" cy="460" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>
+<text x="744" y="464.5" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">5</text>
+<text x="452" y="474.3" font-size="18" fill="#1F2329" font-weight="bold">制品镜像库</text>
+<text x="452" y="511.1" font-size="26" fill="#646A73" font-weight="bold">99.9%</text>
+<text x="452" y="543.9" font-size="14" fill="#646A73">推送新容器层</text>
+<text x="452" y="565.9" font-size="14" fill="#646A73">写入清单摘要</text>
+<rect x="824" y="434" width="336" height="158" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<circle cx="1136" cy="460" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>
+<text x="1136" y="464.5" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">6</text>
+<text x="844" y="474.3" font-size="18" fill="#1F2329" font-weight="bold">CD 控制器</text>
+<text x="844" y="511.1" font-size="26" fill="#646A73" font-weight="bold">99.9%</text>
+<text x="844" y="543.9" font-size="14" fill="#646A73">同步目标声明</text>
+<text x="844" y="565.9" font-size="14" fill="#646A73">驱动滚动更新</text>
+<polyline points="382,299 416,299" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="416,293 426,299 416,305" fill="#8F959E"/>
+<polyline points="774,299 808,299" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="808,293 818,299 808,305" fill="#8F959E"/>
+<polyline points="992,382 992,406 208,406 208,420" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="202,420 208,430 214,420" fill="#8F959E"/>
+<polyline points="382,513 416,513" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="416,507 426,513 416,519" fill="#8F959E"/>
+<polyline points="774,513 808,513" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="808,507 818,513 808,519" fill="#8F959E"/>
+<text x="40" y="632" font-size="12" fill="#646A73" data-role="source">来源：本文算例 calc/05.py（单组件可用性 99.90%）</text>
+</svg>

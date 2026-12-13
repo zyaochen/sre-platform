@@ -1,0 +1,31 @@
+{
+  "type": "sequence",
+  "title": "不可变回滚绕开代码编译与外源拉取把止损压缩至 2 分钟",
+  "subtitle": "应急回滚仅调用独立控制面与同区只读镜像副本，不经过 Git 合入、CI 构建与公网包源",
+  "source": "来源：Kubernetes Deployments 文档与 AWS Builders' Library",
+  "actors": [
+    {"name": "值班 SRE", "sub": "应急终端", "tone": "main"},
+    {"name": "独立 CD/K8s", "sub": "独立控制面", "tone": "base"},
+    {"name": "区域镜像副本", "sub": "同区只读 OCI", "tone": "base"},
+    {"name": "生产集群", "sub": "目标节点", "tone": "good"}
+  ],
+  "sections": [
+    {"at": 0, "label": "阶段 1：确认上一已知良好摘要（<30 s）"},
+    {"at": 3, "label": "阶段 2：按 sha256 切换存量 ReplicaSet（<90 s）"}
+  ],
+  "messages": [
+    {"from": "值班 SRE", "to": "独立 CD/K8s", "text": "查询 rollout history 与上版 sha256"},
+    {"from": "独立 CD/K8s", "to": "值班 SRE", "text": "返回已保留历史 ReplicaSet 列表", "reply": true},
+    {"from": "值班 SRE", "to": "独立 CD/K8s", "text": "触发 rollout undo 或切换不可变摘要"},
+    {"from": "独立 CD/K8s", "to": "生产集群", "text": "扩容旧 ReplicaSet 并缩容故障版本"},
+    {"from": "生产集群", "to": "区域镜像副本", "text": "节点未命中本地缓存时按 @sha256 拉层"},
+    {"from": "区域镜像副本", "to": "生产集群", "text": "返回只读已验层（零公网依赖）", "reply": true},
+    {"from": "生产集群", "to": "独立 CD/K8s", "text": "旧版 Pod 就绪并通过探针", "reply": true},
+    {"from": "独立 CD/K8s", "to": "值班 SRE", "text": "2 分钟内完成止损并记录审计", "reply": true}
+  ],
+  "callout": {
+    "label": "前提约束",
+    "tone": "contrast",
+    "text": "Deployment 须保留 revisionHistoryLimit（默认 10，禁设 0），且新旧版本满足前后向兼容，避免数据格式阻断回退。"
+  }
+}

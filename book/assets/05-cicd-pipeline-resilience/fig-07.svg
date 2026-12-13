@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 554" width="1200" height="554">
+<rect x="0" y="0" width="1200" height="554" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">代理缓存须同时覆盖容器镜像与语言包并启用元数据校验</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">四类主流本地代理缓存方案在上游限流防护、刷新策略与覆盖生态上的对照</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">速率基线：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">Docker Hub 未认证拉取每 6 小时每 IPv4 仅 100 次；120 次作业×2 次拉取在 95% 缓存命中下仅发 12 次上游请求，保留 88.0% 余量。</text>
+<rect x="40" y="198" width="1120" height="292" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="199" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="230" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="428" width="1118" height="61" rx="11" fill="#F0F4FF"/>
+<rect x="41" y="428" width="11" height="11" fill="#F0F4FF"/>
+<rect x="1148" y="428" width="11" height="11" fill="#F0F4FF"/>
+<line x1="40" y1="242" x2="1160" y2="242" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="304" x2="1159" y2="304" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="366" x2="1159" y2="366" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="428" x2="1159" y2="428" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="428" x2="1159" y2="428" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="198" width="1120" height="292" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="225" font-size="14" fill="#1F2329" font-weight="bold">代理方案</text>
+<text x="267.6" y="225" font-size="14" fill="#1F2329" font-weight="bold">覆盖制品类型</text>
+<text x="482.7" y="225" font-size="14" fill="#1F2329" font-weight="bold">防限流 / 刷新机制</text>
+<text x="776.9" y="225" font-size="14" fill="#1F2329" font-weight="bold">上游故障兜底</text>
+<text x="986.1" y="225" font-size="14" fill="#1F2329" font-weight="bold">适用场景</text>
+<text x="58" y="266.9" font-size="14" fill="#1F2329">Harbor Proxy</text>
+<text x="58" y="288.9" font-size="14" fill="#1F2329">Cache</text>
+<text x="267.6" y="277.9" font-size="14" fill="#1F2329">OCI / Docker 镜像</text>
+<text x="482.7" y="277.9" font-size="14" fill="#1F2329">v2.1.1+ 用 HEAD 校验免扣配额</text>
+<text x="776.9" y="277.9" font-size="14" fill="#1F2329">只读本地缓存命中</text>
+<text x="986.1" y="266.9" font-size="14" fill="#1F2329">自建多云 / 离线</text>
+<text x="986.1" y="288.9" font-size="14" fill="#1F2329">机房</text>
+<text x="58" y="339.9" font-size="14" fill="#1F2329">Amazon ECR PTC</text>
+<text x="267.6" y="339.9" font-size="14" fill="#1F2329">OCI / Docker 镜像</text>
+<text x="482.7" y="339.9" font-size="14" fill="#1F2329">首次拉取入私有库，每 24h 同步</text>
+<text x="776.9" y="328.9" font-size="14" fill="#1F2329">已同步镜像留存私有</text>
+<text x="776.9" y="350.9" font-size="14" fill="#1F2329">ECR</text>
+<text x="986.1" y="339.9" font-size="14" fill="#1F2329">AWS 托管容器集群</text>
+<text x="58" y="401.9" font-size="14" fill="#1F2329">AWS CodeArtifact</text>
+<text x="267.6" y="390.9" font-size="14" fill="#1F2329">npm / PyPI /</text>
+<text x="267.6" y="412.9" font-size="14" fill="#1F2329">Maven 等</text>
+<text x="482.7" y="401.9" font-size="14" fill="#1F2329">按顺序查上游仓库与外部连接</text>
+<text x="776.9" y="401.9" font-size="14" fill="#1F2329">已拉取包版本落盘留存</text>
+<text x="986.1" y="390.9" font-size="14" fill="#1F2329">AWS 账号内语言包</text>
+<text x="986.1" y="412.9" font-size="14" fill="#1F2329">统一</text>
+<text x="58" y="452.9" font-size="14" fill="#245BDB" font-weight="bold">GCP Artifact</text>
+<text x="58" y="474.9" font-size="14" fill="#245BDB" font-weight="bold">Registry</text>
+<text x="267.6" y="452.9" font-size="14" fill="#245BDB" font-weight="bold">OCI +</text>
+<text x="267.6" y="474.9" font-size="14" fill="#245BDB" font-weight="bold">npm/PyPI/Maven</text>
+<text x="482.7" y="452.9" font-size="14" fill="#245BDB" font-weight="bold">Remote 仓库按需缓存 +</text>
+<text x="482.7" y="474.9" font-size="14" fill="#245BDB" font-weight="bold">Virtual 聚合</text>
+<text x="776.9" y="452.9" font-size="14" fill="#245BDB" font-weight="bold">官方明确支持上游中断</text>
+<text x="776.9" y="474.9" font-size="14" fill="#245BDB" font-weight="bold">兜底</text>
+<text x="986.1" y="452.9" font-size="14" fill="#245BDB" font-weight="bold">单平台统一多格式</text>
+<text x="986.1" y="474.9" font-size="14" fill="#245BDB" font-weight="bold">缓存</text>
+<text x="40" y="530" font-size="12" fill="#646A73" data-role="source">来源：Harbor、Amazon ECR、AWS CodeArtifact 与 Google Artifact Registry 官方文档</text>
+</svg>

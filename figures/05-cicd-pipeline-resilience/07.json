@@ -1,0 +1,44 @@
+{
+  "type": "table",
+  "title": "代理缓存须同时覆盖容器镜像与语言包并启用元数据校验",
+  "subtitle": "四类主流本地代理缓存方案在上游限流防护、刷新策略与覆盖生态上的对照",
+  "source": "来源：Harbor、Amazon ECR、AWS CodeArtifact 与 Google Artifact Registry 官方文档",
+  "columns": ["代理方案", "覆盖制品类型", "防限流 / 刷新机制", "上游故障兜底", "适用场景"],
+  "highlight_row": 3,
+  "tone": "main",
+  "rows": [
+    [
+      "Harbor Proxy Cache",
+      "OCI / Docker 镜像",
+      "v2.1.1+ 用 HEAD 校验免扣配额",
+      "只读本地缓存命中",
+      "自建多云 / 离线机房"
+    ],
+    [
+      "Amazon ECR PTC",
+      "OCI / Docker 镜像",
+      "首次拉取入私有库，每 24h 同步",
+      "已同步镜像留存私有 ECR",
+      "AWS 托管容器集群"
+    ],
+    [
+      "AWS CodeArtifact",
+      "npm / PyPI / Maven 等",
+      "按顺序查上游仓库与外部连接",
+      "已拉取包版本落盘留存",
+      "AWS 账号内语言包统一"
+    ],
+    [
+      {"text": "GCP Artifact Registry", "bold": true},
+      "OCI + npm/PyPI/Maven",
+      "Remote 仓库按需缓存 + Virtual 聚合",
+      "官方明确支持上游中断兜底",
+      "单平台统一多格式缓存"
+    ]
+  ],
+  "callout": {
+    "label": "速率基线",
+    "tone": "contrast",
+    "text": "Docker Hub 未认证拉取每 6 小时每 IPv4 仅 100 次；120 次作业×2 次拉取在 95% 缓存命中下仅发 12 次上游请求，保留 88.0% 余量。"
+  }
+}

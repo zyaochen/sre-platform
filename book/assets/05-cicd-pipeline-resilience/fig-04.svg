@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 581" width="1200" height="581">
+<rect x="0" y="0" width="1200" height="581" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">交付控制面迁入独立账号与正交区域可彻底切断故障同船</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Deployments OU 独立构建并跨区同步只读制品副本，各生产区各自运行无状态 CD</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#3370FF"/>
+<text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">边界隔离：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">AWS 账号作为默认拒绝的 IAM 与配额边界，确保生产区域故障或 API 限流不会反噬 CI Runner 与制品主库。</text>
+<text x="144" y="213" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">独立交付账号</text>
+<text x="448" y="213" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">中心制品主库</text>
+<text x="752" y="213" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">生产区 A 副本</text>
+<text x="1056" y="213" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">生产目标集群</text>
+<polyline points="252,260.5 293,260.5 293,345.5 330,345.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="330,339.5 340,345.5 330,351.5" fill="#8F959E"/>
+<polyline points="252,345.5 330,345.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="330,339.5 340,345.5 330,351.5" fill="#8F959E"/>
+<polyline points="252,430.5 293,430.5 293,345.5 330,345.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="330,339.5 340,345.5 330,351.5" fill="#8F959E"/>
+<polyline points="556,345.5 597,345.5 597,303 634,303" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,297 644,303 634,309" fill="#8F959E"/>
+<polyline points="556,345.5 597,345.5 597,388 634,388" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,382 644,388 634,394" fill="#8F959E"/>
+<polyline points="860,303 905.5,303 905.5,324.2 938,324.2" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="938,318.2 948,324.2 938,330.2" fill="#8F959E"/>
+<polyline points="860,388 896.5,388 896.5,324.2 938,324.2" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="938,318.2 948,324.2 938,330.2" fill="#8F959E"/>
+<polyline points="860,388 896.5,388 896.5,409.2 938,409.2" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="938,403.2 948,409.2 938,415.2" fill="#8F959E"/>
+<polyline points="410.6,467 410.6,489 181.4,489 181.4,477" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="175.4,477 181.4,467 187.4,477" fill="#8F959E"/>
+<rect x="40" y="228" width="208" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="144" y="255.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Git 主源与镜像</text>
+<text x="144" y="275.7" font-size="12" fill="#646A73" text-anchor="middle">跨区只读热备</text>
+<rect x="40" y="313" width="208" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="144" y="340.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">独立应急身份</text>
+<text x="144" y="360.7" font-size="12" fill="#646A73" text-anchor="middle">短期 OIDC / 离生产 SSO</text>
+<rect x="40" y="398" width="208" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="144" y="425.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">隔离 CI Runner</text>
+<text x="144" y="445.7" font-size="12" fill="#646A73" text-anchor="middle">ARC / 独立 K8s</text>
+<rect x="344" y="313" width="208" height="65" rx="8" fill="#E4FAE1" stroke="#34C724" stroke-width="2" data-role="node"/>
+<text x="448" y="340.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">不可变主镜像库</text>
+<text x="448" y="360.7" font-size="12" fill="#646A73" text-anchor="middle">按 sha256 签名</text>
+<rect x="344" y="398" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
+<text x="448" y="425.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">本地包代理缓存</text>
+<text x="448" y="445.7" font-size="12" fill="#646A73" text-anchor="middle">npm / PyPI / OCI</text>
+<rect x="648" y="270.5" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
+<text x="752" y="298.4" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">区域 A 镜像副本</text>
+<text x="752" y="318.2" font-size="12" fill="#646A73" text-anchor="middle">同区按摘要只读拉取</text>
+<rect x="648" y="355.5" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
+<text x="752" y="383.4" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">区域 A CD 控制</text>
+<text x="752" y="403.2" font-size="12" fill="#646A73" text-anchor="middle">独立账号单区部署</text>
+<rect x="952" y="291.8" width="208" height="65" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="node"/>
+<text x="1056" y="319.6" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Prod 集群 A</text>
+<text x="1056" y="339.4" font-size="12" fill="#646A73" text-anchor="middle">Account-A / R1</text>
+<rect x="952" y="376.8" width="208" height="65" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="node"/>
+<text x="1056" y="404.6" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Prod 集群 B</text>
+<text x="1056" y="424.4" font-size="12" fill="#646A73" text-anchor="middle">Account-B / R2 隔离</text>
+<text x="301" y="307" font-size="12" fill="#646A73">版本</text>
+<text x="301" y="392" font-size="12" fill="#646A73">推送</text>
+<text x="296" y="480" font-size="12" fill="#646A73" text-anchor="middle">拉包</text>
+<text x="605" y="328.2" font-size="12" fill="#646A73">复制</text>
+<text x="40" y="557" font-size="12" fill="#646A73" data-role="source">来源：AWS Multi-Account Whitepaper 与 Argo CD HA 文档</text>
+</svg>

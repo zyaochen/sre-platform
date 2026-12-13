@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 732" width="1200" height="732">
+<rect x="0" y="0" width="1200" height="732" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">不可变回滚绕开代码编译与外源拉取把止损压缩至 2 分钟</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">应急回滚仅调用独立控制面与同区只读镜像副本，不经过 Git 合入、CI 构建与公网包源</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#FF8800"/>
+<text x="60" y="155.9" font-size="14" fill="#D46B08" font-weight="bold">前提约束：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">Deployment 须保留 revisionHistoryLimit（默认 10，禁设 0），且新旧版本满足前后向兼容，避免数据格式阻断回退。</text>
+<line x1="180" y1="256" x2="180" y2="668" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="80" y="198" width="200" height="58" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="actor"/>
+<text x="180" y="223" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">值班 SRE</text>
+<text x="180" y="242" font-size="12" fill="#646A73" text-anchor="middle">应急终端</text>
+<line x1="460" y1="256" x2="460" y2="668" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="360" y="198" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="460" y="223" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">独立 CD/K8s</text>
+<text x="460" y="242" font-size="12" fill="#646A73" text-anchor="middle">独立控制面</text>
+<line x1="740" y1="256" x2="740" y2="668" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="640" y="198" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="740" y="223" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">区域镜像副本</text>
+<text x="740" y="242" font-size="12" fill="#646A73" text-anchor="middle">同区只读 OCI</text>
+<line x1="1020" y1="256" x2="1020" y2="668" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="920" y="198" width="200" height="58" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="actor"/>
+<text x="1020" y="223" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">生产集群</text>
+<text x="1020" y="242" font-size="12" fill="#646A73" text-anchor="middle">目标节点</text>
+<rect x="40" y="274" width="255.8" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="167.9" y="290.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 1：确认上一已知良好摘要（＜30 s）</text>
+<line x1="303.8" y1="286" x2="1160" y2="286" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="324.6" font-size="13" fill="#1F2329">查询 rollout history 与上版 sha256</text>
+<polyline points="180,333 448,333" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,327 458,333 448,339" fill="#8F959E"/>
+<text x="450" y="365.6" font-size="13" fill="#1F2329" text-anchor="end">返回已保留历史 ReplicaSet 列表</text>
+<polyline points="460,374 192,374" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,368 182,374 192,380" fill="#8F959E"/>
+<text x="190" y="406.6" font-size="13" fill="#1F2329">触发 rollout undo 或切换不可变摘要</text>
+<polyline points="180,415 448,415" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,409 458,415 448,421" fill="#8F959E"/>
+<rect x="40" y="431" width="309" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="194.5" y="447.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 2：按 sha256 切换存量 ReplicaSet（＜90 s）</text>
+<line x1="357" y1="443" x2="1160" y2="443" stroke="#EFF0F1" stroke-width="1"/>
+<text x="470" y="481.6" font-size="13" fill="#1F2329">扩容旧 ReplicaSet 并缩容故障版本</text>
+<polyline points="460,490 1008,490" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,484 1018,490 1008,496" fill="#8F959E"/>
+<text x="1010" y="522.5" font-size="13" fill="#1F2329" text-anchor="end">节点未命中本地缓存时按 @sha256 拉层</text>
+<polyline points="1020,531 752,531" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="752,525 742,531 752,537" fill="#8F959E"/>
+<text x="750" y="563.5" font-size="13" fill="#1F2329">返回只读已验层（零公网依赖）</text>
+<polyline points="740,572 1008,572" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="1008,566 1018,572 1008,578" fill="#8F959E"/>
+<text x="1010" y="604.5" font-size="13" fill="#1F2329" text-anchor="end">旧版 Pod 就绪并通过探针</text>
+<polyline points="1020,613 472,613" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="472,607 462,613 472,619" fill="#8F959E"/>
+<text x="450" y="645.5" font-size="13" fill="#1F2329" text-anchor="end">2 分钟内完成止损并记录审计</text>
+<polyline points="460,654 192,654" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,648 182,654 192,660" fill="#8F959E"/>
+<text x="40" y="708" font-size="12" fill="#646A73" data-role="source">来源：Kubernetes Deployments 文档与 AWS Builders' Library</text>
+</svg>

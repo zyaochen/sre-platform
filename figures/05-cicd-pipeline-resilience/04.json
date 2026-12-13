@@ -1,0 +1,53 @@
+{
+  "type": "graph",
+  "title": "交付控制面迁入独立账号与正交区域可彻底切断故障同船",
+  "subtitle": "Deployments OU 独立构建并跨区同步只读制品副本，各生产区各自运行无状态 CD",
+  "source": "来源：AWS Multi-Account Whitepaper 与 Argo CD HA 文档",
+  "stages": [
+    {
+      "name": "独立交付账号",
+      "nodes": [
+        {"id": "git", "title": "Git 主源与镜像", "sub": "跨区只读热备", "tone": "main"},
+        {"id": "idp", "title": "独立应急身份", "sub": "短期 OIDC / 离生产 SSO", "tone": "main"},
+        {"id": "ci", "title": "隔离 CI Runner", "sub": "ARC / 独立 K8s", "tone": "main"}
+      ]
+    },
+    {
+      "name": "中心制品主库",
+      "nodes": [
+        {"id": "reg", "title": "不可变主镜像库", "sub": "按 sha256 签名", "tone": "good", "emph": true},
+        {"id": "mir", "title": "本地包代理缓存", "sub": "npm / PyPI / OCI", "tone": "base"}
+      ]
+    },
+    {
+      "name": "生产区 A 副本",
+      "nodes": [
+        {"id": "rega", "title": "区域 A 镜像副本", "sub": "同区按摘要只读拉取", "tone": "base"},
+        {"id": "cda", "title": "区域 A CD 控制", "sub": "独立账号单区部署", "tone": "base"}
+      ]
+    },
+    {
+      "name": "生产目标集群",
+      "nodes": [
+        {"id": "proda", "title": "Prod 集群 A", "sub": "Account-A / R1", "tone": "good"},
+        {"id": "prodb", "title": "Prod 集群 B", "sub": "Account-B / R2 隔离", "tone": "good"}
+      ]
+    }
+  ],
+  "edges": [
+    {"from": "git", "to": "reg", "label": "版本"},
+    {"from": "idp", "to": "reg"},
+    {"from": "ci", "to": "reg", "label": "推送"},
+    {"from": "mir", "to": "ci", "label": "拉包", "dashed": true},
+    {"from": "reg", "to": "rega", "label": "复制"},
+    {"from": "reg", "to": "cda"},
+    {"from": "rega", "to": "proda"},
+    {"from": "cda", "to": "proda"},
+    {"from": "cda", "to": "prodb", "dashed": true}
+  ],
+  "callout": {
+    "label": "边界隔离",
+    "tone": "main",
+    "text": "AWS 账号作为默认拒绝的 IAM 与配额边界，确保生产区域故障或 API 限流不会反噬 CI Runner 与制品主库。"
+  }
+}
