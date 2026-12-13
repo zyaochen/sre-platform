@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 818" width="1200" height="818">
+<rect x="0" y="0" width="1200" height="818" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">S3 原生条件写用 If-None-Match 原子抢占取代独立 DynamoDB 锁表</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Terraform 1.11 与 OpenTofu 1.10 均通过 .tflock 对象的 PutObject If-None-Match: * 实现无锁表互斥</text>
+<line x1="180" y1="186" x2="180" y2="754" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="80" y="128" width="200" height="58" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="actor"/>
+<text x="180" y="153" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">Runner A</text>
+<text x="180" y="172" font-size="12" fill="#646A73" text-anchor="middle">先到达变更</text>
+<line x1="460" y1="186" x2="460" y2="754" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="360" y="128" width="200" height="58" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="actor"/>
+<text x="460" y="153" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">S3 后端</text>
+<text x="460" y="172" font-size="12" fill="#646A73" text-anchor="middle">Versioning 桶</text>
+<line x1="740" y1="186" x2="740" y2="754" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="640" y="128" width="200" height="58" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="actor"/>
+<text x="740" y="153" font-size="14" fill="#D46B08" font-weight="bold" text-anchor="middle">Runner B</text>
+<text x="740" y="172" font-size="12" fill="#646A73" text-anchor="middle">并发变更</text>
+<line x1="1020" y1="186" x2="1020" y2="754" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="920" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="1020" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">云资源 API</text>
+<text x="1020" y="172" font-size="12" fill="#646A73" text-anchor="middle">EC2/RDS/VPC</text>
+<rect x="40" y="204" width="208.5" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="144.2" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 1：原子抢占 .tflock 锁文件</text>
+<line x1="256.5" y1="216" x2="1160" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="254.6" font-size="13" fill="#1F2329">PutObject state.tflock</text>
+<text x="190" y="274.6" font-size="13" fill="#1F2329">(If-None-Match: *)</text>
+<polyline points="180,283 448,283" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,277 458,283 448,289" fill="#8F959E"/>
+<text x="450" y="315.6" font-size="13" fill="#1F2329" text-anchor="end">200 OK（写入锁 ID 与持有者）</text>
+<polyline points="460,324 192,324" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,318 182,324 192,330" fill="#8F959E"/>
+<text x="730" y="356.6" font-size="13" fill="#1F2329" text-anchor="end">PutObject state.tflock</text>
+<text x="730" y="376.6" font-size="13" fill="#1F2329" text-anchor="end">(If-None-Match: *)</text>
+<polyline points="740,385 472,385" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="472,379 462,385 472,391" fill="#8F959E"/>
+<text x="470" y="417.6" font-size="13" fill="#1F2329">412 Precondition Failed（拒绝并退出）</text>
+<polyline points="460,426 728,426" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="728,420 738,426 728,432" fill="#8F959E"/>
+<rect x="40" y="442" width="249" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="164.5" y="458.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 2：读取状态、执行变更并写新版本</text>
+<line x1="297" y1="454" x2="1160" y2="454" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="492.6" font-size="13" fill="#1F2329">GetObject terraform.tfstate</text>
+<polyline points="180,501 448,501" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,495 458,501 448,507" fill="#8F959E"/>
+<text x="190" y="533.5" font-size="13" fill="#1F2329">执行 Plan 刷新与 Apply 变更</text>
+<polyline points="180,542 1008,542" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,536 1018,542 1008,548" fill="#8F959E"/>
+<text x="1010" y="574.5" font-size="13" fill="#1F2329" text-anchor="end">返回最新资源属性</text>
+<polyline points="1020,583 192,583" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,577 182,583 192,589" fill="#8F959E"/>
+<text x="190" y="615.5" font-size="13" fill="#1F2329">PutObject 新版本 terraform.tfstate</text>
+<polyline points="180,624 448,624" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,618 458,624 448,630" fill="#8F959E"/>
+<rect x="40" y="640" width="134.6" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="107.3" y="656.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 3：释放锁文件</text>
+<line x1="182.6" y1="652" x2="1160" y2="652" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="690.5" font-size="13" fill="#1F2329">DeleteObject state.tflock</text>
+<polyline points="180,699 448,699" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,693 458,699 448,705" fill="#8F959E"/>
+<text x="450" y="731.5" font-size="13" fill="#1F2329" text-anchor="end">204 No Content（锁释放）</text>
+<polyline points="460,740 192,740" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,734 182,740 192,746" fill="#8F959E"/>
+<text x="40" y="794" font-size="12" fill="#646A73" data-role="source">来源：AWS S3 Conditional Writes（2024）、Terraform v1.11、OpenTofu v1.10 文档</text>
+</svg>

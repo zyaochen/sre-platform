@@ -1,0 +1,95 @@
+{
+  "type": "layers",
+  "title": "按生命周期与故障域切分 State 并叠加四道误删防线",
+  "subtitle": "越靠近底层的状态变更频次越低、爆炸半径越大，需要更严格的锁隔离与删除护栏",
+  "source": "来源：HashiCorp Terraform/OpenTofu 文档与本文 4 层×3 区域切分算例",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "L3 应用层",
+      "note": "每日多次变更",
+      "tone": "good",
+      "items": [
+        {
+          "label": "业务服务",
+          "sub": "部署与自动扩缩"
+        },
+        {
+          "label": "无状态路由",
+          "sub": "Ingress / ALB 规则"
+        },
+        {
+          "label": "单区单服务 State",
+          "sub": "≤250 资源，热点独立锁"
+        }
+      ]
+    },
+    {
+      "name": "L2 集群平台",
+      "note": "每周变更",
+      "tone": "main",
+      "items": [
+        {
+          "label": "K8s 控制面",
+          "sub": "EKS/GKE 集群与节点组"
+        },
+        {
+          "label": "平台 Addon",
+          "sub": "CNI / CSI / Ingress 控制器"
+        },
+        {
+          "label": "单区集群 State",
+          "sub": "蓝绿重建隔离"
+        }
+      ]
+    },
+    {
+      "name": "L1 共享数据",
+      "note": "每月变更",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "关系数据库",
+          "sub": "RDS 集群与参数组"
+        },
+        {
+          "label": "缓存与队列",
+          "sub": "Redis / Kafka 实例"
+        },
+        {
+          "label": "强保护 State",
+          "sub": "云端删除保护 + 独立备份"
+        }
+      ]
+    },
+    {
+      "name": "L0 网络身份",
+      "note": "季度变更",
+      "tone": "risk",
+      "items": [
+        {
+          "label": "基础网络",
+          "sub": "VPC / 子网 / 路由表"
+        },
+        {
+          "label": "身份与密钥",
+          "sub": "IAM 角色 / KMS / 账户边界"
+        },
+        {
+          "label": "只读下游引用",
+          "sub": "高权限双人审批"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "四道误删防线",
+    "tone": "main",
+    "items": [
+      "1. HCL 声明护栏",
+      "2. OPA 评分门禁",
+      "3. 签名 Plan + 双审",
+      "4. 云端禁删与快照"
+    ]
+  }
+}

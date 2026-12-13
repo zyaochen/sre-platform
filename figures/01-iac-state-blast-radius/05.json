@@ -1,0 +1,87 @@
+{
+  "type": "compare",
+  "title": "远端状态后端选型需在原生锁、客户端加密与隔离边界间权衡",
+  "subtitle": "本地文件与单后端多 Workspace 无法隔离凭证和状态爆炸半径，生产环境优先采用版本化远端存储与原生锁",
+  "source": "来源：Terraform S3 Backend / Workspaces 文档与 OpenTofu 1.7/1.10 文档",
+  "cards": [
+    {
+      "id": "①",
+      "icon": "✗",
+      "title": "本地 / 单后端 Workspace",
+      "subtitle": "开发验证可用，生产高危",
+      "tone": "base",
+      "verdict": "不适合生产隔离",
+      "rows": [
+        [
+          "锁机制",
+          "本地无锁 / 共用后端"
+        ],
+        [
+          "版本",
+          "单份 backup 易丢失"
+        ],
+        [
+          "加密",
+          "明文 JSON 落盘风险"
+        ],
+        [
+          "隔离",
+          "多环境共用同一凭证"
+        ]
+      ]
+    },
+    {
+      "id": "②",
+      "icon": "✓",
+      "title": "S3 + use_lockfile",
+      "subtitle": "Terraform 1.11+ / OpenTofu 1.10+",
+      "tone": "main",
+      "primary": true,
+      "verdict": "默认生产基线",
+      "rows": [
+        [
+          "锁机制",
+          "S3 原生条件写锁"
+        ],
+        [
+          "版本",
+          "全量版本 + MFA Delete"
+        ],
+        [
+          "加密",
+          "SSE-KMS + 临时值"
+        ],
+        [
+          "隔离",
+          "按账户区域分桶分权"
+        ]
+      ]
+    },
+    {
+      "id": "③",
+      "icon": "✓",
+      "title": "OpenTofu 客户端加密",
+      "subtitle": "OpenTofu 1.7+ 高敏合规场景",
+      "tone": "base",
+      "verdict": "高敏数据增强",
+      "rows": [
+        [
+          "锁机制",
+          "S3 锁或 DynamoDB"
+        ],
+        [
+          "版本",
+          "对象版本 + 加密头"
+        ],
+        [
+          "加密",
+          "AES-GCM 端到端加密"
+        ],
+        [
+          "隔离",
+          "桶读权与 KMS 解密分离"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "type": "bars",
+  "title": "四层防线叠加可将年度全局误删概率从 63.21% 压低到 0.045%",
+  "subtitle": "算例参数：年均 500 次生产变更、单次误删率 0.2%、跨区共因耦合系数 β=0.20（含共享模块缺陷）",
+  "source": "来源：calc/01.py 算例输出（含共因 β 因子模型）",
+  "unit": "%",
+  "sort": "none",
+  "rows": [
+    {
+      "label": "L0 单体无护栏（全区单 State）",
+      "value": 63.21,
+      "tone": "risk",
+      "note": "MTBF 1.0 年"
+    },
+    {
+      "label": "L1 仅 3 区域账户隔离（并行无灰度）",
+      "value": 18.13,
+      "tone": "contrast",
+      "note": "MTBF 5.0 年"
+    },
+    {
+      "label": "L2 + 区域 1 金丝雀观察窗（拦 85% 共因）",
+      "value": 2.96,
+      "tone": "main",
+      "note": "MTBF 33.3 年"
+    },
+    {
+      "label": "L3 + OPA Plan 策略门禁（拦 85% 高危删）",
+      "value": 0.45,
+      "tone": "main",
+      "note": "MTBF 222.2 年"
+    },
+    {
+      "label": "L4 + 云端删除保护与 IAM 禁删（再拦 90%）",
+      "value": 0.045,
+      "tone": "good",
+      "note": "MTBF 2222.2 年"
+    }
+  ]
+}

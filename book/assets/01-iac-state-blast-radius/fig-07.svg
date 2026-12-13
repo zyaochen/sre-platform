@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">从 PR 提交到 Apply 执行的四道防线逐层截断误删链路</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">HCL 层的 prevent_destroy 会随代码块删除失效，由 Plan 策略评分、签名审批与云端禁删接力兜底</text>
+<rect x="40" y="152" width="238" height="168" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<circle cx="254" cy="178" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>
+<text x="254" y="182.5" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">1</text>
+<text x="60" y="192.3" font-size="18" fill="#1F2329" font-weight="bold">防线 1：HCL</text>
+<text x="60" y="220.3" font-size="18" fill="#1F2329" font-weight="bold">护栏</text>
+<text x="60" y="249.9" font-size="14" fill="#646A73">prevent_destroy=true</text>
+<text x="60" y="271.9" font-size="14" fill="#646A73">moved / removed 块</text>
+<text x="60" y="293.9" font-size="14" fill="#646A73">防原地 ForceNew</text>
+<rect x="334" y="152" width="238" height="168" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<circle cx="548" cy="178" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
+<text x="548" y="182.5" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">2</text>
+<text x="354" y="192.3" font-size="18" fill="#1F2329" font-weight="bold">防线 2：OPA</text>
+<text x="354" y="220.3" font-size="18" fill="#1F2329" font-weight="bold">门禁</text>
+<text x="354" y="249.9" font-size="14" fill="#646A73">show -json 解析变更</text>
+<text x="354" y="271.9" font-size="14" fill="#646A73">阈值 score ＜ 30</text>
+<text x="354" y="293.9" font-size="14" fill="#646A73">变更 IAM 直接拦截</text>
+<rect x="628" y="152" width="238" height="168" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<circle cx="842" cy="178" r="13" fill="#FFF1E0" stroke="#FF8800" stroke-width="2"/>
+<text x="842" y="182.5" font-size="13" fill="#D46B08" font-weight="bold" text-anchor="middle">3</text>
+<text x="648" y="192.3" font-size="18" fill="#1F2329" font-weight="bold">防线 3：Plan</text>
+<text x="648" y="220.3" font-size="18" fill="#1F2329" font-weight="bold">双审</text>
+<text x="648" y="249.9" font-size="14" fill="#646A73">plan -out 二进制哈希</text>
+<text x="648" y="271.9" font-size="14" fill="#646A73">禁止本地直推生产</text>
+<text x="648" y="293.9" font-size="14" fill="#646A73">所审即所执防漂移</text>
+<rect x="922" y="152" width="238" height="168" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<circle cx="1136" cy="178" r="13" fill="#E4FAE1" stroke="#34C724" stroke-width="2"/>
+<text x="1136" y="182.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">4</text>
+<text x="942" y="192.3" font-size="18" fill="#1F2329" font-weight="bold">防线 4：云端</text>
+<text x="942" y="220.3" font-size="18" fill="#1F2329" font-weight="bold">禁删</text>
+<text x="942" y="249.9" font-size="14" fill="#646A73">RDS DeletionProtection</text>
+<text x="942" y="271.9" font-size="14" fill="#646A73">CI 角色禁 Delete*</text>
+<text x="942" y="293.9" font-size="14" fill="#646A73">异桶独立备份快照</text>
+<polyline points="284,236 318,236" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="318,230 328,236 318,242" fill="#8F959E"/>
+<text x="306" y="227" font-size="12" fill="#646A73" text-anchor="middle">Plan</text>
+<polyline points="578,236 612,236" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="612,230 622,236 612,242" fill="#8F959E"/>
+<text x="600" y="227" font-size="12" fill="#646A73" text-anchor="middle">门禁</text>
+<polyline points="872,236 906,236" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="906,230 916,236 906,242" fill="#8F959E"/>
+<text x="894" y="227" font-size="12" fill="#646A73" text-anchor="middle">审批</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：Terraform Lifecycle 文档、OPA Terraform 指南与 AWS IAM 文档</text>
+</svg>

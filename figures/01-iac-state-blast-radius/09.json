@@ -1,0 +1,54 @@
+{
+  "type": "milestones",
+  "title": "DataTalks.Club 误删事故在 1 小时内清空全栈并耗时约 24 小时恢复",
+  "subtitle": "2026 年 2 月 26 日—27 日真实时间线：本地状态缺失与旧归档状态覆盖叠加自动审批 destroy 导致全栈删除",
+  "source": "来源：Alexey Grigorev 一手事故复盘（2026-03-06）",
+  "items": [
+    {
+      "when": "2月26日 ~22:00",
+      "title": "缺本地状态建重复资源",
+      "lines": [
+        "换机部署缺 tfstate",
+        "Terraform 创建重复资源"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "when": "2月26日 ~23:00",
+      "title": "覆盖状态并误删全栈",
+      "lines": [
+        "解压旧生产状态覆盖目录",
+        "auto-approve 清空 RDS/VPC/快照"
+      ],
+      "tone": "risk",
+      "now": true
+    },
+    {
+      "when": "2月27日 ~00:00",
+      "title": "紧急升级 AWS 支持",
+      "lines": [
+        "升级 Business Support",
+        "账单增加 10% 获取响应"
+      ],
+      "tone": "main"
+    },
+    {
+      "when": "2月27日 ~00:30",
+      "title": "确认内部快照仍存在",
+      "lines": [
+        "控制台自动快照已清空",
+        "AWS 侧确认保留内部快照"
+      ],
+      "tone": "main"
+    },
+    {
+      "when": "2月27日 ~22:00",
+      "title": "约 24 小时后恢复上线",
+      "lines": [
+        "恢复 1,943,200 行课程数据",
+        "迁 S3 状态并加删除保护"
+      ],
+      "tone": "good"
+    }
+  ]
+}

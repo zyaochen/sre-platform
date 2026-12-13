@@ -1,0 +1,115 @@
+{
+  "type": "graph",
+  "title": "跨层只读引用保持单向无环才能避免循环依赖死锁",
+  "subtitle": "上游层将稳定只读坐标写入参数契约，下游层通过 Data Source 单向消费，不反向依赖",
+  "source": "来源：Terraform State 切分架构模式与本书冷启动 DAG 规范",
+  "stages": [
+    {
+      "name": "L0 网络与身份",
+      "nodes": [
+        {
+          "id": "vpc",
+          "title": "VPC 与子网",
+          "sub": "network.tfstate",
+          "tone": "risk"
+        },
+        {
+          "id": "iam",
+          "title": "IAM 与 KMS",
+          "sub": "identity.tfstate",
+          "tone": "risk"
+        }
+      ]
+    },
+    {
+      "name": "稳定只读契约",
+      "nodes": [
+        {
+          "id": "ssm_net",
+          "title": "网络参数契约",
+          "sub": "SSM 存 VPC/Subnet ID",
+          "tone": "base"
+        },
+        {
+          "id": "ssm_sec",
+          "title": "身份参数契约",
+          "sub": "SSM 存 Role/KMS ARN",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "name": "L1 数据与集群",
+      "nodes": [
+        {
+          "id": "rds",
+          "title": "共享数据库",
+          "sub": "data.tfstate（读契约）",
+          "tone": "contrast"
+        },
+        {
+          "id": "eks",
+          "title": "K8s 集群层",
+          "sub": "cluster.tfstate（读契约）",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "L3 业务应用",
+      "nodes": [
+        {
+          "id": "app1",
+          "title": "订单服务 State",
+          "sub": "高频独立发布",
+          "tone": "good"
+        },
+        {
+          "id": "app2",
+          "title": "支付服务 State",
+          "sub": "独立锁与配额",
+          "tone": "good"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "vpc",
+      "to": "ssm_net"
+    },
+    {
+      "from": "iam",
+      "to": "ssm_sec"
+    },
+    {
+      "from": "ssm_net",
+      "to": "rds"
+    },
+    {
+      "from": "ssm_net",
+      "to": "eks"
+    },
+    {
+      "from": "ssm_sec",
+      "to": "eks"
+    },
+    {
+      "from": "rds",
+      "to": "app1"
+    },
+    {
+      "from": "eks",
+      "to": "app1"
+    },
+    {
+      "from": "eks",
+      "to": "app2"
+    }
+  ],
+  "callout": {
+    "label": "隔离红线",
+    "text": "用稳定参数契约替代跨层直读 terraform_remote_state，可避免下游拿到上游全部明文敏感属性。",
+    "tone": "main"
+  }
+}

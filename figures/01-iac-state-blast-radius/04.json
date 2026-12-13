@@ -1,0 +1,98 @@
+{
+  "type": "sequence",
+  "title": "S3 原生条件写用 If-None-Match 原子抢占取代独立 DynamoDB 锁表",
+  "subtitle": "Terraform 1.11 与 OpenTofu 1.10 均通过 .tflock 对象的 PutObject If-None-Match: * 实现无锁表互斥",
+  "source": "来源：AWS S3 Conditional Writes（2024）、Terraform v1.11、OpenTofu v1.10 文档",
+  "actors": [
+    {
+      "name": "Runner A",
+      "sub": "先到达变更",
+      "tone": "main"
+    },
+    {
+      "name": "S3 后端",
+      "sub": "Versioning 桶",
+      "tone": "good"
+    },
+    {
+      "name": "Runner B",
+      "sub": "并发变更",
+      "tone": "contrast"
+    },
+    {
+      "name": "云资源 API",
+      "sub": "EC2/RDS/VPC",
+      "tone": "base"
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "阶段 1：原子抢占 .tflock 锁文件"
+    },
+    {
+      "at": 4,
+      "label": "阶段 2：读取状态、执行变更并写新版本"
+    },
+    {
+      "at": 8,
+      "label": "阶段 3：释放锁文件"
+    }
+  ],
+  "messages": [
+    {
+      "from": "Runner A",
+      "to": "S3 后端",
+      "text": "PutObject state.tflock (If-None-Match: *)"
+    },
+    {
+      "from": "S3 后端",
+      "to": "Runner A",
+      "text": "200 OK（写入锁 ID 与持有者）",
+      "reply": true
+    },
+    {
+      "from": "Runner B",
+      "to": "S3 后端",
+      "text": "PutObject state.tflock (If-None-Match: *)"
+    },
+    {
+      "from": "S3 后端",
+      "to": "Runner B",
+      "text": "412 Precondition Failed（拒绝并退出）",
+      "reply": true
+    },
+    {
+      "from": "Runner A",
+      "to": "S3 后端",
+      "text": "GetObject terraform.tfstate"
+    },
+    {
+      "from": "Runner A",
+      "to": "云资源 API",
+      "text": "执行 Plan 刷新与 Apply 变更"
+    },
+    {
+      "from": "云资源 API",
+      "to": "Runner A",
+      "text": "返回最新资源属性",
+      "reply": true
+    },
+    {
+      "from": "Runner A",
+      "to": "S3 后端",
+      "text": "PutObject 新版本 terraform.tfstate"
+    },
+    {
+      "from": "Runner A",
+      "to": "S3 后端",
+      "text": "DeleteObject state.tflock"
+    },
+    {
+      "from": "S3 后端",
+      "to": "Runner A",
+      "text": "204 No Content（锁释放）",
+      "reply": true
+    }
+  ]
+}
