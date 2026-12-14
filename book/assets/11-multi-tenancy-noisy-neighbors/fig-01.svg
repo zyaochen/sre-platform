@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 548" width="1200" height="548">
+<rect x="0" y="0" width="1200" height="548" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">共享集群多租户隔离须按控制面、数据面与账单分层设防</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">自上而下是租户请求与资源消耗路径；红色标注最易被噪声邻居击穿的共享环节</text>
+<rect x="40" y="128" width="948" height="72" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="160.8" font-size="18" fill="#646A73" font-weight="bold">准入配额</text>
+<text x="60" y="182.2" font-size="12" fill="#646A73">声明层</text>
+<rect x="196" y="144" width="185" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="288.5" y="169" font-size="14" fill="#1F2329" text-anchor="middle">ResourceQuota</text>
+<rect x="393" y="144" width="185" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="485.5" y="169" font-size="14" fill="#1F2329" text-anchor="middle">LimitRange</text>
+<rect x="590" y="144" width="185" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="682.5" y="169" font-size="14" fill="#1F2329" text-anchor="middle">PriorityClass 限额</text>
+<rect x="787" y="144" width="185" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="879.5" y="169" font-size="14" fill="#1F2329" text-anchor="middle">Capsule Tenant</text>
+<rect x="40" y="212" width="948" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="252.8" font-size="18" fill="#646A73" font-weight="bold">控制面</text>
+<text x="60" y="274.2" font-size="12" fill="#646A73">API/etcd</text>
+<rect x="196" y="228" width="185" height="56" rx="8" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="layer-chip"/>
+<text x="288.5" y="261" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">APF 600 席隔离</text>
+<rect x="393" y="228" width="185" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="485.5" y="251" font-size="14" fill="#1F2329" text-anchor="middle">Shuffle Sharding</text>
+<text x="485.5" y="271" font-size="12" fill="#646A73" text-anchor="middle">128 选 6 队列</text>
+<rect x="590" y="228" width="185" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="682.5" y="261" font-size="14" fill="#1F2329" text-anchor="middle">Streaming LIST</text>
+<rect x="787" y="228" width="185" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="879.5" y="261" font-size="14" fill="#1F2329" text-anchor="middle">vCluster 独立 API</text>
+<rect x="40" y="312" width="948" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="352.8" font-size="18" fill="#646A73" font-weight="bold">数据面</text>
+<text x="60" y="374.2" font-size="12" fill="#646A73">计算与盘</text>
+<rect x="196" y="328" width="185" height="56" rx="8" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="layer-chip"/>
+<text x="288.5" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">内存超卖水位</text>
+<rect x="393" y="328" width="185" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="485.5" y="351" font-size="14" fill="#1F2329" text-anchor="middle">ephemeral-storage</text>
+<text x="485.5" y="371" font-size="12" fill="#646A73" text-anchor="middle">nodefs＜10%</text>
+<rect x="590" y="328" width="185" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="682.5" y="361" font-size="14" fill="#1F2329" text-anchor="middle">NetworkPolicy</text>
+<rect x="787" y="328" width="185" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="879.5" y="361" font-size="14" fill="#1F2329" text-anchor="middle">独立节点池</text>
+<rect x="40" y="412" width="948" height="72" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="444.8" font-size="18" fill="#646A73" font-weight="bold">物理与账单</text>
+<text x="60" y="466.2" font-size="12" fill="#646A73">故障域</text>
+<rect x="196" y="428" width="185" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="288.5" y="453" font-size="14" fill="#1F2329" text-anchor="middle">独立集群 0.10 USD/h</text>
+<rect x="393" y="428" width="185" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="485.5" y="453" font-size="14" fill="#1F2329" text-anchor="middle">独立云账户</text>
+<rect x="590" y="428" width="185" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="682.5" y="453" font-size="14" fill="#1F2329" text-anchor="middle">专属 NAT/LB</text>
+<rect x="787" y="428" width="185" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="879.5" y="453" font-size="14" fill="#1F2329" text-anchor="middle">租户成本归因</text>
+<rect x="1000" y="128" width="160" height="356" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="side"/>
+<text x="1080" y="162" font-size="18" fill="#2EA121" font-weight="bold" text-anchor="middle">可观测防线</text>
+<rect x="1016" y="184" width="128" height="44" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1"/>
+<text x="1080" y="211" font-size="14" fill="#1F2329" text-anchor="middle">APF 429 指标</text>
+<rect x="1016" y="238" width="128" height="44" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1"/>
+<text x="1080" y="265" font-size="14" fill="#1F2329" text-anchor="middle">驱逐事件</text>
+<rect x="1016" y="292" width="128" height="44" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1"/>
+<text x="1080" y="319" font-size="14" fill="#1F2329" text-anchor="middle">租户配额率</text>
+<text x="40" y="524" font-size="12" fill="#646A73" data-role="source">来源：Kubernetes Multi-tenancy 与本文架构模型</text>
+</svg>

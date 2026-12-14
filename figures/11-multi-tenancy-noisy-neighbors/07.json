@@ -1,0 +1,58 @@
+{
+  "type": "compare",
+  "title": "四级隔离梯度在爆炸半径与节点碎片成本之间逐级折中",
+  "subtitle": "10 租户（每租户 24 vCPU / 96 GiB）月费与隔离面对照；✓ 为多数平台优先落点",
+  "source": "来源：Kubernetes Multi-tenancy、vCluster 文档与 calc/11.py 模型 3",
+  "cards": [
+    {
+      "title": "L1 软隔离",
+      "subtitle": "Namespace + APF",
+      "id": "①",
+      "icon": "✗",
+      "verdict": "省钱但全共享",
+      "rows": [
+        ["月费", "$9,949.20"],
+        ["控制面", {"v": "10/10 共享", "tone": "risk"}],
+        ["数据面", "节点/CRD 共享"]
+      ]
+    },
+    {
+      "title": "L2 独立节点池",
+      "subtitle": "Taint + 专池",
+      "id": "②",
+      "icon": "✗",
+      "verdict": "隔节点不隔 API",
+      "rows": [
+        ["月费", "$14,714.64"],
+        ["溢价", "+47.90%"],
+        ["控制面", {"v": "10/10 共享", "tone": "risk"}]
+      ]
+    },
+    {
+      "title": "L3 vCluster",
+      "subtitle": "虚拟控制面",
+      "id": "③",
+      "icon": "✓",
+      "primary": true,
+      "tone": "main",
+      "verdict": "控制面性价比优",
+      "rows": [
+        ["月费", "$10,229.52"],
+        ["溢价", "+2.82%"],
+        ["控制面", {"v": "1/10 独立", "tone": "good"}]
+      ]
+    },
+    {
+      "title": "L4 独立集群",
+      "subtitle": "10 套云集群",
+      "id": "④",
+      "icon": "✓",
+      "verdict": "合规与大租户解",
+      "rows": [
+        ["标准费", "$15,396.00"],
+        ["扩展费", {"v": "$19,046.00", "tone": "risk"}],
+        ["故障域", {"v": "1/10 硬隔离", "tone": "good"}]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 456" width="1200" height="456">
+<rect x="0" y="0" width="1200" height="456" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">日志盘 54.61 分钟写满即触发磁盘驱逐与级联 OOM</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">30 节点共享集群（80% 内存承诺率、200 GiB 根盘）中单租户未限额写盘的连锁传导</text>
+<polyline points="346,176 464,176" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="464,170 474,176 464,182" fill="#8F959E"/>
+<polyline points="726,176 844,176" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="844,170 854,176 844,182" fill="#8F959E"/>
+<polyline points="664,344 546,344" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="546,338 536,344 546,350" fill="#8F959E"/>
+<polyline points="980,230 980,344 926,344" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="926,338 916,344 926,350" fill="#8F959E"/>
+<polyline points="284,344 220,344 220,240" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="214,240 220,230 226,240" fill="#8F959E"/>
+<rect x="100" y="128" width="240" height="96" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<circle cx="320" cy="150" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>
+<text x="320" y="154.5" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">1</text>
+<text x="116" y="169.9" font-size="14" fill="#1F2329" font-weight="bold">无限制写日志</text>
+<text x="116" y="192.6" font-size="13" fill="#646A73">25 MiB/s 持续消耗 80 GiB 余量</text>
+<rect x="480" y="128" width="240" height="96" rx="12" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="step"/>
+<circle cx="700" cy="150" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="700" y="154.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">2</text>
+<text x="496" y="159.9" font-size="14" fill="#D83931" font-weight="bold">撞破 10% 水位</text>
+<text x="496" y="182.6" font-size="13" fill="#646A73">54.61 min 触达 nodefs＜10% 硬</text>
+<text x="496" y="202.6" font-size="13" fill="#646A73">阈值</text>
+<rect x="860" y="128" width="240" height="96" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<circle cx="1080" cy="150" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="1080" y="154.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">3</text>
+<text x="876" y="159.9" font-size="14" fill="#1F2329" font-weight="bold">误杀同机邻居</text>
+<text x="876" y="182.6" font-size="13" fill="#646A73">忽略 PDB 与优雅退出，按超额</text>
+<text x="876" y="202.6" font-size="13" fill="#646A73">驱逐</text>
+<rect x="670" y="296" width="240" height="96" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<circle cx="890" cy="318" r="13" fill="#FFF1E0" stroke="#FF8800" stroke-width="2"/>
+<text x="890" y="322.5" font-size="13" fill="#D46B08" font-weight="bold" text-anchor="middle">4</text>
+<text x="686" y="337.9" font-size="14" fill="#1F2329" font-weight="bold">剩余节点承压</text>
+<text x="686" y="360.6" font-size="13" fill="#646A73">4 节点失效推高承诺率至 92.31%</text>
+<rect x="290" y="296" width="240" height="96" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<circle cx="510" cy="318" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="510" y="322.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">5</text>
+<text x="306" y="337.9" font-size="14" fill="#1F2329" font-weight="bold">次生 OOM 扩散</text>
+<text x="306" y="360.6" font-size="13" fill="#646A73">余量跌至 4.83 GiB 触发内存雪崩</text>
+<text x="600" y="266.3" font-size="18" fill="#1F2329" font-weight="bold" text-anchor="middle">6 节点失活即 100% 满载</text>
+<text x="40" y="432" font-size="12" fill="#646A73" data-role="source">来源：Kubernetes Node-pressure Eviction 与 calc/11.py 模型 2</text>
+</svg>

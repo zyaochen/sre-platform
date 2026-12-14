@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">Namespace 仅隔离名称，须叠加四类原生护栏才封住数据面</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Kubernetes 四种原生租户约束的作用时机、能力边界与配套补强</text>
+<rect x="40" y="134.4" width="1120" height="212" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="135.4" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="166.4" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="178.4" width="1118" height="42" fill="#F0FBEF"/>
+<line x1="40" y1="178.4" x2="1160" y2="178.4" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="220.4" x2="1159" y2="220.4" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="262.4" x2="1159" y2="262.4" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="304.4" x2="1159" y2="304.4" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="178.4" x2="1159" y2="178.4" stroke="#8EE085" stroke-width="1"/>
+<line x1="41" y1="220.4" x2="1159" y2="220.4" stroke="#8EE085" stroke-width="1"/>
+<rect x="40" y="134.4" width="1120" height="212" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="161.4" font-size="14" fill="#1F2329" font-weight="bold">策略对象</text>
+<text x="273.5" y="161.4" font-size="14" fill="#1F2329" font-weight="bold">生效时机</text>
+<text x="440.9" y="161.4" font-size="14" fill="#1F2329" font-weight="bold">拦住什么</text>
+<text x="690.7" y="161.4" font-size="14" fill="#1F2329" font-weight="bold">原生盲区</text>
+<text x="948.5" y="161.4" font-size="14" fill="#1F2329" font-weight="bold">配套补强</text>
+<text x="58" y="204.3" font-size="14" fill="#2EA121" font-weight="bold">ResourceQuota</text>
+<text x="273.5" y="204.3" font-size="14" fill="#2EA121" font-weight="bold">准入创建</text>
+<text x="440.9" y="204.3" font-size="14" fill="#2EA121" font-weight="bold">总请求/上限与对象数</text>
+<text x="690.7" y="204.3" font-size="14" fill="#2EA121" font-weight="bold">不驱逐存量也不限 QPS</text>
+<text x="948.5" y="204.3" font-size="14" fill="#2EA121" font-weight="bold">配 APF 与对象上限</text>
+<text x="58" y="246.3" font-size="14" fill="#1F2329">LimitRange</text>
+<text x="273.5" y="246.3" font-size="14" fill="#1F2329">准入变更</text>
+<text x="440.9" y="246.3" font-size="14" fill="#1F2329">默认请求与超卖比上限</text>
+<text x="690.7" y="246.3" font-size="14" fill="#1F2329">仅管单容器不管总额</text>
+<text x="948.5" y="246.3" font-size="14" fill="#1F2329">先于 Quota 下发</text>
+<text x="58" y="288.3" font-size="14" fill="#1F2329">PriorityClass</text>
+<text x="273.5" y="288.3" font-size="14" fill="#1F2329">调度抢占</text>
+<text x="440.9" y="288.3" font-size="14" fill="#1F2329">防低优业务挤占高优</text>
+<text x="690.7" y="288.3" font-size="14" fill="#1F2329">不限高优配额反被滥用</text>
+<text x="948.5" y="288.3" font-size="14" fill="#1F2329">Quota 绑定作用域</text>
+<text x="58" y="330.3" font-size="14" fill="#1F2329">NetworkPolicy</text>
+<text x="273.5" y="330.3" font-size="14" fill="#1F2329">CNI 数据面</text>
+<text x="440.9" y="330.3" font-size="14" fill="#1F2329">跨命名空间东西向流量</text>
+<text x="690.7" y="330.3" font-size="14" fill="#1F2329">默认全通且不管控制面</text>
+<text x="948.5" y="330.3" font-size="14" fill="#1F2329">默认拒绝 + 节点池</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：Kubernetes 官方文档 (ResourceQuota / LimitRange / PriorityClass / NetworkPolicy)</text>
+</svg>

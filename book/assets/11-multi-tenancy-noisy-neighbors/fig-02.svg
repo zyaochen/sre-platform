@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 441" width="1200" height="441">
+<rect x="0" y="0" width="1200" height="441" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">APF 靠分类与洗牌分片队列隔绝单租户 API 风暴</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">ServerCL=600 席按份数分配；单个失控租户被锁在 6 条队列内，健康租户全撞概率低至 1.84e-10</text>
+<rect x="40" y="128" width="143.7" height="249" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<circle cx="159.7" cy="154" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>
+<text x="159.7" y="158.5" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">1</text>
+<text x="60" y="166.1" font-size="16" fill="#1F2329" font-weight="bold">FlowS</text>
+<text x="60" y="191.1" font-size="16" fill="#1F2329" font-weight="bold">chema</text>
+<text x="60" y="227.1" font-size="26" fill="#646A73" font-weight="bold">路由</text>
+<text x="60" y="259.9" font-size="14" fill="#646A73">按用户/SA/动</text>
+<text x="60" y="281.9" font-size="14" fill="#646A73">词分类</text>
+<text x="60" y="303.9" font-size="14" fill="#646A73">最小优先级序</text>
+<text x="60" y="325.9" font-size="14" fill="#646A73">号先命中</text>
+<rect x="284.1" y="128" width="143.7" height="249" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<circle cx="403.8" cy="154" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
+<text x="403.8" y="158.5" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">2</text>
+<text x="304.1" y="166.1" font-size="16" fill="#1F2329" font-weight="bold">Distin</text>
+<text x="304.1" y="191.1" font-size="16" fill="#1F2329" font-weight="bold">guishe</text>
+<text x="304.1" y="216.1" font-size="16" fill="#1F2329" font-weight="bold">r</text>
+<text x="304.1" y="252.1" font-size="26" fill="#245BDB" font-weight="bold">分流</text>
+<text x="304.1" y="284.9" font-size="14" fill="#646A73">ByUser 或</text>
+<text x="304.1" y="306.9" font-size="14" fill="#646A73">ByNamespace</text>
+<text x="304.1" y="328.9" font-size="14" fill="#646A73">把租户切成独</text>
+<text x="304.1" y="350.9" font-size="14" fill="#646A73">立流</text>
+<rect x="528.1" y="128" width="143.7" height="249" rx="12" fill="#E1EAFF" stroke="#3370FF" stroke-width="2" data-role="step"/>
+<circle cx="647.9" cy="154" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
+<text x="647.9" y="158.5" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">3</text>
+<text x="548.1" y="168.3" font-size="18" fill="#1F2329" font-weight="bold">洗牌分</text>
+<text x="548.1" y="196.3" font-size="18" fill="#1F2329" font-weight="bold">片队列</text>
+<text x="548.1" y="233.1" font-size="26" fill="#245BDB" font-weight="bold">128 选 6</text>
+<text x="548.1" y="265.9" font-size="14" fill="#646A73">128 队列随机</text>
+<text x="548.1" y="287.9" font-size="14" fill="#646A73">抽 6 条</text>
+<text x="548.1" y="309.9" font-size="14" fill="#646A73">每队列上限 50</text>
+<text x="548.1" y="331.9" font-size="14" fill="#646A73">请求</text>
+<rect x="772.2" y="128" width="143.7" height="249" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<circle cx="891.9" cy="154" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="891.9" y="158.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">4</text>
+<text x="792.2" y="168.3" font-size="18" fill="#1F2329" font-weight="bold">座椅成</text>
+<text x="792.2" y="196.3" font-size="18" fill="#1F2329" font-weight="bold">本估算</text>
+<text x="792.2" y="233.1" font-size="26" fill="#D83931" font-weight="bold">600 席</text>
+<text x="792.2" y="265.9" font-size="14" fill="#646A73">单次 GET 占</text>
+<text x="792.2" y="287.9" font-size="14" fill="#646A73">1 席</text>
+<text x="792.2" y="309.9" font-size="14" fill="#646A73">大 LIST 上限</text>
+<text x="792.2" y="331.9" font-size="14" fill="#646A73">10→100 席</text>
+<rect x="1016.3" y="128" width="143.7" height="249" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<circle cx="1136" cy="154" r="13" fill="#E4FAE1" stroke="#34C724" stroke-width="2"/>
+<text x="1136" y="158.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">5</text>
+<text x="1036.3" y="166.1" font-size="16" fill="#1F2329" font-weight="bold">公平出</text>
+<text x="1036.3" y="191.1" font-size="16" fill="#1F2329" font-weight="bold">队/拒</text>
+<text x="1036.3" y="216.1" font-size="16" fill="#1F2329" font-weight="bold">载</text>
+<text x="1036.3" y="252.1" font-size="26" fill="#2EA121" font-weight="bold">429</text>
+<text x="1036.3" y="284.9" font-size="14" fill="#646A73">每 10 s 重算借</text>
+<text x="1036.3" y="306.9" font-size="14" fill="#646A73">用额度</text>
+<text x="1036.3" y="328.9" font-size="14" fill="#646A73">超队容返</text>
+<text x="1036.3" y="350.9" font-size="14" fill="#646A73">HTTP 429</text>
+<polyline points="189.7,252.5 268.1,252.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="268.1,246.5 278.1,252.5 268.1,258.5" fill="#8F959E"/>
+<text x="233.9" y="243.5" font-size="12" fill="#646A73" text-anchor="middle">命中优先级层</text>
+<polyline points="433.8,252.5 512.1,252.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="512.1,246.5 522.1,252.5 512.1,258.5" fill="#8F959E"/>
+<text x="478" y="243.5" font-size="12" fill="#646A73" text-anchor="middle">哈希选队列</text>
+<polyline points="677.9,252.5 756.2,252.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="756.2,246.5 766.2,252.5 756.2,258.5" fill="#8F959E"/>
+<text x="722" y="243.5" font-size="12" fill="#646A73" text-anchor="middle">按席计费</text>
+<polyline points="921.9,252.5 1000.3,252.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1000.3,246.5 1010.3,252.5 1000.3,258.5" fill="#8F959E"/>
+<text x="966.1" y="243.5" font-size="12" fill="#646A73" text-anchor="middle">动态借还</text>
+<text x="40" y="417" font-size="12" fill="#646A73" data-role="source">来源：Kubernetes APF 源码 (default.go / apf_controller.go) 与 calc/11.py</text>
+</svg>

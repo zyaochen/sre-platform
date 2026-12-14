@@ -1,0 +1,71 @@
+{
+  "type": "line",
+  "title": "内存超卖升至 2.0 倍且峰值相关时单窗口驱逐率达 9.87%",
+  "subtitle": "64 GiB 节点混部 20 个 Pod（Requests 合计 51.2 GiB），单 Pod P95 突发概率 5%，对比独立与相关峰值",
+  "source": "来源：本文 calc/11.py 模型 2（二项分布与 Beta-Binomial 精确解）",
+  "x": {
+    "labels": [
+      "1.00×",
+      "1.25×",
+      "1.50×",
+      "1.75×",
+      "2.00×"
+    ],
+    "title": "节点内存超卖比 Limits / Allocatable"
+  },
+  "y": {
+    "title": "单窗口节点 OOM 驱逐概率",
+    "unit": "%",
+    "min": 0
+  },
+  "series": [
+    {
+      "name": "强相关峰值 (ρ=0.30)",
+      "values": [
+        0.02,
+        3.13,
+        6.21,
+        7.79,
+        9.87
+      ],
+      "tone": "risk",
+      "labels": true
+    },
+    {
+      "name": "中等相关 (ρ=0.15)",
+      "values": [
+        0.0,
+        1.21,
+        4.23,
+        6.3,
+        9.37
+      ],
+      "tone": "contrast",
+      "labels": true
+    },
+    {
+      "name": "独立随机峰值 (ρ=0)",
+      "values": [
+        0.0,
+        0.0,
+        0.03,
+        0.26,
+        1.59
+      ],
+      "tone": "main",
+      "labels": true
+    }
+  ],
+  "notes": [
+    {
+      "series": 2,
+      "index": 2,
+      "text": "k*=6 月概率 99.92%"
+    },
+    {
+      "series": 0,
+      "index": 4,
+      "text": "k*=4 月均 2,131.2 次"
+    }
+  ]
+}

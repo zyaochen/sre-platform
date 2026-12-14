@@ -1,0 +1,35 @@
+{
+  "type": "cycle",
+  "title": "日志盘 54.61 分钟写满即触发磁盘驱逐与级联 OOM",
+  "subtitle": "30 节点共享集群（80% 内存承诺率、200 GiB 根盘）中单租户未限额写盘的连锁传导",
+  "source": "来源：Kubernetes Node-pressure Eviction 与 calc/11.py 模型 2",
+  "center": "6 节点失活即 100% 满载",
+  "steps": [
+    {
+      "title": "无限制写日志",
+      "sub": "25 MiB/s 持续消耗 80 GiB 余量",
+      "tone": "base"
+    },
+    {
+      "title": "撞破 10% 水位",
+      "sub": "54.61 min 触达 nodefs<10% 硬阈值",
+      "tone": "risk",
+      "emph": true
+    },
+    {
+      "title": "误杀同机邻居",
+      "sub": "忽略 PDB 与优雅退出，按超额驱逐",
+      "tone": "risk"
+    },
+    {
+      "title": "剩余节点承压",
+      "sub": "4 节点失效推高承诺率至 92.31%",
+      "tone": "contrast"
+    },
+    {
+      "title": "次生 OOM 扩散",
+      "sub": "余量跌至 4.83 GiB 触发内存雪崩",
+      "tone": "risk"
+    }
+  ]
+}

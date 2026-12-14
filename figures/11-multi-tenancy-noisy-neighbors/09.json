@@ -1,0 +1,105 @@
+{
+  "type": "graph",
+  "title": "API 轮询风暴与本地盘漏计都会跨越命名空间连坐全集群",
+  "subtitle": "两条实证故障链：上路为控制面轮询饱和与代理拦截，下路为本地临时盘计量盲区误杀邻居",
+  "source": "来源：Zalando Engineering (2025)、Kubernetes Issue #83107 与 #109106",
+  "stages": [
+    {
+      "name": "诱因",
+      "nodes": [
+        {
+          "id": "skipper",
+          "title": "180 实例轮询",
+          "sub": "Skipper 直连 API",
+          "tone": "risk"
+        },
+        {
+          "id": "unlinked",
+          "title": "已删打开句柄",
+          "sub": "Issue #83107 盲区",
+          "tone": "risk"
+        }
+      ]
+    },
+    {
+      "name": "失真/放大",
+      "nodes": [
+        {
+          "id": "etcd",
+          "title": "etcd/API 饱和",
+          "sub": "CPU 限流 · 调度停摆",
+          "tone": "risk"
+        },
+        {
+          "id": "kubelet",
+          "title": "kubelet 误判",
+          "sub": "罪魁占用计近 0",
+          "tone": "risk"
+        }
+      ]
+    },
+    {
+      "name": "连坐后果",
+      "nodes": [
+        {
+          "id": "cp_down",
+          "title": "全集群管控失效",
+          "sub": "新老 Pod 均受阻",
+          "tone": "contrast"
+        },
+        {
+          "id": "evict",
+          "title": "误杀无辜邻居",
+          "sub": "正常 Pod 率先被逐",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "name": "架构拦截",
+      "nodes": [
+        {
+          "id": "routesrv",
+          "title": "Route Server",
+          "sub": "3s ETag 扛 300 实例",
+          "tone": "good",
+          "emph": true
+        },
+        {
+          "id": "fsquota",
+          "title": "独立盘/FS 配额",
+          "sub": "专池 + 日志轮转",
+          "tone": "good"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "skipper",
+      "to": "etcd"
+    },
+    {
+      "from": "etcd",
+      "to": "cp_down"
+    },
+    {
+      "from": "skipper",
+      "to": "routesrv",
+      "label": "旁路缓存"
+    },
+    {
+      "from": "unlinked",
+      "to": "kubelet"
+    },
+    {
+      "from": "kubelet",
+      "to": "evict"
+    },
+    {
+      "from": "unlinked",
+      "to": "fsquota",
+      "label": "底层封堵"
+    }
+  ]
+}

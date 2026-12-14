@@ -1,0 +1,73 @@
+{
+  "type": "layers",
+  "title": "共享集群多租户隔离须按控制面、数据面与账单分层设防",
+  "subtitle": "自上而下是租户请求与资源消耗路径；红色标注最易被噪声邻居击穿的共享环节",
+  "source": "来源：Kubernetes Multi-tenancy 与本文架构模型",
+  "layers": [
+    {
+      "name": "准入配额",
+      "note": "声明层",
+      "tone": "base",
+      "items": [
+        "ResourceQuota",
+        "LimitRange",
+        "PriorityClass 限额",
+        "Capsule Tenant"
+      ]
+    },
+    {
+      "name": "控制面",
+      "note": "API/etcd",
+      "items": [
+        {
+          "label": "APF 600 席隔离",
+          "emph": true,
+          "tone": "risk"
+        },
+        {
+          "label": "Shuffle Sharding",
+          "sub": "128 选 6 队列"
+        },
+        "Streaming LIST",
+        "vCluster 独立 API"
+      ]
+    },
+    {
+      "name": "数据面",
+      "note": "计算与盘",
+      "items": [
+        {
+          "label": "内存超卖水位",
+          "emph": true,
+          "tone": "risk"
+        },
+        {
+          "label": "ephemeral-storage",
+          "sub": "nodefs<10%"
+        },
+        "NetworkPolicy",
+        "独立节点池"
+      ]
+    },
+    {
+      "name": "物理与账单",
+      "note": "故障域",
+      "tone": "base",
+      "items": [
+        "独立集群 0.10 USD/h",
+        "独立云账户",
+        "专属 NAT/LB",
+        "租户成本归因"
+      ]
+    }
+  ],
+  "side": {
+    "title": "可观测防线",
+    "items": [
+      "APF 429 指标",
+      "驱逐事件",
+      "租户配额率"
+    ],
+    "tone": "good"
+  }
+}

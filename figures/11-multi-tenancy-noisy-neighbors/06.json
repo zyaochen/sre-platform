@@ -1,0 +1,44 @@
+{
+  "type": "table",
+  "title": "Namespace 仅隔离名称，须叠加四类原生护栏才封住数据面",
+  "subtitle": "Kubernetes 四种原生租户约束的作用时机、能力边界与配套补强",
+  "source": "来源：Kubernetes 官方文档 (ResourceQuota / LimitRange / PriorityClass / NetworkPolicy)",
+  "columns": [
+    "策略对象",
+    "生效时机",
+    "拦住什么",
+    "原生盲区",
+    "配套补强"
+  ],
+  "rows": [
+    [
+      "ResourceQuota",
+      "准入创建",
+      "总请求/上限与对象数",
+      "不驱逐存量也不限 QPS",
+      "配 APF 与对象上限"
+    ],
+    [
+      "LimitRange",
+      "准入变更",
+      "默认请求与超卖比上限",
+      "仅管单容器不管总额",
+      "先于 Quota 下发"
+    ],
+    [
+      "PriorityClass",
+      "调度抢占",
+      "防低优业务挤占高优",
+      "不限高优配额反被滥用",
+      "Quota 绑定作用域"
+    ],
+    [
+      "NetworkPolicy",
+      "CNI 数据面",
+      "跨命名空间东西向流量",
+      "默认全通且不管控制面",
+      "默认拒绝 + 节点池"
+    ]
+  ],
+  "highlight_row": 0
+}

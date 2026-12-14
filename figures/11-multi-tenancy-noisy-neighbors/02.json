@@ -1,0 +1,61 @@
+{
+  "type": "flow",
+  "title": "APF 靠分类与洗牌分片队列隔绝单租户 API 风暴",
+  "subtitle": "ServerCL=600 席按份数分配；单个失控租户被锁在 6 条队列内，健康租户全撞概率低至 1.84e-10",
+  "source": "来源：Kubernetes APF 源码 (default.go / apf_controller.go) 与 calc/11.py",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "FlowSchema",
+      "lines": [
+        "按用户/SA/动词分类",
+        "最小优先级序号先命中"
+      ],
+      "metric": "路由",
+      "tone": "base"
+    },
+    {
+      "title": "Distinguisher",
+      "lines": [
+        "ByUser 或 ByNamespace",
+        "把租户切成独立流"
+      ],
+      "metric": "分流",
+      "tone": "main"
+    },
+    {
+      "title": "洗牌分片队列",
+      "lines": [
+        "128 队列随机抽 6 条",
+        "每队列上限 50 请求"
+      ],
+      "metric": "128 选 6",
+      "tone": "main",
+      "emph": true
+    },
+    {
+      "title": "座椅成本估算",
+      "lines": [
+        "单次 GET 占 1 席",
+        "大 LIST 上限 10→100 席"
+      ],
+      "metric": "600 席",
+      "tone": "risk"
+    },
+    {
+      "title": "公平出队/拒载",
+      "lines": [
+        "每 10 s 重算借用额度",
+        "超队容返 HTTP 429"
+      ],
+      "metric": "429",
+      "tone": "good"
+    }
+  ],
+  "labels": [
+    "命中优先级层",
+    "哈希选队列",
+    "按席计费",
+    "动态借还"
+  ]
+}

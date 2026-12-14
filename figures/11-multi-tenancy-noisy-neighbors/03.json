@@ -1,0 +1,59 @@
+{
+  "type": "line",
+  "title": "收紧 APF 借用上限把系统突发尾延迟从 9.00s 压到 6.62s",
+  "subtitle": "ServerCL=600、tenant-standard 标称 147 席；对比未加固 system 层与加固 workload-high 层突发尾延迟",
+  "source": "来源：本文 calc/11.py 模型 1 输出",
+  "x": {
+    "labels": [
+      "0%",
+      "25%",
+      "50%",
+      "100%",
+      "无上限"
+    ],
+    "title": "tenant-standard borrowingLimitPercent"
+  },
+  "y": {
+    "title": "突发尾延迟",
+    "unit": " s",
+    "min": 5.5
+  },
+  "series": [
+    {
+      "name": "未加固 system 层(450 席·秒)",
+      "values": [
+        6.08,
+        6.62,
+        7.26,
+        9.0,
+        9.0
+      ],
+      "tone": "risk",
+      "labels": true
+    },
+    {
+      "name": "加固后 workload-high(600 席·秒)",
+      "values": [
+        6.12,
+        6.74,
+        7.59,
+        8.22,
+        8.22
+      ],
+      "tone": "main",
+      "labels": true
+    }
+  ],
+  "notes": [
+    {
+      "series": 0,
+      "index": 3,
+      "text": "可借池耗尽"
+    },
+    {
+      "series": 1,
+      "index": 1,
+      "text": "推荐 25%"
+    }
+  ]
+}

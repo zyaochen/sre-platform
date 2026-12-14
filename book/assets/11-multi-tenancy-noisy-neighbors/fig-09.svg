@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 454" width="1200" height="454">
+<rect x="0" y="0" width="1200" height="454" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">API 轮询风暴与本地盘漏计都会跨越命名空间连坐全集群</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">两条实证故障链：上路为控制面轮询饱和与代理拦截，下路为本地临时盘计量盲区误杀邻居</text>
+<text x="144" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">诱因</text>
+<text x="448" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">失真/放大</text>
+<text x="752" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">连坐后果</text>
+<text x="1056" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">架构拦截</text>
+<polyline points="252,272.5 330,272.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="330,266.5 340,272.5 330,278.5" fill="#8F959E"/>
+<polyline points="252,357.5 330,357.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="330,351.5 340,357.5 330,363.5" fill="#8F959E"/>
+<polyline points="556,272.5 634,272.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,266.5 644,272.5 634,278.5" fill="#8F959E"/>
+<polyline points="556,357.5 634,357.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,351.5 644,357.5 634,363.5" fill="#8F959E"/>
+<polyline points="181.4,236 181.4,214 1018.6,214 1018.6,226" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1012.6,226 1018.6,236 1024.6,226" fill="#8F959E"/>
+<polyline points="181.4,321 181.4,190 1018.6,190 1018.6,311" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1012.6,311 1018.6,321 1024.6,311" fill="#8F959E"/>
+<rect x="40" y="240" width="208" height="65" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="144" y="267.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">180 实例轮询</text>
+<text x="144" y="287.7" font-size="12" fill="#646A73" text-anchor="middle">Skipper 直连 API</text>
+<rect x="40" y="325" width="208" height="65" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="144" y="352.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">已删打开句柄</text>
+<text x="144" y="372.7" font-size="12" fill="#646A73" text-anchor="middle">Issue #83107 盲区</text>
+<rect x="344" y="240" width="208" height="65" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="448" y="267.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">etcd/API 饱和</text>
+<text x="448" y="287.7" font-size="12" fill="#646A73" text-anchor="middle">CPU 限流 · 调度停摆</text>
+<rect x="344" y="325" width="208" height="65" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="448" y="352.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">kubelet 误判</text>
+<text x="448" y="372.7" font-size="12" fill="#646A73" text-anchor="middle">罪魁占用计近 0</text>
+<rect x="648" y="240" width="208" height="65" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="node"/>
+<text x="752" y="267.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">全集群管控失效</text>
+<text x="752" y="287.7" font-size="12" fill="#646A73" text-anchor="middle">新老 Pod 均受阻</text>
+<rect x="648" y="325" width="208" height="65" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="node"/>
+<text x="752" y="352.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">误杀无辜邻居</text>
+<text x="752" y="372.7" font-size="12" fill="#646A73" text-anchor="middle">正常 Pod 率先被逐</text>
+<rect x="952" y="240" width="208" height="65" rx="8" fill="#E4FAE1" stroke="#34C724" stroke-width="2" data-role="node"/>
+<text x="1056" y="267.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">Route Server</text>
+<text x="1056" y="287.7" font-size="12" fill="#646A73" text-anchor="middle">3s ETag 扛 300 实例</text>
+<rect x="952" y="325" width="208" height="65" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="node"/>
+<text x="1056" y="352.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">独立盘/FS 配额</text>
+<text x="1056" y="372.7" font-size="12" fill="#646A73" text-anchor="middle">专池 + 日志轮转</text>
+<text x="600" y="205" font-size="12" fill="#646A73" text-anchor="middle">旁路缓存</text>
+<text x="600" y="181" font-size="12" fill="#646A73" text-anchor="middle">底层封堵</text>
+<text x="40" y="430" font-size="12" fill="#646A73" data-role="source">来源：Zalando Engineering (2025)、Kubernetes Issue #83107 与 #109106</text>
+</svg>

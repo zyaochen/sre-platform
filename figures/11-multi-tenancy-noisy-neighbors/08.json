@@ -1,0 +1,48 @@
+{
+  "type": "bars",
+  "title": "10 租户场景下 vCluster 比共享集群仅增 2.82% 月费",
+  "subtitle": "每租户 24 vCPU / 96 GiB，控制面按 EKS/GKE 0.10 USD/h（扩展支持 0.60 USD/h）核算",
+  "source": "来源：AWS EKS / GKE 定价（2026-12 核对）与 calc/11.py 模型 3",
+  "unit": " USD",
+  "rows": [
+    {
+      "label": "L1 共享大集群 (35 节点)",
+      "value": 9949.2,
+      "tone": "base"
+    },
+    {
+      "label": "L3a vCluster 共享节点 (36 节点)",
+      "value": 10229.52,
+      "tone": "main",
+      "note": "+2.82%"
+    },
+    {
+      "label": "L2 独立节点池 (52 节点)",
+      "value": 14714.64,
+      "tone": "base",
+      "note": "+47.90%"
+    },
+    {
+      "label": "L3b vCluster 独立池 (53 节点)",
+      "value": 14994.96,
+      "tone": "base",
+      "note": "+50.72%"
+    },
+    {
+      "label": "L4 独立10集群·标准 (50 节点)",
+      "value": 15396.0,
+      "tone": "contrast",
+      "note": "+54.75%"
+    },
+    {
+      "label": "L4 独立10集群·扩展 (50 节点)",
+      "value": 19046.0,
+      "tone": "risk",
+      "note": "+84.66%"
+    }
+  ],
+  "ref": {
+    "value": 10229.52,
+    "label": "L3a 拐点"
+  }
+}
