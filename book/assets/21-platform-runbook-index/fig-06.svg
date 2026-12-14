@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 486" width="1200" height="486">
+<rect x="0" y="0" width="1200" height="486" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">IaC误删与镜像拉取风暴沿控制面依赖链放大为全区瘫痪</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">链 A（状态误删→自依赖锁死）与链 B（拉取风暴→IP 耗尽→控制面坍塌）的跨阶段传导路径</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#3370FF"/>
+<text x="60" y="155.9" font-size="14" fill="#245BDB" font-weight="bold">共性规律：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">两条故障链的真正放大器都在第三列：常规恢复通道与受灾控制面共享同一故障域。</text>
+<text x="144" y="213" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">诱发起点</text>
+<text x="448" y="213" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">第一级放大</text>
+<text x="752" y="213" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">控制面失灵</text>
+<text x="1056" y="213" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">最终逃生止血</text>
+<polyline points="252,271.5 330,271.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="330,265.5 340,271.5 330,277.5" fill="#8F959E"/>
+<polyline points="252,378.5 330,378.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="330,372.5 340,378.5 330,384.5" fill="#8F959E"/>
+<polyline points="556,271.5 634,271.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,265.5 644,271.5 634,277.5" fill="#8F959E"/>
+<polyline points="556,378.5 634,378.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,372.5 644,378.5 634,384.5" fill="#8F959E"/>
+<polyline points="860,271.5 938,271.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="938,265.5 948,271.5 938,277.5" fill="#8F959E"/>
+<polyline points="860,378.5 938,378.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="938,372.5 948,378.5 938,384.5" fill="#8F959E"/>
+<rect x="40" y="228" width="208" height="87" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="node"/>
+<text x="144" y="266.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">状态覆盖与漂移</text>
+<text x="144" y="286.7" font-size="12" fill="#646A73" text-anchor="middle">PLT-01 / PLT-02</text>
+<rect x="40" y="335" width="208" height="87" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="node"/>
+<text x="144" y="373.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">突发扩容拉取风暴</text>
+<text x="144" y="393.7" font-size="12" fill="#646A73" text-anchor="middle">PLT-04 / PLT-06</text>
+<rect x="344" y="228" width="208" height="87" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="448" y="266.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">自动审批清空共享底座</text>
+<text x="448" y="286.7" font-size="12" fill="#646A73" text-anchor="middle">无 OPA/云端删保</text>
+<rect x="344" y="335" width="208" height="87" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="448" y="362.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">NAT 限流与子网 IP</text>
+<text x="448" y="384.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">耗尽</text>
+<text x="448" y="404.7" font-size="12" fill="#646A73" text-anchor="middle">PLT-15 / VPC CNI 重试</text>
+<rect x="648" y="228" width="208" height="87" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="752" y="255.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">CI/CD 与 SSO 同步</text>
+<text x="752" y="277.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">卡死</text>
+<text x="752" y="297.7" font-size="12" fill="#646A73" text-anchor="middle">PLT-05 混部自依赖</text>
+<rect x="648" y="335" width="208" height="87" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="752" y="362.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">API Server 与 etcd</text>
+<text x="752" y="384.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">饱和</text>
+<text x="752" y="404.7" font-size="12" fill="#646A73" text-anchor="middle">PLT-09 / PLT-11 轮询风暴</text>
+<rect x="952" y="228" width="208" height="87" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="node"/>
+<text x="1056" y="266.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Tier-0 离线破窗重建</text>
+<text x="1056" y="286.7" font-size="12" fill="#646A73" text-anchor="middle">PLT-08 独立备份+硬件MFA</text>
+<rect x="952" y="335" width="208" height="87" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="node"/>
+<text x="1056" y="373.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">分片限载与单区撤离</text>
+<text x="1056" y="393.7" font-size="12" fill="#646A73" text-anchor="middle">PLT-19 15 min 温备切流</text>
+<text x="40" y="462" font-size="12" fill="#646A73" data-role="source">来源：本书第 5 章跨篇因果链综合解剖（关联 PLT-01/02/05/06/08/09/11/15/19）</text>
+</svg>

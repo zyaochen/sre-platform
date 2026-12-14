@@ -1,0 +1,68 @@
+{
+  "type": "layers",
+  "title": "五组 28 个公式子命令覆盖平台工程全栈可靠性算术",
+  "subtitle": "对应全书 PLT-01..20 正文与 tools/arith.py 28 个公式入口及 run NN 章节脚本",
+  "source": "来源：SRE-Platform tools/arith.py 与全书 1–5 阶段篇目",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "声明式底座",
+      "note": "PLT-01..04（6 式）",
+      "tone": "base",
+      "items": [
+        {"label": "state_plan / lock_queue", "sub": "刷新耗时与锁排队"},
+        {"label": "blast_ccf / drift_risk", "sub": "共因误删与漂移潜伏"},
+        {"label": "crd_poll / image_wave", "sub": "控制器轮询与镜像波次"}
+      ]
+    },
+    {
+      "name": "交付与自依赖",
+      "note": "PLT-05..08（6 式）",
+      "tone": "base",
+      "items": [
+        {"label": "pipeline_avail / rollback", "sub": "串行可用性与回滚预算"},
+        {"label": "pull_storm / gitops_poll", "sub": "拉取风暴与 Git 轮询"},
+        {"label": "wave_blast / breakglass", "sub": "渐进波次与破窗预算"}
+      ]
+    },
+    {
+      "name": "多集群平台",
+      "note": "PLT-09..12（6 式）",
+      "tone": "main",
+      "items": [
+        {"label": "cell_count / cidr_nodes", "sub": "Cell 数量与 CIDR 上限"},
+        {"label": "upgrade_drain / apf_seats", "sub": "排空窗口与 APF 席位"},
+        {"label": "mem_overcommit / template", "sub": "内存超卖与模板波及"}
+      ]
+    },
+    {
+      "name": "容量与经济性",
+      "note": "PLT-13..16（7 式）",
+      "tone": "base",
+      "items": [
+        {"label": "az_redundancy / cap_stock", "sub": "N+1 冗余与安全库存"},
+        {"label": "drain_stress / subnet_pods", "sub": "撤离倍增与子网 IP"},
+        {"label": "fallback / cross_az / ri", "sub": "替代池、跨区税与报童"}
+      ]
+    },
+    {
+      "name": "混沌与冷启动",
+      "note": "PLT-17..20（3 式）",
+      "tone": "base",
+      "items": [
+        {"label": "chaos_budget", "sub": "混沌中止误差预算"},
+        {"label": "static_stab", "sub": "弱依赖串联降级"},
+        {"label": "cold_cache", "sub": "冷缓存源库放大"}
+      ]
+    }
+  ],
+  "side": {
+    "title": "统一入口",
+    "tone": "good",
+    "items": [
+      "tools/arith.py <cmd>",
+      "tools/arith.py run NN",
+      "纯标准库 0 依赖"
+    ]
+  }
+}

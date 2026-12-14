@@ -1,0 +1,37 @@
+{
+  "type": "line",
+  "title": "2 至 6 个 AZ，N+1 冗余从 100% 降至 20%",
+  "subtitle": "单 AZ 故障静态稳定模型：额外冗余开销 1/(M-1) 与平时单区容量红线 (M-1)/M",
+  "source": "来源：tools/arith.py az_redundancy 实跑输出",
+  "x": {
+    "labels": ["2 AZ", "3 AZ", "4 AZ", "5 AZ", "6 AZ"],
+    "title": "可用区数量 M"
+  },
+  "y": {
+    "title": "比例",
+    "unit": "%",
+    "min": 0
+  },
+  "series": [
+    {
+      "name": "N+1 额外冗余开销",
+      "values": [100.00, 50.00, 33.33, 25.00, 20.00],
+      "tone": "risk",
+      "area": true,
+      "labels": true
+    },
+    {
+      "name": "平时单区容量上限",
+      "values": [50.00, 66.67, 75.00, 80.00, 83.33],
+      "tone": "main",
+      "labels": true
+    }
+  ],
+  "notes": [
+    {
+      "series": 0,
+      "index": 1,
+      "text": "3 AZ 拐点：50% 开销"
+    }
+  ]
+}

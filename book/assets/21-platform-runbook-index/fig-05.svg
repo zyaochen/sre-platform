@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 488" width="1200" height="488">
+<rect x="0" y="0" width="1200" height="488" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">六大根因模式覆盖全部60起公开案例，爆炸半径与漂移居首</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按平台工程核心失效机制对 PLT-01..20 的 60 起公开一手案例（篇次口径）重新归类</text>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="172" width="1118" height="42" fill="#FEF1F1"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1159" y2="298" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1159" y2="340" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="382" x2="1159" y2="382" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="172" x2="1159" y2="172" stroke="#F98E8B" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#F98E8B" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">根因模式</text>
+<text x="251.8" y="155" font-size="14" fill="#1F2329" font-weight="bold">公开案例数</text>
+<text x="424.5" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">占比</text>
+<text x="496.7" y="155" font-size="14" fill="#1F2329" font-weight="bold">代表性一手案例</text>
+<text x="959.8" y="155" font-size="14" fill="#1F2329" font-weight="bold">核心防线篇目</text>
+<text x="58" y="197.9" font-size="14" fill="#D83931" font-weight="bold">爆炸半径失控</text>
+<text x="251.8" y="197.9" font-size="14" fill="#D83931" font-weight="bold">13 起</text>
+<text x="424.5" y="197.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">21.7%</text>
+<text x="496.7" y="197.9" font-size="14" fill="#D83931" font-weight="bold">DataTalks.Club / UniSuper / Fastly / Datadog</text>
+<text x="959.8" y="197.9" font-size="14" fill="#D83931" font-weight="bold">PLT-01, 07, 09, 12</text>
+<text x="58" y="239.9" font-size="14" fill="#1F2329">漂移与状态损毁</text>
+<text x="251.8" y="239.9" font-size="14" fill="#D46B08" font-weight="bold">11 起</text>
+<text x="424.5" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">18.3%</text>
+<text x="496.7" y="239.9" font-size="14" fill="#1F2329">CircleCI / GitLab #15999 / OpenTofu #3107</text>
+<text x="959.8" y="239.9" font-size="14" fill="#1F2329">PLT-02, 04, 08, 10</text>
+<text x="58" y="281.9" font-size="14" fill="#1F2329">控制面自依赖</text>
+<text x="251.8" y="281.9" font-size="14" fill="#D83931" font-weight="bold">10 起</text>
+<text x="424.5" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">16.7%</text>
+<text x="496.7" y="281.9" font-size="14" fill="#1F2329">Meta 2021 / AWS 2021 / GCP Service Control</text>
+<text x="959.8" y="281.9" font-size="14" fill="#1F2329">PLT-05, 08, 18, 19</text>
+<text x="58" y="323.9" font-size="14" fill="#1F2329">多租户与 API 饱和</text>
+<text x="251.8" y="323.9" font-size="14" fill="#245BDB" font-weight="bold">10 起</text>
+<text x="424.5" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">16.7%</text>
+<text x="496.7" y="323.9" font-size="14" fill="#1F2329">OpenAI 2024 / Zalando / Quay.io / APF</text>
+<text x="959.8" y="323.9" font-size="14" fill="#1F2329">PLT-03, 06, 09, 11</text>
+<text x="58" y="365.9" font-size="14" fill="#1F2329">容量与配额枯竭</text>
+<text x="251.8" y="365.9" font-size="14" fill="#245BDB" font-weight="bold">9 起</text>
+<text x="424.5" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">15.0%</text>
+<text x="496.7" y="365.9" font-size="14" fill="#1F2329">Neon IP / AWS 2025-10 / Kinesis / Grab</text>
+<text x="959.8" y="365.9" font-size="14" fill="#1F2329">PLT-13, 15, 16</text>
+<text x="58" y="407.9" font-size="14" fill="#1F2329">冷启动与级联雪崩</text>
+<text x="251.8" y="407.9" font-size="14" fill="#D46B08" font-weight="bold">7 起</text>
+<text x="424.5" y="407.9" font-size="14" fill="#1F2329" text-anchor="middle">11.7%</text>
+<text x="496.7" y="407.9" font-size="14" fill="#1F2329">AWS S3 2017 / Slack 2022 / Discord 2026</text>
+<text x="959.8" y="407.9" font-size="14" fill="#1F2329">PLT-14, 17, 20</text>
+<text x="40" y="464" font-size="12" fill="#646A73" data-role="source">来源：本书 PLT-01..20 公开案例库交叉归类统计</text>
+</svg>

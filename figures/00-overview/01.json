@@ -1,0 +1,82 @@
+{
+  "type": "layers",
+  "title": "从声明式底座到区域冷启动，平台故障多坏在跨层放大而非单点漏洞",
+  "subtitle": "从下往上是全书六个阶段，覆盖声明式底座、交付与自依赖、多集群平台、容量经济性与混沌冷启动；右侧为四个贯穿维度",
+  "source": "来源：SRE-Platform 全书 22 篇结构整理",
+  "layers": [
+    {
+      "name": "索引",
+      "note": "21–22 · 2 篇",
+      "tone": "base",
+      "items": [
+        { "label": "清单与案例库", "sub": "264 项 / 60 篇次公开案例" },
+        { "label": "算术速查", "sub": "28 条公式 / arith.py" }
+      ]
+    },
+    {
+      "name": "混沌与冷启动",
+      "note": "17–20 · 4 篇",
+      "tone": "base",
+      "items": [
+        { "label": "混沌与护栏", "sub": "稳态假说 / 自动中止" },
+        { "label": "隐蔽依赖", "sub": "静态稳定 / 控制面隔离" },
+        { "label": "单区撤离", "sub": "RTO 算术 / 跨区容灾" },
+        { "label": "区域冷启动", "sub": "Bootstrap DAG / 破环" }
+      ]
+    },
+    {
+      "name": "容量与经济性",
+      "note": "13–16 · 4 篇",
+      "tone": "base",
+      "items": [
+        { "label": "容量建模", "sub": "需求预测 / 安全库存" },
+        { "label": "生产压测", "sub": "影子隔离 / 真实拐点" },
+        { "label": "配额与库存", "sub": "API 限流 / 弹性枯竭" },
+        { "label": "平台 FinOps", "sub": "跨 AZ 流量 / 承诺覆盖" }
+      ]
+    },
+    {
+      "name": "多集群平台",
+      "note": "09–12 · 4 篇",
+      "tone": "base",
+      "items": [
+        { "label": "舰队架构", "sub": "集群上限 / Cell 拆分" },
+        { "label": "舰队升级", "sub": "原地与重建 / PDB 死锁" },
+        { "label": "多租户隔离", "sub": "APF 公平 / 噪声邻居" },
+        { "label": "IDP 与模板", "sub": "黄金路径 / 升级防爆" }
+      ]
+    },
+    {
+      "name": "交付与自依赖",
+      "note": "05–08 · 4 篇",
+      "tone": "base",
+      "items": [
+        { "label": "CI/CD 韧性", "sub": "流水线可用 / 自依赖破局" },
+        { "label": "镜像分发", "sub": "Registry / P2P 加速" },
+        { "label": "大规模 GitOps", "sub": "同步瓶颈 / 防全局错配" },
+        { "label": "Break-Glass", "sub": "离线回滚 / 事后回填" }
+      ]
+    },
+    {
+      "name": "声明式底座",
+      "note": "01–04 · 4 篇",
+      "tone": "main",
+      "items": [
+        { "label": "IaC 状态与锁", "sub": "State 切分 / 误删防线" },
+        { "label": "漂移与对账", "sub": "Drift 检测 / 导入治理" },
+        { "label": "云资源控制器", "sub": "Crossplane / CRD 代价" },
+        { "label": "不可变镜像", "sub": "Golden Image / 内核波次" }
+      ]
+    }
+  ],
+  "side": {
+    "title": "四个核心维度",
+    "tone": "contrast",
+    "items": [
+      "状态与漂移",
+      "交付与自依赖",
+      "容量与经济性",
+      "验证与冷启动"
+    ]
+  }
+}

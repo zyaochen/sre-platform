@@ -1,0 +1,104 @@
+{
+  "type": "layers",
+  "title": "240项正文Runbook构成从声明式底座到冷启动的五层防线",
+  "subtitle": "每层 4 篇 × 12 项 = 48 项可执行检查，下层决定状态与交付边界，上层验证容量与灾难恢复能力",
+  "source": "来源：本书 PLT-01..20 五阶段架构与 Runbook 分布",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "混沌与冷启动",
+      "note": "PLT-17..20 · 48项",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "混沌安全护栏",
+          "sub": "错误预算 ≤ 0.5% / 零残留"
+        },
+        {
+          "label": "隐蔽耦合与静态稳定",
+          "sub": "LKG 落盘 / 3 AZ 预置"
+        },
+        {
+          "label": "跨区逃生与冷启动",
+          "sub": "RTO ≤ 15 min / DAG 破环"
+        }
+      ]
+    },
+    {
+      "name": "容量与经济性",
+      "note": "PLT-13..16 · 48项",
+      "tone": "good",
+      "items": [
+        {
+          "label": "需求预测与全链路压测",
+          "sub": "99% 安全库存 / 染色防污"
+        },
+        {
+          "label": "配额限流与弹性枯竭",
+          "sub": "≥ 4 实例族 / 预留 ODCR"
+        },
+        {
+          "label": "FinOps 单位成本",
+          "sub": "跨 AZ 路由 / 报童承诺"
+        }
+      ]
+    },
+    {
+      "name": "多集群平台",
+      "note": "PLT-09..12 · 48项",
+      "tone": "main",
+      "items": [
+        {
+          "label": "舰队拆分与升级治理",
+          "sub": "Cell 化 / 四波次滚动"
+        },
+        {
+          "label": "多租户噪声隔离",
+          "sub": "APF 席位 / 内存超卖 ≤ 1.25"
+        },
+        {
+          "label": "IDP 黄金路径护栏",
+          "sub": "SemVer 锁定 / CEL 准入"
+        }
+      ]
+    },
+    {
+      "name": "交付与自依赖",
+      "note": "PLT-05..08 · 48项",
+      "tone": "main",
+      "items": [
+        {
+          "label": "交付隔离与镜像分发",
+          "sub": "独立账号 / 区域缓存+P2P"
+        },
+        {
+          "label": "大规模 GitOps 协调",
+          "sub": "三波次同步 / 禁空 Prune"
+        },
+        {
+          "label": "Break-Glass 破窗通道",
+          "sub": "离线 LKG / 24h 状态回填"
+        }
+      ]
+    },
+    {
+      "name": "声明式底座",
+      "note": "PLT-01..04 · 48项",
+      "tone": "risk",
+      "items": [
+        {
+          "label": "IaC 状态切分与加锁",
+          "sub": "≤ 250 资源 / S3 条件锁"
+        },
+        {
+          "label": "漂移对账与 CRD 治理",
+          "sub": "日检+事件 / CRD ≤ 300"
+        },
+        {
+          "label": "不可变镜像工厂",
+          "sub": "离线烘焙 / 8.42h 应急重建"
+        }
+      ]
+    }
+  ]
+}

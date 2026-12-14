@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 446" width="1300" height="446">
+<rect x="0" y="0" width="1300" height="446" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">五道硬算术红线约束多集群规模、排空窗口与租户隔离</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">阶段 3 多集群平台核心公式典型输入、tools/arith.py 实跑值与架构评审红线</text>
+<rect x="40" y="128" width="1220" height="254" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1218" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1218" height="12" fill="#F5F6F7"/>
+<rect x="41" y="340" width="1218" height="41" rx="11" fill="#F0FBEF"/>
+<rect x="41" y="340" width="11" height="11" fill="#F0FBEF"/>
+<rect x="1248" y="340" width="11" height="11" fill="#F0FBEF"/>
+<line x1="40" y1="172" x2="1260" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="214" x2="1259" y2="214" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1259" y2="256" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1259" y2="298" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1259" y2="340" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1259" y2="340" stroke="#8EE085" stroke-width="1"/>
+<rect x="40" y="128" width="1220" height="254" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">子命令</text>
+<text x="312" y="155" font-size="14" fill="#1F2329" font-weight="bold">典型输入参数</text>
+<text x="646.8" y="155" font-size="14" fill="#1F2329" font-weight="bold">实跑输出</text>
+<text x="1025.6" y="155" font-size="14" fill="#1F2329" font-weight="bold">架构红线</text>
+<text x="58" y="197.9" font-size="14" fill="#1F2329">cell_count</text>
+<text x="312" y="197.9" font-size="14" fill="#1F2329">上限 80%、单 Cell 损失 10%</text>
+<text x="646.8" y="197.9" font-size="14" fill="#1F2329">损失需 10、N-1 需 6，建议 10 Cells</text>
+<text x="1025.6" y="197.9" font-size="14" fill="#1F2329">取两约束较大值</text>
+<text x="58" y="239.9" font-size="14" fill="#1F2329">cidr_nodes</text>
+<text x="312" y="239.9" font-size="14" fill="#1F2329">VPC /16、单节点 Pod /24</text>
+<text x="646.8" y="239.9" font-size="14" fill="#1F2329">上限 256 节点、254 可用 Pod IP</text>
+<text x="1025.6" y="239.9" font-size="14" fill="#1F2329">预留 2 倍节点余量</text>
+<text x="58" y="281.9" font-size="14" fill="#1F2329">upgrade_drain</text>
+<text x="312" y="281.9" font-size="14" fill="#1F2329">500 节点、并发 10、8 min/批</text>
+<text x="646.8" y="281.9" font-size="14" fill="#1F2329">50 批、总窗口 400.0 min (6.67 h)</text>
+<text x="1025.6" y="281.9" font-size="14" fill="#1F2329">严防 PDB 阻塞排空</text>
+<text x="58" y="323.9" font-size="14" fill="#1F2329">apf_seats</text>
+<text x="312" y="323.9" font-size="14" fill="#1F2329">总 600、标称 100、借用 20%</text>
+<text x="646.8" y="323.9" font-size="14" fill="#1F2329">上限 120 席、保护其他 480 席</text>
+<text x="1025.6" y="323.9" font-size="14" fill="#1F2329">单租户借用 ≤ 20%</text>
+<text x="58" y="365.9" font-size="14" fill="#2EA121" font-weight="bold">mem_overcommit</text>
+<text x="312" y="365.9" font-size="14" fill="#2EA121" font-weight="bold">3.0x 超卖、80% 稳态、16 租户</text>
+<text x="646.8" y="365.9" font-size="14" fill="#D83931" font-weight="bold">＞=6 峰值、OOM 8.1688%</text>
+<text x="1025.6" y="365.9" font-size="14" fill="#2EA121" font-weight="bold">内存超卖控在 1.5x 内</text>
+<text x="40" y="422" font-size="12" fill="#646A73" data-role="source">来源：tools/arith.py 阶段 3 子命令实跑输出</text>
+</svg>

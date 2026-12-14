@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 564" width="1300" height="564">
+<rect x="0" y="0" width="1300" height="564" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">300 集群三区域端到端推演：六道算术串联平台韧性防线</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">【示意】300 集群、3 区域平台工程六项关键指标的 tools/arith.py 实算闭环</text>
+<rect x="40" y="128" width="369.3" height="158" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<circle cx="385.3" cy="154" r="13" fill="#E4FAE1" stroke="#34C724" stroke-width="2"/>
+<text x="385.3" y="158.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">1</text>
+<text x="60" y="168.3" font-size="18" fill="#1F2329" font-weight="bold">状态切分</text>
+<text x="60" y="205.1" font-size="26" fill="#2EA121" font-weight="bold">0.12 min</text>
+<text x="60" y="237.9" font-size="14" fill="#646A73">2,400→400 资源</text>
+<text x="60" y="259.9" font-size="14" fill="#646A73">持锁 2.12 min</text>
+<rect x="465.3" y="128" width="369.3" height="158" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<circle cx="810.7" cy="154" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
+<text x="810.7" y="158.5" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">2</text>
+<text x="485.3" y="168.3" font-size="18" fill="#1F2329" font-weight="bold">P2P 分发</text>
+<text x="485.3" y="205.1" font-size="26" fill="#245BDB" font-weight="bold">25.3 s</text>
+<text x="485.3" y="237.9" font-size="14" fill="#646A73">600 节点×2.5 GiB</text>
+<text x="485.3" y="259.9" font-size="14" fill="#646A73">对比中心 25.26 min</text>
+<rect x="890.7" y="128" width="369.3" height="158" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<circle cx="1236" cy="154" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>
+<text x="1236" y="158.5" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">3</text>
+<text x="910.7" y="168.3" font-size="18" fill="#1F2329" font-weight="bold">3 AZ N+1</text>
+<text x="910.7" y="205.1" font-size="26" fill="#646A73" font-weight="bold">50.00%</text>
+<text x="910.7" y="237.9" font-size="14" fill="#646A73">单区全撤同侪</text>
+<text x="910.7" y="259.9" font-size="14" fill="#646A73">负载 1.500x</text>
+<rect x="40" y="342" width="369.3" height="158" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<circle cx="385.3" cy="368" r="13" fill="#E4FAE1" stroke="#34C724" stroke-width="2"/>
+<text x="385.3" y="372.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">4</text>
+<text x="60" y="382.3" font-size="18" fill="#1F2329" font-weight="bold">跨区省费</text>
+<text x="60" y="419.1" font-size="26" fill="#2EA121" font-weight="bold">$97,200</text>
+<text x="60" y="451.9" font-size="14" fill="#646A73">150 Gbps 压至 10%</text>
+<text x="60" y="473.9" font-size="14" fill="#646A73">原 $648,032/月</text>
+<rect x="465.3" y="342" width="369.3" height="158" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<circle cx="810.7" cy="368" r="13" fill="#FFF1E0" stroke="#FF8800" stroke-width="2"/>
+<text x="810.7" y="372.5" font-size="13" fill="#D46B08" font-weight="bold" text-anchor="middle">5</text>
+<text x="485.3" y="382.3" font-size="18" fill="#1F2329" font-weight="bold">混沌止损</text>
+<text x="485.3" y="419.1" font-size="26" fill="#D46B08" font-weight="bold">0.347%</text>
+<text x="485.3" y="451.9" font-size="14" fill="#646A73">5% 流量 90 s 中止</text>
+<text x="485.3" y="473.9" font-size="14" fill="#646A73">99.95% 月预算</text>
+<rect x="890.7" y="342" width="369.3" height="158" rx="12" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="step"/>
+<circle cx="1236" cy="368" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="1236" y="372.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">6</text>
+<text x="910.7" y="382.3" font-size="18" fill="#1F2329" font-weight="bold">冷缓存预热</text>
+<text x="910.7" y="419.1" font-size="26" fill="#D83931" font-weight="bold">20.00x</text>
+<text x="910.7" y="451.9" font-size="14" fill="#646A73">95% 命中失温</text>
+<text x="910.7" y="473.9" font-size="14" fill="#646A73">必做阶梯限流</text>
+<polyline points="415.3,207 449.3,207" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="449.3,201 459.3,207 449.3,213" fill="#8F959E"/>
+<polyline points="840.7,207 874.7,207" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="874.7,201 884.7,207 874.7,213" fill="#8F959E"/>
+<polyline points="1075.3,290 1075.3,314 224.7,314 224.7,328" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="218.7,328 224.7,338 230.7,328" fill="#8F959E"/>
+<polyline points="415.3,421 449.3,421" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="449.3,415 459.3,421 449.3,427" fill="#8F959E"/>
+<polyline points="840.7,421 874.7,421" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="874.7,415 884.7,421 874.7,427" fill="#8F959E"/>
+<text x="40" y="540" font-size="12" fill="#646A73" data-role="source">来源：本篇第 6 章组合推演 tools/arith.py 实跑输出</text>
+</svg>

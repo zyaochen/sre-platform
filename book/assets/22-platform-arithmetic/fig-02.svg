@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">状态锁利用率过 72% 后排队时间陡升至 105.7 分钟</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">M/G/1 锁排队（Cs = 0.5）：单状态持锁 18.07 min 与切分后持锁 3.0 min 对比</text>
+<text x="40" y="140" font-size="12" fill="#646A73">平均锁排队等待（min）</text>
+<line x1="79.6" y1="452" x2="923.5" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="69.6" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="79.6" y1="392" x2="923.5" y2="392" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="396" font-size="12" fill="#646A73" text-anchor="end">25</text>
+<line x1="79.6" y1="332" x2="923.5" y2="332" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="336" font-size="12" fill="#646A73" text-anchor="end">50</text>
+<line x1="79.6" y1="272" x2="923.5" y2="272" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="276" font-size="12" fill="#646A73" text-anchor="end">75</text>
+<line x1="79.6" y1="212" x2="923.5" y2="212" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="216" font-size="12" fill="#646A73" text-anchor="end">100</text>
+<line x1="79.6" y1="152" x2="923.5" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="156" font-size="12" fill="#646A73" text-anchor="end">125</text>
+<text x="79.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">1.0</text>
+<text x="248.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">1.5</text>
+<text x="417.2" y="474" font-size="12" fill="#646A73" text-anchor="middle">2.0</text>
+<text x="585.9" y="474" font-size="12" fill="#646A73" text-anchor="middle">2.4</text>
+<text x="754.7" y="474" font-size="12" fill="#646A73" text-anchor="middle">2.7</text>
+<text x="923.5" y="474" font-size="12" fill="#646A73" text-anchor="middle">3.0</text>
+<text x="501.6" y="498" font-size="12" fill="#646A73" text-anchor="middle">变更到达率 (次/小时)</text>
+<polygon points="79.6,440.3 248.4,429.7 417.2,410.9 585.9,381.3 754.7,334 923.5,198.2 923.5,452 79.6,452" fill="#FEF1F1" fill-opacity="0.6"/>
+<polyline points="79.6,440.3 248.4,429.7 417.2,410.9 585.9,381.3 754.7,334 923.5,198.2" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="79.6" cy="440.3" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="248.4" cy="429.7" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="248.4" y="417.7" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">9.31min</text>
+<circle cx="417.2" cy="410.9" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="417.2" y="432.9" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">17.11min</text>
+<circle cx="585.9" cy="381.3" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="585.9" y="403.3" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">29.45min</text>
+<circle cx="754.7" cy="334" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="762.7" y="354" font-size="12" fill="#D83931" font-weight="bold">49.15min</text>
+<circle cx="923.5" cy="198.2" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,451.8 248.4,451.6 417.2,451.5 585.9,451.4 754.7,451.3 923.5,451.2" fill="none" stroke="#34C724" stroke-width="2.5"/>
+<circle cx="79.6" cy="451.8" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="248.4" cy="451.6" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="417.2" cy="451.5" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="585.9" cy="451.4" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="585.9" y="439.4" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">0.26min</text>
+<circle cx="754.7" cy="451.3" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="754.7" y="439.3" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">0.29min</text>
+<circle cx="923.5" cy="451.2" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="935.5" y="199.2" font-size="13" fill="#D83931" font-weight="bold">单大状态（持锁 18.07 min）</text>
+<text x="935.5" y="215.2" font-size="12" fill="#D83931">105.74min</text>
+<text x="935.5" y="452.2" font-size="13" fill="#2EA121" font-weight="bold">切分状态（持锁 3.0 min）</text>
+<text x="935.5" y="468.2" font-size="12" fill="#2EA121">0.33min</text>
+<text x="577.9" y="371.3" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">rho = 0.7228</text>
+<text x="915.5" y="188.2" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">rho = 0.9035</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：tools/arith.py lock_queue 实跑输出</text>
+</svg>

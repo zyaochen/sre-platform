@@ -1,0 +1,33 @@
+{
+  "type": "bars",
+  "title": "三波渐进同步将 200 集群坏变更期望波及削减 93.9%",
+  "subtitle": "200 集群（波次 1 / 20 / 剩余）、坏变更概率 1%；期望受影响集群数随单波捕获率下降",
+  "source": "来源：tools/arith.py wave_blast 实跑输出",
+  "unit": " 集群",
+  "rows": [
+    {
+      "label": "全局直接推送",
+      "value": 2.00,
+      "tone": "risk",
+      "note": "基准 0% 削减"
+    },
+    {
+      "label": "三波同步（捕获率 50%）",
+      "value": 0.56,
+      "tone": "contrast",
+      "note": "削减 72.1%"
+    },
+    {
+      "label": "三波同步（捕获率 80%）",
+      "value": 0.12,
+      "tone": "main",
+      "note": "削减 93.9%"
+    },
+    {
+      "label": "三波同步（捕获率 90%）",
+      "value": 0.05,
+      "tone": "good",
+      "note": "削减 97.6%"
+    }
+  ]
+}

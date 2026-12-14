@@ -1,0 +1,46 @@
+{
+  "type": "flow",
+  "title": "配置毒丸跨区共因扩散须由四道闸门逐层截断",
+  "subtitle": "对应故障链 C：从单条配置错误经全局分发打垮多集群，到同云跨区撤离失灵的四步拦截架构",
+  "source": "来源：Cloudflare Fail Small、Fastly、Datadog 与 GCP Service Control 复盘提炼",
+  "direction": "right",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "闸门 1：静态锁定",
+      "lines": [
+        "SemVer 与 Digest 固化",
+        "CEL/Schema 边界校验",
+        "禁空输出与自动 Prune"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "闸门 2：波次浸泡",
+      "lines": [
+        "三波次 1%→10%→100%",
+        "浸泡 ≥ 3×DNS TTL (60m)",
+        "禁绕过通道 OS 补丁"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "闸门 3：静态稳定",
+      "lines": [
+        "数据面磁盘 LKG 快照",
+        "CoreDNS 24h serve_stale",
+        "拒绝全局同步策略强依赖"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "闸门 4：正交逃生",
+      "lines": [
+        "离线破窗与静态开关",
+        "绕开主区控制台/STS",
+        "核心链路评估异云退路"
+      ],
+      "tone": "good"
+    }
+  ]
+}

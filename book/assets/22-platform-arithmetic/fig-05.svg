@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三波渐进同步将 200 集群坏变更期望波及削减 93.9%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">200 集群（波次 1 / 20 / 剩余）、坏变更概率 1%；期望受影响集群数随单波捕获率下降</text>
+<text x="218.4" y="176.5" font-size="14" fill="#1F2329" text-anchor="end">全局直接推送</text>
+<rect x="232.4" y="157.6" width="927.6" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="232.4" y="157.6" width="733" height="28" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="973.4" y="176.1" font-size="13" fill="#D83931" font-weight="bold">2 集群</text>
+<text x="1025.5" y="176.1" font-size="13" fill="#646A73">· 基准 0% 削减</text>
+<text x="218.4" y="218.5" font-size="14" fill="#1F2329" text-anchor="end">三波同步（捕获率 50%）</text>
+<rect x="232.4" y="199.6" width="927.6" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="232.4" y="199.6" width="205.2" height="28" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="445.7" y="218.1" font-size="13" fill="#D46B08" font-weight="bold">0.56 集群</text>
+<text x="522.8" y="218.1" font-size="13" fill="#646A73">· 削减 72.1%</text>
+<text x="218.4" y="260.5" font-size="14" fill="#1F2329" text-anchor="end">三波同步（捕获率 80%）</text>
+<rect x="232.4" y="241.6" width="927.6" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="232.4" y="241.6" width="44" height="28" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="284.4" y="260.1" font-size="13" fill="#245BDB" font-weight="bold">0.12 集群</text>
+<text x="361.6" y="260.1" font-size="13" fill="#646A73">· 削减 93.9%</text>
+<text x="218.4" y="302.5" font-size="14" fill="#1F2329" text-anchor="end">三波同步（捕获率 90%）</text>
+<rect x="232.4" y="283.6" width="927.6" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="232.4" y="283.6" width="18.3" height="28" rx="4" fill="#34C724" data-role="bar"/>
+<text x="258.7" y="302.1" font-size="13" fill="#2EA121" font-weight="bold">0.05 集群</text>
+<text x="335.9" y="302.1" font-size="13" fill="#646A73">· 削减 97.6%</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：tools/arith.py wave_blast 实跑输出</text>
+</svg>

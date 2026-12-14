@@ -1,0 +1,49 @@
+{
+  "type": "tree",
+  "title": "按平台层线上异常定位维度，再直达对应篇目",
+  "subtitle": "先判断故障落在状态漂移、交付自依赖、容量成本还是冷启动死锁，再按叶子篇号跳读",
+  "source": "来源：SRE-Platform 阅读路径与 PLT-21 清单总表",
+  "root": {
+    "label": "平台层出异常",
+    "sub": "22 篇 · 264 项检查",
+    "tone": "main",
+    "children": [
+      {
+        "label": "状态误删或漂移",
+        "sub": "状态与漂移",
+        "tone": "base",
+        "children": [
+          { "label": "大 State 锁死或误毁", "sub": "PLT-01 / PLT-02" },
+          { "label": "CRD 压垮或雪花机", "sub": "PLT-03 / PLT-04" }
+        ]
+      },
+      {
+        "label": "发布卡死或拉不回",
+        "sub": "交付与自依赖",
+        "tone": "risk",
+        "children": [
+          { "label": "CI 与镜像库一起挂", "sub": "PLT-05 / PLT-06" },
+          { "label": "GitOps 误删缺旁路", "sub": "PLT-07 / PLT-08" }
+        ]
+      },
+      {
+        "label": "集群吵闹扩不出",
+        "sub": "多集群与容量",
+        "tone": "base",
+        "children": [
+          { "label": "多租户风暴与升级卡", "sub": "PLT-09 / PLT-10 / PLT-11 / PLT-12" },
+          { "label": "库存枯竭与账单飙升", "sub": "PLT-13 / PLT-14 / PLT-15 / PLT-16" }
+        ]
+      },
+      {
+        "label": "撤不走或起不来",
+        "sub": "验证与冷启动",
+        "tone": "risk",
+        "children": [
+          { "label": "混沌失控与隐蔽单点", "sub": "PLT-17 / PLT-18" },
+          { "label": "单区撤离与循环死锁", "sub": "PLT-19 / PLT-20" }
+        ]
+      }
+    ]
+  }
+}

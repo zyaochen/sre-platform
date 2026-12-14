@@ -1,0 +1,107 @@
+{
+  "type": "graph",
+  "title": "IaC误删与镜像拉取风暴沿控制面依赖链放大为全区瘫痪",
+  "subtitle": "链 A（状态误删→自依赖锁死）与链 B（拉取风暴→IP 耗尽→控制面坍塌）的跨阶段传导路径",
+  "source": "来源：本书第 5 章跨篇因果链综合解剖（关联 PLT-01/02/05/06/08/09/11/15/19）",
+  "stages": [
+    {
+      "name": "诱发起点",
+      "nodes": [
+        {
+          "id": "a1",
+          "title": "状态覆盖与漂移",
+          "sub": "PLT-01 / PLT-02",
+          "tone": "contrast"
+        },
+        {
+          "id": "b1",
+          "title": "突发扩容拉取风暴",
+          "sub": "PLT-04 / PLT-06",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "name": "第一级放大",
+      "nodes": [
+        {
+          "id": "a2",
+          "title": "自动审批清空共享底座",
+          "sub": "无 OPA/云端删保",
+          "tone": "risk"
+        },
+        {
+          "id": "b2",
+          "title": "NAT 限流与子网 IP 耗尽",
+          "sub": "PLT-15 / VPC CNI 重试",
+          "tone": "risk"
+        }
+      ]
+    },
+    {
+      "name": "控制面失灵",
+      "nodes": [
+        {
+          "id": "a3",
+          "title": "CI/CD 与 SSO 同步卡死",
+          "sub": "PLT-05 混部自依赖",
+          "tone": "risk"
+        },
+        {
+          "id": "b3",
+          "title": "API Server 与 etcd 饱和",
+          "sub": "PLT-09 / PLT-11 轮询风暴",
+          "tone": "risk"
+        }
+      ]
+    },
+    {
+      "name": "最终逃生止血",
+      "nodes": [
+        {
+          "id": "a4",
+          "title": "Tier-0 离线破窗重建",
+          "sub": "PLT-08 独立备份+硬件MFA",
+          "tone": "good"
+        },
+        {
+          "id": "b4",
+          "title": "分片限载与单区撤离",
+          "sub": "PLT-19 15 min 温备切流",
+          "tone": "good"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "a1",
+      "to": "a2"
+    },
+    {
+      "from": "a2",
+      "to": "a3"
+    },
+    {
+      "from": "a3",
+      "to": "a4"
+    },
+    {
+      "from": "b1",
+      "to": "b2"
+    },
+    {
+      "from": "b2",
+      "to": "b3"
+    },
+    {
+      "from": "b3",
+      "to": "b4"
+    }
+  ],
+  "callout": {
+    "label": "共性规律",
+    "text": "两条故障链的真正放大器都在第三列：常规恢复通道与受灾控制面共享同一故障域。",
+    "tone": "main"
+  }
+}

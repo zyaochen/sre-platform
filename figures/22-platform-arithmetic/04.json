@@ -1,0 +1,37 @@
+{
+  "type": "compare",
+  "title": "500 节点直拉耗时 16.84 分，P2P 树压至 18.2 秒",
+  "subtitle": "单镜像 2.0 GiB、链路有效利用率 85%；对比中心 10 Gbps 出口与节点间 10 Gbps P2P 树",
+  "source": "来源：tools/arith.py pull_storm 实跑输出",
+  "cards": [
+    {
+      "title": "中心 OCI Registry 直拉",
+      "subtitle": "10 Gbps 中心出口串行瓶颈",
+      "id": "①",
+      "icon": "✗",
+      "tone": "risk",
+      "verdict": "线性膨胀",
+      "rows": [
+        ["500 节点总拉取量", "1,000.0 GiB"],
+        ["500 节点完成耗时", {"v": "1,010.6 s (16.84 min)", "tone": "risk"}],
+        ["1,000 节点完成耗时", {"v": "2,021.2 s (33.69 min)", "tone": "risk"}],
+        ["扩容复杂度", "O(N) 随节点数线性恶化"]
+      ]
+    },
+    {
+      "title": "P2P 二叉树镜像分发",
+      "subtitle": "节点 10 Gbps 带宽逐跳扩散",
+      "id": "②",
+      "icon": "✓",
+      "primary": true,
+      "tone": "good",
+      "verdict": "提速 55.5 倍",
+      "rows": [
+        ["500 节点扩散跳数", "9 跳（ceil(log2 500)）"],
+        ["500 节点理论完成下界", "18.2 s"],
+        ["1,000 节点理论完成下界", "20.2 s（10 跳）"],
+        ["扩容复杂度", "O(log2 N) 对数级平滑"]
+      ]
+    }
+  ]
+}

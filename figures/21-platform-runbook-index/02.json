@@ -1,0 +1,55 @@
+{
+  "type": "matrix",
+  "title": "按紧迫度与变更频率把240项清单映射到四类值班场景",
+  "subtitle": "不同值班角色与业务节拍调用不同组合的 Runbook，避免事故现场临时全书翻找",
+  "source": "来源：本书 PLT-01..20 共 240 项正文 Runbook 场景化反查设计",
+  "x": {
+    "label": "执行频次与周期",
+    "low": "低频 / 突发",
+    "high": "高频 / 周期"
+  },
+  "y": {
+    "label": "操作紧迫度",
+    "low": "计划窗口",
+    "high": "秒/分级止血"
+  },
+  "quadrants": [
+    {
+      "title": "P0 故障紧急止血",
+      "items": [
+        "30 秒冻结 GitOps 自动同步",
+        "2 分钟缩容云控制器止限流",
+        "3 分钟分流 Tier-0/1 破窗"
+      ],
+      "tone": "risk",
+      "highlight": true
+    },
+    {
+      "title": "变更评审前门禁检查",
+      "items": [
+        "OPA Plan 评分 < 30 拦截",
+        "Pluto 扫描旧 API 零残留",
+        "浮动模板与 Lockfile 审计"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "年度混沌与区域冷启动演练",
+      "items": [
+        "5 维混沌真效度 ≥ 6 分",
+        "Kahn/Tarjan 零循环依赖",
+        "5 步放量 10%→100% 验收"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "季度容量与 FinOps 复盘",
+      "items": [
+        "3 AZ 静态稳定 ≤ 66.67%",
+        "跨 AZ 费用占比 ≤ 10% 排查",
+        "报童模型校验 SP/RI 水位"
+      ],
+      "tone": "good"
+    }
+  ]
+}

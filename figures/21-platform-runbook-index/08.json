@@ -1,0 +1,40 @@
+{
+  "type": "cycle",
+  "title": "冷启动反向依赖与空缓存直开会形成亚稳态恢复死锁",
+  "subtitle": "对应故障链 D：单条反向边卡死 Tier-1，全冷直开入口引发 20x 回源雪崩；破环须按 Tier 0→3 无环 DAG 与 5 步放量（10%→100%）",
+  "source": "来源：AWS S3 2017、Slack 2022-02-22 与 Cilium/Vault/etcd 冷启动死锁复盘（PLT-20）",
+  "center": "破环：DAG + 5步放量",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "全区失电或大重启",
+      "sub": "内存状态与缓存归零",
+      "tone": "contrast"
+    },
+    {
+      "title": "Tier-1 反向依赖互锁",
+      "sub": "Webhook/SPIRE 互等就绪",
+      "tone": "risk"
+    },
+    {
+      "title": "全冷直开公网入口",
+      "sub": "命中率 95% 跌至 0%",
+      "tone": "risk"
+    },
+    {
+      "title": "20x 读放大打垮主库",
+      "sub": "远超 85% 安全容量线",
+      "tone": "risk"
+    },
+    {
+      "title": "重试与探针二次拥塞",
+      "sub": "异步积压抢占连接池",
+      "tone": "contrast"
+    },
+    {
+      "title": "被迫再次限流重启",
+      "sub": "陷入反复重演死循环",
+      "tone": "risk"
+    }
+  ]
+}

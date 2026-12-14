@@ -1,0 +1,16 @@
+{
+  "type": "bars",
+  "title": "95% 命中率缓存失温将把源库 QPS 放大 20 倍至 200 倍",
+  "subtitle": "冷缓存源库放大倍数 1/(1-h) 随稳态缓存命中率 h 呈双曲陡增（对数坐标）",
+  "source": "来源：tools/arith.py cold_cache 实跑输出",
+  "unit": "x",
+  "log": true,
+  "rows": [
+    {"label": "命中率 h = 80.0%", "value": 5.0, "tone": "base"},
+    {"label": "命中率 h = 90.0%", "value": 10.0, "tone": "base"},
+    {"label": "命中率 h = 95.0%", "value": 20.0, "tone": "contrast", "note": "常规高命中警戒线"},
+    {"label": "命中率 h = 98.0%", "value": 50.0, "tone": "risk"},
+    {"label": "命中率 h = 99.0%", "value": 100.0, "tone": "risk"},
+    {"label": "命中率 h = 99.5%", "value": 200.0, "tone": "risk", "note": "无预热必击穿源库"}
+  ]
+}

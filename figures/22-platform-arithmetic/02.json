@@ -1,0 +1,42 @@
+{
+  "type": "line",
+  "title": "状态锁利用率过 72% 后排队时间陡升至 105.7 分钟",
+  "subtitle": "M/G/1 锁排队（Cs = 0.5）：单状态持锁 18.07 min 与切分后持锁 3.0 min 对比",
+  "source": "来源：tools/arith.py lock_queue 实跑输出",
+  "x": {
+    "labels": ["1.0", "1.5", "2.0", "2.4", "2.7", "3.0"],
+    "title": "变更到达率 (次/小时)"
+  },
+  "y": {
+    "title": "平均锁排队等待",
+    "unit": " min",
+    "min": 0
+  },
+  "series": [
+    {
+      "name": "单大状态（持锁 18.07 min）",
+      "values": [4.87, 9.31, 17.11, 29.45, 49.15, 105.74],
+      "tone": "risk",
+      "area": true,
+      "labels": true
+    },
+    {
+      "name": "切分状态（持锁 3.0 min）",
+      "values": [0.10, 0.15, 0.21, 0.26, 0.29, 0.33],
+      "tone": "good",
+      "labels": true
+    }
+  ],
+  "notes": [
+    {
+      "series": 0,
+      "index": 3,
+      "text": "rho = 0.7228"
+    },
+    {
+      "series": 0,
+      "index": 5,
+      "text": "rho = 0.9035"
+    }
+  ]
+}
