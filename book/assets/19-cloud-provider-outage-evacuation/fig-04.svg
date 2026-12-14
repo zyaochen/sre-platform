@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 943" width="1200" height="943">
+<rect x="0" y="0" width="1200" height="943" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">目标区独立数据面编排避免故障区控制面锁死逃生</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">ARC Region Switch 绕过故障区控制台完成 14 分钟预置温备撤离</text>
+<line x1="152" y1="186" x2="152" y2="879" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="52" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="152" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">外部拨测</text>
+<text x="152" y="172" font-size="12" fill="#646A73" text-anchor="middle">独立于主区</text>
+<line x1="376" y1="186" x2="376" y2="879" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="276" y="128" width="200" height="58" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="actor"/>
+<text x="376" y="153" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">目标区 ARC</text>
+<text x="376" y="172" font-size="12" fill="#646A73" text-anchor="middle">Region Switch</text>
+<line x1="600" y1="186" x2="600" y2="879" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="500" y="128" width="200" height="58" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="actor"/>
+<text x="600" y="153" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">备区算力</text>
+<text x="600" y="172" font-size="12" fill="#646A73" text-anchor="middle">25%+ODCR</text>
+<line x1="824" y1="186" x2="824" y2="879" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="724" y="128" width="200" height="58" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="actor"/>
+<text x="824" y="153" font-size="14" fill="#D46B08" font-weight="bold" text-anchor="middle">Aurora 备库</text>
+<text x="824" y="172" font-size="12" fill="#646A73" text-anchor="middle">Global DB</text>
+<line x1="1048" y1="186" x2="1048" y2="879" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="948" y="128" width="200" height="58" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="actor"/>
+<text x="1048" y="153" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">ARC 路由</text>
+<text x="1048" y="172" font-size="12" fill="#646A73" text-anchor="middle">5 区集群</text>
+<rect x="40" y="204" width="267.9" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="173.9" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 1：故障判定与预授权触发（5.0 min）</text>
+<line x1="315.9" y1="216" x2="1160" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="162" y="254.6" font-size="13" fill="#1F2329">多点探活 3.0 min 确认区域级</text>
+<text x="162" y="274.6" font-size="13" fill="#1F2329">故障</text>
+<polyline points="152,283 364,283" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="364,277 374,283 364,289" fill="#8F959E"/>
+<text x="386" y="315.6" font-size="13" fill="#1F2329">预授权一键触发（2.0 min，免</text>
+<text x="386" y="335.6" font-size="13" fill="#1F2329">主区 IAM）</text>
+<polyline points="376,344 402,344 402,362 390,362" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="390,356 380,362 390,368" fill="#8F959E"/>
+<rect x="40" y="386" width="280.6" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="180.3" y="402.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 2：目标区扩容与数据库提升（4.5 min）</text>
+<line x1="328.6" y1="398" x2="1160" y2="398" stroke="#EFF0F1" stroke-width="1"/>
+<text x="386" y="436.6" font-size="13" fill="#1F2329">消耗 ODCR 预留从 25% 扩至核</text>
+<text x="386" y="456.6" font-size="13" fill="#1F2329">心满载</text>
+<polyline points="376,465 588,465" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="588,459 598,465 588,471" fill="#8F959E"/>
+<text x="590" y="497.6" font-size="13" fill="#1F2329" text-anchor="end">节点就绪（3.5 min，免邻区库</text>
+<text x="590" y="517.5" font-size="13" fill="#1F2329" text-anchor="end">存竞争）</text>
+<polyline points="600,526 388,526" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="388,520 378,526 388,532" fill="#8F959E"/>
+<text x="386" y="558.5" font-size="13" fill="#1F2329">发起 Managed Failover 提升为</text>
+<text x="386" y="578.5" font-size="13" fill="#1F2329">主库</text>
+<polyline points="376,587 812,587" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="812,581 822,587 812,593" fill="#8F959E"/>
+<text x="814" y="619.5" font-size="13" fill="#1F2329" text-anchor="end">可写就绪（1.0 min，RPO</text>
+<text x="814" y="639.5" font-size="13" fill="#1F2329" text-anchor="end">＜1 s）</text>
+<polyline points="824,648 388,648" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="388,642 378,648 388,654" fill="#8F959E"/>
+<rect x="40" y="664" width="255.2" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="167.6" y="680.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 3：路由切换与渐进预热（4.5 min）</text>
+<line x1="303.2" y1="676" x2="1160" y2="676" stroke="#EFF0F1" stroke-width="1"/>
+<text x="386" y="714.5" font-size="13" fill="#1F2329">经 5 区域集群数据面翻转路由</text>
+<text x="386" y="734.5" font-size="13" fill="#1F2329">开关</text>
+<polyline points="376,743 1036,743" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1036,737 1046,743 1036,749" fill="#8F959E"/>
+<text x="1038" y="775.5" font-size="13" fill="#1F2329" text-anchor="end">健康检查摘除主区并收敛流量</text>
+<text x="1038" y="795.5" font-size="13" fill="#1F2329" text-anchor="end">（2.0 min）</text>
+<polyline points="1048,804 388,804" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="388,798 378,804 388,810" fill="#8F959E"/>
+<text x="386" y="836.5" font-size="13" fill="#1F2329">分级放量与热点预热至稳态</text>
+<text x="386" y="856.5" font-size="13" fill="#1F2329">（2.5 min）</text>
+<polyline points="376,865 588,865" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="588,859 598,865 588,871" fill="#8F959E"/>
+<text x="40" y="919" font-size="12" fill="#646A73" data-role="source">来源：AWS ARC Region Switch &amp; Aurora Global DB 文档</text>
+</svg>

@@ -1,0 +1,190 @@
+{
+  "type": "timeline",
+  "title": "单区撤离真实 RTO 由审批与扩容主导而非 DNS TTL",
+  "subtitle": "五种撤离模式的全链路关键路径耗时拆解（单位：min，calc/19.py 算例）",
+  "source": "来源：calc/19.py（锚定 AWS ARC、Aurora Global DB 与 DNS 机制）",
+  "axis": {
+    "min": 0,
+    "max": 110,
+    "ticks": [
+      0,
+      15,
+      30,
+      45,
+      60,
+      75,
+      90,
+      105
+    ],
+    "unit": "min"
+  },
+  "markers": [
+    {
+      "at": 15,
+      "label": "15 min 目标线",
+      "tone": "good"
+    },
+    {
+      "at": 90,
+      "label": "90 min 失控线",
+      "tone": "risk"
+    }
+  ],
+  "legend": [
+    {
+      "label": "检测/审批/预热",
+      "tone": "base"
+    },
+    {
+      "label": "容量扩容（瓶颈）",
+      "tone": "risk"
+    },
+    {
+      "label": "DB 提升与切流",
+      "tone": "main"
+    }
+  ],
+  "lanes": [
+    {
+      "label": "手动审批+临时扩容 (104.0)",
+      "spans": [
+        {
+          "start": 0,
+          "end": 32,
+          "text": "检12+批20",
+          "tone": "base"
+        },
+        {
+          "start": 32,
+          "end": 67,
+          "text": "临时扩容 35.0",
+          "tone": "risk",
+          "emph": true
+        },
+        {
+          "start": 67,
+          "end": 89,
+          "text": "DB10+切12",
+          "tone": "main"
+        },
+        {
+          "start": 89,
+          "end": 104,
+          "text": "预热15",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "label": "Pilot Light+库存竞争 (64.0)",
+      "spans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "检5+批5",
+          "tone": "base"
+        },
+        {
+          "start": 10,
+          "end": 48,
+          "text": "竞争扩容 38.0",
+          "tone": "risk",
+          "emph": true
+        },
+        {
+          "start": 48,
+          "end": 54,
+          "text": "DB3+切3",
+          "tone": "main"
+        },
+        {
+          "start": 54,
+          "end": 64,
+          "text": "预热10",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "label": "Pilot Light 正常扩容 (44.0)",
+      "spans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "检5+批5",
+          "tone": "base"
+        },
+        {
+          "start": 10,
+          "end": 28,
+          "text": "冷扩容 18.0",
+          "tone": "risk"
+        },
+        {
+          "start": 28,
+          "end": 34,
+          "text": "DB3+切3",
+          "tone": "main"
+        },
+        {
+          "start": 34,
+          "end": 44,
+          "text": "预热10",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "label": "预置温备+ODCR一键 (14.0)",
+      "spans": [
+        {
+          "start": 0,
+          "end": 5,
+          "text": "3+2",
+          "tone": "base"
+        },
+        {
+          "start": 5,
+          "end": 8.5,
+          "text": "3.5",
+          "tone": "risk"
+        },
+        {
+          "start": 8.5,
+          "end": 11.5,
+          "text": "1+2",
+          "tone": "main"
+        },
+        {
+          "start": 11.5,
+          "end": 14,
+          "text": "2.5",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "label": "双区 Active-Active (3.5)",
+      "spans": [
+        {
+          "start": 0,
+          "end": 1.5,
+          "text": "1.5",
+          "tone": "base"
+        },
+        {
+          "start": 1.5,
+          "end": 2.5,
+          "text": "1.0",
+          "tone": "main"
+        },
+        {
+          "start": 2.5,
+          "end": 3.5,
+          "text": "1",
+          "tone": "base"
+        }
+      ]
+    }
+  ]
+}

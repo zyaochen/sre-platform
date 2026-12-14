@@ -1,0 +1,109 @@
+{
+  "type": "compare",
+  "title": "预置温备叠核心 ODCR 以 1.71 倍成本将 RTO 压至 14 分钟",
+  "subtitle": "四种跨区容灾架构的月度基础设施成本倍数、RTO 与邻区库存风险（基线 $100k/月）",
+  "source": "来源：AWS DR Whitepaper、EC2 ODCR 文档与 calc/19.py",
+  "cards": [
+    {
+      "id": "①",
+      "title": "Pilot Light",
+      "subtitle": "0% 常驻算力",
+      "tone": "base",
+      "verdict": "成本低但怕邻区抢空",
+      "rows": [
+        [
+          "月成本倍数",
+          "1.40x ($140k)"
+        ],
+        [
+          "典型 RTO",
+          "44.0–64.0 min"
+        ],
+        [
+          "典型 RPO",
+          "<1 s – 1 min"
+        ],
+        [
+          "库存风险",
+          "高（冷启）"
+        ]
+      ]
+    },
+    {
+      "id": "②",
+      "title": "Warm Standby",
+      "subtitle": "25% 骨架无 ODCR",
+      "tone": "base",
+      "verdict": "能接首波但扩容受限",
+      "rows": [
+        [
+          "月成本倍数",
+          "1.57x ($157k)"
+        ],
+        [
+          "典型 RTO",
+          "18.0–35.0 min"
+        ],
+        [
+          "典型 RPO",
+          "<1 s – 1 min"
+        ],
+        [
+          "库存风险",
+          "中（靠抢）"
+        ]
+      ]
+    },
+    {
+      "id": "③",
+      "title": "温备 + 核心 ODCR",
+      "subtitle": "25% 活 + 35% 预留",
+      "tone": "main",
+      "primary": true,
+      "verdict": "多数核心业务最优平衡",
+      "rows": [
+        [
+          "月成本倍数",
+          "1.71x ($171k)"
+        ],
+        [
+          "典型 RTO",
+          "14.0 min"
+        ],
+        [
+          "典型 RPO",
+          "<1 s – 1 min"
+        ],
+        [
+          "库存风险",
+          "低（Tier-0）"
+        ]
+      ]
+    },
+    {
+      "id": "④",
+      "title": "Active-Active",
+      "subtitle": "双区各 50% 水位",
+      "tone": "base",
+      "verdict": "最快恢复但复杂度最高",
+      "rows": [
+        [
+          "月成本倍数",
+          "2.12x ($212k)"
+        ],
+        [
+          "典型 RTO",
+          "3.5 min"
+        ],
+        [
+          "典型 RPO",
+          "0 – <1 s"
+        ],
+        [
+          "库存风险",
+          "极低（双活）"
+        ]
+      ]
+    }
+  ]
+}

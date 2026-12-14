@@ -1,0 +1,94 @@
+{
+  "type": "layers",
+  "title": "区域撤离依赖独立数据面与预置容量而非临阵调云控制面",
+  "subtitle": "故障范围从单 AZ 升级至区域与全球控制面时的四层逃生分工",
+  "source": "来源：AWS Well-Architected DR Whitepaper、ARC Developer Guide 与本文模型",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "流量入口层",
+      "note": "仅靠数据面执行",
+      "tone": "main",
+      "items": [
+        {
+          "label": "Anycast / Global Accelerator",
+          "sub": "2 个静态 IPv4，无 DNS 缓存尾"
+        },
+        {
+          "label": "ARC 5 区域路由控制",
+          "sub": "5 集群独立端点，绕过控制台"
+        },
+        {
+          "label": "Route 53 故障转移",
+          "sub": "健康检查 + 60 s 短 TTL"
+        }
+      ]
+    },
+    {
+      "name": "区域编排层",
+      "note": "目标区独立触发",
+      "tone": "good",
+      "items": [
+        {
+          "label": "ARC Region Switch",
+          "sub": "各区独立数据面，不依赖故障区"
+        },
+        {
+          "label": "预授权触发门禁",
+          "sub": "审批压至 2.0 min，免委员会"
+        },
+        {
+          "label": "安全规则防误切",
+          "sub": "防双区同关与震荡回切"
+        }
+      ]
+    },
+    {
+      "name": "容量与数据层",
+      "note": "静态稳定与低 RPO",
+      "tone": "base",
+      "items": [
+        {
+          "label": "预置温备+ODCR",
+          "sub": "25% 骨架+35% 核心预留，防抢空"
+        },
+        {
+          "label": "Aurora Global DB",
+          "sub": "存储层跨区复制，RTO <1 min"
+        },
+        {
+          "label": "分级降级与预热",
+          "sub": "先放 25% 流量防冷缓存打爆 DB"
+        }
+      ]
+    },
+    {
+      "name": "跨云退路层",
+      "note": "应对全球控制面故障",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "离线身份与镜像",
+          "sub": "不依赖单云 IAM/STS 与控制台"
+        },
+        {
+          "label": "不可变异云冷备",
+          "sub": "应对 2025-06-12 类全局崩溃"
+        },
+        {
+          "label": "清晰成本边界",
+          "sub": "仅核心合规或高损业务启用多云"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "三道硬隔离",
+    "tone": "risk",
+    "items": [
+      "零故障区依赖",
+      "数据面优先",
+      "常态演练验证"
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 488" width="1200" height="488">
+<rect x="0" y="0" width="1200" height="488" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">全量 ODCR 温备成本达 1.87 倍已逼近双区 Active-Active</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按月基线 $100,000 与每 4 年 1 次 8 h 区域故障估算的年增量与盈亏平衡门槛（calc/19.py）</text>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="298" width="1118" height="42" fill="#F0F4FF"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1159" y2="298" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1159" y2="340" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="382" x2="1159" y2="382" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1159" y2="298" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="340" x2="1159" y2="340" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">容灾架构模式</text>
+<text x="358.1" y="155" font-size="14" fill="#1F2329" font-weight="bold">月费用 (USD)</text>
+<text x="565.3" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">成本倍数</text>
+<text x="646.4" y="155" font-size="14" fill="#1F2329" font-weight="bold">年增量 (USD)</text>
+<text x="885" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">实测 RTO</text>
+<text x="997.4" y="155" font-size="14" fill="#1F2329" font-weight="bold">盈亏平衡损失/h</text>
+<text x="58" y="197.9" font-size="14" fill="#1F2329">Backup &amp; Restore</text>
+<text x="358.1" y="197.9" font-size="14" fill="#1F2329">$110,000</text>
+<text x="565.3" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">1.10x</text>
+<text x="646.4" y="197.9" font-size="14" fill="#1F2329">$120,000</text>
+<text x="885" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">240–1,440 min</text>
+<text x="997.4" y="197.9" font-size="14" fill="#1F2329">基线合规档</text>
+<text x="58" y="239.9" font-size="14" fill="#1F2329">Pilot Light</text>
+<text x="358.1" y="239.9" font-size="14" fill="#1F2329">$140,000</text>
+<text x="565.3" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">1.40x</text>
+<text x="646.4" y="239.9" font-size="14" fill="#1F2329">$480,000</text>
+<text x="885" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">44.0 min</text>
+<text x="997.4" y="239.9" font-size="14" fill="#1F2329">$264,220/h</text>
+<text x="58" y="281.9" font-size="14" fill="#1F2329">Warm Standby（无 ODCR）</text>
+<text x="358.1" y="281.9" font-size="14" fill="#1F2329">$157,000</text>
+<text x="565.3" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">1.57x</text>
+<text x="646.4" y="281.9" font-size="14" fill="#1F2329">$684,000</text>
+<text x="885" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">18.0–35.0 min</text>
+<text x="997.4" y="281.9" font-size="14" fill="#1F2329">$360,791/h</text>
+<text x="58" y="323.9" font-size="14" fill="#245BDB" font-weight="bold">Warm Standby + 核心 ODCR</text>
+<text x="358.1" y="323.9" font-size="14" fill="#245BDB" font-weight="bold">$171,000</text>
+<text x="565.3" y="323.9" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">1.71x</text>
+<text x="646.4" y="323.9" font-size="14" fill="#245BDB" font-weight="bold">$852,000</text>
+<text x="885" y="323.9" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">14.0 min</text>
+<text x="997.4" y="323.9" font-size="14" fill="#245BDB" font-weight="bold">$438,798/h</text>
+<text x="58" y="365.9" font-size="14" fill="#1F2329">Warm Standby + 全量 ODCR</text>
+<text x="358.1" y="365.9" font-size="14" fill="#1F2329">$187,000</text>
+<text x="565.3" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">1.87x</text>
+<text x="646.4" y="365.9" font-size="14" fill="#1F2329">$1,044,000</text>
+<text x="885" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">14.0 min</text>
+<text x="997.4" y="365.9" font-size="14" fill="#1F2329">$537,682/h</text>
+<text x="58" y="407.9" font-size="14" fill="#1F2329">Multi-Site Active-Active</text>
+<text x="358.1" y="407.9" font-size="14" fill="#1F2329">$212,000</text>
+<text x="565.3" y="407.9" font-size="14" fill="#1F2329" text-anchor="middle">2.12x</text>
+<text x="646.4" y="407.9" font-size="14" fill="#1F2329">$1,344,000</text>
+<text x="885" y="407.9" font-size="14" fill="#1F2329" text-anchor="middle">3.5 min</text>
+<text x="997.4" y="407.9" font-size="14" fill="#1F2329">$676,936/h</text>
+<text x="40" y="464" font-size="12" fill="#646A73" data-role="source">来源：calc/19.py（示意模型，核对日期 2026-12）</text>
+</svg>

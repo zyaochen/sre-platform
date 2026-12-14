@@ -1,0 +1,39 @@
+{
+  "type": "milestones",
+  "title": "三起公开云事故划清多 AZ、单云多区与多云的真实边界",
+  "subtitle": "2023–2025 年云厂商官方复盘揭示故障域逐级击穿的工程机制",
+  "source": "来源：Google Cloud Service Health 与 AWS 官方事件总结",
+  "items": [
+    {
+      "when": "2023-04-25",
+      "title": "GCP europe-west9 巴黎漏水火灾（27 h 14 m）",
+      "tone": "risk",
+      "lines": [
+        "单楼断电致 Regional Spanner 丢多数派",
+        "同区多 AZ 与区域 IAM 同步瘫痪",
+        "GCE fanout API 拖垮全球控制台"
+      ]
+    },
+    {
+      "when": "2023-06-13",
+      "title": "AWS us-east-1 Lambda 单元扩容缺陷（3 h 48 m）",
+      "tone": "contrast",
+      "lines": [
+        "正常扩容越过隐藏阈值锁死执行环境",
+        "级联波及 STS、SAML、主区控制台与 EKS",
+        "证明逃生不能依赖主区登录与新建集群"
+      ]
+    },
+    {
+      "when": "2025-06-12",
+      "title": "GCP Service Control 空字段全局崩溃（3 h+）",
+      "tone": "risk",
+      "now": true,
+      "lines": [
+        "Spanner 秒级全球复制触发空指针崩溃",
+        "所有区域同时 503，us-central1 耗时 2 h 40 m",
+        "暴露单云多区无法抵御全局控制面毒丸"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 510" width="1200" height="510">
+<rect x="0" y="0" width="1200" height="510" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">单区撤离真实 RTO 由审批与扩容主导而非 DNS TTL</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">五种撤离模式的全链路关键路径耗时拆解（单位：min，calc/19.py 算例）</text>
+<rect x="40" y="129" width="14" height="14" rx="3" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5"/>
+<text x="62" y="141" font-size="13" fill="#646A73">检测/审批/预热</text>
+<rect x="192.8" y="129" width="14" height="14" rx="3" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5"/>
+<text x="214.8" y="141" font-size="13" fill="#646A73">容量扩容（瓶颈）</text>
+<rect x="357" y="129" width="14" height="14" rx="3" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5"/>
+<text x="379" y="141" font-size="13" fill="#646A73">DB 提升与切流</text>
+<line x1="368.1" y1="186" x2="368.1" y2="410" stroke="#34C724" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="368.1" y="180" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">15 min 目标线</text>
+<line x1="934.5" y1="186" x2="934.5" y2="410" stroke="#F54A45" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="934.5" y="180" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">90 min 失控线</text>
+<text x="240.8" y="214" font-size="14" fill="#1F2329" text-anchor="end">手动审批+临时扩容 (104.0)</text>
+<rect x="255.8" y="192" width="239.7" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="375.6" y="213.5" font-size="13" fill="#646A73" text-anchor="middle">检12+批20</text>
+<rect x="497.4" y="192" width="262.3" height="34" rx="6" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="span"/>
+<text x="628.6" y="213.5" font-size="13" fill="#D83931" text-anchor="middle">临时扩容 35.0</text>
+<rect x="761.8" y="192" width="164.2" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<text x="843.9" y="213.5" font-size="13" fill="#245BDB" text-anchor="middle">DB10+切12</text>
+<rect x="928" y="192" width="111.3" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="983.6" y="213.5" font-size="13" fill="#646A73" text-anchor="middle">预热15</text>
+<text x="240.8" y="258" font-size="14" fill="#1F2329" text-anchor="end">Pilot Light+库存竞争 (64.0)</text>
+<rect x="255.8" y="236" width="73.5" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="292.5" y="257.5" font-size="13" fill="#646A73" text-anchor="middle">检5+批5</text>
+<rect x="331.3" y="236" width="285" height="34" rx="6" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="span"/>
+<text x="473.8" y="257.5" font-size="13" fill="#D83931" text-anchor="middle">竞争扩容 38.0</text>
+<rect x="618.3" y="236" width="43.3" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<rect x="663.6" y="236" width="73.5" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="700.4" y="257.5" font-size="13" fill="#646A73" text-anchor="middle">预热10</text>
+<text x="240.8" y="302" font-size="14" fill="#1F2329" text-anchor="end">Pilot Light 正常扩容 (44.0)</text>
+<rect x="255.8" y="280" width="73.5" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="292.5" y="301.5" font-size="13" fill="#646A73" text-anchor="middle">检5+批5</text>
+<rect x="331.3" y="280" width="133.9" height="34" rx="6" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="span"/>
+<text x="398.3" y="301.5" font-size="13" fill="#D83931" text-anchor="middle">冷扩容 18.0</text>
+<rect x="467.2" y="280" width="43.3" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<rect x="512.6" y="280" width="73.5" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="549.3" y="301.5" font-size="13" fill="#646A73" text-anchor="middle">预热10</text>
+<text x="240.8" y="346" font-size="14" fill="#1F2329" text-anchor="end">预置温备+ODCR一键 (14.0)</text>
+<rect x="255.8" y="324" width="35.8" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="273.6" y="345.5" font-size="13" fill="#646A73" text-anchor="middle">3+2</text>
+<rect x="293.5" y="324" width="24.4" height="34" rx="6" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="span"/>
+<rect x="320" y="324" width="20.7" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<rect x="342.6" y="324" width="16.9" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="240.8" y="390" font-size="14" fill="#1F2329" text-anchor="end">双区 Active-Active (3.5)</text>
+<rect x="255.8" y="368" width="9.3" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<rect x="267.1" y="368" width="5.6" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<rect x="274.6" y="368" width="5.6" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="287.2" y="389.5" font-size="12" fill="#646A73">1</text>
+<polyline points="254.8,420 1103.6,420" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="1103.6,414 1113.6,420 1103.6,426" fill="#8F959E"/>
+<line x1="254.8" y1="416" x2="254.8" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="254.8" y="440" font-size="12" fill="#646A73" text-anchor="middle">0</text>
+<line x1="368.1" y1="416" x2="368.1" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="368.1" y="440" font-size="12" fill="#646A73" text-anchor="middle">15</text>
+<line x1="481.3" y1="416" x2="481.3" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="481.3" y="440" font-size="12" fill="#646A73" text-anchor="middle">30</text>
+<line x1="594.6" y1="416" x2="594.6" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="594.6" y="440" font-size="12" fill="#646A73" text-anchor="middle">45</text>
+<line x1="707.9" y1="416" x2="707.9" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="707.9" y="440" font-size="12" fill="#646A73" text-anchor="middle">60</text>
+<line x1="821.2" y1="416" x2="821.2" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="821.2" y="440" font-size="12" fill="#646A73" text-anchor="middle">75</text>
+<line x1="934.5" y1="416" x2="934.5" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="934.5" y="440" font-size="12" fill="#646A73" text-anchor="middle">90</text>
+<line x1="1047.8" y1="416" x2="1047.8" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="1047.8" y="440" font-size="12" fill="#646A73" text-anchor="middle">105</text>
+<text x="1121.6" y="424.5" font-size="12" fill="#646A73">min</text>
+<text x="40" y="486" font-size="12" fill="#646A73" data-role="source">来源：calc/19.py（锚定 AWS ARC、Aurora Global DB 与 DNS 机制）</text>
+</svg>

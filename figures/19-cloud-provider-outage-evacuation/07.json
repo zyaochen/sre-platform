@@ -1,0 +1,49 @@
+{
+  "type": "bars",
+  "title": "10 TB 数据库跨云公网年出口费达同云跨区的 4.3 至 4.8 倍",
+  "subtitle": "日增量 500 GB（182.5 TB/年）稳态年出口费与双向双活年费对比（USD/年，2026-12 公开费率）",
+  "source": "来源：AWS / Azure / GCP 官方网络定价页与 calc/19.py",
+  "unit": " USD",
+  "ref": {
+    "value": 3650,
+    "label": "同云跨区基准 $3,650"
+  },
+  "rows": [
+    {
+      "label": "同云跨区 (AWS $0.02/GB)",
+      "value": 3650,
+      "tone": "good",
+      "note": "1.00x，首年含10TB $3,850"
+    },
+    {
+      "label": "跨云公网 (Azure Zone 1)",
+      "value": 15528,
+      "tone": "contrast",
+      "note": "4.25x，首年 $16,358"
+    },
+    {
+      "label": "跨云公网 (AWS DTO)",
+      "value": 16011,
+      "tone": "contrast",
+      "note": "4.39x，首年 $16,861"
+    },
+    {
+      "label": "跨云公网 (GCP Premium)",
+      "value": 17405,
+      "tone": "contrast",
+      "note": "4.77x，首年 $18,150"
+    },
+    {
+      "label": "跨云专线 (DX+示意固定费)",
+      "value": 18050,
+      "tone": "main",
+      "note": "4.95x，大流量后摊薄"
+    },
+    {
+      "label": "跨云双向双活 (458 TB/年)",
+      "value": 39350,
+      "tone": "risk",
+      "note": "10.78x，含20% CDC+重同步"
+    }
+  ]
+}

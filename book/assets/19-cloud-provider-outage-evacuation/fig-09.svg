@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三起公开云事故划清多 AZ、单云多区与多云的真实边界</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">2023–2025 年云厂商官方复盘揭示故障域逐级击穿的工程机制</text>
+<line x1="40" y1="342" x2="1160" y2="342" stroke="#C9CDD4" stroke-width="2"/>
+<line x1="226.7" y1="334" x2="226.7" y2="314" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="76.7" y="128" width="300" height="186" rx="12" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="milestone"/>
+<circle cx="226.7" cy="342" r="7" fill="#F54A45" stroke="#FFFFFF" stroke-width="2"/>
+<text x="92.7" y="156.6" font-size="13" fill="#D83931" font-weight="bold">2023-04-25</text>
+<text x="92.7" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">GCP europe-west9 巴黎漏</text>
+<text x="92.7" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">水火灾（27 h 14 m）</text>
+<text x="92.7" y="230.6" font-size="13" fill="#646A73">单楼断电致 Regional Spanner 丢多数派</text>
+<text x="92.7" y="250.6" font-size="13" fill="#646A73">同区多 AZ 与区域 IAM 同步瘫痪</text>
+<text x="92.7" y="270.6" font-size="13" fill="#646A73">GCE fanout API 拖垮全球控制台</text>
+<line x1="600" y1="334" x2="600" y2="314" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="450" y="128" width="300" height="186" rx="12" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="milestone"/>
+<circle cx="600" cy="342" r="7" fill="#FF8800" stroke="#FFFFFF" stroke-width="2"/>
+<text x="466" y="156.6" font-size="13" fill="#D46B08" font-weight="bold">2023-06-13</text>
+<text x="466" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">AWS us-east-1 Lambda</text>
+<text x="466" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">单元扩容缺陷（3 h 48 m）</text>
+<text x="466" y="230.6" font-size="13" fill="#646A73">正常扩容越过隐藏阈值锁死执行环境</text>
+<text x="466" y="250.6" font-size="13" fill="#646A73">级联波及 STS、SAML、主区控制台</text>
+<text x="466" y="270.6" font-size="13" fill="#646A73">与 EKS</text>
+<text x="466" y="290.6" font-size="13" fill="#646A73">证明逃生不能依赖主区登录与新建集群</text>
+<line x1="973.3" y1="334" x2="973.3" y2="314" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="823.3" y="128" width="300" height="186" rx="12" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="milestone"/>
+<circle cx="973.3" cy="342" r="13" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1"/>
+<circle cx="973.3" cy="342" r="7" fill="#F54A45" stroke="#FFFFFF" stroke-width="2"/>
+<text x="839.3" y="156.6" font-size="13" fill="#D83931" font-weight="bold">2025-06-12</text>
+<text x="839.3" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">GCP Service Control 空字</text>
+<text x="839.3" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">段全局崩溃（3 h+）</text>
+<text x="839.3" y="230.6" font-size="13" fill="#646A73">Spanner 秒级全球复制触发空指针崩溃</text>
+<text x="839.3" y="250.6" font-size="13" fill="#646A73">所有区域同时 503，us-central1 耗时 2 h</text>
+<text x="839.3" y="270.6" font-size="13" fill="#646A73">40 m</text>
+<text x="839.3" y="290.6" font-size="13" fill="#646A73">暴露单云多区无法抵御全局控制面毒丸</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：Google Cloud Service Health 与 AWS 官方事件总结</text>
+</svg>

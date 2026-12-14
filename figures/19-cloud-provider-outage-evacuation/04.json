@@ -1,0 +1,97 @@
+{
+  "type": "sequence",
+  "title": "目标区独立数据面编排避免故障区控制面锁死逃生",
+  "subtitle": "ARC Region Switch 绕过故障区控制台完成 14 分钟预置温备撤离",
+  "source": "来源：AWS ARC Region Switch & Aurora Global DB 文档",
+  "actors": [
+    {
+      "name": "外部拨测",
+      "sub": "独立于主区",
+      "tone": "base"
+    },
+    {
+      "name": "目标区 ARC",
+      "sub": "Region Switch",
+      "tone": "main"
+    },
+    {
+      "name": "备区算力",
+      "sub": "25%+ODCR",
+      "tone": "good"
+    },
+    {
+      "name": "Aurora 备库",
+      "sub": "Global DB",
+      "tone": "contrast"
+    },
+    {
+      "name": "ARC 路由",
+      "sub": "5 区集群",
+      "tone": "main"
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "阶段 1：故障判定与预授权触发（5.0 min）"
+    },
+    {
+      "at": 2,
+      "label": "阶段 2：目标区扩容与数据库提升（4.5 min）"
+    },
+    {
+      "at": 6,
+      "label": "阶段 3：路由切换与渐进预热（4.5 min）"
+    }
+  ],
+  "messages": [
+    {
+      "from": "外部拨测",
+      "to": "目标区 ARC",
+      "text": "多点探活 3.0 min 确认区域级故障"
+    },
+    {
+      "from": "目标区 ARC",
+      "to": "目标区 ARC",
+      "text": "预授权一键触发（2.0 min，免主区 IAM）"
+    },
+    {
+      "from": "目标区 ARC",
+      "to": "备区算力",
+      "text": "消耗 ODCR 预留从 25% 扩至核心满载"
+    },
+    {
+      "from": "备区算力",
+      "to": "目标区 ARC",
+      "text": "节点就绪（3.5 min，免邻区库存竞争）",
+      "reply": true
+    },
+    {
+      "from": "目标区 ARC",
+      "to": "Aurora 备库",
+      "text": "发起 Managed Failover 提升为主库"
+    },
+    {
+      "from": "Aurora 备库",
+      "to": "目标区 ARC",
+      "text": "可写就绪（1.0 min，RPO <1 s）",
+      "reply": true
+    },
+    {
+      "from": "目标区 ARC",
+      "to": "ARC 路由",
+      "text": "经 5 区域集群数据面翻转路由开关"
+    },
+    {
+      "from": "ARC 路由",
+      "to": "目标区 ARC",
+      "text": "健康检查摘除主区并收敛流量（2.0 min）",
+      "reply": true
+    },
+    {
+      "from": "目标区 ARC",
+      "to": "备区算力",
+      "text": "分级放量与热点预热至稳态（2.5 min）"
+    }
+  ]
+}
