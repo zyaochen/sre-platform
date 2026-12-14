@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 446" width="1200" height="446">
+<rect x="0" y="0" width="1200" height="446" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">单个 99.9% 隐性单点让 3 AZ 静态稳定集群年停机放大 334.6 倍</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">120 单位峰值负载按 N-1 静态稳定预置容量，各 AZ 独立可用率 99.9% 叠加单一 99.9% 共享单点对比</text>
+<rect x="40" y="128" width="1120" height="254" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="214" width="1118" height="42" fill="#F0F4FF"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1159" y2="298" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1159" y2="340" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#82A7FC" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#82A7FC" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="254" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">AZ 数</text>
+<text x="236.4" y="155" font-size="14" fill="#1F2329" font-weight="bold">每区预置</text>
+<text x="395.2" y="155" font-size="14" fill="#1F2329" font-weight="bold">总容量(冗余比)</text>
+<text x="694.2" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">纯多 AZ 年停机</text>
+<text x="900.4" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">叠加单点年停机</text>
+<text x="1081.6" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">停机放大</text>
+<text x="58" y="197.9" font-size="14" fill="#1F2329">2 AZ</text>
+<text x="236.4" y="197.9" font-size="14" fill="#1F2329">120 单位</text>
+<text x="395.2" y="197.9" font-size="14" fill="#1F2329">240 (+100.0%)</text>
+<text x="694.2" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">0.53 min</text>
+<text x="900.4" y="197.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">526.13 min</text>
+<text x="1081.6" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">1001.0x</text>
+<text x="58" y="239.9" font-size="14" fill="#245BDB" font-weight="bold">3 AZ (推荐)</text>
+<text x="236.4" y="239.9" font-size="14" fill="#245BDB" font-weight="bold">60 单位</text>
+<text x="395.2" y="239.9" font-size="14" fill="#245BDB" font-weight="bold">180 (+50.0%)</text>
+<text x="694.2" y="239.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">1.58 min</text>
+<text x="900.4" y="239.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">527.17 min</text>
+<text x="1081.6" y="239.9" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">334.6x</text>
+<text x="58" y="281.9" font-size="14" fill="#1F2329">4 AZ</text>
+<text x="236.4" y="281.9" font-size="14" fill="#1F2329">40 单位</text>
+<text x="395.2" y="281.9" font-size="14" fill="#1F2329">160 (+33.3%)</text>
+<text x="694.2" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">3.15 min</text>
+<text x="900.4" y="281.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">528.75 min</text>
+<text x="1081.6" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">167.9x</text>
+<text x="58" y="323.9" font-size="14" fill="#1F2329">5 AZ</text>
+<text x="236.4" y="323.9" font-size="14" fill="#1F2329">30 单位</text>
+<text x="395.2" y="323.9" font-size="14" fill="#1F2329">150 (+25.0%)</text>
+<text x="694.2" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">5.25 min</text>
+<text x="900.4" y="323.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">530.84 min</text>
+<text x="1081.6" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">101.2x</text>
+<text x="58" y="365.9" font-size="14" fill="#1F2329">6 AZ</text>
+<text x="236.4" y="365.9" font-size="14" fill="#1F2329">24 单位</text>
+<text x="395.2" y="365.9" font-size="14" fill="#1F2329">144 (+20.0%)</text>
+<text x="694.2" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">7.86 min</text>
+<text x="900.4" y="365.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">533.46 min</text>
+<text x="1081.6" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">67.8x</text>
+<text x="40" y="422" font-size="12" fill="#646A73" data-role="source">来源：AWS Whitepaper Availability with Redundancy 与 calc/18.py 模型 3</text>
+</svg>

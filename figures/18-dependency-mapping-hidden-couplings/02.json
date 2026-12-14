@@ -1,0 +1,49 @@
+{
+  "type": "bars",
+  "title": "混入单个 99.5% 隐蔽强依赖让 5 跳主链路年停机放大 11 倍",
+  "subtitle": "5 个 99.99% 核心服务串联基线对比不同隐蔽依赖与降级策略下的年停机分钟数（calc/18.py）",
+  "source": "来源：AWS Availability with Dependencies 串联模型与 calc/18.py 算例",
+  "unit": " min",
+  "sort": "none",
+  "ref": {
+    "value": 262.75,
+    "label": "5 核心服务基线 262.75 min"
+  },
+  "rows": [
+    {
+      "label": "5 核心基线 (99.950%)",
+      "value": 262.75,
+      "tone": "good"
+    },
+    {
+      "label": "+1 隐蔽强依赖 (99.450%)",
+      "value": 2889.43,
+      "tone": "risk",
+      "note": "11.0x 基线"
+    },
+    {
+      "label": "+2 隐蔽强依赖 (98.953%)",
+      "value": 5502.99,
+      "tone": "risk",
+      "note": "20.9x 基线"
+    },
+    {
+      "label": "50 ms 超时+未演练降级",
+      "value": 525.42,
+      "tone": "contrast",
+      "note": "10% 降级缺陷"
+    },
+    {
+      "label": "50 ms 超时+演练降级",
+      "value": 268.0,
+      "tone": "main",
+      "note": "恢复 99.80%"
+    },
+    {
+      "label": "异步 Outbox 解耦",
+      "value": 262.75,
+      "tone": "good",
+      "note": "恢复 100.00%"
+    }
+  ]
+}

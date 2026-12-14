@@ -1,0 +1,109 @@
+{
+  "type": "graph",
+  "title": "双活应用层背后往往藏着五类跨区共享隐蔽强依赖",
+  "subtitle": "架构图上独立的多可用区服务一旦同步耦合到单一控制面或共享组件，单点故障即同步放大",
+  "source": "来源：AWS Builders' Library 与公开多区级联中断模式汇总",
+  "stages": [
+    {
+      "name": "流量入口",
+      "nodes": [
+        {
+          "id": "edge",
+          "title": "全球负载均衡",
+          "sub": "看似 AZ-A / AZ-B 双活",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "双活应用层",
+      "nodes": [
+        {
+          "id": "aza",
+          "title": "AZ-A 业务集群",
+          "sub": "5 跳核心微服务",
+          "tone": "good"
+        },
+        {
+          "id": "azb",
+          "title": "AZ-B 业务集群",
+          "sub": "5 跳核心微服务",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "name": "五类隐蔽强依赖（真实单点）",
+      "nodes": [
+        {
+          "id": "cfg",
+          "title": "全局配置中心",
+          "sub": "实时拉取/无快照",
+          "tone": "risk"
+        },
+        {
+          "id": "auth",
+          "title": "跨区鉴权风控",
+          "sub": "同步调用无超时",
+          "tone": "risk"
+        },
+        {
+          "id": "saas",
+          "title": "三方 SaaS 回调",
+          "sub": "同步 Webhook 阻塞",
+          "tone": "risk"
+        },
+        {
+          "id": "dnslog",
+          "title": "共用 DNS 与日志",
+          "sub": "无 stale / stdout 阻塞",
+          "tone": "risk"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "edge",
+      "to": "aza",
+      "label": "50% 流量"
+    },
+    {
+      "from": "edge",
+      "to": "azb",
+      "label": "50% 流量"
+    },
+    {
+      "from": "aza",
+      "to": "cfg",
+      "label": "强拉配置"
+    },
+    {
+      "from": "azb",
+      "to": "cfg",
+      "label": "强拉配置"
+    },
+    {
+      "from": "aza",
+      "to": "auth",
+      "label": "跨区同步"
+    },
+    {
+      "from": "azb",
+      "to": "auth",
+      "label": "跨区同步"
+    },
+    {
+      "from": "aza",
+      "to": "saas",
+      "dashed": true,
+      "label": "未建档边"
+    },
+    {
+      "from": "azb",
+      "to": "dnslog",
+      "dashed": true,
+      "label": "共享底噪"
+    }
+  ]
+}

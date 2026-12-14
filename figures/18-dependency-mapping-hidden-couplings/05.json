@@ -1,0 +1,51 @@
+{
+  "type": "compare",
+  "title": "单一手段均有盲区，三层互补才能区分活连接与真强依赖",
+  "subtitle": "分布式 Trace、eBPF 流图谱与主动灰度黑洞在覆盖面、低频漏检与强弱验证上的横向对比",
+  "source": "来源：OpenTelemetry service_graph、Cilium Hubble 与 Envoy Fault Injection 文档",
+  "cards": [
+    {
+      "id": "①",
+      "title": "分布式 Trace",
+      "subtitle": "OTel service_graph",
+      "tone": "base",
+      "verdict": "擅长跨跳语义，有采样盲区",
+      "rows": [
+        ["协议层", "L7 Span 与消息队列"],
+        ["漏检率", "1%采样漏 81.79%"],
+        ["外部边", "易漏 DNS 与未插桩库"],
+        ["强弱判", "只看正常态，无法证伪"],
+        ["开销", "需全链路 SDK 传上下文"]
+      ]
+    },
+    {
+      "id": "②",
+      "title": "eBPF 连接图谱",
+      "subtitle": "Cilium Hubble",
+      "tone": "base",
+      "verdict": "零代码全量抓边，难辨冷路径",
+      "rows": [
+        ["协议层", "内核 L3/L4/DNS/HTTP"],
+        ["漏检率", "全量捕获，0.00% 漏检"],
+        ["外部边", "完整抓公网 SaaS 与 API"],
+        ["强弱判", "只见连接，不知断开后果"],
+        ["开销", "节点 DaemonSet 零改代码"]
+      ]
+    },
+    {
+      "id": "③",
+      "title": "三层联动 + 黑洞",
+      "subtitle": "Trace + eBPF + 故障注入",
+      "tone": "main",
+      "primary": true,
+      "verdict": "唯一可验证降级真效度",
+      "rows": [
+        ["协议层", "L3–L7 全栈与业务指标"],
+        ["漏检率", "0.00% 捕获+定向触发"],
+        ["外部边", "策略黑洞精准切断校验"],
+        ["强弱判", "实测超时熔断与降级路径"],
+        ["开销", "1%-5% 灰度配自动中止"]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 542" width="1200" height="542">
+<rect x="0" y="0" width="1200" height="542" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">双活应用层背后往往藏着五类跨区共享隐蔽强依赖</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">架构图上独立的多可用区服务一旦同步耦合到单一控制面或共享组件，单点故障即同步放大</text>
+<text x="180" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">流量入口</text>
+<text x="600" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">双活应用层</text>
+<text x="1020" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">五类隐蔽强依赖（真实单点）</text>
+<polyline points="294,289.7 387,289.7 387,247.2 476,247.2" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="476,241.2 486,247.2 476,253.2" fill="#8F959E"/>
+<polyline points="294,289.7 387,289.7 387,332.2 476,332.2" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="476,326.2 486,332.2 476,338.2" fill="#8F959E"/>
+<polyline points="714,247.2 837.5,247.2 837.5,190.5 896,190.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="896,184.5 906,190.5 896,196.5" fill="#8F959E"/>
+<polyline points="714,332.2 776.5,332.2 776.5,190.5 896,190.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="896,184.5 906,190.5 896,196.5" fill="#8F959E"/>
+<polyline points="714,247.2 837.5,247.2 837.5,275.5 896,275.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="896,269.5 906,275.5 896,281.5" fill="#8F959E"/>
+<polyline points="714,332.2 776.5,332.2 776.5,275.5 896,275.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="896,269.5 906,275.5 896,281.5" fill="#8F959E"/>
+<polyline points="714,247.2 837.5,247.2 837.5,360.5 896,360.5" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="896,354.5 906,360.5 896,366.5" fill="#8F959E"/>
+<polyline points="714,332.2 776.5,332.2 776.5,445.5 896,445.5" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="896,439.5 906,445.5 896,451.5" fill="#8F959E"/>
+<rect x="70" y="257.2" width="220" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="180" y="285.1" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">全球负载均衡</text>
+<text x="180" y="304.9" font-size="12" fill="#646A73" text-anchor="middle">看似 AZ-A / AZ-B 双活</text>
+<rect x="490" y="214.7" width="220" height="65" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="node"/>
+<text x="600" y="242.6" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">AZ-A 业务集群</text>
+<text x="600" y="262.4" font-size="12" fill="#646A73" text-anchor="middle">5 跳核心微服务</text>
+<rect x="490" y="299.7" width="220" height="65" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="node"/>
+<text x="600" y="327.6" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">AZ-B 业务集群</text>
+<text x="600" y="347.4" font-size="12" fill="#646A73" text-anchor="middle">5 跳核心微服务</text>
+<rect x="910" y="158" width="220" height="65" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="1020" y="185.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">全局配置中心</text>
+<text x="1020" y="205.7" font-size="12" fill="#646A73" text-anchor="middle">实时拉取/无快照</text>
+<rect x="910" y="243" width="220" height="65" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="1020" y="270.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">跨区鉴权风控</text>
+<text x="1020" y="290.7" font-size="12" fill="#646A73" text-anchor="middle">同步调用无超时</text>
+<rect x="910" y="328" width="220" height="65" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="1020" y="355.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">三方 SaaS 回调</text>
+<text x="1020" y="375.7" font-size="12" fill="#646A73" text-anchor="middle">同步 Webhook 阻塞</text>
+<rect x="910" y="413" width="220" height="65" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="1020" y="440.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">共用 DNS 与日志</text>
+<text x="1020" y="460.7" font-size="12" fill="#646A73" text-anchor="middle">无 stale / stdout 阻塞</text>
+<text x="340.5" y="280.7" font-size="12" fill="#646A73" text-anchor="middle">50% 流量</text>
+<text x="340.5" y="307.7" font-size="12" fill="#646A73" text-anchor="middle">50% 流量</text>
+<text x="866.8" y="181.5" font-size="12" fill="#646A73" text-anchor="middle">强拉配置</text>
+<text x="768.5" y="265.3" font-size="12" fill="#646A73" text-anchor="end">强拉配置</text>
+<text x="845.5" y="265.3" font-size="12" fill="#646A73">跨区同步</text>
+<text x="745.2" y="323.2" font-size="12" fill="#646A73" text-anchor="middle">跨区同步</text>
+<text x="845.5" y="307.8" font-size="12" fill="#646A73">未建档边</text>
+<text x="836.2" y="436.5" font-size="12" fill="#646A73" text-anchor="middle">共享底噪</text>
+<text x="40" y="518" font-size="12" fill="#646A73" data-role="source">来源：AWS Builders' Library 与公开多区级联中断模式汇总</text>
+</svg>

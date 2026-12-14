@@ -1,0 +1,66 @@
+{
+  "type": "tree",
+  "title": "公开事故共同指向同步强依赖、未验证全站断连与静默停更",
+  "subtitle": "第 5 章两起运营方一手复盘与开源社区缺陷调查的根因解剖",
+  "source": "来源：Google Cloud 2025-06-12、Cloudflare 2023-11-02、CoreDNS #4309/#8411 与 Envoy #9856",
+  "root": {
+    "label": "隐蔽依赖与控制面隔离失效",
+    "sub": "三类高发平台故障模式",
+    "tone": "base",
+    "children": [
+      {
+        "label": "全局同步策略强耦合",
+        "sub": "GCP Service Control (2025-06-12)",
+        "tone": "risk",
+        "children": [
+          {
+            "label": "空字段策略秒级全球复制",
+            "sub": "无特性开关触发空指针崩溃"
+          },
+          {
+            "label": "状态页与监控自依赖",
+            "sub": "首条通告延迟约 1 h"
+          },
+          {
+            "label": "恢复无退避惊群",
+            "sub": "us-central1 历时约 2h40m"
+          }
+        ]
+      },
+      {
+        "label": "未演练全站断连漏隐蔽边",
+        "sub": "Cloudflare PDX-04 (2023-11-02)",
+        "tone": "contrast",
+        "children": [
+          {
+            "label": "边缘数据面静态稳定",
+            "sub": "全网客户流量零中断"
+          },
+          {
+            "label": "三活集群藏单机房依赖",
+            "sub": "日志与新产品未入 HA 集群"
+          },
+          {
+            "label": "从未整站断电演练",
+            "sub": "控制面耗时逾 6 h 才主备恢复"
+          }
+        ]
+      },
+      {
+        "label": "静态缓存实现与静默停更",
+        "sub": "CoreDNS & Envoy 社区审计",
+        "tone": "main",
+        "children": [
+          {
+            "label": "CoreDNS serve_stale 演进",
+            "sub": "补齐 verify 100ms 与 30s 重查"
+          },
+          {
+            "label": "Envoy ADS 过滤死锁 #9856",
+            "sub": "静默冻结旧快照 (open)"
+          }
+        ]
+      }
+    ]
+  }
+}

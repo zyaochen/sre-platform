@@ -1,0 +1,95 @@
+{
+  "type": "layers",
+  "title": "隐蔽依赖审计与静态稳定隔离把控制面失联冻结在变更层",
+  "subtitle": "从运行时全量发现、灰度黑洞证伪到数据面静态快照，逐层切断非关键与控制面强耦合",
+  "source": "来源：AWS Builders' Library、Cilium Hubble、OpenTelemetry 与本文四层隔离框架",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "L3 观测发现",
+      "note": "持续测绘边",
+      "tone": "main",
+      "items": [
+        {
+          "label": "Trace 拓扑",
+          "sub": "OTel service_graph 聚合"
+        },
+        {
+          "label": "eBPF 流图谱",
+          "sub": "Hubble L3/L4/L7 全抓"
+        },
+        {
+          "label": "依赖清册对账",
+          "sub": "识别未登记隐蔽边"
+        }
+      ]
+    },
+    {
+      "name": "L2 黑洞验证",
+      "note": "证伪弱依赖",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "灰度注入",
+          "sub": "Envoy/Istio 1%-5% 中止"
+        },
+        {
+          "label": "单区断连",
+          "sub": "NetworkPolicy 切断跨区"
+        },
+        {
+          "label": "降级常态化",
+          "sub": "持续演练防止退化"
+        }
+      ]
+    },
+    {
+      "name": "L1 数据面快照",
+      "note": "静态稳定核心",
+      "tone": "good",
+      "items": [
+        {
+          "label": "本地 LKG 快照",
+          "sub": "TTL=24 h + serve_stale"
+        },
+        {
+          "label": "预置 AZ 余量",
+          "sub": "3 AZ 各 50% 冗余无扩容"
+        },
+        {
+          "label": "短超时熔断",
+          "sub": "50 ms 超时 + 异步 Outbox"
+        }
+      ]
+    },
+    {
+      "name": "L0 独立控制面",
+      "note": "失联仅冻变更",
+      "tone": "base",
+      "items": [
+        {
+          "label": "恒定工作推送",
+          "sub": "全量快照替代事件风暴"
+        },
+        {
+          "label": "独立故障域",
+          "sub": "状态页/监控脱离数据面"
+        },
+        {
+          "label": "渐进式传播",
+          "sub": "分区域校验防全局毒丸"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "四条隔离红线",
+    "tone": "risk",
+    "items": [
+      "1. 数据面不实时查控制面",
+      "2. 弱依赖必经黑洞验证",
+      "3. 恢复路径零控制面调用",
+      "4. 监控与状态页异域部署"
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 783" width="1200" height="783">
+<rect x="0" y="0" width="1200" height="783" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">控制面失联时数据面凭本地快照与 serve_stale 保持单模态服务</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Envoy xDS 本地有效配置保留与 CoreDNS RFC 8767 serve_stale (verify 100ms, stale TTL 30s, recheck 30s) 协同</text>
+<line x1="180" y1="186" x2="180" y2="719" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="80" y="128" width="200" height="58" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="actor"/>
+<text x="180" y="153" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">业务请求</text>
+<text x="180" y="172" font-size="12" fill="#646A73" text-anchor="middle">数据面入口</text>
+<line x1="460" y1="186" x2="460" y2="719" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="360" y="128" width="200" height="58" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="actor"/>
+<text x="460" y="153" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">Envoy 代理</text>
+<text x="460" y="172" font-size="12" fill="#646A73" text-anchor="middle">本地 LKG 快照</text>
+<line x1="740" y1="186" x2="740" y2="719" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="640" y="128" width="200" height="58" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="actor"/>
+<text x="740" y="153" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">CoreDNS</text>
+<text x="740" y="172" font-size="12" fill="#646A73" text-anchor="middle">serve_stale 缓存</text>
+<line x1="1020" y1="186" x2="1020" y2="719" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="920" y="128" width="200" height="58" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="actor"/>
+<text x="1020" y="153" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">控制面 / 权威 DNS</text>
+<text x="1020" y="172" font-size="12" fill="#646A73" text-anchor="middle">失联 2 h</text>
+<rect x="40" y="204" width="172.7" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="126.4" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 1：稳态周期下发快照</text>
+<line x1="220.7" y1="216" x2="1160" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="1010" y="254.6" font-size="13" fill="#1F2329" text-anchor="end">xDS 推送路由快照 (ACK 落盘)</text>
+<polyline points="1020,263 472,263" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="472,257 462,263 472,269" fill="#8F959E"/>
+<text x="1010" y="295.6" font-size="13" fill="#1F2329" text-anchor="end">返回解析记录 (写入 9,984 槽缓存)</text>
+<polyline points="1020,304 752,304" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="752,298 742,304 752,310" fill="#8F959E"/>
+<rect x="40" y="320" width="223.6" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="151.8" y="336.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 2：控制面失联期间单模态续服</text>
+<line x1="271.6" y1="332" x2="1160" y2="332" stroke="#EFF0F1" stroke-width="1"/>
+<text x="190" y="370.6" font-size="13" fill="#1F2329">发起现存路由业务请求</text>
+<polyline points="180,379 448,379" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="448,373 458,379 448,385" fill="#8F959E"/>
+<text x="470" y="411.6" font-size="13" fill="#1F2329">gRPC 断连，继续沿用最后有效配置</text>
+<polyline points="460,420 486,420 486,438 474,438" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="474,432 464,438 474,444" fill="#8F959E"/>
+<text x="470" y="478.6" font-size="13" fill="#1F2329">查询已过原 TTL 的上游域名</text>
+<polyline points="460,487 728,487" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="728,481 738,487 728,493" fill="#8F959E"/>
+<text x="750" y="519.5" font-size="13" fill="#1F2329">verify 探测 (超时上限 100 ms)</text>
+<polyline points="740,528 1008,528" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1008,522 1018,528 1008,534" fill="#8F959E"/>
+<text x="730" y="560.5" font-size="13" fill="#1F2329" text-anchor="end">超时返回陈旧记录 (TTL 30s, 30s 内不</text>
+<text x="730" y="580.5" font-size="13" fill="#1F2329" text-anchor="end">重试)</text>
+<polyline points="740,589 472,589" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="472,583 462,589 472,595" fill="#8F959E"/>
+<rect x="40" y="605" width="198.2" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="139.1" y="621.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段 3：控制面恢复后受控重连</text>
+<line x1="246.2" y1="617" x2="1160" y2="617" stroke="#EFF0F1" stroke-width="1"/>
+<text x="1010" y="655.5" font-size="13" fill="#1F2329" text-anchor="end">带随机指数退避重连，校验通过再切新版</text>
+<polyline points="1020,664 472,664" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="472,658 462,664 472,670" fill="#8F959E"/>
+<text x="450" y="696.5" font-size="13" fill="#1F2329" text-anchor="end">全程 200 OK，仅冻结 2 h 内新变更</text>
+<polyline points="460,705 192,705" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="192,699 182,705 192,711" fill="#8F959E"/>
+<text x="40" y="759" font-size="12" fill="#646A73" data-role="source">来源：Envoy xDS Protocol、CoreDNS PR #5131/#8070/#8411 与 RFC 8767</text>
+</svg>

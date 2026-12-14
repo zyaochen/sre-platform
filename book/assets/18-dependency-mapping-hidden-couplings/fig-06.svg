@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">本地 24 h 快照叠加 serve_stale 在控制面宕机期间维持 100% 服务</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">不同控制面缓存策略在 0.5 h 至 36 h 控制面完全宕机窗口内的数据面可用率对比（calc/18.py）</text>
+<text x="40" y="140" font-size="12" fill="#646A73">宕机窗口数据面可用率（%）</text>
+<line x1="79.6" y1="452" x2="808.3" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="69.6" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="79.6" y1="392" x2="808.3" y2="392" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="396" font-size="12" fill="#646A73" text-anchor="end">25</text>
+<line x1="79.6" y1="332" x2="808.3" y2="332" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="336" font-size="12" fill="#646A73" text-anchor="end">50</text>
+<line x1="79.6" y1="272" x2="808.3" y2="272" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="276" font-size="12" fill="#646A73" text-anchor="end">75</text>
+<line x1="79.6" y1="212" x2="808.3" y2="212" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="216" font-size="12" fill="#646A73" text-anchor="end">100</text>
+<line x1="79.6" y1="152" x2="808.3" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="156" font-size="12" fill="#646A73" text-anchor="end">125</text>
+<text x="79.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">0.5h</text>
+<text x="183.7" y="474" font-size="12" fill="#646A73" text-anchor="middle">1h</text>
+<text x="287.8" y="474" font-size="12" fill="#646A73" text-anchor="middle">2h</text>
+<text x="391.9" y="474" font-size="12" fill="#646A73" text-anchor="middle">4h</text>
+<text x="496" y="474" font-size="12" fill="#646A73" text-anchor="middle">8h</text>
+<text x="600.1" y="474" font-size="12" fill="#646A73" text-anchor="middle">12h</text>
+<text x="704.2" y="474" font-size="12" fill="#646A73" text-anchor="middle">24h</text>
+<text x="808.3" y="474" font-size="12" fill="#646A73" text-anchor="middle">36h</text>
+<text x="443.9" y="498" font-size="12" fill="#646A73" text-anchor="middle">控制面完全宕机时长（小时）</text>
+<polyline points="79.6,212 183.7,212 287.8,212 391.9,212 496,212 600.1,212 704.2,212 808.3,212" fill="none" stroke="#34C724" stroke-width="2.5"/>
+<circle cx="79.6" cy="212" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="183.7" cy="212" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="287.8" cy="212" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="391.9" cy="212" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="496" cy="212" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="600.1" cy="212" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="704.2" cy="212" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="808.3" cy="212" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,214.5 183.7,217 287.8,222 391.9,232 496,252 600.1,272 704.2,332 808.3,372" fill="none" stroke="#3370FF" stroke-width="2.5"/>
+<circle cx="79.6" cy="214.5" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="183.7" cy="217" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="287.8" cy="222" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="391.9" cy="232" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="496" cy="252" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="600.1" cy="272" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="704.2" cy="332" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="808.3" cy="372" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,272 183.7,332 287.8,392 391.9,422 496,437 600.1,442 704.2,447 808.3,448.7" fill="none" stroke="#FF8800" stroke-width="2.5"/>
+<circle cx="79.6" cy="272" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="183.7" cy="332" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="287.8" cy="392" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="391.9" cy="422" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="496" cy="437" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="600.1" cy="442" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="704.2" cy="447" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="808.3" cy="448.7" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,452 183.7,452 287.8,452 391.9,452 496,452 600.1,452 704.2,452 808.3,452" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="79.6" cy="452" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="183.7" cy="452" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="287.8" cy="452" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="391.9" cy="452" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="496" cy="452" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="600.1" cy="452" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="704.2" cy="452" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="808.3" cy="452" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="820.3" y="216.5" font-size="13" fill="#2EA121" font-weight="bold">静态稳定 (TTL=24h + serve_stale)</text>
+<text x="820.3" y="376.5" font-size="13" fill="#245BDB" font-weight="bold">长缓存硬过期 (TTL=24h)</text>
+<text x="820.3" y="453.2" font-size="13" fill="#D46B08" font-weight="bold">中缓存硬过期 (TTL=1h)</text>
+<text x="820.3" y="473.2" font-size="13" fill="#D83931" font-weight="bold">实时查控制面 (TTL=0)</text>
+<text x="279.8" y="242" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="end">2h 宕机: 硬过期 95.83%</text>
+<text x="295.8" y="382" font-size="13" fill="#D46B08" font-weight="bold">TTL=1h 跌至 25.00%</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：RFC 8767、Envoy xDS 静态快照机制与 calc/18.py 模型 2B</text>
+</svg>

@@ -1,0 +1,91 @@
+{
+  "type": "sequence",
+  "title": "控制面失联时数据面凭本地快照与 serve_stale 保持单模态服务",
+  "subtitle": "Envoy xDS 本地有效配置保留与 CoreDNS RFC 8767 serve_stale (verify 100ms, stale TTL 30s, recheck 30s) 协同",
+  "source": "来源：Envoy xDS Protocol、CoreDNS PR #5131/#8070/#8411 与 RFC 8767",
+  "actors": [
+    {
+      "name": "业务请求",
+      "sub": "数据面入口",
+      "tone": "main"
+    },
+    {
+      "name": "Envoy 代理",
+      "sub": "本地 LKG 快照",
+      "tone": "good"
+    },
+    {
+      "name": "CoreDNS",
+      "sub": "serve_stale 缓存",
+      "tone": "good"
+    },
+    {
+      "name": "控制面 / 权威 DNS",
+      "sub": "失联 2 h",
+      "tone": "risk"
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "阶段 1：稳态周期下发快照"
+    },
+    {
+      "at": 2,
+      "label": "阶段 2：控制面失联期间单模态续服"
+    },
+    {
+      "at": 7,
+      "label": "阶段 3：控制面恢复后受控重连"
+    }
+  ],
+  "messages": [
+    {
+      "from": "控制面 / 权威 DNS",
+      "to": "Envoy 代理",
+      "text": "xDS 推送路由快照 (ACK 落盘)"
+    },
+    {
+      "from": "控制面 / 权威 DNS",
+      "to": "CoreDNS",
+      "text": "返回解析记录 (写入 9,984 槽缓存)"
+    },
+    {
+      "from": "业务请求",
+      "to": "Envoy 代理",
+      "text": "发起现存路由业务请求"
+    },
+    {
+      "from": "Envoy 代理",
+      "to": "Envoy 代理",
+      "text": "gRPC 断连，继续沿用最后有效配置"
+    },
+    {
+      "from": "Envoy 代理",
+      "to": "CoreDNS",
+      "text": "查询已过原 TTL 的上游域名"
+    },
+    {
+      "from": "CoreDNS",
+      "to": "控制面 / 权威 DNS",
+      "text": "verify 探测 (超时上限 100 ms)"
+    },
+    {
+      "from": "CoreDNS",
+      "to": "Envoy 代理",
+      "text": "超时返回陈旧记录 (TTL 30s, 30s 内不重试)",
+      "reply": true
+    },
+    {
+      "from": "控制面 / 权威 DNS",
+      "to": "Envoy 代理",
+      "text": "带随机指数退避重连，校验通过再切新版"
+    },
+    {
+      "from": "Envoy 代理",
+      "to": "业务请求",
+      "text": "全程 200 OK，仅冻结 2 h 内新变更",
+      "reply": true
+    }
+  ]
+}

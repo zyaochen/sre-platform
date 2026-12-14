@@ -1,0 +1,55 @@
+{
+  "type": "flow",
+  "title": "Trace 叠加 eBPF 与灰度黑洞把依赖发现覆盖率推至 99%",
+  "subtitle": "200 条运行时依赖边（含 60 条隐蔽边）在四级审计漏斗中的检出率演进（示意算例）",
+  "source": "来源：OpenTelemetry、Cilium Hubble 文档与 calc/18.py 示意审计模型",
+  "direction": "right",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "静态清册",
+      "metric": "70.0%",
+      "lines": [
+        "140/200 边",
+        "0/60 隐蔽边",
+        "CMDB 滞后"
+      ]
+    },
+    {
+      "title": "Trace 拓扑",
+      "metric": "79.0%",
+      "lines": [
+        "158/200 边",
+        "18/60 隐蔽边",
+        "漏低频/未插桩"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "eBPF 连接图",
+      "metric": "95.0%",
+      "lines": [
+        "190/200 边",
+        "50/60 隐蔽边",
+        "全抓 DNS/TCP"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "灰度黑洞验证",
+      "metric": "99.0%",
+      "lines": [
+        "198/200 边",
+        "58/60 隐蔽边",
+        "证实强弱边界"
+      ],
+      "tone": "good",
+      "emph": true
+    }
+  ],
+  "labels": [
+    "+OTel 10%采样",
+    "+Hubble 内核抓包",
+    "+Envoy 中止注入"
+  ]
+}
