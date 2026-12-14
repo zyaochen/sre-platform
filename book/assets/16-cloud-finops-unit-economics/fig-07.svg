@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 488" width="1200" height="488">
+<rect x="0" y="0" width="1200" height="488" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">3-AZ N+1 性价比最优，跨区双活每省 1 分钟停机需 10 万美元</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">400 节点峰值负载（$3,000/节点·年，单 AZ 年可用性 99.90%，区域共因 β=5%）下六种容灾拓扑的边际算术</text>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="256" width="1118" height="42" fill="#F0FBEF"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1159" y2="298" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1159" y2="340" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="382" x2="1159" y2="382" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#8EE085" stroke-width="1"/>
+<line x1="41" y1="298" x2="1159" y2="298" stroke="#8EE085" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">容灾拓扑</text>
+<text x="368.8" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">节点数</text>
+<text x="453.5" y="155" font-size="14" fill="#1F2329" font-weight="bold">年总成本</text>
+<text x="662.3" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">年可用性</text>
+<text x="837.4" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">年停机</text>
+<text x="948.2" y="155" font-size="14" fill="#1F2329" font-weight="bold">边际单价</text>
+<text x="58" y="197.9" font-size="14" fill="#1F2329">1-AZ 单区部署</text>
+<text x="368.8" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">400</text>
+<text x="453.5" y="197.9" font-size="14" fill="#1F2329">$1.20M</text>
+<text x="662.3" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">99.9000%</text>
+<text x="837.4" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">525.60 min</text>
+<text x="948.2" y="197.9" font-size="14" fill="#1F2329">基线</text>
+<text x="58" y="239.9" font-size="14" fill="#1F2329">2-AZ 满载无余量</text>
+<text x="368.8" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">400</text>
+<text x="453.5" y="239.9" font-size="14" fill="#1F2329">$1.32M</text>
+<text x="662.3" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">99.8051%</text>
+<text x="837.4" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">1024.45 min</text>
+<text x="948.2" y="239.9" font-size="14" fill="#D83931" font-weight="bold">伪多活恶化</text>
+<text x="58" y="281.9" font-size="14" fill="#2EA121" font-weight="bold">3-AZ N+1 (50%余量)</text>
+<text x="368.8" y="281.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">600</text>
+<text x="453.5" y="281.9" font-size="14" fill="#2EA121" font-weight="bold">$2.04M</text>
+<text x="662.3" y="281.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">99.9947%</text>
+<text x="837.4" y="281.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">27.70 min</text>
+<text x="948.2" y="281.9" font-size="14" fill="#2EA121" font-weight="bold">$1,687/min</text>
+<text x="58" y="323.9" font-size="14" fill="#1F2329">2-AZ N+1 (100%余量)</text>
+<text x="368.8" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">800</text>
+<text x="453.5" y="323.9" font-size="14" fill="#1F2329">$2.58M</text>
+<text x="662.3" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">99.9949%</text>
+<text x="837.4" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">26.75 min</text>
+<text x="948.2" y="323.9" font-size="14" fill="#1F2329">$2,766/min</text>
+<text x="58" y="365.9" font-size="14" fill="#1F2329">4-AZ N+2 (抗双AZ)</text>
+<text x="368.8" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">800</text>
+<text x="453.5" y="365.9" font-size="14" fill="#1F2329">$2.70M</text>
+<text x="662.3" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">99.9950%</text>
+<text x="837.4" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">26.28 min</text>
+<text x="948.2" y="365.9" font-size="14" fill="#D46B08" font-weight="bold">增量 $464.7k/min</text>
+<text x="58" y="407.9" font-size="14" fill="#1F2329">双区域 3-AZ 双活</text>
+<text x="368.8" y="407.9" font-size="14" fill="#1F2329" text-anchor="middle">1,200</text>
+<text x="453.5" y="407.9" font-size="14" fill="#1F2329">$4.56M</text>
+<text x="662.3" y="407.9" font-size="14" fill="#1F2329" text-anchor="middle">99.9995%</text>
+<text x="837.4" y="407.9" font-size="14" fill="#1F2329" text-anchor="middle">2.63 min</text>
+<text x="948.2" y="407.9" font-size="14" fill="#D46B08" font-weight="bold">增量 $100.5k/min</text>
+<text x="40" y="464" font-size="12" fill="#646A73" data-role="source">来源：本文可用性共因模型与 calc/16.py（示意基线）</text>
+</svg>

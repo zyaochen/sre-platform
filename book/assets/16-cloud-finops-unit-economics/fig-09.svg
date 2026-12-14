@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 608" width="1200" height="608">
+<rect x="0" y="0" width="1200" height="608" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">先清孤儿与跨区税再调承诺分位，严守 N+1 容灾余量红线</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">按可靠性风险与年化节省幅度划分云平台 FinOps 治理动作的执行优先级</text>
+<rect x="239.1" y="152" width="454.4" height="166" rx="12" fill="#E4FAE1" stroke="#34C724" stroke-width="2" data-role="quadrant"/>
+<text x="259.1" y="192.3" font-size="18" fill="#2EA121" font-weight="bold">第一优先级：立即执行</text>
+<circle cx="263.1" cy="221" r="3" fill="#34C724"/>
+<text x="275.1" y="225.9" font-size="14" fill="#1F2329">清理未挂 EBS/过期快照/僵尸 LB</text>
+<circle cx="263.1" cy="243" r="3" fill="#34C724"/>
+<text x="275.1" y="247.9" font-size="14" fill="#1F2329">EBS gp2 在线迁 gp3（立省 20%）</text>
+<circle cx="263.1" cy="265" r="3" fill="#34C724"/>
+<text x="275.1" y="269.9" font-size="14" fill="#1F2329">S3/DynamoDB 走免费 Gateway 端点</text>
+<circle cx="263.1" cy="287" r="3" fill="#34C724"/>
+<text x="275.1" y="291.9" font-size="14" fill="#1F2329">按报童分位集中购入 Compute SP</text>
+<rect x="705.6" y="152" width="454.4" height="166" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="quadrant"/>
+<text x="725.6" y="192.3" font-size="18" fill="#245BDB" font-weight="bold">第二优先级：带护栏灰度</text>
+<circle cx="729.6" cy="221" r="3" fill="#3370FF"/>
+<text x="741.6" y="225.9" font-size="14" fill="#1F2329">开启 PreferSameZone + 单 AZ 偏斜告警</text>
+<circle cx="729.6" cy="243" r="3" fill="#3370FF"/>
+<text x="741.6" y="247.9" font-size="14" fill="#1F2329">Kafka KIP-392 就近读（放宽延迟流）</text>
+<circle cx="729.6" cy="265" r="3" fill="#3370FF"/>
+<text x="741.6" y="269.9" font-size="14" fill="#1F2329">无状态峰值 35% 切 Spot + 自动回退</text>
+<circle cx="729.6" cy="287" r="3" fill="#3370FF"/>
+<text x="741.6" y="291.9" font-size="14" fill="#1F2329">S3 小对象合并后再启智能分层</text>
+<rect x="239.1" y="330" width="454.4" height="166" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="quadrant"/>
+<text x="259.1" y="370.3" font-size="18" fill="#646A73" font-weight="bold">第三优先级：日常巡检</text>
+<circle cx="263.1" cy="399" r="3" fill="#BBBFC4"/>
+<text x="275.1" y="403.9" font-size="14" fill="#1F2329">回收空闲 Elastic IP 与废弃测试环境</text>
+<circle cx="263.1" cy="421" r="3" fill="#BBBFC4"/>
+<text x="275.1" y="425.9" font-size="14" fill="#1F2329">按 FOCUS 口径补齐标签与命名空间归属</text>
+<circle cx="263.1" cy="443" r="3" fill="#BBBFC4"/>
+<text x="275.1" y="447.9" font-size="14" fill="#1F2329">非核心开发集群夜间启停缩容</text>
+<rect x="705.6" y="330" width="454.4" height="166" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="quadrant"/>
+<text x="725.6" y="370.3" font-size="18" fill="#D83931" font-weight="bold">容灾红线：伪节约禁区</text>
+<circle cx="729.6" cy="399" r="3" fill="#F54A45"/>
+<text x="741.6" y="403.9" font-size="14" fill="#1F2329">砍掉 3-AZ N+1 冗余变 2-AZ 满载伪多活</text>
+<circle cx="729.6" cy="421" r="3" fill="#F54A45"/>
+<text x="741.6" y="425.9" font-size="14" fill="#1F2329">关闭跨区备份或压低核心库最小副本</text>
+<circle cx="729.6" cy="443" r="3" fill="#F54A45"/>
+<text x="741.6" y="447.9" font-size="14" fill="#1F2329">核心有状态同步写塞进 Spot 实例</text>
+<polyline points="217.1,496 217.1,162" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="211.1,162 217.1,152 223.1,162" fill="#8F959E"/>
+<text x="217.1" y="142" font-size="13" fill="#1F2329" font-weight="bold" text-anchor="middle">年化成本节省与单位经济收益</text>
+<text x="207.1" y="176" font-size="13" fill="#646A73" text-anchor="end">大幅节省</text>
+<text x="207.1" y="488" font-size="13" fill="#646A73" text-anchor="end">小幅节省</text>
+<polyline points="239.1,516 1150,516" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="1150,510 1160,516 1150,522" fill="#8F959E"/>
+<text x="239.1" y="538" font-size="13" fill="#646A73">零/低风险</text>
+<text x="1160" y="538" font-size="13" fill="#646A73" text-anchor="end">高风险</text>
+<text x="699.6" y="538" font-size="13" fill="#1F2329" font-weight="bold" text-anchor="middle">对线上可用性与 SLO 的潜在风险</text>
+<text x="40" y="584" font-size="12" fill="#646A73" data-role="source">来源：AWS Well-Architected Cost Optimization 与本文治理体系</text>
+</svg>

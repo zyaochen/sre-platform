@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 457" width="1200" height="457">
+<rect x="0" y="0" width="1200" height="457" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">跨区 LB 双跳让单次调用付 0.04 美元，同区优先须防单区偏斜过载</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对比默认随机跨区双跳、PreferSameZone 本地直连与健康度跌破 71.43% 时的跨区溢出回退</text>
+<text x="180" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">AZ-A 调用方</text>
+<text x="600" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">路由与代理</text>
+<text x="1020" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">健康与溢出</text>
+<polyline points="294,190.5 476,190.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="476,184.5 486,190.5 476,196.5" fill="#8F959E"/>
+<polyline points="294,318 476,318" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="476,312 486,318 476,324" fill="#8F959E"/>
+<polyline points="714,190.5 896,190.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="896,184.5 906,190.5 896,196.5" fill="#8F959E"/>
+<polyline points="714,318 807,318 807,275.5 896,275.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="896,269.5 906,275.5 896,281.5" fill="#8F959E"/>
+<polyline points="714,318 807,318 807,360.5 896,360.5" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="896,354.5 906,360.5 896,366.5" fill="#8F959E"/>
+<rect x="70" y="158" width="220" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
+<text x="180" y="185.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">旧路径调用方</text>
+<text x="180" y="205.7" font-size="12" fill="#646A73" text-anchor="middle">未启同区亲和</text>
+<rect x="70" y="285.5" width="220" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="180" y="313.4" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">新路径调用方</text>
+<text x="180" y="333.2" font-size="12" fill="#646A73" text-anchor="middle">PreferSameZone</text>
+<rect x="490" y="158" width="220" height="65" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="600" y="185.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">跨区 LB/NodePort</text>
+<text x="600" y="205.7" font-size="12" fill="#646A73" text-anchor="middle">落入 AZ-B 节点</text>
+<rect x="490" y="285.5" width="220" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="600" y="313.4" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">kube-proxy/Envoy</text>
+<text x="600" y="333.2" font-size="12" fill="#646A73" text-anchor="middle">优先匹配 AZ-A</text>
+<rect x="910" y="158" width="220" height="65" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="1020" y="185.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">跨回 AZ-A 后端</text>
+<text x="1020" y="205.7" font-size="12" fill="#646A73" text-anchor="middle">2 跳=$0.04/GB</text>
+<rect x="910" y="243" width="220" height="65" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="node"/>
+<text x="1020" y="270.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">AZ-A 本地后端</text>
+<text x="1020" y="290.7" font-size="12" fill="#646A73" text-anchor="middle">私网 $0.00/GB</text>
+<rect x="910" y="328" width="220" height="65" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="node"/>
+<text x="1020" y="355.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">AZ-B/C 溢出后端</text>
+<text x="1020" y="375.7" font-size="12" fill="#646A73" text-anchor="middle">健康＜71.43%启用</text>
+<text x="385" y="181.5" font-size="12" fill="#646A73" text-anchor="middle">第1跳 $0.02/GB</text>
+<text x="805" y="181.5" font-size="12" fill="#646A73" text-anchor="middle">第2跳 $0.02/GB</text>
+<text x="385" y="309" font-size="12" fill="#646A73" text-anchor="middle">查 Zone Hint</text>
+<text x="760.5" y="309" font-size="12" fill="#646A73" text-anchor="middle">90% 同区直达</text>
+<text x="760.5" y="336" font-size="12" fill="#646A73" text-anchor="middle">10% 过载回退</text>
+<text x="40" y="433" font-size="12" fill="#646A73" data-role="source">来源：Kubernetes KEP-4444/3015、Envoy Locality LB 文档与 AWS 跨 AZ 计费规则</text>
+</svg>

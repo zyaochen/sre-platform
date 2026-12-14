@@ -1,0 +1,57 @@
+{
+  "type": "matrix",
+  "title": "先清孤儿与跨区税再调承诺分位，严守 N+1 容灾余量红线",
+  "subtitle": "按可靠性风险与年化节省幅度划分云平台 FinOps 治理动作的执行优先级",
+  "source": "来源：AWS Well-Architected Cost Optimization 与本文治理体系",
+  "x": {
+    "label": "对线上可用性与 SLO 的潜在风险",
+    "low": "零/低风险",
+    "high": "高风险"
+  },
+  "y": {
+    "label": "年化成本节省与单位经济收益",
+    "low": "小幅节省",
+    "high": "大幅节省"
+  },
+  "quadrants": [
+    {
+      "title": "第一优先级：立即执行",
+      "tone": "good",
+      "highlight": true,
+      "items": [
+        "清理未挂 EBS/过期快照/僵尸 LB",
+        "EBS gp2 在线迁 gp3（立省 20%）",
+        "S3/DynamoDB 走免费 Gateway 端点",
+        "按报童分位集中购入 Compute SP"
+      ]
+    },
+    {
+      "title": "第二优先级：带护栏灰度",
+      "tone": "main",
+      "items": [
+        "开启 PreferSameZone + 单 AZ 偏斜告警",
+        "Kafka KIP-392 就近读（放宽延迟流）",
+        "无状态峰值 35% 切 Spot + 自动回退",
+        "S3 小对象合并后再启智能分层"
+      ]
+    },
+    {
+      "title": "第三优先级：日常巡检",
+      "tone": "base",
+      "items": [
+        "回收空闲 Elastic IP 与废弃测试环境",
+        "按 FOCUS 口径补齐标签与命名空间归属",
+        "非核心开发集群夜间启停缩容"
+      ]
+    },
+    {
+      "title": "容灾红线：伪节约禁区",
+      "tone": "risk",
+      "items": [
+        "砍掉 3-AZ N+1 冗余变 2-AZ 满载伪多活",
+        "关闭跨区备份或压低核心库最小副本",
+        "核心有状态同步写塞进 Spot 实例"
+      ]
+    }
+  ]
+}

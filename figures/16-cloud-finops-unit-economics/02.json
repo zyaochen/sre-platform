@@ -1,0 +1,43 @@
+{
+  "type": "bars",
+  "title": "同区优先路由把 100 Gbps 月跨区网费从 43.2 万压到 6.48 万美元",
+  "subtitle": "30 天持续 100 Gbps（32.4 PB/月）按 AWS 双向跨 AZ 有效单价 $0.02/GB 核算（单位：千美元/月）",
+  "source": "来源：AWS EC2/EKS 公开跨 AZ 定价（2026 年 12 月核对）与 calc/16.py",
+  "unit": "k USD",
+  "ref": {
+    "value": 432.0,
+    "label": "默认随机路由基线 $432k/月"
+  },
+  "rows": [
+    {
+      "label": "双跳跨区 LB (4/3 跨区)",
+      "value": 864.0,
+      "tone": "risk",
+      "note": "+100.0% · $10.37M/年"
+    },
+    {
+      "label": "默认随机路由 (2/3 跨区)",
+      "value": 432.0,
+      "tone": "contrast",
+      "note": "基线 · $5.18M/年"
+    },
+    {
+      "label": "TAR 启发式半退化 (35%)",
+      "value": 226.8,
+      "tone": "base",
+      "note": "-47.5% · $2.72M/年"
+    },
+    {
+      "label": "PreferSameZone (90%本区)",
+      "value": 64.8,
+      "tone": "main",
+      "note": "-85.0% · 月省 $367.2k"
+    },
+    {
+      "label": "严格同区隔离 (98%本区)",
+      "value": 12.96,
+      "tone": "good",
+      "note": "-97.0% · 须防单区过载"
+    }
+  ]
+}

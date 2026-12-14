@@ -1,0 +1,93 @@
+{
+  "type": "graph",
+  "title": "跨区 LB 双跳让单次调用付 0.04 美元，同区优先须防单区偏斜过载",
+  "subtitle": "对比默认随机跨区双跳、PreferSameZone 本地直连与健康度跌破 71.43% 时的跨区溢出回退",
+  "source": "来源：Kubernetes KEP-4444/3015、Envoy Locality LB 文档与 AWS 跨 AZ 计费规则",
+  "stages": [
+    {
+      "name": "AZ-A 调用方",
+      "nodes": [
+        {
+          "id": "c1",
+          "title": "旧路径调用方",
+          "sub": "未启同区亲和",
+          "tone": "base"
+        },
+        {
+          "id": "c2",
+          "title": "新路径调用方",
+          "sub": "PreferSameZone",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "路由与代理",
+      "nodes": [
+        {
+          "id": "lb",
+          "title": "跨区 LB/NodePort",
+          "sub": "落入 AZ-B 节点",
+          "tone": "risk"
+        },
+        {
+          "id": "kp",
+          "title": "kube-proxy/Envoy",
+          "sub": "优先匹配 AZ-A",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "健康与溢出",
+      "nodes": [
+        {
+          "id": "azb",
+          "title": "跨回 AZ-A 后端",
+          "sub": "2 跳=$0.04/GB",
+          "tone": "risk"
+        },
+        {
+          "id": "loc",
+          "title": "AZ-A 本地后端",
+          "sub": "私网 $0.00/GB",
+          "tone": "good"
+        },
+        {
+          "id": "sp",
+          "title": "AZ-B/C 溢出后端",
+          "sub": "健康<71.43%启用",
+          "tone": "contrast"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "c1",
+      "to": "lb",
+      "label": "第1跳 $0.02/GB"
+    },
+    {
+      "from": "lb",
+      "to": "azb",
+      "label": "第2跳 $0.02/GB"
+    },
+    {
+      "from": "c2",
+      "to": "kp",
+      "label": "查 Zone Hint"
+    },
+    {
+      "from": "kp",
+      "to": "loc",
+      "label": "90% 同区直达"
+    },
+    {
+      "from": "kp",
+      "to": "sp",
+      "label": "10% 过载回退",
+      "dashed": true
+    }
+  ]
+}

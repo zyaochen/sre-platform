@@ -1,0 +1,91 @@
+{
+  "type": "layers",
+  "title": "云平台 FinOps 用四层闭环把可靠性与单位成本放进同一套算术",
+  "subtitle": "从业务单位经济指标自顶向下约束网络路由、计算承诺与存储生命周期，守住 N+1 容灾红线",
+  "source": "来源：FinOps Foundation Framework、AWS 官方定价与本文算例",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "单位经济层",
+      "tone": "main",
+      "items": [
+        {
+          "label": "每万单成本",
+          "sub": "$100.00 → $82.50"
+        },
+        {
+          "label": "FOCUS 账单归一化",
+          "sub": "跨云与容器分摊"
+        },
+        {
+          "label": "容灾红线预算",
+          "sub": "N+1 余量不按闲置砍"
+        }
+      ]
+    },
+    {
+      "name": "跨区网络层",
+      "tone": "base",
+      "items": [
+        {
+          "label": "同区优先路由",
+          "sub": "PreferSameZone"
+        },
+        {
+          "label": "Kafka 副本就近读",
+          "sub": "KIP-392 省消费跨区"
+        },
+        {
+          "label": "网关端点替代 NAT",
+          "sub": "S3 免 $0.045/GB"
+        }
+      ]
+    },
+    {
+      "name": "计算组合层",
+      "tone": "base",
+      "items": [
+        {
+          "label": "报童承诺分位",
+          "sub": "P(D>C*)=1-d"
+        },
+        {
+          "label": "按需弹性缓冲",
+          "sub": "承接波动与故障"
+        },
+        {
+          "label": "Spot 容错批处理",
+          "sub": "2 分钟中断通知"
+        }
+      ]
+    },
+    {
+      "name": "存储回收层",
+      "tone": "base",
+      "items": [
+        {
+          "label": "EBS gp2 迁 gp3",
+          "sub": "$0.10 → $0.08/GB"
+        },
+        {
+          "label": "S3 分层盈亏线",
+          "sub": "均值 198 KB 边界"
+        },
+        {
+          "label": "孤儿自动清理",
+          "sub": "未挂卷/快照/僵尸LB"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "SLO 与容灾护栏",
+    "tone": "good",
+    "items": [
+      "3-AZ N+1 50% 余量",
+      "单 AZ 偏斜溢出",
+      "Spot 仅跑无状态",
+      "回收前保留冷静期"
+    ]
+  }
+}

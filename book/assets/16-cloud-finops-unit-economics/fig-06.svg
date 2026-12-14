@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 488" width="1200" height="488">
+<rect x="0" y="0" width="1200" height="488" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">对象均值低于 198 KB 时 S3 智能分层监控费反超存储省费</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">1 PB 数据湖（20% 热 / 30% 温 / 50% 冷）在 AWS US-East-1 公开单价下的月度存储费与监控费对账</text>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="214" width="1118" height="42" fill="#F0FBEF"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1159" y2="298" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1159" y2="340" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="382" x2="1159" y2="382" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="214" x2="1159" y2="214" stroke="#8EE085" stroke-width="1"/>
+<line x1="41" y1="256" x2="1159" y2="256" stroke="#8EE085" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="296" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">策略与对象均值</text>
+<text x="352.1" y="155" font-size="14" fill="#1F2329" font-weight="bold">对象数量</text>
+<text x="526.1" y="155" font-size="14" fill="#1F2329" font-weight="bold">分层存储费</text>
+<text x="691.1" y="155" font-size="14" fill="#1F2329" font-weight="bold">月监控费</text>
+<text x="842.1" y="155" font-size="14" fill="#1F2329" font-weight="bold">月总费用</text>
+<text x="1067.6" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">较 Standard</text>
+<text x="58" y="197.9" font-size="14" fill="#1F2329">全量 S3 Standard</text>
+<text x="352.1" y="197.9" font-size="14" fill="#1F2329">—</text>
+<text x="526.1" y="197.9" font-size="14" fill="#1F2329">$23,000</text>
+<text x="691.1" y="197.9" font-size="14" fill="#1F2329">$0</text>
+<text x="842.1" y="197.9" font-size="14" fill="#1F2329">$23,000</text>
+<text x="1067.6" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">0.0%</text>
+<text x="58" y="239.9" font-size="14" fill="#2EA121" font-weight="bold">IT 分层 · 2,000 KB</text>
+<text x="352.1" y="239.9" font-size="14" fill="#2EA121" font-weight="bold">500.0M</text>
+<text x="526.1" y="239.9" font-size="14" fill="#2EA121" font-weight="bold">$10,350</text>
+<text x="691.1" y="239.9" font-size="14" fill="#2EA121" font-weight="bold">$1,250</text>
+<text x="842.1" y="239.9" font-size="14" fill="#2EA121" font-weight="bold">$11,600</text>
+<text x="1067.6" y="239.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">-49.6%</text>
+<text x="58" y="281.9" font-size="14" fill="#1F2329">IT 分层 · 500 KB</text>
+<text x="352.1" y="281.9" font-size="14" fill="#1F2329">2,000.0M</text>
+<text x="526.1" y="281.9" font-size="14" fill="#1F2329">$10,350</text>
+<text x="691.1" y="281.9" font-size="14" fill="#1F2329">$5,000</text>
+<text x="842.1" y="281.9" font-size="14" fill="#1F2329">$15,350</text>
+<text x="1067.6" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">-33.3%</text>
+<text x="58" y="323.9" font-size="14" fill="#1F2329">IT 分层 · 198 KB 盈亏点</text>
+<text x="352.1" y="323.9" font-size="14" fill="#1F2329">5,060.0M</text>
+<text x="526.1" y="323.9" font-size="14" fill="#1F2329">$10,350</text>
+<text x="691.1" y="323.9" font-size="14" fill="#1F2329">$12,650</text>
+<text x="842.1" y="323.9" font-size="14" fill="#1F2329">$23,000</text>
+<text x="1067.6" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">0.0%</text>
+<text x="58" y="365.9" font-size="14" fill="#1F2329">IT 分层 · 150 KB 陷阱</text>
+<text x="352.1" y="365.9" font-size="14" fill="#1F2329">6,666.7M</text>
+<text x="526.1" y="365.9" font-size="14" fill="#1F2329">$10,350</text>
+<text x="691.1" y="365.9" font-size="14" fill="#1F2329">$16,667</text>
+<text x="842.1" y="365.9" font-size="14" fill="#1F2329">$27,017</text>
+<text x="1067.6" y="365.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">+17.5%</text>
+<text x="58" y="407.9" font-size="14" fill="#1F2329">IT 分层 · 64 KB (＜128KB)</text>
+<text x="352.1" y="407.9" font-size="14" fill="#1F2329">15,625.0M</text>
+<text x="526.1" y="407.9" font-size="14" fill="#1F2329">$23,000</text>
+<text x="691.1" y="407.9" font-size="14" fill="#1F2329">$0</text>
+<text x="842.1" y="407.9" font-size="14" fill="#1F2329">$23,000</text>
+<text x="1067.6" y="407.9" font-size="14" fill="#1F2329" text-anchor="middle">0.0%</text>
+<text x="40" y="464" font-size="12" fill="#646A73" data-role="source">来源：AWS S3 定价与 Intelligent-Tiering 文档（2026 年 12 月核对）及 calc/16.py</text>
+</svg>

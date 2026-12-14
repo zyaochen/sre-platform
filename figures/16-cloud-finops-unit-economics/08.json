@@ -1,0 +1,57 @@
+{
+  "type": "tree",
+  "title": "订单翻倍时总账单涨 65%，但每万单成本从 100 降至 82.50 美元",
+  "subtitle": "Q4 月处理 2.4 亿单（月总账单 $1.98M）的每万单基础设施成本四分项拆解，与 Q1 基线 $100.00 对比",
+  "source": "来源：FinOps Foundation Unit Economics 与 calc/16.py（示意算例）",
+  "root": {
+    "label": "Q4 每万单 $82.50",
+    "sub": "较 Q1 $100.00 降 17.5%",
+    "tone": "main",
+    "children": [
+      {
+        "label": "基础计算 $40.00",
+        "sub": "Q1 $45.00 · 占 48.5%",
+        "tone": "good",
+        "children": [
+          {
+            "label": "SP+Spot 组合",
+            "sub": "月支出 $960k"
+          }
+        ]
+      },
+      {
+        "label": "跨 AZ 网络 $10.00",
+        "sub": "Q1 $24.00 · 占 12.1%",
+        "tone": "good",
+        "children": [
+          {
+            "label": "同区优先路由",
+            "sub": "月支出 $240k"
+          }
+        ]
+      },
+      {
+        "label": "存储与分层 $12.50",
+        "sub": "Q1 $16.00 · 占 15.2%",
+        "tone": "base",
+        "children": [
+          {
+            "label": "清孤儿+gp3+IT",
+            "sub": "月支出 $300k"
+          }
+        ]
+      },
+      {
+        "label": "N+1 容灾余量 $20.00",
+        "sub": "Q1 $15.00 · 占 24.2%",
+        "tone": "contrast",
+        "children": [
+          {
+            "label": "守住 4h 故障免亏 $3.2M",
+            "sub": "月支出 $480k"
+          }
+        ]
+      }
+    ]
+  }
+}
