@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 510" width="1200" height="510">
+<rect x="0" y="0" width="1200" height="510" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">细粒度 DAG 并行比全串行快 35.7% 且省 13.0 分钟</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">4 层 12 组件在不同编排策略下的启动时段甘特对照（单位：min）</text>
+<rect x="40" y="129" width="14" height="14" rx="3" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5"/>
+<text x="62" y="141" font-size="13" fill="#646A73">细粒度 CPM 关键路径</text>
+<rect x="228.8" y="129" width="14" height="14" rx="3" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="250.8" y="141" font-size="13" fill="#646A73">并行非关键支路</text>
+<rect x="379.3" y="129" width="14" height="14" rx="3" fill="#FFF1E0" stroke="#FFBA6B" stroke-width="1.5"/>
+<text x="401.3" y="141" font-size="13" fill="#646A73">屏障/耦合等待</text>
+<rect x="524" y="129" width="14" height="14" rx="3" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5"/>
+<text x="546" y="141" font-size="13" fill="#646A73">全串行基线</text>
+<line x1="762" y1="186" x2="762" y2="410" stroke="#34C724" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="762" y="180" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">CPM 54.0m</text>
+<line x1="897.7" y1="186" x2="897.7" y2="410" stroke="#FF8800" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="897.7" y="180" font-size="12" fill="#D46B08" font-weight="bold" text-anchor="middle">屏障 67.0m</text>
+<line x1="1075.1" y1="186" x2="1075.1" y2="410" stroke="#F54A45" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1075.1" y="180" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">串行 84.0m</text>
+<text x="184.3" y="214" font-size="14" fill="#1F2329" text-anchor="end">全串行逐个拉起</text>
+<rect x="199.3" y="192" width="874.8" height="34" rx="6" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="span"/>
+<text x="636.7" y="213.5" font-size="13" fill="#D83931" text-anchor="middle">84.0 min（12 组件顺序）</text>
+<text x="184.3" y="258" font-size="14" fill="#1F2329" text-anchor="end">分层硬屏障并行</text>
+<rect x="199.3" y="236" width="91.9" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="245.3" y="257.5" font-size="13" fill="#646A73" text-anchor="middle">T0</text>
+<rect x="293.3" y="236" width="227.6" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="407.1" y="257.5" font-size="13" fill="#646A73" text-anchor="middle">T1 (31m)</text>
+<rect x="522.9" y="236" width="185.9" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="615.9" y="257.5" font-size="13" fill="#646A73" text-anchor="middle">T2 (49m)</text>
+<rect x="710.8" y="236" width="185.9" height="34" rx="6" fill="#FFF1E0" stroke="#FFBA6B" stroke-width="1.5" data-role="span"/>
+<text x="803.7" y="257.5" font-size="13" fill="#D46B08" text-anchor="middle">T3 (67.0m)</text>
+<text x="184.3" y="302" font-size="14" fill="#1F2329" text-anchor="end">耦合业务库 CPM</text>
+<rect x="199.3" y="280" width="321.6" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="360.1" y="301.5" font-size="13" fill="#646A73" text-anchor="middle">T0+T1 含 DB</text>
+<rect x="522.9" y="280" width="185.9" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="615.9" y="301.5" font-size="13" fill="#646A73" text-anchor="middle">T2 等 DB</text>
+<rect x="710.8" y="280" width="133.7" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="777.6" y="301.5" font-size="13" fill="#646A73" text-anchor="middle">T3 (62.0m)</text>
+<text x="184.3" y="346" font-size="14" fill="#1F2329" text-anchor="end">细粒度 CPM 主路径</text>
+<rect x="199.3" y="324" width="91.9" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="245.3" y="345.5" font-size="13" fill="#646A73" text-anchor="middle">T0</text>
+<rect x="293.3" y="324" width="144.1" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<text x="365.3" y="345.5" font-size="13" fill="#245BDB" text-anchor="middle">KMS+IAM</text>
+<rect x="439.4" y="324" width="185.9" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<text x="532.4" y="345.5" font-size="13" fill="#245BDB" text-anchor="middle">K8S+MQ</text>
+<rect x="627.3" y="324" width="133.7" height="34" rx="6" fill="#E4FAE1" stroke="#34C724" stroke-width="2" data-role="span"/>
+<text x="694.1" y="345.5" font-size="13" fill="#2EA121" text-anchor="middle">APP+EDGE</text>
+<text x="184.3" y="390" font-size="14" fill="#1F2329" text-anchor="end">并行支路 T1-DB</text>
+<rect x="355.9" y="368" width="165" height="34" rx="6" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" stroke-dasharray="6 4" data-role="span"/>
+<text x="438.4" y="389.5" font-size="13" fill="#646A73" text-anchor="middle">T1-DB (15–31m)</text>
+<rect x="543.8" y="368" width="71.1" height="34" rx="6" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" stroke-dasharray="6 4" data-role="span"/>
+<text x="621.9" y="389.5" font-size="12" fill="#646A73">OBS/CACHE</text>
+<polyline points="198.3,420 1103.6,420" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="1103.6,414 1113.6,420 1103.6,426" fill="#8F959E"/>
+<line x1="198.3" y1="416" x2="198.3" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="198.3" y="440" font-size="12" fill="#646A73" text-anchor="middle">0</text>
+<line x1="354.9" y1="416" x2="354.9" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="354.9" y="440" font-size="12" fill="#646A73" text-anchor="middle">15</text>
+<line x1="521.9" y1="416" x2="521.9" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="521.9" y="440" font-size="12" fill="#646A73" text-anchor="middle">31</text>
+<line x1="626.3" y1="416" x2="626.3" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="626.3" y="440" font-size="12" fill="#646A73" text-anchor="middle">41</text>
+<line x1="762" y1="416" x2="762" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="762" y="440" font-size="12" fill="#646A73" text-anchor="middle">54</text>
+<line x1="897.7" y1="416" x2="897.7" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="897.7" y="440" font-size="12" fill="#646A73" text-anchor="middle">67</text>
+<line x1="1075.1" y1="416" x2="1075.1" y2="420" stroke="#8F959E" stroke-width="1.5"/>
+<text x="1075.1" y="440" font-size="12" fill="#646A73" text-anchor="middle">84</text>
+<text x="1121.6" y="424.5" font-size="12" fill="#646A73">min</text>
+<text x="40" y="486" font-size="12" fill="#646A73" data-role="source">来源：本文 12 组件 CPM 算例（calc/20.py）</text>
+</svg>

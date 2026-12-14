@@ -1,0 +1,45 @@
+{
+  "type": "milestones",
+  "title": "从零构建演练需分四级递增验证，而非直接拉闸生产区",
+  "subtitle": "结合 Meta 2026 Instantaneous PowerLoss Storm 与 Google DiRT 演进路径",
+  "items": [
+    {
+      "when": "L1 · CI 每次提交",
+      "title": "静态验环与 Belljar",
+      "lines": [
+        "Kahn/Tarjan 检零反向边",
+        "隔离容器验控制面启动"
+      ],
+      "tone": "good"
+    },
+    {
+      "when": "L2 · 月度/季度",
+      "title": "影子区从零构建",
+      "lines": [
+        "空集群完整走通 T0→T3",
+        "实测 CPM 耗时与密钥解封"
+      ],
+      "tone": "good"
+    },
+    {
+      "when": "L3 · 季度/半年",
+      "title": "最小生产区带载演练",
+      "lines": [
+        "新开小区真实断电重启",
+        "验证 Twrko 类跳启动工具"
+      ],
+      "tone": "main",
+      "now": true
+    },
+    {
+      "when": "L4 · 年度常态",
+      "title": "大区瞬时断电风暴",
+      "lines": [
+        "无预告拔电验证存储不丢",
+        "全程验证 5 步预热与排流"
+      ],
+      "tone": "contrast"
+    }
+  ],
+  "source": "来源：Meta Engineering (2026) 与 Google SRE Book 第 33 章"
+}

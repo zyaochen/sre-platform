@@ -1,0 +1,40 @@
+{
+  "type": "bars",
+  "title": "仅 1 条隐蔽反向边即可锁死 50% 至 83.3% 的区域组件",
+  "subtitle": "在 12 组件 DAG 上注入单条跨层反向边后的 Kahn 拓扑阻塞占比",
+  "unit": "%",
+  "sort": "none",
+  "rows": [
+    {
+      "label": "无环基线（单向分层）",
+      "value": 0.0,
+      "tone": "good",
+      "note": "12/12 可拉起"
+    },
+    {
+      "label": "T2-K8S→T3-APP（准入回调）",
+      "value": 50.0,
+      "tone": "contrast",
+      "note": "6/12 阻塞"
+    },
+    {
+      "label": "T1-IAM→T2-K8S（Webhook）",
+      "value": 58.3,
+      "tone": "contrast",
+      "note": "7/12 阻塞"
+    },
+    {
+      "label": "T1-KMS→T2-OBS（审计日志）",
+      "value": 75.0,
+      "tone": "risk",
+      "note": "9/12 阻塞"
+    },
+    {
+      "label": "T0-DNS→T1-IAM（底座反挂）",
+      "value": 83.3,
+      "tone": "risk",
+      "note": "10/12 阻塞"
+    }
+  ],
+  "source": "来源：本文 Kahn/Tarjan 拓扑检测算例（calc/20.py）"
+}

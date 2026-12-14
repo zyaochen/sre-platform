@@ -1,0 +1,41 @@
+{
+  "type": "cycle",
+  "title": "全量同时点亮会立刻陷入六跳循环启动死锁",
+  "subtitle": "日常稳态运行有缓存与存量进程掩护，区域归零重启时环路彻底锁死",
+  "center": "循环启动死锁\n0% 组件可就绪",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "业务应用启动",
+      "sub": "拉取配置中心参数",
+      "tone": "base"
+    },
+    {
+      "title": "配置中心查询",
+      "sub": "读取后端数据库",
+      "tone": "base"
+    },
+    {
+      "title": "数据库解密盘",
+      "sub": "请求 KMS 解封密钥",
+      "tone": "contrast"
+    },
+    {
+      "title": "KMS 鉴权调用",
+      "sub": "校验 IAM 身份令牌",
+      "tone": "contrast"
+    },
+    {
+      "title": "身份服务调度",
+      "sub": "依赖 K8s 容器拉起",
+      "tone": "risk"
+    },
+    {
+      "title": "K8s 拉取镜像",
+      "sub": "访问需鉴权镜像库",
+      "tone": "risk",
+      "emph": true
+    }
+  ],
+  "source": "来源：Google BSRS 第 9 章与 Meta Twine 实践归纳"
+}

@@ -1,0 +1,148 @@
+{
+  "type": "graph",
+  "title": "控制面与业务库解耦把 12 组件关键路径压到 54.0 分钟",
+  "subtitle": "蓝色节点为 0 松弛度关键路径；T2-K8S 采用本地静态 Pod etcd 与 T1-DB 并行",
+  "stages": [
+    {
+      "name": "Tier 0",
+      "nodes": [
+        {
+          "id": "net",
+          "title": "T0-NET",
+          "sub": "4.0m · 关键",
+          "tone": "main",
+          "emph": true
+        },
+        {
+          "id": "pki",
+          "title": "T0-PKI",
+          "sub": "5.0m · 关键",
+          "tone": "main"
+        },
+        {
+          "id": "dns",
+          "title": "T0-DNS",
+          "sub": "2.0m · 松弛3m",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "name": "Tier 1",
+      "nodes": [
+        {
+          "id": "kms",
+          "title": "T1-KMS",
+          "sub": "6.0m · 关键",
+          "tone": "main"
+        },
+        {
+          "id": "iam",
+          "title": "T1-IAM",
+          "sub": "8.0m · 关键",
+          "tone": "main"
+        },
+        {
+          "id": "db",
+          "title": "T1-DB",
+          "sub": "16.0m · 松弛5m",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "name": "Tier 2",
+      "nodes": [
+        {
+          "id": "k8s",
+          "title": "T2-K8S",
+          "sub": "10.0m · 关键",
+          "tone": "main"
+        },
+        {
+          "id": "mq",
+          "title": "T2-MQ",
+          "sub": "8.0m · 关键",
+          "tone": "main"
+        },
+        {
+          "id": "obs",
+          "title": "T2-OBS",
+          "sub": "7.0m · 松弛10m",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "name": "Tier 3",
+      "nodes": [
+        {
+          "id": "cache",
+          "title": "T3-CACHE",
+          "sub": "5.0m · 松弛3m",
+          "tone": "base"
+        },
+        {
+          "id": "app",
+          "title": "T3-APP",
+          "sub": "9.0m · 关键",
+          "tone": "main"
+        },
+        {
+          "id": "edge",
+          "title": "T3-EDGE",
+          "sub": "4.0m · 关键",
+          "tone": "good",
+          "emph": true
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "net",
+      "to": "pki"
+    },
+    {
+      "from": "pki",
+      "to": "kms"
+    },
+    {
+      "from": "dns",
+      "to": "kms"
+    },
+    {
+      "from": "kms",
+      "to": "iam"
+    },
+    {
+      "from": "iam",
+      "to": "k8s"
+    },
+    {
+      "from": "db",
+      "to": "obs"
+    },
+    {
+      "from": "k8s",
+      "to": "mq"
+    },
+    {
+      "from": "mq",
+      "to": "app"
+    },
+    {
+      "from": "obs",
+      "to": "edge"
+    },
+    {
+      "from": "cache",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "edge"
+    }
+  ],
+  "source": "来源：本文 12 组件 CPM 拓扑算例（calc/20.py）"
+}

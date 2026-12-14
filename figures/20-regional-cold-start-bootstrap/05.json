@@ -1,0 +1,170 @@
+{
+  "type": "timeline",
+  "title": "细粒度 DAG 并行比全串行快 35.7% 且省 13.0 分钟",
+  "subtitle": "4 层 12 组件在不同编排策略下的启动时段甘特对照（单位：min）",
+  "axis": {
+    "min": 0,
+    "max": 85,
+    "ticks": [
+      0,
+      15,
+      31,
+      41,
+      54,
+      67,
+      84
+    ],
+    "unit": "min"
+  },
+  "lanes": [
+    {
+      "label": "全串行逐个拉起",
+      "spans": [
+        {
+          "start": 0,
+          "end": 84,
+          "text": "84.0 min（12 组件顺序）",
+          "tone": "risk"
+        }
+      ]
+    },
+    {
+      "label": "分层硬屏障并行",
+      "spans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "T0",
+          "tone": "base"
+        },
+        {
+          "start": 9,
+          "end": 31,
+          "text": "T1 (31m)",
+          "tone": "base"
+        },
+        {
+          "start": 31,
+          "end": 49,
+          "text": "T2 (49m)",
+          "tone": "base"
+        },
+        {
+          "start": 49,
+          "end": 67,
+          "text": "T3 (67.0m)",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "label": "耦合业务库 CPM",
+      "spans": [
+        {
+          "start": 0,
+          "end": 31,
+          "text": "T0+T1 含 DB",
+          "tone": "base"
+        },
+        {
+          "start": 31,
+          "end": 49,
+          "text": "T2 等 DB",
+          "tone": "base"
+        },
+        {
+          "start": 49,
+          "end": 62,
+          "text": "T3 (62.0m)",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "label": "细粒度 CPM 主路径",
+      "spans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "T0",
+          "tone": "base"
+        },
+        {
+          "start": 9,
+          "end": 23,
+          "text": "KMS+IAM",
+          "tone": "main"
+        },
+        {
+          "start": 23,
+          "end": 41,
+          "text": "K8S+MQ",
+          "tone": "main"
+        },
+        {
+          "start": 41,
+          "end": 54,
+          "text": "APP+EDGE",
+          "tone": "good",
+          "emph": true
+        }
+      ]
+    },
+    {
+      "label": "并行支路 T1-DB",
+      "spans": [
+        {
+          "start": 15,
+          "end": 31,
+          "text": "T1-DB (15–31m)",
+          "tone": "base",
+          "dashed": true
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "text": "OBS/CACHE",
+          "tone": "base",
+          "dashed": true
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "at": 54,
+      "label": "CPM 54.0m",
+      "tone": "good"
+    },
+    {
+      "at": 67,
+      "label": "屏障 67.0m",
+      "tone": "contrast"
+    },
+    {
+      "at": 84,
+      "label": "串行 84.0m",
+      "tone": "risk"
+    }
+  ],
+  "legend": [
+    {
+      "label": "细粒度 CPM 关键路径",
+      "tone": "main"
+    },
+    {
+      "label": "并行非关键支路",
+      "tone": "base",
+      "style": "dashed"
+    },
+    {
+      "label": "屏障/耦合等待",
+      "tone": "contrast"
+    },
+    {
+      "label": "全串行基线",
+      "tone": "risk"
+    }
+  ],
+  "source": "来源：本文 12 组件 CPM 算例（calc/20.py）"
+}

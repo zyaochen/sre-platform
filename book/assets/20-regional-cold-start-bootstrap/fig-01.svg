@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 628" width="1200" height="628">
+<rect x="0" y="0" width="1200" height="628" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">区域冷启动需按四层无环 DAG 分级拉起并逐级放量</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">下层绝对禁止反向依赖上层，每层通过本地就绪门禁后再解锁下一层</text>
+<rect x="40" y="128" width="935" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="168.8" font-size="18" fill="#245BDB" font-weight="bold">Tier 0 零依赖</text>
+<text x="60" y="190.2" font-size="12" fill="#646A73">0–9 min</text>
+<rect x="250.3" y="144" width="228.2" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="364.4" y="167" font-size="14" fill="#1F2329" text-anchor="middle">物理网络与静态路由</text>
+<text x="364.4" y="187" font-size="12" fill="#646A73" text-anchor="middle">T0-NET · 4 min</text>
+<rect x="490.5" y="144" width="228.2" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="604.7" y="167" font-size="14" fill="#1F2329" text-anchor="middle">最小本地权威 DNS</text>
+<text x="604.7" y="187" font-size="12" fill="#646A73" text-anchor="middle">T0-DNS · 2 min</text>
+<rect x="730.8" y="144" width="228.2" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="844.9" y="167" font-size="14" fill="#1F2329" text-anchor="middle">离线根 CA 与引导镜像</text>
+<text x="844.9" y="187" font-size="12" fill="#646A73" text-anchor="middle">T0-PKI · 5 min</text>
+<polyline points="507.5,219 507.5,231" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="501.5,231 507.5,241 513.5,231" fill="#8F959E"/>
+<rect x="40" y="244" width="935" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="284.8" font-size="18" fill="#D46B08" font-weight="bold">Tier 1 信任根</text>
+<text x="60" y="306.2" font-size="12" fill="#646A73">9–31 min</text>
+<rect x="250.3" y="260" width="228.2" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="364.4" y="283" font-size="14" fill="#1F2329" text-anchor="middle">区域 KMS 密钥解封</text>
+<text x="364.4" y="303" font-size="12" fill="#646A73" text-anchor="middle">T1-KMS · 6 min</text>
+<rect x="490.5" y="260" width="228.2" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="604.7" y="283" font-size="14" fill="#1F2329" text-anchor="middle">核心业务数据库集群</text>
+<text x="604.7" y="303" font-size="12" fill="#646A73" text-anchor="middle">T1-DB · 16 min</text>
+<rect x="730.8" y="260" width="228.2" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="844.9" y="283" font-size="14" fill="#1F2329" text-anchor="middle">区域身份与核心制品库</text>
+<text x="844.9" y="303" font-size="12" fill="#646A73" text-anchor="middle">T1-IAM · 8 min</text>
+<polyline points="507.5,335 507.5,347" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="501.5,347 507.5,357 513.5,347" fill="#8F959E"/>
+<rect x="40" y="360" width="935" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="400.8" font-size="18" fill="#646A73" font-weight="bold">Tier 2 控制面</text>
+<text x="60" y="422.2" font-size="12" fill="#646A73">23–41 min</text>
+<rect x="250.3" y="376" width="228.2" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="364.4" y="399" font-size="14" fill="#1F2329" text-anchor="middle">容器控制面与 CNI</text>
+<text x="364.4" y="419" font-size="12" fill="#646A73" text-anchor="middle">T2-K8S · 10 min</text>
+<rect x="490.5" y="376" width="228.2" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="604.7" y="399" font-size="14" fill="#1F2329" text-anchor="middle">监控指标与日志告警</text>
+<text x="604.7" y="419" font-size="12" fill="#646A73" text-anchor="middle">T2-OBS · 7 min</text>
+<rect x="730.8" y="376" width="228.2" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="844.9" y="399" font-size="14" fill="#1F2329" text-anchor="middle">异步消息队列总线</text>
+<text x="844.9" y="419" font-size="12" fill="#646A73" text-anchor="middle">T2-MQ · 8 min</text>
+<polyline points="507.5,451 507.5,463" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="501.5,463 507.5,473 513.5,463" fill="#8F959E"/>
+<rect x="40" y="476" width="935" height="88" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="516.8" font-size="18" fill="#2EA121" font-weight="bold">Tier 3 业务入口</text>
+<text x="60" y="538.2" font-size="12" fill="#646A73">33–54 min</text>
+<rect x="250.3" y="492" width="228.2" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="364.4" y="515" font-size="14" fill="#1F2329" text-anchor="middle">分布式缓存与预热</text>
+<text x="364.4" y="535" font-size="12" fill="#646A73" text-anchor="middle">T3-CACHE · 5 min</text>
+<rect x="490.5" y="492" width="228.2" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="604.7" y="515" font-size="14" fill="#1F2329" text-anchor="middle">核心在线业务微服务</text>
+<text x="604.7" y="535" font-size="12" fill="#646A73" text-anchor="middle">T3-APP · 9 min</text>
+<rect x="730.8" y="492" width="228.2" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="844.9" y="515" font-size="14" fill="#1F2329" text-anchor="middle">外部网关与 GSLB 放量</text>
+<text x="844.9" y="535" font-size="12" fill="#646A73" text-anchor="middle">T3-EDGE · 4 min</text>
+<rect x="987" y="128" width="173" height="436" rx="12" fill="#F6F1FE" stroke="#AD82F7" stroke-width="1.5" data-role="side"/>
+<text x="1073.5" y="162" font-size="18" fill="#6425D0" font-weight="bold" text-anchor="middle">全程不变量</text>
+<rect x="1003" y="184" width="141" height="44" rx="8" fill="#FFFFFF" stroke="#AD82F7" stroke-width="1"/>
+<text x="1073.5" y="211" font-size="14" fill="#1F2329" text-anchor="middle">CI 静态验环</text>
+<rect x="1003" y="238" width="141" height="44" rx="8" fill="#FFFFFF" stroke="#AD82F7" stroke-width="1"/>
+<text x="1073.5" y="265" font-size="14" fill="#1F2329" text-anchor="middle">无环单向依赖</text>
+<rect x="1003" y="292" width="141" height="44" rx="8" fill="#FFFFFF" stroke="#AD82F7" stroke-width="1"/>
+<text x="1073.5" y="319" font-size="14" fill="#1F2329" text-anchor="middle">Break-Glass 种子</text>
+<rect x="1003" y="346" width="141" height="44" rx="8" fill="#FFFFFF" stroke="#AD82F7" stroke-width="1"/>
+<text x="1073.5" y="373" font-size="14" fill="#1F2329" text-anchor="middle">5 步预热放量</text>
+<text x="40" y="604" font-size="12" fill="#646A73" data-role="source">来源：本文 4 层 12 组件冷启动算例（calc/20.py）</text>
+</svg>

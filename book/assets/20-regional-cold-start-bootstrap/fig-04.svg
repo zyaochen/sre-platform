@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 485" width="1200" height="485">
+<rect x="0" y="0" width="1200" height="485" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">控制面与业务库解耦把 12 组件关键路径压到 54.0 分钟</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">蓝色节点为 0 松弛度关键路径；T2-K8S 采用本地静态 Pod etcd 与 T1-DB 并行</text>
+<text x="144" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">Tier 0</text>
+<text x="448" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">Tier 1</text>
+<text x="752" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">Tier 2</text>
+<text x="1056" y="143" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">Tier 3</text>
+<polyline points="252,289.5 293,289.5 293,190.5 330,190.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="330,184.5 340,190.5 330,196.5" fill="#8F959E"/>
+<polyline points="252,388.5 293,388.5 293,190.5 330,190.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="330,184.5 340,190.5 330,196.5" fill="#8F959E"/>
+<polyline points="556,289.5 597,289.5 597,190.5 634,190.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,184.5 644,190.5 634,196.5" fill="#8F959E"/>
+<polyline points="556,388.5 634,388.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,382.5 644,388.5 634,394.5" fill="#8F959E"/>
+<polyline points="860,289.5 938,289.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="938,283.5 948,289.5 938,295.5" fill="#8F959E"/>
+<polyline points="860,388.5 938,388.5" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="938,382.5 948,388.5 938,394.5" fill="#8F959E"/>
+<polyline points="144,227 144,243" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="138,243 144,253 150,243" fill="#8F959E"/>
+<polyline points="448,227 448,243" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="442,243 448,253 454,243" fill="#8F959E"/>
+<polyline points="752,227 752,243" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="746,243 752,253 758,243" fill="#8F959E"/>
+<polyline points="1056,227 1056,243" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1050,243 1056,253 1062,243" fill="#8F959E"/>
+<polyline points="1056,326 1056,342" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1050,342 1056,352 1062,342" fill="#8F959E"/>
+<rect x="40" y="158" width="208" height="65" rx="8" fill="#E1EAFF" stroke="#3370FF" stroke-width="2" data-role="node"/>
+<text x="144" y="185.9" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">T0-NET</text>
+<text x="144" y="205.7" font-size="12" fill="#646A73" text-anchor="middle">4.0m · 关键</text>
+<rect x="40" y="257" width="208" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="144" y="284.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">T0-PKI</text>
+<text x="144" y="304.7" font-size="12" fill="#646A73" text-anchor="middle">5.0m · 关键</text>
+<rect x="40" y="356" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
+<text x="144" y="383.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">T0-DNS</text>
+<text x="144" y="403.7" font-size="12" fill="#646A73" text-anchor="middle">2.0m · 松弛3m</text>
+<rect x="344" y="158" width="208" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="448" y="185.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">T1-KMS</text>
+<text x="448" y="205.7" font-size="12" fill="#646A73" text-anchor="middle">6.0m · 关键</text>
+<rect x="344" y="257" width="208" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="448" y="284.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">T1-IAM</text>
+<text x="448" y="304.7" font-size="12" fill="#646A73" text-anchor="middle">8.0m · 关键</text>
+<rect x="344" y="356" width="208" height="65" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="node"/>
+<text x="448" y="383.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">T1-DB</text>
+<text x="448" y="403.7" font-size="12" fill="#646A73" text-anchor="middle">16.0m · 松弛5m</text>
+<rect x="648" y="158" width="208" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="752" y="185.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">T2-K8S</text>
+<text x="752" y="205.7" font-size="12" fill="#646A73" text-anchor="middle">10.0m · 关键</text>
+<rect x="648" y="257" width="208" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="752" y="284.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">T2-MQ</text>
+<text x="752" y="304.7" font-size="12" fill="#646A73" text-anchor="middle">8.0m · 关键</text>
+<rect x="648" y="356" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
+<text x="752" y="383.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">T2-OBS</text>
+<text x="752" y="403.7" font-size="12" fill="#646A73" text-anchor="middle">7.0m · 松弛10m</text>
+<rect x="952" y="158" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
+<text x="1056" y="185.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">T3-CACHE</text>
+<text x="1056" y="205.7" font-size="12" fill="#646A73" text-anchor="middle">5.0m · 松弛3m</text>
+<rect x="952" y="257" width="208" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
+<text x="1056" y="284.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">T3-APP</text>
+<text x="1056" y="304.7" font-size="12" fill="#646A73" text-anchor="middle">9.0m · 关键</text>
+<rect x="952" y="356" width="208" height="65" rx="8" fill="#E4FAE1" stroke="#34C724" stroke-width="2" data-role="node"/>
+<text x="1056" y="383.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">T3-EDGE</text>
+<text x="1056" y="403.7" font-size="12" fill="#646A73" text-anchor="middle">4.0m · 关键</text>
+<text x="40" y="461" font-size="12" fill="#646A73" data-role="source">来源：本文 12 组件 CPM 拓扑算例（calc/20.py）</text>
+</svg>

@@ -1,0 +1,107 @@
+{
+  "type": "layers",
+  "title": "区域冷启动需按四层无环 DAG 分级拉起并逐级放量",
+  "subtitle": "下层绝对禁止反向依赖上层，每层通过本地就绪门禁后再解锁下一层",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "Tier 0 零依赖",
+      "note": "0–9 min",
+      "tone": "main",
+      "items": [
+        {
+          "label": "物理网络与静态路由",
+          "sub": "T0-NET · 4 min",
+          "tone": "main"
+        },
+        {
+          "label": "最小本地权威 DNS",
+          "sub": "T0-DNS · 2 min",
+          "tone": "base"
+        },
+        {
+          "label": "离线根 CA 与引导镜像",
+          "sub": "T0-PKI · 5 min",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "Tier 1 信任根",
+      "note": "9–31 min",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "区域 KMS 密钥解封",
+          "sub": "T1-KMS · 6 min",
+          "tone": "contrast"
+        },
+        {
+          "label": "核心业务数据库集群",
+          "sub": "T1-DB · 16 min",
+          "tone": "base"
+        },
+        {
+          "label": "区域身份与核心制品库",
+          "sub": "T1-IAM · 8 min",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "name": "Tier 2 控制面",
+      "note": "23–41 min",
+      "tone": "base",
+      "items": [
+        {
+          "label": "容器控制面与 CNI",
+          "sub": "T2-K8S · 10 min",
+          "tone": "main"
+        },
+        {
+          "label": "监控指标与日志告警",
+          "sub": "T2-OBS · 7 min",
+          "tone": "base"
+        },
+        {
+          "label": "异步消息队列总线",
+          "sub": "T2-MQ · 8 min",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "Tier 3 业务入口",
+      "note": "33–54 min",
+      "tone": "good",
+      "items": [
+        {
+          "label": "分布式缓存与预热",
+          "sub": "T3-CACHE · 5 min",
+          "tone": "base"
+        },
+        {
+          "label": "核心在线业务微服务",
+          "sub": "T3-APP · 9 min",
+          "tone": "good"
+        },
+        {
+          "label": "外部网关与 GSLB 放量",
+          "sub": "T3-EDGE · 4 min",
+          "tone": "good"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "全程不变量",
+    "tone": "extra",
+    "items": [
+      "CI 静态验环",
+      "无环单向依赖",
+      "Break-Glass 种子",
+      "5 步预热放量"
+    ]
+  },
+  "source": "来源：本文 4 层 12 组件冷启动算例（calc/20.py）"
+}
