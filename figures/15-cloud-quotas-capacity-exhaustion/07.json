@@ -1,0 +1,55 @@
+{
+  "type": "matrix",
+  "title": "实例族替代矩阵须按硬件相关性与业务约束分象限治理",
+  "subtitle": "横轴为候选规格间的硬件库存相关性 ρ，纵轴为工作负载的 SLA 等级与形态刚性",
+  "source": "来源：AWS EC2 Fleet、Karpenter NodePools 文档与本文设计",
+  "x": {
+    "label": "候选规格库存相关性 ρ",
+    "low": "低相关（跨代/跨架构）",
+    "high": "高相关（同族/单 AZ）"
+  },
+  "y": {
+    "label": "业务 SLA 刚性",
+    "low": "弹性无状态",
+    "high": "核心 P0 强保障"
+  },
+  "quadrants": [
+    {
+      "title": "P0 混合护航区（推荐底座）",
+      "tone": "good",
+      "highlight": true,
+      "items": [
+        "核心逃生容量用 ODCR / GCP 预留锁定",
+        "平时跑可驱逐批处理实现 80% 算力复用",
+        "超出底座部分回退 4 族跨代 NodePool"
+      ]
+    },
+    {
+      "title": "单点锁死高危区（严防）",
+      "tone": "risk",
+      "items": [
+        "单 AZ + 单型号无预留（p=0.70 裸奔）",
+        "重启即遇 InsufficientInstanceCapacity",
+        "补建 ODCR 或解除 AZ 与型号硬绑定"
+      ]
+    },
+    {
+      "title": "弹性甜点区（Karpenter 主力）",
+      "tone": "main",
+      "items": [
+        "NodePool 允许 ≥4 族跨代跨芯片（m6i/m7i/m6a/c6i）",
+        "配置 minValues 与 price-capacity-optimized",
+        "无需预留即可达 96.27%–99.19% 成功率"
+      ]
+    },
+    {
+      "title": "伪多样性陷阱区",
+      "tone": "contrast",
+      "items": [
+        "仅同族跨尺寸（如 m6i.2xl/4xl/8xl）",
+        "共享物理宿主机池致 ρ=0.50 止步 84.59%",
+        "拆分跨代跨芯片后迁入左下甜点区"
+      ]
+    }
+  ]
+}

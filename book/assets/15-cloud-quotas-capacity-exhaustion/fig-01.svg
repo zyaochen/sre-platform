@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 716" width="1200" height="716">
+<rect x="0" y="0" width="1200" height="716" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">云弹性受配额、令牌桶与物理库存三堵硬墙分层约束</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">由上至下依次为账号级逻辑配额、控制面速率令牌桶与物理可用区库存</text>
+<rect x="40" y="128" width="948" height="156" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="202.8" font-size="18" fill="#D46B08" font-weight="bold">逻辑配额墙</text>
+<text x="60" y="224.2" font-size="12" fill="#646A73">Account / Project × Region</text>
+<rect x="219.7" y="144" width="370.2" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="404.7" y="167" font-size="14" fill="#1F2329" text-anchor="middle">vCPU / EIP / ENI 硬上限</text>
+<text x="404.7" y="187" font-size="12" fill="#646A73" text-anchor="middle">默认 5 vCPU，越限报 VcpuLimitExceeded</text>
+<rect x="601.8" y="144" width="370.2" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="786.9" y="167" font-size="14" fill="#1F2329" text-anchor="middle">子网 IP 与前缀枯竭</text>
+<text x="786.9" y="187" font-size="12" fill="#646A73" text-anchor="middle">/22 仅 1,019 可用 IP，默认 ENI 预热减半</text>
+<rect x="219.7" y="212" width="752.3" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="595.8" y="235" font-size="14" fill="#1F2329" text-anchor="middle">70% 水位告警 + 提前申额</text>
+<text x="595.8" y="255" font-size="12" fill="#646A73" text-anchor="middle">规避 1–5 工作日人工审批滞后</text>
+<polyline points="514,287 514,299" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="508,299 514,309 520,299" fill="#8F959E"/>
+<rect x="40" y="312" width="948" height="156" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="386.8" font-size="18" fill="#245BDB" font-weight="bold">API 令牌桶墙</text>
+<text x="60" y="408.2" font-size="12" fill="#646A73">Account × Region 共享</text>
+<rect x="219.7" y="328" width="370.2" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="404.7" y="351" font-size="14" fill="#1F2329" text-anchor="middle">非变更读桶 100 / 20 req/s</text>
+<text x="404.7" y="371" font-size="12" fill="#646A73" text-anchor="middle">监控轮询与扩缩争抢触发 RequestLimitExceeded</text>
+<rect x="601.8" y="328" width="370.2" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="786.9" y="351" font-size="14" fill="#1F2329" text-anchor="middle">RunInstances 资源桶 1,000 / 2/s</text>
+<text x="786.9" y="371" font-size="12" fill="#646A73" text-anchor="middle">突发后稳态仅 2 台/s，1,600 台需等 300 s</text>
+<rect x="219.7" y="396" width="752.3" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="595.8" y="419" font-size="14" fill="#1F2329" text-anchor="middle">60 s 轮询 + 85% 缓存 + 分账</text>
+<text x="595.8" y="439" font-size="12" fill="#646A73" text-anchor="middle">释放 11.55 req/s，余量扩至 2.52 倍</text>
+<polyline points="514,471 514,483" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="508,483 514,493 520,483" fill="#8F959E"/>
+<rect x="40" y="496" width="948" height="156" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="layer"/>
+<text x="60" y="570.8" font-size="18" fill="#D83931" font-weight="bold">物理库存墙</text>
+<text x="60" y="592.2" font-size="12" fill="#646A73">AZ / Zone 物理宿主机池</text>
+<rect x="219.7" y="512" width="752.3" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
+<text x="595.8" y="535" font-size="14" fill="#1F2329" text-anchor="middle">同区硬件池枯竭</text>
+<text x="595.8" y="555" font-size="12" fill="#646A73" text-anchor="middle">AWS InsufficientInstanceCapacity / GCP ZONE_RESOURCE_POOL_EXHAUSTED</text>
+<rect x="219.7" y="580" width="370.2" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
+<text x="404.7" y="603" font-size="14" fill="#1F2329" text-anchor="middle">4 族跨代跨架构替代矩阵</text>
+<text x="404.7" y="623" font-size="12" fill="#646A73" text-anchor="middle">低相关 ρ=0.10 下成功率由 70% 升至 96.27%</text>
+<rect x="601.8" y="580" width="370.2" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="786.9" y="603" font-size="14" fill="#1F2329" text-anchor="middle">核心 P0 分层 ODCR 预留</text>
+<text x="786.9" y="623" font-size="12" fill="#646A73" text-anchor="middle">批处理填槽 80% 复用，比全量空置年省 88.7%</text>
+<rect x="1000" y="128" width="160" height="524" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="side"/>
+<text x="1080" y="162" font-size="18" fill="#646A73" font-weight="bold" text-anchor="middle">全链路观测</text>
+<rect x="1016" y="184" width="128" height="44" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1"/>
+<text x="1080" y="211" font-size="14" fill="#1F2329" text-anchor="middle">配额水位 ＞70%</text>
+<rect x="1016" y="238" width="128" height="44" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1"/>
+<text x="1080" y="265" font-size="14" fill="#1F2329" text-anchor="middle">子网空闲 IP</text>
+<rect x="1016" y="292" width="128" height="44" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1"/>
+<text x="1080" y="319" font-size="14" fill="#1F2329" text-anchor="middle">503 限流计数</text>
+<rect x="1016" y="346" width="128" height="44" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1"/>
+<text x="1080" y="373" font-size="14" fill="#1F2329" text-anchor="middle">Pending 时长</text>
+<rect x="1016" y="400" width="128" height="44" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1"/>
+<text x="1080" y="427" font-size="14" fill="#1F2329" text-anchor="middle">ODCR 利用率</text>
+<text x="40" y="692" font-size="12" fill="#646A73" data-role="source">来源：AWS Service Quotas、EC2 Throttling、GCP Compute 文档与本文整理</text>
+</svg>

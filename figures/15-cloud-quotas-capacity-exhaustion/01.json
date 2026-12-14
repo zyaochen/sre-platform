@@ -1,0 +1,80 @@
+{
+  "type": "layers",
+  "title": "云弹性受配额、令牌桶与物理库存三堵硬墙分层约束",
+  "subtitle": "由上至下依次为账号级逻辑配额、控制面速率令牌桶与物理可用区库存",
+  "source": "来源：AWS Service Quotas、EC2 Throttling、GCP Compute 文档与本文整理",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "逻辑配额墙",
+      "note": "Account / Project × Region",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "vCPU / EIP / ENI 硬上限",
+          "sub": "默认 5 vCPU，越限报 VcpuLimitExceeded"
+        },
+        {
+          "label": "子网 IP 与前缀枯竭",
+          "sub": "/22 仅 1,019 可用 IP，默认 ENI 预热减半"
+        },
+        {
+          "label": "70% 水位告警 + 提前申额",
+          "sub": "规避 1–5 工作日人工审批滞后",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "name": "API 令牌桶墙",
+      "note": "Account × Region 共享",
+      "tone": "main",
+      "items": [
+        {
+          "label": "非变更读桶 100 / 20 req/s",
+          "sub": "监控轮询与扩缩争抢触发 RequestLimitExceeded"
+        },
+        {
+          "label": "RunInstances 资源桶 1,000 / 2/s",
+          "sub": "突发后稳态仅 2 台/s，1,600 台需等 300 s"
+        },
+        {
+          "label": "60 s 轮询 + 85% 缓存 + 分账",
+          "sub": "释放 11.55 req/s，余量扩至 2.52 倍",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "name": "物理库存墙",
+      "note": "AZ / Zone 物理宿主机池",
+      "tone": "risk",
+      "items": [
+        {
+          "label": "同区硬件池枯竭",
+          "sub": "AWS InsufficientInstanceCapacity / GCP ZONE_RESOURCE_POOL_EXHAUSTED"
+        },
+        {
+          "label": "4 族跨代跨架构替代矩阵",
+          "sub": "低相关 ρ=0.10 下成功率由 70% 升至 96.27%"
+        },
+        {
+          "label": "核心 P0 分层 ODCR 预留",
+          "sub": "批处理填槽 80% 复用，比全量空置年省 88.7%",
+          "tone": "good"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "全链路观测",
+    "tone": "base",
+    "items": [
+      "配额水位 >70%",
+      "子网空闲 IP",
+      "503 限流计数",
+      "Pending 时长",
+      "ODCR 利用率"
+    ]
+  }
+}

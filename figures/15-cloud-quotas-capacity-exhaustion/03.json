@@ -1,0 +1,57 @@
+{
+  "type": "flow",
+  "title": "常态低水位叠加预热锁定与审批延迟在故障瞬间触顶",
+  "subtitle": "从日常 30%–40% 低水位表象到紧急扩容撞上逻辑配额与 IP 枯竭的典型链条",
+  "source": "来源：AWS Service Quotas、EKS VPC CNI 机制与 calc/15.py",
+  "direction": "right",
+  "per_row": 5,
+  "numbered": true,
+  "steps": [
+    {
+      "title": "低水位假象",
+      "lines": [
+        "vCPU 占用 <40%",
+        "Pod 占 IP 仅 29.4%"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "隐性锁定放大",
+      "lines": [
+        "WARM_ENI 占 60 IP",
+        "ODCR 同占 vCPU 额"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "单 AZ 故障切流",
+      "lines": [
+        "邻区瞬时 1.5× 扩容",
+        "高周转 30 s 冷却锁"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "撞破逻辑硬墙",
+      "lines": [
+        "VcpuLimitExceeded",
+        "子网空闲 IP 归零"
+      ],
+      "tone": "risk"
+    },
+    {
+      "title": "审批滞后卡死",
+      "lines": [
+        "大额申额 1–5 工作日",
+        "窗口内自动重试无效"
+      ],
+      "tone": "risk"
+    }
+  ],
+  "labels": [
+    "掩盖余量",
+    "突发冲击",
+    "越过上限",
+    "扩缩停摆"
+  ]
+}

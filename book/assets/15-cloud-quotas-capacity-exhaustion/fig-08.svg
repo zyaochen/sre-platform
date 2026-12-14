@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 547" width="1200" height="547">
+<rect x="0" y="0" width="1200" height="547" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">分层 ODCR 加批处理填槽比全量空置预留年省 88.7%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">3 AZ 共 90 台 m6i.4xlarge，覆盖 30 台 N+1 切流缺口；按需 0.768 USD/h、1 年 SP 折 28%（示意基线）</text>
+<rect x="40" y="128" width="357.3" height="355" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">纯按需单族裸奔</text>
+<rect x="90" y="181" width="128.2" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="154.1" y="197.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">单次枯竭风险 30%</text>
+<text x="90" y="223.6" font-size="13" fill="#646A73">零预留、无跨族回退</text>
+<line x1="60" y1="276" x2="377.3" y2="276" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="310" font-size="14" fill="#646A73">预留净成本</text>
+<text x="377.3" y="310" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">0.00 USD/yr</text>
+<line x1="60" y1="324" x2="377.3" y2="324" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="348" font-size="14" fill="#646A73">期望中断损失</text>
+<text x="377.3" y="348" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">30,000.00 USD/yr</text>
+<line x1="60" y1="362" x2="377.3" y2="362" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="386" font-size="14" fill="#646A73">综合总成本</text>
+<text x="377.3" y="386" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">30,000.00 USD/yr</text>
+<line x1="60" y1="400" x2="377.3" y2="400" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="424" font-size="14" fill="#646A73">P0 保障</text>
+<text x="377.3" y="424" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">无（单族 p=0.70）</text>
+<text x="60" y="461.7" font-size="12" fill="#646A73">大促或单 AZ 故障时极易卡死</text>
+<rect x="421.3" y="128" width="357.3" height="355" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="452.3" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="452.3" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">②</text>
+<text x="471.3" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">全量空置 ODCR + 1年SP</text>
+<rect x="471.3" y="181" width="143.7" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="543.2" y="197.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">保障足但年耗 14.5 万</text>
+<text x="471.3" y="223.6" font-size="13" fill="#646A73">30 台 24×7 闲置预留</text>
+<line x1="441.3" y1="276" x2="758.7" y2="276" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="310" font-size="14" fill="#646A73">预留净成本</text>
+<text x="758.7" y="310" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">145,317.89 USD/yr</text>
+<line x1="441.3" y1="324" x2="758.7" y2="324" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="348" font-size="14" fill="#646A73">期望中断损失</text>
+<text x="758.7" y="348" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">0.00 USD/yr</text>
+<line x1="441.3" y1="362" x2="758.7" y2="362" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="386" font-size="14" fill="#646A73">综合总成本</text>
+<text x="758.7" y="386" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">145,317.89 USD/yr</text>
+<line x1="441.3" y1="400" x2="758.7" y2="400" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="424" font-size="14" fill="#646A73">P0 保障</text>
+<text x="758.7" y="424" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">100%（无SP 20.18万）</text>
+<text x="441.3" y="461.7" font-size="12" fill="#646A73">无负载复用，FinOps 难以长期承受</text>
+<rect x="802.7" y="128" width="357.3" height="355" rx="12" fill="#F0F4FF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<rect x="814.7" y="127" width="333.3" height="3" rx="1.5" fill="#3370FF" data-role="colorline"/>
+<circle cx="833.7" cy="157" r="11" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="card-id"/>
+<text x="833.7" y="162" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">③</text>
+<text x="852.7" y="168.5" font-size="20" fill="#245BDB" font-weight="bold" data-role="card-title">✓ 分层 ODCR + 填槽 + 4</text>
+<text x="852.7" y="199.5" font-size="20" fill="#245BDB" font-weight="bold" data-role="card-title">族回退</text>
+<rect x="852.7" y="212" width="152" height="24" rx="12" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1" data-role="pill"/>
+<text x="928.6" y="228.2" font-size="12" fill="#245BDB" text-anchor="middle" data-role="pill">推荐：综合年省 88.7%</text>
+<text x="852.7" y="254.6" font-size="13" fill="#646A73">15 台 P0 预留 80% 复用 + 15 台跨族</text>
+<line x1="822.7" y1="276" x2="1140" y2="276" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="310" font-size="14" fill="#646A73">预留净成本</text>
+<text x="1140" y="310" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">14,531.79 USD/yr</text>
+<line x1="822.7" y1="324" x2="1140" y2="324" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="348" font-size="14" fill="#646A73">期望中断损失</text>
+<text x="1140" y="348" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">1,864.50 USD/yr</text>
+<line x1="822.7" y1="362" x2="1140" y2="362" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="386" font-size="14" fill="#646A73">综合总成本</text>
+<text x="1140" y="386" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">16,396.29 USD/yr</text>
+<line x1="822.7" y1="400" x2="1140" y2="400" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="424" font-size="14" fill="#646A73">P0 保障</text>
+<text x="1140" y="424" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">P0锁定+P1 96.27%</text>
+<text x="822.7" y="461.7" font-size="12" fill="#646A73">大促另配 576 h 按期 ODCR 仅增 13,271 USD</text>
+<text x="40" y="523" font-size="12" fill="#646A73" data-role="source">来源：AWS EC2 ODCR、Savings Plans 机制与 calc/15.py</text>
+</svg>

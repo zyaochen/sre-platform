@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 594" width="1200" height="594">
+<rect x="0" y="0" width="1200" height="594" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">默认按 ENI 预热让 /22 子网节点上限从 32 台跌至 16 台</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">/22 子网 1,019 可用 IP、单节点平均 30 Pod（单 ENI 15 IP）；深蓝为极限节点数，浅橙为保留 1.5 倍切流余量的常态上限</text>
+<rect x="40" y="128" width="1120" height="46" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="callout"/>
+<rect x="40" y="128" width="4" height="46" rx="2" fill="#F54A45"/>
+<text x="60" y="155.9" font-size="14" fill="#D83931" font-weight="bold">关键拐点：</text>
+<text x="148" y="155.9" font-size="14" fill="#1F2329">默认 WARM_ENI_TARGET=1 下保留 1.5 倍切流余量时，常态仅容 10 节点（真实 Pod 占子网 29.4%），超出即在故障扩容时撞墙。</text>
+<rect x="297" y="200" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="315" y="211" font-size="13" fill="#646A73">子网极限节点数</text>
+<rect x="441.4" y="200" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="459.4" y="211" font-size="13" fill="#646A73">保留 1.5× 切流余量常态节点</text>
+<text x="283" y="256.9" font-size="14" fill="#1F2329" text-anchor="end">理想无预热（31 IP/节点）</text>
+<rect x="297" y="230" width="863" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="297" y="230" width="802.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="1107.6" y="244.5" font-size="13" fill="#646A73">32 台</text>
+<rect x="297" y="254" width="863" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="297" y="254" width="526.8" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="831.7" y="268.5" font-size="13" fill="#646A73">21 台</text>
+<text x="283" y="320.9" font-size="14" fill="#1F2329" text-anchor="end">默认 WARM_ENI=1（60 IP/节点）</text>
+<rect x="297" y="294" width="863" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="297" y="294" width="401.3" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="706.3" y="308.5" font-size="13" fill="#646A73">16 台</text>
+<rect x="297" y="318" width="863" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="297" y="318" width="250.8" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="555.8" y="332.5" font-size="13" fill="#646A73">10 台</text>
+<text x="283" y="384.9" font-size="14" fill="#1F2329" text-anchor="end">精调 WARM_IP=5（38 IP/节点）</text>
+<rect x="297" y="358" width="863" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="297" y="358" width="652.2" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="957.1" y="372.5" font-size="13" fill="#646A73">26 台</text>
+<rect x="297" y="382" width="863" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="297" y="382" width="426.4" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="731.4" y="396.5" font-size="13" fill="#646A73">17 台</text>
+<text x="283" y="448.9" font-size="14" fill="#1F2329" text-anchor="end">前缀委派 /28（49 IP/节点）</text>
+<rect x="297" y="422" width="863" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="297" y="422" width="501.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="806.6" y="436.5" font-size="13" fill="#646A73">20 台</text>
+<rect x="297" y="446" width="863" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="297" y="446" width="326.1" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="631" y="460.5" font-size="13" fill="#646A73">13 台</text>
+<text x="283" y="512.9" font-size="14" fill="#1F2329" text-anchor="end">精调+30s冷却（44 IP/节点）</text>
+<rect x="297" y="486" width="863" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="297" y="486" width="576.9" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="881.9" y="500.5" font-size="13" fill="#646A73">23 台</text>
+<rect x="297" y="510" width="863" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="297" y="510" width="376.3" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="681.2" y="524.5" font-size="13" fill="#646A73">15 台</text>
+<text x="40" y="570" font-size="12" fill="#646A73" data-role="source">来源：AWS VPC Subnet Sizing、EKS VPC CNI 文档与 calc/15.py</text>
+</svg>

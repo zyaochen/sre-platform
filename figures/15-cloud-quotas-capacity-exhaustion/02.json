@@ -1,0 +1,59 @@
+{
+  "type": "bars",
+  "title": "默认按 ENI 预热让 /22 子网节点上限从 32 台跌至 16 台",
+  "subtitle": "/22 子网 1,019 可用 IP、单节点平均 30 Pod（单 ENI 15 IP）；深蓝为极限节点数，浅橙为保留 1.5 倍切流余量的常态上限",
+  "source": "来源：AWS VPC Subnet Sizing、EKS VPC CNI 文档与 calc/15.py",
+  "unit": " 台",
+  "series": [
+    {
+      "name": "子网极限节点数",
+      "tone": "main"
+    },
+    {
+      "name": "保留 1.5× 切流余量常态节点",
+      "tone": "contrast"
+    }
+  ],
+  "rows": [
+    {
+      "label": "理想无预热（31 IP/节点）",
+      "values": [
+        32,
+        21
+      ]
+    },
+    {
+      "label": "默认 WARM_ENI=1（60 IP/节点）",
+      "values": [
+        16,
+        10
+      ]
+    },
+    {
+      "label": "精调 WARM_IP=5（38 IP/节点）",
+      "values": [
+        26,
+        17
+      ]
+    },
+    {
+      "label": "前缀委派 /28（49 IP/节点）",
+      "values": [
+        20,
+        13
+      ]
+    },
+    {
+      "label": "精调+30s冷却（44 IP/节点）",
+      "values": [
+        23,
+        15
+      ]
+    }
+  ],
+  "callout": {
+    "label": "关键拐点",
+    "text": "默认 WARM_ENI_TARGET=1 下保留 1.5 倍切流余量时，常态仅容 10 节点（真实 Pod 占子网 29.4%），超出即在故障扩容时撞墙。",
+    "tone": "risk"
+  }
+}

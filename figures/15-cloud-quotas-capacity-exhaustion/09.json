@@ -1,0 +1,83 @@
+{
+  "type": "sequence",
+  "title": "WARM_IP_TARGET=1 叠加 30 秒冷却在 Neon 引发分配死锁",
+  "subtitle": "还原 2025-05-16/19 Neon AWS us-east-1 事故中 ipamd 将冷却 IP 计入预热目标导致 Pod 卡死的完整时序",
+  "source": "来源：Neon 工程博客 2025-05-21 与 2025-06-06 公开复盘",
+  "actors": [
+    {
+      "name": "控制面与调度",
+      "sub": "8,000 Pod 堆积",
+      "tone": "contrast"
+    },
+    {
+      "name": "AWS VPC CNI",
+      "sub": "ipamd 节点守护",
+      "tone": "main"
+    },
+    {
+      "name": "本地 IP 池",
+      "sub": "30 s 冷却队列",
+      "tone": "risk"
+    },
+    {
+      "name": "EC2 VPC API",
+      "sub": "12k 子网总 IP",
+      "tone": "base"
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "阶段一：5 月 16 日默认 WARM_ENI 耗尽子网"
+    },
+    {
+      "at": 4,
+      "label": "阶段二：改 WARM_IP_TARGET=1 触发 30 秒冷却死锁"
+    }
+  ],
+  "messages": [
+    {
+      "from": "控制面与调度",
+      "to": "AWS VPC CNI",
+      "text": "挂起休眠失败，活跃 Pod 升至 8,000"
+    },
+    {
+      "from": "AWS VPC CNI",
+      "to": "EC2 VPC API",
+      "text": "每节点额外预占 1–2 块 ENI（约 4k 闲置 IP）"
+    },
+    {
+      "from": "EC2 VPC API",
+      "to": "AWS VPC CNI",
+      "text": "3 个子网中 2 个耗尽，拒绝新分配",
+      "reply": true
+    },
+    {
+      "from": "AWS VPC CNI",
+      "to": "控制面与调度",
+      "text": "新建与唤醒数据库中断（累计 5.5 h）",
+      "reply": true
+    },
+    {
+      "from": "控制面与调度",
+      "to": "AWS VPC CNI",
+      "text": "应急改 WARM_IP_TARGET=1；旧 Pod 退出"
+    },
+    {
+      "from": "AWS VPC CNI",
+      "to": "本地 IP 池",
+      "text": "释放 IP 进 30 s 冷却期，暂不可复用"
+    },
+    {
+      "from": "本地 IP 池",
+      "to": "AWS VPC CNI",
+      "text": "将冷却 IP 计作可用，判定已达目标=1",
+      "reply": true
+    },
+    {
+      "from": "AWS VPC CNI",
+      "to": "AWS VPC CNI",
+      "text": "不向 EC2 申请新 IP，新 Pod 阻塞 30 s"
+    }
+  ]
+}

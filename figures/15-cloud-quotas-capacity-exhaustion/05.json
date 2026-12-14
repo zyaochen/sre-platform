@@ -1,0 +1,138 @@
+{
+  "type": "graph",
+  "title": "监控轮询与扩缩控制面共享令牌桶会引发同步重试风暴",
+  "subtitle": "同账号同区域所有客户端共享 AWS EC2 API 令牌桶；引入本地共享缓存与事件驱动切断干扰路径",
+  "source": "来源：AWS EC2 API Throttling、AWS Builders Library 与 Karpenter 文档",
+  "stages": [
+    {
+      "name": "调用发起方",
+      "nodes": [
+        {
+          "id": "prom",
+          "title": "Prometheus SD",
+          "sub": "15 s 全量 Describe",
+          "tone": "contrast"
+        },
+        {
+          "id": "cmdb",
+          "title": "FinOps / CMDB",
+          "sub": "分页资产巡检",
+          "tone": "contrast"
+        },
+        {
+          "id": "karp",
+          "title": "Karpenter 控制器",
+          "sub": "CreateFleet 批处理",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "本地防洪层",
+      "nodes": [
+        {
+          "id": "cache",
+          "title": "共享缓存代理",
+          "sub": "60 s+85% 命中 → 0.45 req/s",
+          "tone": "good"
+        },
+        {
+          "id": "eb",
+          "title": "EventBridge 推送",
+          "sub": "状态变更增量驱动",
+          "tone": "good"
+        },
+        {
+          "id": "retry",
+          "title": "指数退避 + 熔断",
+          "sub": "隔离限流与 ODCR 缓存",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "云端令牌桶",
+      "nodes": [
+        {
+          "id": "rbucket",
+          "title": "非变更读令牌桶",
+          "sub": "B=100, R=20 req/s",
+          "tone": "base"
+        },
+        {
+          "id": "mbucket",
+          "title": "RunInstances 资源桶",
+          "sub": "B=1,000, R=2 台/s",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "name": "结果分岔",
+      "nodes": [
+        {
+          "id": "ok",
+          "title": "稳态 19.15 req/s 余量",
+          "sub": "大促与切流快速出机",
+          "tone": "good",
+          "emph": true
+        },
+        {
+          "id": "throttled",
+          "title": "RequestLimitExceeded",
+          "sub": "503 重试风暴与卡死",
+          "tone": "risk"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "prom",
+      "to": "cache",
+      "label": "去直连"
+    },
+    {
+      "from": "cmdb",
+      "to": "eb",
+      "label": "改事件"
+    },
+    {
+      "from": "karp",
+      "to": "retry",
+      "label": "防放大"
+    },
+    {
+      "from": "cache",
+      "to": "rbucket"
+    },
+    {
+      "from": "eb",
+      "to": "rbucket"
+    },
+    {
+      "from": "retry",
+      "to": "mbucket"
+    },
+    {
+      "from": "rbucket",
+      "to": "ok"
+    },
+    {
+      "from": "mbucket",
+      "to": "ok"
+    },
+    {
+      "from": "rbucket",
+      "to": "throttled",
+      "dashed": true,
+      "label": "直连打满"
+    },
+    {
+      "from": "mbucket",
+      "to": "throttled",
+      "dashed": true,
+      "label": "超桶突发"
+    }
+  ]
+}

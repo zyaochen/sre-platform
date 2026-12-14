@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">四族回退在低相关下成功达 96.27%，高相关止步 84.59%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">单族边际可用概率 p=0.70，按等价实例族数量 k=1..6 与共同冲击相关性 ρ 绘制扩容成功概率曲线</text>
+<text x="40" y="140" font-size="12" fill="#646A73">扩容成功概率（%）</text>
+<line x1="79.6" y1="452" x2="899.2" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="69.6" y="456" font-size="12" fill="#646A73" text-anchor="end">60</text>
+<line x1="79.6" y1="377" x2="899.2" y2="377" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="381" font-size="12" fill="#646A73" text-anchor="end">70</text>
+<line x1="79.6" y1="302" x2="899.2" y2="302" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="306" font-size="12" fill="#646A73" text-anchor="end">80</text>
+<line x1="79.6" y1="227" x2="899.2" y2="227" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="231" font-size="12" fill="#646A73" text-anchor="end">90</text>
+<line x1="79.6" y1="152" x2="899.2" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="156" font-size="12" fill="#646A73" text-anchor="end">100</text>
+<text x="79.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=1</text>
+<text x="243.5" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=2</text>
+<text x="407.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=3</text>
+<text x="571.3" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=4</text>
+<text x="735.2" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=5</text>
+<text x="899.2" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=6</text>
+<text x="489.4" y="498" font-size="12" fill="#646A73" text-anchor="middle">可选等价实例族数量 k</text>
+<polyline points="79.6,377 243.5,219.5 407.4,172.2 571.3,158.1 735.2,153.8 899.2,152.5" fill="none" stroke="#34C724" stroke-width="2.5"/>
+<circle cx="79.6" cy="377" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="243.5" cy="219.5" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="407.4" cy="172.2" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="571.3" cy="158.1" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="735.2" cy="153.8" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="899.2" cy="152.5" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,377 243.5,235.2 407.4,192.7 571.3,180 735.2,176.1 899.2,175" fill="none" stroke="#3370FF" stroke-width="2.5"/>
+<circle cx="79.6" cy="377" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="243.5" cy="235.2" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="407.4" cy="192.7" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="571.3" cy="180" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="735.2" cy="176.1" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="899.2" cy="175" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,377 243.5,258.9 407.4,223.5 571.3,212.8 735.2,209.6 899.2,208.6" fill="none" stroke="#FF8800" stroke-width="2.5"/>
+<circle cx="79.6" cy="377" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="243.5" cy="258.9" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="407.4" cy="223.5" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="571.3" cy="212.8" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="735.2" cy="209.6" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="899.2" cy="208.6" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,377 243.5,298.2 407.4,274.6 571.3,267.6 735.2,265.4 899.2,264.8" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="79.6" cy="377" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="243.5" cy="298.2" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="407.4" cy="274.6" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="571.3" cy="267.6" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="735.2" cy="265.4" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="899.2" cy="264.8" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="911.2" y="157" font-size="13" fill="#2EA121" font-weight="bold">ρ=0.00（完全独立）</text>
+<text x="911.2" y="179.5" font-size="13" fill="#245BDB" font-weight="bold">ρ=0.10（跨代跨架构）</text>
+<text x="911.2" y="213.1" font-size="13" fill="#D46B08" font-weight="bold">ρ=0.25（同代多族）</text>
+<text x="911.2" y="269.3" font-size="13" fill="#D83931" font-weight="bold">ρ=0.50（同族跨规格）</text>
+<text x="571.3" y="202" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">k=4 收益拐点：96.27%</text>
+<text x="571.3" y="255.6" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">高相关硬底线：84.59%</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：共同冲击相关性模型与 calc/15.py</text>
+</svg>
