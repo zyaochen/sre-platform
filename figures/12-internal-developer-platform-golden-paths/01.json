@@ -1,0 +1,95 @@
+{
+  "type": "layers",
+  "title": "黄金路径以四层契约隔离认知负荷并锁住平台爆炸半径",
+  "subtitle": "平台不是黑盒包办层，而是带版本锁定、策略门禁与受控逃生舱的分层产品契约",
+  "source": "来源：CNCF Platforms White Paper、Spotify Golden Paths 与 Team Topologies",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "L3 自助入口",
+      "note": "门户与脚手架",
+      "tone": "main",
+      "items": [
+        {
+          "label": "Backstage 门户",
+          "sub": "目录与实体模型"
+        },
+        {
+          "label": "Scaffolder 模板",
+          "sub": "v1beta3 表单与任务"
+        },
+        {
+          "label": "Platform CLI",
+          "sub": "本地预检与渲染"
+        }
+      ]
+    },
+    {
+      "name": "L2 模板契约",
+      "note": "锁定 SemVer",
+      "tone": "good",
+      "items": [
+        {
+          "label": "Helm Library Chart",
+          "sub": "三层参数与 Schema"
+        },
+        {
+          "label": "Terraform Module",
+          "sub": "精确版本与私有镜像"
+        },
+        {
+          "label": "分波次升级环",
+          "sub": "72h 冷静期 + 熔断"
+        }
+      ]
+    },
+    {
+      "name": "L1 策略门禁",
+      "note": "控制面强制",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "K8s CEL 准入",
+          "sub": "PDB 与跨 AZ 强制"
+        },
+        {
+          "label": "OPA / FinOps 门禁",
+          "sub": "非生产实例规格上限"
+        },
+        {
+          "label": "最小特权令牌",
+          "sub": "隔离门户与生产权限"
+        }
+      ]
+    },
+    {
+      "name": "L0 底座资源",
+      "note": "多集群与云",
+      "tone": "base",
+      "items": [
+        {
+          "label": "多集群 K8s",
+          "sub": "APF 与多租户边界"
+        },
+        {
+          "label": "托管数据面",
+          "sub": "RDS / 缓存 / 队列"
+        },
+        {
+          "label": "私有 OCI 仓库",
+          "sub": "Digest 固化与镜像同步"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "可靠性边界",
+    "tone": "risk",
+    "items": [
+      "禁止隐匿关键参数",
+      "禁止浮动跟踪主干",
+      "护栏下沉至准入层",
+      "逃生舱受限可审计"
+    ]
+  }
+}

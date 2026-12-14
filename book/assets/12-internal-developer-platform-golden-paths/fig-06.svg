@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">工单模式在 100 服务撞破 50% 红线而护栏路径可承压 1157 个</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">4 名平台工程师（160 工时/周），单服务每周 0.15 次平台需求；Google SRE 要求 Toil ＜ 50%</text>
+<text x="40" y="140" font-size="12" fill="#646A73">平台团队 Toil 占比（%）</text>
+<line x1="79.6" y1="452" x2="855.1" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="69.6" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="79.6" y1="377" x2="855.1" y2="377" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="381" font-size="12" fill="#646A73" text-anchor="end">50</text>
+<line x1="79.6" y1="302" x2="855.1" y2="302" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="306" font-size="12" fill="#646A73" text-anchor="end">100</text>
+<line x1="79.6" y1="227" x2="855.1" y2="227" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="231" font-size="12" fill="#646A73" text-anchor="end">150</text>
+<line x1="79.6" y1="152" x2="855.1" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="156" font-size="12" fill="#646A73" text-anchor="end">200</text>
+<text x="79.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">50</text>
+<text x="208.8" y="474" font-size="12" fill="#646A73" text-anchor="middle">100</text>
+<text x="338.1" y="474" font-size="12" fill="#646A73" text-anchor="middle">150</text>
+<text x="467.3" y="474" font-size="12" fill="#646A73" text-anchor="middle">200</text>
+<text x="596.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">225</text>
+<text x="725.8" y="474" font-size="12" fill="#646A73" text-anchor="middle">300</text>
+<text x="855.1" y="474" font-size="12" fill="#646A73" text-anchor="middle">400</text>
+<text x="467.3" y="498" font-size="12" fill="#646A73" text-anchor="middle">平台支撑的在线服务总数</text>
+<polyline points="79.6,405.1 208.8,377 338.1,348.9 467.3,320.8 596.6,306.7 725.8,264.5 855.1,208.2" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="79.6" cy="405.1" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="208.8" cy="377" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="208.8" y="365" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">50%</text>
+<circle cx="338.1" cy="348.9" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="338.1" y="370.9" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">68.75%</text>
+<circle cx="467.3" cy="320.8" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="467.3" y="308.8" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">87.5%</text>
+<circle cx="596.6" cy="306.7" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="596.6" y="328.7" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">96.88%</text>
+<circle cx="725.8" cy="264.5" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="725.8" y="286.5" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">125%</text>
+<circle cx="855.1" cy="208.2" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,421.7 208.8,413.9 338.1,406.1 467.3,398.3 596.6,394.4 725.8,382.7 855.1,367.1" fill="none" stroke="#BBBFC4" stroke-width="2.5"/>
+<circle cx="79.6" cy="421.7" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<circle cx="208.8" cy="413.9" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<circle cx="338.1" cy="406.1" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<circle cx="467.3" cy="398.3" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<circle cx="596.6" cy="394.4" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<circle cx="725.8" cy="382.7" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<circle cx="855.1" cy="367.1" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,427.2 208.8,425 338.1,422.7 467.3,420.4 596.6,419.3 725.8,415.9 855.1,411.4" fill="none" stroke="#34C724" stroke-width="2.5"/>
+<circle cx="79.6" cy="427.2" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="87.6" y="447.2" font-size="12" fill="#2EA121" font-weight="bold">16.51%</text>
+<circle cx="208.8" cy="425" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="208.8" y="447" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">18.02%</text>
+<circle cx="338.1" cy="422.7" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="338.1" y="444.7" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">19.54%</text>
+<circle cx="467.3" cy="420.4" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="467.3" y="442.4" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">21.05%</text>
+<circle cx="596.6" cy="419.3" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="596.6" y="441.3" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">21.8%</text>
+<circle cx="725.8" cy="415.9" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="725.8" y="403.9" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">24.07%</text>
+<circle cx="855.1" cy="411.4" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="867.1" y="209.2" font-size="13" fill="#D83931" font-weight="bold">工单审批（TicketOps）</text>
+<text x="867.1" y="225.2" font-size="12" fill="#D83931">162.5%</text>
+<text x="867.1" y="371.6" font-size="13" fill="#646A73" font-weight="bold">无护栏自助门户（12%误配）</text>
+<text x="867.1" y="412.4" font-size="13" fill="#2EA121" font-weight="bold">带策略门禁的黄金路径（1%误配）</text>
+<text x="867.1" y="428.4" font-size="12" fill="#2EA121">27.09%</text>
+<text x="847.1" y="357.1" font-size="13" fill="#646A73" font-weight="bold" text-anchor="end">无护栏 336.3 服务后同样越线</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：calc/12.py（Model 2）与 Google SRE Book《Eliminating Toil》</text>
+</svg>

@@ -1,0 +1,57 @@
+{
+  "type": "flow",
+  "title": "门户表单与集群准入双重门禁把配置误逃逸从 12% 压到 1%",
+  "subtitle": "门户层只做友好提示，真正的冗余与成本底线必须下沉到 CI 与 kube-apiserver 准入控制面",
+  "source": "来源：Backstage Scaffolder、Helm Schema、K8s ValidatingAdmissionPolicy 与 calc/12.py",
+  "direction": "right",
+  "per_row": 3,
+  "numbered": true,
+  "steps": [
+    {
+      "title": "门户表单校验",
+      "lines": [
+        "JSONSchema 枚举",
+        "约束实例规格"
+      ],
+      "metric": "前置降错",
+      "tone": "main"
+    },
+    {
+      "title": "Chart Schema",
+      "lines": [
+        "values.schema.json",
+        "阻断非法值与缺项"
+      ],
+      "metric": "CI 拦截",
+      "tone": "main"
+    },
+    {
+      "title": "OPA 成本门禁",
+      "lines": [
+        "非生产 DB 上限",
+        "超标需 FinOps 豁免"
+      ],
+      "metric": "省 24,930 USD/月",
+      "tone": "contrast"
+    },
+    {
+      "title": "K8s CEL 准入",
+      "lines": [
+        "强制 PDB 与 3-AZ",
+        "拦绕过门户部署"
+      ],
+      "metric": "误配 12%→1%",
+      "tone": "good",
+      "emph": true
+    },
+    {
+      "title": "持续合规审计",
+      "lines": [
+        "Golden State 巡检",
+        "逃生豁免到期回收"
+      ],
+      "metric": "防漂移",
+      "tone": "good"
+    }
+  ]
+}

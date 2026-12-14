@@ -1,0 +1,126 @@
+{
+  "type": "graph",
+  "title": "黑盒模板把超时与驱逐参数隐藏在三层间接抽象之后",
+  "subtitle": "业务只改 20 行高层 values，但故障由深层默认超时、PDB 与反亲和性参数直接触发",
+  "source": "来源：Joel Spolsky Leaky Abstractions、Helm Library Charts 与 Kubernetes 文档",
+  "stages": [
+    {
+      "name": "1. 业务声明",
+      "nodes": [
+        {
+          "id": "app_val",
+          "title": "精简 values",
+          "sub": "仅暴露 3 个字段",
+          "tone": "main"
+        },
+        {
+          "id": "dev_mental",
+          "title": "开发者心智",
+          "sub": "以为平台已兜底",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "name": "2. 平台封装",
+      "nodes": [
+        {
+          "id": "lib_chart",
+          "title": "Library Chart",
+          "sub": "硬编码默认模板",
+          "tone": "contrast"
+        },
+        {
+          "id": "tf_mod",
+          "title": "共享 TF 模块",
+          "sub": "隐式连接池与超时",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "name": "3. 渲染清单",
+      "nodes": [
+        {
+          "id": "k8s_pdb",
+          "title": "缺失 PDB/跨AZ",
+          "sub": "默认单区可同时驱逐",
+          "tone": "risk"
+        },
+        {
+          "id": "grace_p",
+          "title": "30s 终止宽限",
+          "sub": "无 preStop 摘流等待",
+          "tone": "risk"
+        },
+        {
+          "id": "db_pool",
+          "title": "连接池过载",
+          "sub": "默认 maxConns 过大",
+          "tone": "risk"
+        }
+      ]
+    },
+    {
+      "name": "4. 线上故障",
+      "nodes": [
+        {
+          "id": "outage_502",
+          "title": "滚动期 502",
+          "sub": "排空瞬间断连",
+          "tone": "risk",
+          "emph": true
+        },
+        {
+          "id": "outage_db",
+          "title": "数据库打满",
+          "sub": "扩容触发连接风暴",
+          "tone": "risk",
+          "emph": true
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "app_val",
+      "to": "lib_chart",
+      "label": "渲染"
+    },
+    {
+      "from": "app_val",
+      "to": "tf_mod",
+      "label": "引用"
+    },
+    {
+      "from": "dev_mental",
+      "to": "lib_chart",
+      "dashed": true,
+      "label": "盲区"
+    },
+    {
+      "from": "lib_chart",
+      "to": "k8s_pdb"
+    },
+    {
+      "from": "lib_chart",
+      "to": "grace_p"
+    },
+    {
+      "from": "tf_mod",
+      "to": "db_pool"
+    },
+    {
+      "from": "k8s_pdb",
+      "to": "outage_502"
+    },
+    {
+      "from": "grace_p",
+      "to": "outage_502"
+    },
+    {
+      "from": "db_pool",
+      "to": "outage_db"
+    }
+  ]
+}

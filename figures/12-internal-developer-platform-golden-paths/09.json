@@ -1,0 +1,73 @@
+{
+  "type": "tree",
+  "title": "共享模板与自助门户异常时的五步定位与熔断分流",
+  "subtitle": "面对多服务同时异常、CI 渲染失败或门户越权告警，按爆炸面与控制面边界快速止血",
+  "source": "来源：Fastly 2021、Bitnami #35164、Helm GHSA-93vf 与 Backstage GHSA-g2v8 复盘归纳",
+  "root": {
+    "label": "IDP 平台异常告警",
+    "sub": "多服务同步故障 / 渲染失败 / 门户越权",
+    "tone": "risk",
+    "children": [
+      {
+        "label": "多服务同步报错",
+        "sub": "同一时间窗 ≥3 服务异常",
+        "tone": "risk",
+        "children": [
+          {
+            "label": "查模板/配置版本",
+            "sub": "立即冻结 Renovate 与 GitOps 同步"
+          },
+          {
+            "label": "回退上个锁定版本",
+            "sub": "切回已签名 OCI Digest，禁推 main 修复"
+          }
+        ]
+      },
+      {
+        "label": "CI 渲染/拉取失败",
+        "sub": "Schema 拒绝或上游断供",
+        "tone": "contrast",
+        "children": [
+          {
+            "label": "查上游目录与镜像",
+            "sub": "切换私有 OCI 镜像库与本地 vendored schema"
+          },
+          {
+            "label": "锁定 CLI 与插件版",
+            "sub": "对齐 Helm/TF 次版本，禁随 CI 镜像漂移"
+          }
+        ]
+      },
+      {
+        "label": "单服务默认值泄漏",
+        "sub": "排空 502 或连接池打满",
+        "tone": "main",
+        "children": [
+          {
+            "label": "启用受控逃生覆盖",
+            "sub": "helm template 核对差异并走 Tier-2 覆盖 PR"
+          },
+          {
+            "label": "登记豁免与回流",
+            "sub": "设 30 天到期标签并评估升入下一版契约"
+          }
+        ]
+      },
+      {
+        "label": "门户权限/凭据异常",
+        "sub": "Scaffolder 任务越权读写",
+        "tone": "extra",
+        "children": [
+          {
+            "label": "吊销门户长效凭据",
+            "sub": "切短效 OIDC 令牌并开 isTaskOwner 隔离"
+          },
+          {
+            "label": "核查集群准入日志",
+            "sub": "确认 CEL/OPA 拦截未受门户策略绕过影响"
+          }
+        ]
+      }
+    ]
+  }
+}
