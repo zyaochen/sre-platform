@@ -1,0 +1,90 @@
+{
+  "type": "graph",
+  "title": "1:3:5 扇出放大 15 倍，NAT 与 RDS 率先成木桶",
+  "subtitle": "入口 30,000 req/s 大促目标下各层需求与红色硬配额瓶颈",
+  "source": "来源：AWS NAT/RDS 官方配额文档与 calc/13.py",
+  "stages": [
+    {
+      "name": "L1 前端",
+      "nodes": [
+        {
+          "id": "l1",
+          "title": "前端 / BFF",
+          "sub": "1× · 30k req/s · 90 Pod",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "name": "L2 中层",
+      "nodes": [
+        {
+          "id": "l2",
+          "title": "订单 / 风控",
+          "sub": "3× · 90k req/s · 150 Pod",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "L3 底层与出口",
+      "nodes": [
+        {
+          "id": "nat",
+          "title": "NAT 网关 (1 EIP)",
+          "sub": "55,000 端口 · 1.53× 撞顶",
+          "tone": "risk",
+          "emph": true
+        },
+        {
+          "id": "l3",
+          "title": "鉴权 / 库存 API",
+          "sub": "15× · 450k req/s · 200 Pod",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "name": "持久化底座",
+      "nodes": [
+        {
+          "id": "ext",
+          "title": "外部支付端点",
+          "sub": "1.5× 外部调用",
+          "tone": "base"
+        },
+        {
+          "id": "rds",
+          "title": "RDS PG 32 GiB",
+          "sub": "3,599 连接 · 20/Pod · 1.79× 撞顶",
+          "tone": "risk",
+          "emph": true
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "l1",
+      "to": "l2",
+      "label": "1:3"
+    },
+    {
+      "from": "l2",
+      "to": "nat"
+    },
+    {
+      "from": "l2",
+      "to": "l3",
+      "label": "1:5"
+    },
+    {
+      "from": "nat",
+      "to": "ext"
+    },
+    {
+      "from": "l3",
+      "to": "rds"
+    }
+  ]
+}

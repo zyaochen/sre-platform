@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 490" width="1200" height="490">
+<rect x="0" y="0" width="1200" height="490" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">Slack 2021 事故因 TGW 过载与误缩容持续近 4 小时</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">2021 年 1 月 4 日（PST）假期回归首日关键节点；红色为级联放大阶段</text>
+<line x1="40" y1="277" x2="1160" y2="277" stroke="#C9CDD4" stroke-width="2"/>
+<line x1="152" y1="269" x2="152" y2="249" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="48.3" y="128" width="207.5" height="121" rx="12" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="milestone"/>
+<circle cx="152" cy="277" r="7" fill="#FF8800" stroke="#FFFFFF" stroke-width="2"/>
+<text x="64.3" y="156.6" font-size="13" fill="#D46B08" font-weight="bold">06:57 PST</text>
+<text x="64.3" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">TGW 丢包恶化</text>
+<text x="64.3" y="205.6" font-size="13" fill="#646A73">消息成功率跌至 99%</text>
+<text x="64.3" y="225.6" font-size="13" fill="#646A73">监控看板不可用</text>
+<line x1="376" y1="285" x2="376" y2="305" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="272.3" y="305" width="207.5" height="121" rx="12" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="milestone"/>
+<circle cx="376" cy="277" r="7" fill="#F54A45" stroke="#FFFFFF" stroke-width="2"/>
+<text x="288.3" y="333.6" font-size="13" fill="#D83931" font-weight="bold">07:00 PST</text>
+<text x="288.3" y="361.1" font-size="16" fill="#1F2329" font-weight="bold">CPU 下降误缩容</text>
+<text x="288.3" y="382.6" font-size="13" fill="#646A73">线程等网致 CPU 跌</text>
+<text x="288.3" y="402.6" font-size="13" fill="#646A73">触发自动缩容</text>
+<line x1="600" y1="269" x2="600" y2="249" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="496.3" y="128" width="207.5" height="121" rx="12" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="milestone"/>
+<circle cx="600" cy="277" r="7" fill="#F54A45" stroke="#FFFFFF" stroke-width="2"/>
+<text x="512.3" y="156.6" font-size="13" fill="#D83931" font-weight="bold">07:01–07:15</text>
+<text x="512.3" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">急扩 1,200 台受阻</text>
+<text x="512.3" y="205.6" font-size="13" fill="#646A73">provision-service 撞</text>
+<text x="512.3" y="225.6" font-size="13" fill="#646A73">open files 与配额</text>
+<line x1="824" y1="285" x2="824" y2="305" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="720.3" y="305" width="207.5" height="121" rx="12" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="milestone"/>
+<circle cx="824" cy="277" r="7" fill="#3370FF" stroke="#FFFFFF" stroke-width="2"/>
+<text x="736.3" y="333.6" font-size="13" fill="#245BDB" font-weight="bold">08:15–09:15</text>
+<text x="736.3" y="361.1" font-size="16" fill="#1F2329" font-weight="bold">供给恢复与切流</text>
+<text x="736.3" y="382.6" font-size="13" fill="#646A73">新实例就绪</text>
+<text x="736.3" y="402.6" font-size="13" fill="#646A73">LB 启 panic mode</text>
+<line x1="1048" y1="269" x2="1048" y2="249" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="944.3" y="128" width="207.5" height="121" rx="12" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="milestone"/>
+<circle cx="1048" cy="277" r="7" fill="#34C724" stroke="#FFFFFF" stroke-width="2"/>
+<text x="960.3" y="156.6" font-size="13" fill="#2EA121" font-weight="bold">10:40 PST</text>
+<text x="960.3" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">手动扩 TGW 恢复</text>
+<text x="960.3" y="205.6" font-size="13" fill="#646A73">AWS 手动扩容全区生效</text>
+<text x="960.3" y="225.6" font-size="13" fill="#646A73">延迟与错误率归常</text>
+<text x="40" y="466" font-size="12" fill="#646A73" data-role="source">来源：Slack Engineering 官方复盘（2021 年 2 月）</text>
+</svg>

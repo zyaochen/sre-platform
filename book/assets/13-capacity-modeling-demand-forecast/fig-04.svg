@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">交付提前期从 1 周拉长到 6 个月，目标容量扩大 52.7%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">三条曲线对应 95% / 99% / 99.9% 服务水平；提前期同时放大复利增长与 √L 安全库存</text>
+<text x="40" y="140" font-size="12" fill="#646A73">3-AZ 目标容量（k req/s）</text>
+<line x1="79.6" y1="452" x2="1002.7" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="69.6" y="456" font-size="12" fill="#646A73" text-anchor="end">50</text>
+<line x1="79.6" y1="402" x2="1002.7" y2="402" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="406" font-size="12" fill="#646A73" text-anchor="end">60</text>
+<line x1="79.6" y1="352" x2="1002.7" y2="352" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="356" font-size="12" fill="#646A73" text-anchor="end">70</text>
+<line x1="79.6" y1="302" x2="1002.7" y2="302" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="306" font-size="12" fill="#646A73" text-anchor="end">80</text>
+<line x1="79.6" y1="252" x2="1002.7" y2="252" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="256" font-size="12" fill="#646A73" text-anchor="end">90</text>
+<line x1="79.6" y1="202" x2="1002.7" y2="202" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="206" font-size="12" fill="#646A73" text-anchor="end">100</text>
+<line x1="79.6" y1="152" x2="1002.7" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="69.6" y="156" font-size="12" fill="#646A73" text-anchor="end">110</text>
+<text x="79.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">0.25月(1周)</text>
+<text x="387.3" y="474" font-size="12" fill="#646A73" text-anchor="middle">1.0月</text>
+<text x="695" y="474" font-size="12" fill="#646A73" text-anchor="middle">3.0月</text>
+<text x="1002.7" y="474" font-size="12" fill="#646A73" text-anchor="middle">6.0月</text>
+<text x="541.2" y="498" font-size="12" fill="#646A73" text-anchor="middle">交付提前期 L</text>
+<polyline points="79.6,371 387.3,340.9 695,276.8 1002.7,183.2" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="79.6" cy="371" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="387.3" cy="340.9" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="379.3" y="330.9" font-size="12" fill="#D83931" font-weight="bold" text-anchor="end">72.22k req/s</text>
+<circle cx="695" cy="276.8" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="687" y="266.8" font-size="12" fill="#D83931" font-weight="bold" text-anchor="end">85.04k req/s</text>
+<circle cx="1002.7" cy="183.2" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,374.9 387.3,348.8 695,290.5 1002.7,202.6" fill="none" stroke="#3370FF" stroke-width="2.5"/>
+<circle cx="79.6" cy="374.9" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="87.6" y="394.9" font-size="12" fill="#245BDB" font-weight="bold">65.42k req/s</text>
+<circle cx="387.3" cy="348.8" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="395.3" y="368.8" font-size="12" fill="#245BDB" font-weight="bold">70.64k req/s</text>
+<circle cx="695" cy="290.5" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="1002.7" cy="202.6" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<polyline points="79.6,378.5 387.3,355.8 695,302.7 1002.7,219.8" fill="none" stroke="#BBBFC4" stroke-width="2.5"/>
+<circle cx="79.6" cy="378.5" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<circle cx="387.3" cy="355.8" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<circle cx="695" cy="302.7" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<text x="703" y="322.7" font-size="12" fill="#646A73" font-weight="bold">79.86k req/s</text>
+<circle cx="1002.7" cy="219.8" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<text x="1014.7" y="184.2" font-size="13" fill="#D83931" font-weight="bold">99.9% (z=3.090)</text>
+<text x="1014.7" y="200.2" font-size="12" fill="#D83931">103.76k req/s</text>
+<text x="1014.7" y="218.2" font-size="13" fill="#245BDB" font-weight="bold">99% (z=2.326)</text>
+<text x="1014.7" y="234.2" font-size="12" fill="#245BDB">99.88k req/s</text>
+<text x="1014.7" y="252.2" font-size="13" fill="#646A73" font-weight="bold">95% (z=1.645)</text>
+<text x="1014.7" y="268.2" font-size="12" fill="#646A73">96.43k req/s</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：calc/13.py（D0=20,000 req/s, g=6%/月, σ=1,200 req/s）</text>
+</svg>

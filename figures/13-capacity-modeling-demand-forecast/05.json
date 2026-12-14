@@ -1,0 +1,47 @@
+{
+  "type": "bars",
+  "title": "N+1 静态冗余由 3 AZ 扩至 5 AZ，额外算力降至 25%",
+  "subtitle": "额外冗余比例 = k/(K-k)；N+2 需至少 4–6 AZ 才能压低单区冗余税",
+  "source": "来源：AWS Builders' Library、Google SRE Book 与 calc/13.py",
+  "unit": "%",
+  "series": [
+    {
+      "name": "N+1 单区容错",
+      "tone": "main"
+    },
+    {
+      "name": "N+2 双区容错",
+      "tone": "contrast"
+    }
+  ],
+  "rows": [
+    {
+      "label": "3 AZ",
+      "values": [
+        50.0,
+        200.0
+      ]
+    },
+    {
+      "label": "4 AZ",
+      "values": [
+        33.3,
+        100.0
+      ]
+    },
+    {
+      "label": "5 AZ",
+      "values": [
+        25.0,
+        66.7
+      ]
+    },
+    {
+      "label": "6 AZ",
+      "values": [
+        20.0,
+        50.0
+      ]
+    }
+  ]
+}

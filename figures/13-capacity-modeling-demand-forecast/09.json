@@ -1,0 +1,53 @@
+{
+  "type": "milestones",
+  "title": "Slack 2021 事故因 TGW 过载与误缩容持续近 4 小时",
+  "subtitle": "2021 年 1 月 4 日（PST）假期回归首日关键节点；红色为级联放大阶段",
+  "source": "来源：Slack Engineering 官方复盘（2021 年 2 月）",
+  "items": [
+    {
+      "when": "06:57 PST",
+      "title": "TGW 丢包恶化",
+      "lines": [
+        "消息成功率跌至 99%",
+        "监控看板不可用"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "when": "07:00 PST",
+      "title": "CPU 下降误缩容",
+      "lines": [
+        "线程等网致 CPU 跌",
+        "触发自动缩容"
+      ],
+      "tone": "risk"
+    },
+    {
+      "when": "07:01–07:15",
+      "title": "急扩 1,200 台受阻",
+      "lines": [
+        "provision-service 撞",
+        "open files 与配额"
+      ],
+      "tone": "risk"
+    },
+    {
+      "when": "08:15–09:15",
+      "title": "供给恢复与切流",
+      "lines": [
+        "新实例就绪",
+        "LB 启 panic mode"
+      ],
+      "tone": "main"
+    },
+    {
+      "when": "10:40 PST",
+      "title": "手动扩 TGW 恢复",
+      "lines": [
+        "AWS 手动扩容全区生效",
+        "延迟与错误率归常"
+      ],
+      "tone": "good"
+    }
+  ]
+}

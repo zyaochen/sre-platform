@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">五项叠加让 3 个月提前期目标容量涨至 82,302 req/s</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">月增长 6%、大促 1.80×、99% 安全库存（z=2.326）、15% 缓冲与 3-AZ N+1 静态冗余</text>
+<rect x="40" y="144.8" width="178.5" height="186" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<circle cx="194.5" cy="170.8" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>
+<text x="194.5" y="175.3" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">1</text>
+<text x="60" y="185.1" font-size="18" fill="#1F2329" font-weight="bold">基线与</text>
+<text x="60" y="213.1" font-size="18" fill="#1F2329" font-weight="bold">增长</text>
+<text x="60" y="249.9" font-size="26" fill="#646A73" font-weight="bold">23,820</text>
+<text x="60" y="282.7" font-size="14" fill="#646A73">D0=20,000 req/s</text>
+<text x="60" y="304.7" font-size="14" fill="#646A73">3 月 6% 复利</text>
+<rect x="275.4" y="144.8" width="178.5" height="186" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<circle cx="429.9" cy="170.8" r="13" fill="#FFF1E0" stroke="#FF8800" stroke-width="2"/>
+<text x="429.9" y="175.3" font-size="13" fill="#D46B08" font-weight="bold" text-anchor="middle">2</text>
+<text x="295.4" y="185.1" font-size="18" fill="#1F2329" font-weight="bold">大促季</text>
+<text x="295.4" y="213.1" font-size="18" fill="#1F2329" font-weight="bold">节峰</text>
+<text x="295.4" y="249.9" font-size="26" fill="#D46B08" font-weight="bold">42,877</text>
+<text x="295.4" y="282.7" font-size="14" fill="#646A73">乘 1.80× 周期倍数</text>
+<rect x="510.8" y="144.8" width="178.5" height="186" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<circle cx="665.2" cy="170.8" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
+<text x="665.2" y="175.3" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">3</text>
+<text x="530.8" y="185.1" font-size="18" fill="#1F2329" font-weight="bold">安全库存</text>
+<text x="530.8" y="221.9" font-size="26" fill="#245BDB" font-weight="bold">47,711</text>
+<text x="530.8" y="254.7" font-size="14" fill="#646A73">+4,835 req/s</text>
+<text x="530.8" y="276.7" font-size="14" fill="#646A73">z·σ·√3</text>
+<rect x="746.1" y="144.8" width="178.5" height="186" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<circle cx="900.6" cy="170.8" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
+<text x="900.6" y="175.3" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">4</text>
+<text x="766.1" y="185.1" font-size="18" fill="#1F2329" font-weight="bold">扩缩缓冲</text>
+<text x="766.1" y="221.9" font-size="26" fill="#245BDB" font-weight="bold">54,868</text>
+<text x="766.1" y="254.7" font-size="14" fill="#646A73">×1.15 Headroom</text>
+<text x="766.1" y="276.7" font-size="14" fill="#646A73">吸收突发与延迟</text>
+<rect x="981.5" y="144.8" width="178.5" height="186" rx="12" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="step"/>
+<circle cx="1136" cy="170.8" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="1136" y="175.3" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">5</text>
+<text x="1001.5" y="185.1" font-size="18" fill="#1F2329" font-weight="bold">3-AZ</text>
+<text x="1001.5" y="213.1" font-size="18" fill="#1F2329" font-weight="bold">冗余</text>
+<text x="1001.5" y="249.9" font-size="26" fill="#D83931" font-weight="bold">82,302</text>
+<text x="1001.5" y="282.7" font-size="14" fill="#646A73">×1.50 静态稳定</text>
+<text x="1001.5" y="304.7" font-size="14" fill="#646A73">共 330 实例</text>
+<polyline points="224.5,237.8 259.4,237.8" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="259.4,231.8 269.4,237.8 259.4,243.8" fill="#8F959E"/>
+<text x="246.9" y="228.8" font-size="12" fill="#646A73" text-anchor="middle">×1.80</text>
+<polyline points="459.9,237.8 494.8,237.8" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="494.8,231.8 504.8,237.8 494.8,243.8" fill="#8F959E"/>
+<text x="482.3" y="228.8" font-size="12" fill="#646A73" text-anchor="middle">+SS</text>
+<polyline points="695.2,237.8 730.1,237.8" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="730.1,231.8 740.1,237.8 730.1,243.8" fill="#8F959E"/>
+<text x="717.7" y="228.8" font-size="12" fill="#646A73" text-anchor="middle">×1.15</text>
+<polyline points="930.6,237.8 965.5,237.8" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="965.5,231.8 975.5,237.8 965.5,243.8" fill="#8F959E"/>
+<text x="953.1" y="228.8" font-size="12" fill="#646A73" text-anchor="middle">×1.50</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：本文完整容量公式算例（calc/13.py）</text>
+</svg>

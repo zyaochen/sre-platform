@@ -1,0 +1,76 @@
+{
+  "type": "layers",
+  "title": "容量规划分五层闭环，任一硬配额都是全链路木桶",
+  "subtitle": "自上而下为需求翻译到供给落地；红色为最常被漏算的非线性风险点",
+  "source": "来源：Google SRE Book、AWS Well-Architected 与本文模型",
+  "layers": [
+    {
+      "name": "业务预测",
+      "note": "趋势与周期",
+      "tone": "base",
+      "items": [
+        "DAU / 订单峰",
+        "季节与大促",
+        "Prophet 分解"
+      ]
+    },
+    {
+      "name": "资源映射",
+      "note": "非线性换算",
+      "items": [
+        "CPU / 内存 / IOPS",
+        {
+          "label": "USL 负扩展",
+          "emph": true,
+          "tone": "risk"
+        },
+        "M/G/1 拐点"
+      ]
+    },
+    {
+      "name": "提前库存",
+      "note": "供给不确定",
+      "tone": "main",
+      "items": [
+        {
+          "label": "安全库存 zσ√L",
+          "tone": "main"
+        },
+        "扩缩缓冲 Headroom",
+        "冷启动预热池"
+      ]
+    },
+    {
+      "name": "冗余木桶",
+      "note": "故障域与配额",
+      "items": [
+        "多 AZ N+1 / N+2",
+        {
+          "label": "扇出与隐蔽配额",
+          "emph": true,
+          "tone": "risk"
+        },
+        "RDS / NAT 上限"
+      ]
+    },
+    {
+      "name": "验证执行",
+      "note": "持续校准",
+      "tone": "base",
+      "items": [
+        "全链路压测",
+        "预测式+动态扩缩",
+        "意图装箱 Auxon"
+      ]
+    }
+  ],
+  "side": {
+    "title": "USE 观测",
+    "items": [
+      "利用率",
+      "饱和度",
+      "错误数"
+    ],
+    "tone": "good"
+  }
+}

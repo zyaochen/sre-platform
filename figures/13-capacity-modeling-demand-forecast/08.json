@@ -1,0 +1,41 @@
+{
+  "type": "bars",
+  "title": "前端扩至 4.50× 仍无用，NAT 1.53× 先锁死全链路",
+  "subtitle": "大促目标 3.00×（30,000 req/s）；虚线为目标线，红色为低于目标的木桶短板",
+  "source": "来源：calc/13.py 三级调用链木桶算例",
+  "unit": "×",
+  "rows": [
+    {
+      "label": "L1 前端 (90 Pod)",
+      "value": 4.5,
+      "tone": "good"
+    },
+    {
+      "label": "L2 中层 (150 Pod)",
+      "value": 3.0,
+      "tone": "main",
+      "note": "零 N+1"
+    },
+    {
+      "label": "L3 底层 (200 Pod)",
+      "value": 2.0,
+      "tone": "contrast"
+    },
+    {
+      "label": "RDS PG 32 GiB 连接",
+      "value": 1.79,
+      "tone": "risk",
+      "note": "3,599 连接"
+    },
+    {
+      "label": "NAT 网关 (1 EIP)",
+      "value": 1.53,
+      "tone": "risk",
+      "note": "55,000 端口"
+    }
+  ],
+  "ref": {
+    "value": 3.0,
+    "label": "大促目标 3.00×"
+  }
+}

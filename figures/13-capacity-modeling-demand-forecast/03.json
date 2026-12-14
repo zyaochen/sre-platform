@@ -1,0 +1,60 @@
+{
+  "type": "flow",
+  "title": "五项叠加让 3 个月提前期目标容量涨至 82,302 req/s",
+  "subtitle": "月增长 6%、大促 1.80×、99% 安全库存（z=2.326）、15% 缓冲与 3-AZ N+1 静态冗余",
+  "source": "来源：本文完整容量公式算例（calc/13.py）",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "基线与增长",
+      "lines": [
+        "D0=20,000 req/s",
+        "3 月 6% 复利"
+      ],
+      "metric": "23,820",
+      "tone": "base"
+    },
+    {
+      "title": "大促季节峰",
+      "lines": [
+        "乘 1.80× 周期倍数"
+      ],
+      "metric": "42,877",
+      "tone": "contrast"
+    },
+    {
+      "title": "安全库存",
+      "lines": [
+        "+4,835 req/s",
+        "z·σ·√3"
+      ],
+      "metric": "47,711",
+      "tone": "main"
+    },
+    {
+      "title": "扩缩缓冲",
+      "lines": [
+        "×1.15 Headroom",
+        "吸收突发与延迟"
+      ],
+      "metric": "54,868",
+      "tone": "main"
+    },
+    {
+      "title": "3-AZ 冗余",
+      "lines": [
+        "×1.50 静态稳定",
+        "共 330 实例"
+      ],
+      "metric": "82,302",
+      "tone": "risk",
+      "emph": true
+    }
+  ],
+  "labels": [
+    "×1.80",
+    "+SS",
+    "×1.15",
+    "×1.50"
+  ]
+}

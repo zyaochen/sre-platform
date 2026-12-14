@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">USL 一致性惩罚让集群在 44 节点达峰后反向跌至 12.61×</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">竞争系数 σ=0.02、一致性系数 κ=0.0005；超过拐点继续扩容反而损失有效吞吐</text>
+<text x="40" y="140" font-size="12" fill="#646A73">有效相对吞吐 C(N)（×）</text>
+<line x1="72.4" y1="452" x2="1010.5" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="62.4" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="72.4" y1="377" x2="1010.5" y2="377" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="381" font-size="12" fill="#646A73" text-anchor="end">10</text>
+<line x1="72.4" y1="302" x2="1010.5" y2="302" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="306" font-size="12" fill="#646A73" text-anchor="end">20</text>
+<line x1="72.4" y1="227" x2="1010.5" y2="227" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="231" font-size="12" fill="#646A73" text-anchor="end">30</text>
+<line x1="72.4" y1="152" x2="1010.5" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="156" font-size="12" fill="#646A73" text-anchor="end">40</text>
+<text x="72.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">1</text>
+<text x="206.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">8</text>
+<text x="340.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">16</text>
+<text x="474.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">32</text>
+<text x="608.5" y="474" font-size="12" fill="#646A73" text-anchor="middle">44</text>
+<text x="742.5" y="474" font-size="12" fill="#646A73" text-anchor="middle">64</text>
+<text x="876.5" y="474" font-size="12" fill="#646A73" text-anchor="middle">80</text>
+<text x="1010.5" y="474" font-size="12" fill="#646A73" text-anchor="middle">100</text>
+<text x="541.5" y="498" font-size="12" fill="#646A73" text-anchor="middle">集群节点数 N</text>
+<polygon points="72.4,444.5 206.4,400.6 340.4,367.5 474.4,338.6 608.5,334.4 742.5,339.7 876.5,347.4 1010.5,357.4 1010.5,452 72.4,452" fill="#FEF1F1" fill-opacity="0.6"/>
+<polyline points="72.4,444.5 206.4,399.4 340.4,359.7 474.4,303.9 608.5,274.6 742.5,239.6 876.5,219.4 1010.5,200.3" fill="none" stroke="#BBBFC4" stroke-width="2.5"/>
+<circle cx="72.4" cy="444.5" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<circle cx="206.4" cy="399.4" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<text x="214.4" y="419.4" font-size="12" fill="#646A73" font-weight="bold">7.02×</text>
+<circle cx="340.4" cy="359.7" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<text x="348.4" y="379.7" font-size="12" fill="#646A73" font-weight="bold">12.31×</text>
+<circle cx="474.4" cy="303.9" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<text x="482.4" y="323.9" font-size="12" fill="#646A73" font-weight="bold">19.75×</text>
+<circle cx="608.5" cy="274.6" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<text x="608.5" y="296.6" font-size="12" fill="#646A73" font-weight="bold" text-anchor="middle">23.66×</text>
+<circle cx="742.5" cy="239.6" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<text x="742.5" y="227.6" font-size="12" fill="#646A73" font-weight="bold" text-anchor="middle">28.32×</text>
+<circle cx="876.5" cy="219.4" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<text x="876.5" y="207.4" font-size="12" fill="#646A73" font-weight="bold" text-anchor="middle">31.01×</text>
+<circle cx="1010.5" cy="200.3" r="4" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="series-point"/>
+<polyline points="72.4,444.5 206.4,400.6 340.4,367.5 474.4,338.6 608.5,334.4 742.5,339.7 876.5,347.4 1010.5,357.4" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="72.4" cy="444.5" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="206.4" cy="400.6" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="198.4" y="390.6" font-size="12" fill="#D83931" font-weight="bold" text-anchor="end">6.85×</text>
+<circle cx="340.4" cy="367.5" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="474.4" cy="338.6" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="474.4" y="360.6" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">15.12×</text>
+<circle cx="608.5" cy="334.4" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="608.5" y="322.4" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">15.68×</text>
+<circle cx="742.5" cy="339.7" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="742.5" y="327.7" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">14.97×</text>
+<circle cx="876.5" cy="347.4" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="876.5" y="335.4" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">13.94×</text>
+<circle cx="1010.5" cy="357.4" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="1022.5" y="201.3" font-size="13" fill="#646A73" font-weight="bold">Amdahl (κ=0)</text>
+<text x="1022.5" y="217.3" font-size="12" fill="#646A73">33.56×</text>
+<text x="1022.5" y="358.4" font-size="13" fill="#D83931" font-weight="bold">USL (κ=0.0005)</text>
+<text x="1022.5" y="374.4" font-size="12" fill="#D83931">12.61×</text>
+<text x="608.5" y="356.4" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">拐点 N*=44 (15.68×)</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：Neil Gunther USL（arXiv:0808.1431）与 calc/13.py</text>
+</svg>
