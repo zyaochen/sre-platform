@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 716" width="1200" height="716">
+<rect x="0" y="0" width="1200" height="716" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">W3C Baggage 贯穿同步 RPC 与异步队列隔离压测写操作</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">中间件识别 shadow=true 路由影子表与影子 Topic，存储层做最终兜底</text>
+<line x1="152" y1="186" x2="152" y2="652" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="52" y="128" width="200" height="58" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="actor"/>
+<text x="152" y="153" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">开环发压端</text>
+<text x="152" y="172" font-size="12" fill="#646A73" text-anchor="middle">k6 / Nighthawk</text>
+<line x1="376" y1="186" x2="376" y2="652" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="276" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="376" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">业务网关</text>
+<text x="376" y="172" font-size="12" fill="#646A73" text-anchor="middle">校验/注入</text>
+<line x1="600" y1="186" x2="600" y2="652" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="500" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="600" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">订单微服务</text>
+<text x="600" y="172" font-size="12" fill="#646A73" text-anchor="middle">OTel SDK</text>
+<line x1="824" y1="186" x2="824" y2="652" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="724" y="128" width="200" height="58" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="actor"/>
+<text x="824" y="153" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">影子存储/MQ</text>
+<text x="824" y="172" font-size="12" fill="#646A73" text-anchor="middle">表与 Topic 隔离</text>
+<line x1="1048" y1="186" x2="1048" y2="652" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="948" y="128" width="200" height="58" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="actor"/>
+<text x="1048" y="153" font-size="14" fill="#D46B08" font-weight="bold" text-anchor="middle">外呼 Mock</text>
+<text x="1048" y="172" font-size="12" fill="#646A73" text-anchor="middle">支付/短信挡板</text>
+<rect x="40" y="204" width="149.2" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="114.6" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段一：入口染色校验</text>
+<line x1="197.2" y1="216" x2="1160" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="162" y="254.6" font-size="13" fill="#1F2329">baggage: shadow=true + 测试</text>
+<text x="162" y="274.6" font-size="13" fill="#1F2329">号段</text>
+<polyline points="152,283 364,283" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="364,277 374,283 364,289" fill="#8F959E"/>
+<text x="386" y="315.6" font-size="13" fill="#1F2329">核验签名后透传 Baggage</text>
+<polyline points="376,324 588,324" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="588,318 598,324 588,330" fill="#8F959E"/>
+<rect x="40" y="340" width="174.6" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="127.3" y="356.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段二：同步写与外呼拦截</text>
+<line x1="222.6" y1="352" x2="1160" y2="352" stroke="#EFF0F1" stroke-width="1"/>
+<text x="610" y="390.6" font-size="13" fill="#1F2329">写影子表 _shadow_orders</text>
+<polyline points="600,399 812,399" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="812,393 822,399 812,405" fill="#8F959E"/>
+<text x="610" y="431.6" font-size="13" fill="#1F2329">拦截支付网关返回模拟成功</text>
+<polyline points="600,440 1036,440" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1036,434 1046,440 1036,446" fill="#8F959E"/>
+<text x="1038" y="472.6" font-size="13" fill="#1F2329" text-anchor="end">200 OK (零计费)</text>
+<polyline points="1048,481 612,481" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="612,475 602,481 612,487" fill="#8F959E"/>
+<rect x="40" y="497" width="149.2" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="114.6" y="513.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">阶段三：异步消息透传</text>
+<line x1="197.2" y1="509" x2="1160" y2="509" stroke="#EFF0F1" stroke-width="1"/>
+<text x="610" y="547.5" font-size="13" fill="#1F2329">投递影子 Topic 附带 Header</text>
+<polyline points="600,556 812,556" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="812,550 822,556 812,562" fill="#8F959E"/>
+<text x="590" y="588.5" font-size="13" fill="#1F2329" text-anchor="end">返回压测响应与耗时</text>
+<polyline points="600,597 388,597" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="388,591 378,597 388,603" fill="#8F959E"/>
+<text x="366" y="629.5" font-size="13" fill="#1F2329" text-anchor="end">记录开环 P99 指标</text>
+<polyline points="376,638 164,638" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="164,632 154,638 164,644" fill="#8F959E"/>
+<text x="40" y="692" font-size="12" fill="#646A73" data-role="source">来源：W3C Baggage CR (2024)、OpenTelemetry Baggage API 与本文架构</text>
+</svg>

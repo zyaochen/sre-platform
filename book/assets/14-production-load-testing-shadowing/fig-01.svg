@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 543" width="1200" height="543">
+<rect x="0" y="0" width="1200" height="543" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三种生产级容量验证手段按隔离代价与真实度各占一席</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对照目标环境、写隔离机制、热点保真度与主路径风险边界</text>
+<rect x="40" y="128" width="357.3" height="295" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">影子流量复制</text>
+<rect x="90" y="181" width="111" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="145.5" y="197.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">读链路回归首选</text>
+<text x="90" y="223.6" font-size="13" fill="#646A73">Traffic Shadowing</text>
+<line x1="60" y1="245" x2="377.3" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="279" font-size="14" fill="#646A73">流量来源</text>
+<text x="377.3" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">真实请求异步镜像</text>
+<line x1="60" y1="293" x2="377.3" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="317" font-size="14" fill="#646A73">写副作用</text>
+<text x="377.3" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">需外呼 Mock 与写隔离</text>
+<line x1="60" y1="331" x2="377.3" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="355" font-size="14" fill="#646A73">热点保真</text>
+<text x="377.3" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">100% 真实键分布</text>
+<line x1="60" y1="369" x2="377.3" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="393" font-size="14" fill="#646A73">主要代价</text>
+<text x="377.3" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">代理 CPU +75% 与跨 AZ 费</text>
+<rect x="421.3" y="128" width="357.3" height="295" rx="12" fill="#F0F4FF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<rect x="433.3" y="127" width="333.3" height="3" rx="1.5" fill="#3370FF" data-role="colorline"/>
+<circle cx="452.3" cy="157" r="11" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="card-id"/>
+<text x="452.3" y="162" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">②</text>
+<text x="471.3" y="168.5" font-size="20" fill="#245BDB" font-weight="bold" data-role="card-title">全链路染色压测</text>
+<rect x="471.3" y="181" width="136.5" height="24" rx="12" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1" data-role="pill"/>
+<text x="539.6" y="197.2" font-size="12" fill="#245BDB" text-anchor="middle" data-role="pill">大促前全栈拐点探测</text>
+<text x="471.3" y="223.6" font-size="13" fill="#646A73">Tagged Synthetic Load</text>
+<line x1="441.3" y1="245" x2="758.7" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="279" font-size="14" fill="#646A73">流量来源</text>
+<text x="758.7" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">带 Baggage 合成开环流</text>
+<line x1="441.3" y1="293" x2="758.7" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="317" font-size="14" fill="#646A73">写副作用</text>
+<text x="758.7" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">路由影子表/影子队列</text>
+<line x1="441.3" y1="331" x2="758.7" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="355" font-size="14" fill="#646A73">热点保真</text>
+<text x="758.7" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">按线上回放分布构造</text>
+<line x1="441.3" y1="369" x2="758.7" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="393" font-size="14" fill="#646A73">主要代价</text>
+<text x="758.7" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">全栈透传与 Fail-Closed</text>
+<rect x="802.7" y="128" width="357.3" height="295" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="833.7" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="833.7" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">③</text>
+<text x="852.7" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">渐进排流加压</text>
+<rect x="852.7" y="181" width="136.5" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="920.9" y="197.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">常态化单区容灾验证</text>
+<text x="852.7" y="223.6" font-size="13" fill="#646A73">Live Traffic Drain</text>
+<line x1="822.7" y1="245" x2="1140" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="279" font-size="14" fill="#646A73">流量来源</text>
+<text x="1140" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">邻区真实活流量切入</text>
+<line x1="822.7" y1="293" x2="1140" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="317" font-size="14" fill="#646A73">写副作用</text>
+<text x="1140" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">原生生产路径零造数据</text>
+<line x1="822.7" y1="331" x2="1140" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="355" font-size="14" fill="#646A73">热点保真</text>
+<text x="1140" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">100% 真实全栈行为</text>
+<line x1="822.7" y1="369" x2="1140" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="393" font-size="14" fill="#646A73">主要代价</text>
+<text x="1140" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">需 2 分钟自动闭环熔断</text>
+<rect x="40" y="441" width="1120" height="38" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1" data-role="footline"/>
+<rect x="40" y="441" width="4" height="38" rx="2" fill="#FF8800"/>
+<text x="60" y="462.9" font-size="14" fill="#1F2329">三类手段互补：新版本验证用镜像，超峰值大促用染色，常态 N+1 用排流</text>
+<text x="40" y="519" font-size="12" fill="#646A73" data-role="source">来源：USENIX OSDI'16 Kraken、Envoy Docs、W3C Baggage 与本文对比模型</text>
+</svg>

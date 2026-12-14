@@ -1,0 +1,42 @@
+{
+  "type": "bars",
+  "title": "闭环压测因协同遗漏把 3 秒停顿下的 P99 低估了 241 倍",
+  "subtitle": "1,000 req/s 持续 60 s 且含单次 3,000 ms 停顿（对数刻度）",
+  "log": true,
+  "unit": " ms",
+  "series": [
+    {
+      "name": "闭环压测 (10 VU)",
+      "tone": "base"
+    },
+    {
+      "name": "开环到达率模型",
+      "tone": "risk"
+    }
+  ],
+  "rows": [
+    {
+      "label": "P95 延迟",
+      "values": [
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "label": "P99 延迟",
+      "values": [
+        10.0,
+        2410.0
+      ]
+    },
+    {
+      "label": "P99.9 延迟",
+      "values": [
+        10.0,
+        2950.0
+      ]
+    }
+  ],
+  "footline": "闭环仅记录 10 条停顿样本 (0.0175%)；开环记录 3,000 条真实排队样本 (5.00%)",
+  "source": "来源：Grafana k6 Docs、Gil Tene wrk2 与 calc/14.py 算例"
+}

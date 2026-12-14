@@ -1,0 +1,95 @@
+{
+  "type": "graph",
+  "title": "Envoy 异步镜像须经四道边界阻断写副作用与下游背压",
+  "subtitle": "主链路返回真实响应，镜像链路按采样异步拷贝并在出口强制隔离",
+  "stages": [
+    {
+      "name": "入口流量",
+      "nodes": [
+        {
+          "id": "cli",
+          "title": "线上客户端",
+          "sub": "40,000 req/s",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "name": "镜像代理",
+      "nodes": [
+        {
+          "id": "env",
+          "title": "Envoy 路由",
+          "sub": "runtime_fraction",
+          "tone": "main",
+          "emph": true
+        }
+      ]
+    },
+    {
+      "name": "主备计算面",
+      "nodes": [
+        {
+          "id": "pri",
+          "title": "主集群 Primary",
+          "sub": "正常返回客户端",
+          "tone": "good"
+        },
+        {
+          "id": "shd",
+          "title": "影子集群 Shadow",
+          "sub": "Host 带 -shadow",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "name": "持久化与外呼",
+      "nodes": [
+        {
+          "id": "pdb",
+          "title": "生产 DB/支付",
+          "sub": "仅主集群可写",
+          "tone": "base"
+        },
+        {
+          "id": "sdb",
+          "title": "影子库/Mock",
+          "sub": "204 响应省 74% 费",
+          "tone": "risk"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "cli",
+      "to": "env",
+      "label": "真实请求"
+    },
+    {
+      "from": "env",
+      "to": "pri",
+      "label": "同步转发"
+    },
+    {
+      "from": "env",
+      "to": "shd",
+      "label": "异步镜像",
+      "dashed": true
+    },
+    {
+      "from": "pri",
+      "to": "pdb",
+      "label": "正常读写"
+    },
+    {
+      "from": "shd",
+      "to": "sdb",
+      "label": "阻断实写",
+      "dashed": true
+    }
+  ],
+  "footline": "PR #24365 启用 streaming_shadow 后需防慢影子流向主路径反压",
+  "source": "来源：Envoy RequestMirrorPolicy Docs、PR #24365 与 calc/14.py"
+}

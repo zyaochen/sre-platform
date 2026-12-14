@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
+<rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">Envoy 异步镜像须经四道边界阻断写副作用与下游背压</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">主链路返回真实响应，镜像链路按采样异步拷贝并在出口强制隔离</text>
+<text x="144" y="162.2" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">入口流量</text>
+<text x="448" y="162.2" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">镜像代理</text>
+<text x="752" y="162.2" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">主备计算面</text>
+<text x="1056" y="162.2" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">持久化与外呼</text>
+<polyline points="252,252.2 330,252.2" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="330,246.2 340,252.2 330,258.2" fill="#8F959E"/>
+<polyline points="556,252.2 597,252.2 597,209.7 634,209.7" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="634,203.7 644,209.7 634,215.7" fill="#8F959E"/>
+<polyline points="556,252.2 597,252.2 597,294.7 634,294.7" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="634,288.7 644,294.7 634,300.7" fill="#8F959E"/>
+<polyline points="860,209.7 938,209.7" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="938,203.7 948,209.7 938,215.7" fill="#8F959E"/>
+<polyline points="860,294.7 938,294.7" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="938,288.7 948,294.7 938,300.7" fill="#8F959E"/>
+<rect x="40" y="219.7" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
+<text x="144" y="247.6" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">线上客户端</text>
+<text x="144" y="267.4" font-size="12" fill="#646A73" text-anchor="middle">40,000 req/s</text>
+<rect x="344" y="219.7" width="208" height="65" rx="8" fill="#E1EAFF" stroke="#3370FF" stroke-width="2" data-role="node"/>
+<text x="448" y="247.6" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">Envoy 路由</text>
+<text x="448" y="267.4" font-size="12" fill="#646A73" text-anchor="middle">runtime_fraction</text>
+<rect x="648" y="177.2" width="208" height="65" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="node"/>
+<text x="752" y="205.1" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">主集群 Primary</text>
+<text x="752" y="224.9" font-size="12" fill="#646A73" text-anchor="middle">正常返回客户端</text>
+<rect x="648" y="262.2" width="208" height="65" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="node"/>
+<text x="752" y="290.1" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">影子集群 Shadow</text>
+<text x="752" y="309.9" font-size="12" fill="#646A73" text-anchor="middle">Host 带 -shadow</text>
+<rect x="952" y="177.2" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
+<text x="1056" y="205.1" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">生产 DB/支付</text>
+<text x="1056" y="224.9" font-size="12" fill="#646A73" text-anchor="middle">仅主集群可写</text>
+<rect x="952" y="262.2" width="208" height="65" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
+<text x="1056" y="290.1" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">影子库/Mock</text>
+<text x="1056" y="309.9" font-size="12" fill="#646A73" text-anchor="middle">204 响应省 74% 费</text>
+<text x="291" y="243.2" font-size="12" fill="#646A73" text-anchor="middle">真实请求</text>
+<text x="615.5" y="200.7" font-size="12" fill="#646A73" text-anchor="middle">同步转发</text>
+<text x="615.5" y="312.7" font-size="12" fill="#646A73" text-anchor="middle">异步镜像</text>
+<text x="899" y="200.7" font-size="12" fill="#646A73" text-anchor="middle">正常读写</text>
+<text x="899" y="285.7" font-size="12" fill="#646A73" text-anchor="middle">阻断实写</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：Envoy RequestMirrorPolicy Docs、PR #24365 与 calc/14.py</text>
+</svg>

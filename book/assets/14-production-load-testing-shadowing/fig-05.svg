@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">全量跨 AZ 镜像每小时耗 70.78 美元，204 响应可省 74.17%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">40,000 req/s（6 KiB 请求 + 18 KiB 响应），AWS 跨 AZ 双向 0.02 USD/GB</text>
+<text x="40" y="140" font-size="12" fill="#646A73">跨 AZ 流量费（USD/h）</text>
+<line x1="72.4" y1="452" x2="958.7" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="62.4" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="72.4" y1="377" x2="958.7" y2="377" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="381" font-size="12" fill="#646A73" text-anchor="end">20</text>
+<line x1="72.4" y1="302" x2="958.7" y2="302" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="306" font-size="12" fill="#646A73" text-anchor="end">40</text>
+<line x1="72.4" y1="227" x2="958.7" y2="227" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="231" font-size="12" fill="#646A73" text-anchor="end">60</text>
+<line x1="72.4" y1="152" x2="958.7" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="156" font-size="12" fill="#646A73" text-anchor="end">80</text>
+<text x="72.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">1%</text>
+<text x="249.7" y="474" font-size="12" fill="#646A73" text-anchor="middle">5%</text>
+<text x="426.9" y="474" font-size="12" fill="#646A73" text-anchor="middle">10%</text>
+<text x="604.2" y="474" font-size="12" fill="#646A73" text-anchor="middle">25%</text>
+<text x="781.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">50%</text>
+<text x="958.7" y="474" font-size="12" fill="#646A73" text-anchor="middle">100%</text>
+<text x="515.5" y="498" font-size="12" fill="#646A73" text-anchor="middle">镜像采样比例</text>
+<polyline points="72.4,449.3 249.7,438.7 426.9,425.4 604.2,385.7 781.4,319.3 958.7,186.6" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="72.4" cy="449.3" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="249.7" cy="438.7" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="249.7" y="426.7" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">3.54USD/h</text>
+<circle cx="426.9" cy="425.4" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="418.9" y="415.4" font-size="12" fill="#D83931" font-weight="bold" text-anchor="end">7.08USD/h</text>
+<circle cx="604.2" cy="385.7" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="612.2" y="405.7" font-size="12" fill="#D83931" font-weight="bold">17.69USD/h</text>
+<circle cx="781.4" cy="319.3" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="789.4" y="339.3" font-size="12" fill="#D83931" font-weight="bold">35.39USD/h</text>
+<circle cx="958.7" cy="186.6" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="72.4,451.3 249.7,448.6 426.9,445.1 604.2,434.9 781.4,417.7 958.7,383.4" fill="none" stroke="#3370FF" stroke-width="2.5"/>
+<circle cx="72.4" cy="451.3" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="249.7" cy="448.6" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="426.9" cy="445.1" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="604.2" cy="434.9" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="604.2" y="422.9" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">4.57USD/h</text>
+<circle cx="781.4" cy="417.7" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="781.4" y="439.7" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">9.14USD/h</text>
+<circle cx="958.7" cy="383.4" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="970.7" y="187.6" font-size="13" fill="#D83931" font-weight="bold">完整 18 KiB 响应回传</text>
+<text x="970.7" y="203.6" font-size="12" fill="#D83931">70.78USD/h</text>
+<text x="970.7" y="384.4" font-size="13" fill="#245BDB" font-weight="bold">轻量 204 响应 (0.2 KiB)</text>
+<text x="970.7" y="400.4" font-size="12" fill="#245BDB">18.28USD/h</text>
+<text x="950.7" y="176.6" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">30 天达 50,960.79 USD</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：AWS EC2 On-Demand Pricing (2026-12) 与 calc/14.py 算例</text>
+</svg>

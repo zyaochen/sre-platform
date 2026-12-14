@@ -1,0 +1,42 @@
+{
+  "type": "cycle",
+  "title": "三区 50% 排流以 16.67% 切面复现 1.5 倍负载并 2 分钟熔断",
+  "subtitle": "全局 120,000 req/s（每区 40,000 req/s），A 区切 50% 至 B 区，C 区作对照组",
+  "center": "2 分钟自动熔断\n仅耗 0.093% 预算",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "基线校验",
+      "sub": "三区各 33.33% 稳态",
+      "tone": "base"
+    },
+    {
+      "title": "小步切权",
+      "sub": "按 10%→5%→2% 递增",
+      "tone": "main",
+      "emph": true
+    },
+    {
+      "title": "目标加压",
+      "sub": "B 区达 60,000 req/s (1.50×)",
+      "tone": "contrast"
+    },
+    {
+      "title": "健康巡检",
+      "sub": "对比 B/C 区 P99 与报错",
+      "tone": "base"
+    },
+    {
+      "title": "越限熔断",
+      "sub": "60 s 探测 + 60 s 回切",
+      "tone": "risk"
+    },
+    {
+      "title": "归档基线",
+      "sub": "写入扩容与配额阈值",
+      "tone": "good"
+    }
+  ],
+  "footline": "15 分钟人工回切遇 20% 报错将消耗 6.944% 月度预算（99.95% SLO = 21.60 min）",
+  "source": "来源：USENIX OSDI'16 Kraken、Meta PowerLoss Storm 与 calc/14.py"
+}

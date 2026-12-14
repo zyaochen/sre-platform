@@ -1,0 +1,58 @@
+{
+  "type": "line",
+  "title": "全量跨 AZ 镜像每小时耗 70.78 美元，204 响应可省 74.17%",
+  "subtitle": "40,000 req/s（6 KiB 请求 + 18 KiB 响应），AWS 跨 AZ 双向 0.02 USD/GB",
+  "x": {
+    "title": "镜像采样比例",
+    "labels": [
+      "1%",
+      "5%",
+      "10%",
+      "25%",
+      "50%",
+      "100%"
+    ]
+  },
+  "y": {
+    "title": "跨 AZ 流量费",
+    "min": 0,
+    "max": 80,
+    "unit": " USD/h"
+  },
+  "series": [
+    {
+      "name": "完整 18 KiB 响应回传",
+      "values": [
+        0.71,
+        3.54,
+        7.08,
+        17.69,
+        35.39,
+        70.78
+      ],
+      "tone": "risk",
+      "labels": true
+    },
+    {
+      "name": "轻量 204 响应 (0.2 KiB)",
+      "values": [
+        0.18,
+        0.91,
+        1.83,
+        4.57,
+        9.14,
+        18.28
+      ],
+      "tone": "main",
+      "labels": true
+    }
+  ],
+  "notes": [
+    {
+      "series": 0,
+      "index": 5,
+      "text": "30 天达 50,960.79 USD"
+    }
+  ],
+  "source": "来源：AWS EC2 On-Demand Pricing (2026-12) 与 calc/14.py 算例"
+}

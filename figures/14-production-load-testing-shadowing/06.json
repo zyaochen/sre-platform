@@ -1,0 +1,92 @@
+{
+  "type": "sequence",
+  "title": "W3C Baggage 贯穿同步 RPC 与异步队列隔离压测写操作",
+  "subtitle": "中间件识别 shadow=true 路由影子表与影子 Topic，存储层做最终兜底",
+  "actors": [
+    {
+      "name": "开环发压端",
+      "sub": "k6 / Nighthawk",
+      "tone": "main"
+    },
+    {
+      "name": "业务网关",
+      "sub": "校验/注入",
+      "tone": "base"
+    },
+    {
+      "name": "订单微服务",
+      "sub": "OTel SDK",
+      "tone": "base"
+    },
+    {
+      "name": "影子存储/MQ",
+      "sub": "表与 Topic 隔离",
+      "tone": "good"
+    },
+    {
+      "name": "外呼 Mock",
+      "sub": "支付/短信挡板",
+      "tone": "contrast"
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "阶段一：入口染色校验"
+    },
+    {
+      "at": 2,
+      "label": "阶段二：同步写与外呼拦截"
+    },
+    {
+      "at": 5,
+      "label": "阶段三：异步消息透传"
+    }
+  ],
+  "messages": [
+    {
+      "from": "开环发压端",
+      "to": "业务网关",
+      "text": "baggage: shadow=true + 测试号段"
+    },
+    {
+      "from": "业务网关",
+      "to": "订单微服务",
+      "text": "核验签名后透传 Baggage"
+    },
+    {
+      "from": "订单微服务",
+      "to": "影子存储/MQ",
+      "text": "写影子表 _shadow_orders"
+    },
+    {
+      "from": "订单微服务",
+      "to": "外呼 Mock",
+      "text": "拦截支付网关返回模拟成功"
+    },
+    {
+      "from": "外呼 Mock",
+      "to": "订单微服务",
+      "text": "200 OK (零计费)",
+      "reply": true
+    },
+    {
+      "from": "订单微服务",
+      "to": "影子存储/MQ",
+      "text": "投递影子 Topic 附带 Header"
+    },
+    {
+      "from": "订单微服务",
+      "to": "业务网关",
+      "text": "返回压测响应与耗时",
+      "reply": true
+    },
+    {
+      "from": "业务网关",
+      "to": "开环发压端",
+      "text": "记录开环 P99 指标",
+      "reply": true
+    }
+  ],
+  "source": "来源：W3C Baggage CR (2024)、OpenTelemetry Baggage API 与本文架构"
+}
