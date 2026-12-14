@@ -1,0 +1,45 @@
+{
+  "type": "bars",
+  "title": "60 秒中止将 1% 到 10% 流量实验最坏预算消耗锁在 0.46% 内",
+  "subtitle": "假设实验组 100% 失败，按 99.95% 月度错误预算（21.6 min）折算单次最坏占比",
+  "source": "来源：calc/17.py Model 1 输出",
+  "unit": "%",
+  "rows": [
+    {
+      "label": "1% 流量 · 30 s 中止",
+      "value": 0.02,
+      "tone": "good"
+    },
+    {
+      "label": "1% 流量 · 60 s 中止",
+      "value": 0.05,
+      "tone": "good"
+    },
+    {
+      "label": "5% 流量 · 60 s 中止",
+      "value": 0.23,
+      "tone": "main"
+    },
+    {
+      "label": "10% 流量 · 60 s 中止",
+      "value": 0.46,
+      "tone": "main",
+      "note": "在 0.5% 红线内"
+    },
+    {
+      "label": "25% 流量 · 60 s 中止",
+      "value": 1.16,
+      "tone": "contrast"
+    },
+    {
+      "label": "10% 流量 · 180 s 中止",
+      "value": 1.39,
+      "tone": "risk",
+      "note": "超单次红线"
+    }
+  ],
+  "ref": {
+    "value": 0.5,
+    "label": "单次实验预算红线 0.5%"
+  }
+}

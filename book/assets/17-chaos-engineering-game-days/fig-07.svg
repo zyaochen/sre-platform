@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 493" width="1200" height="493">
+<rect x="0" y="0" width="1200" height="493" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">高真效度演练用真实流量、盲测与护栏闭环取代剧场式作秀</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">从五个可核查维度区分制造虚假安全感的演练与真正暴露隐性耦合的演练</text>
+<rect x="40" y="128" width="548" height="301" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<rect x="457" y="148" width="111" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="512.5" y="164.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">制造虚假安全感</text>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">✗ 剧场式演练 (Chaos Theater)</text>
+<text x="90" y="191.6" font-size="13" fill="#646A73">为通过考核而设计</text>
+<line x1="60" y1="213" x2="568" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="247" font-size="14" fill="#646A73">对象选择</text>
+<rect x="396.8" y="232" width="171.2" height="24" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="value-chip"/>
+<text x="560" y="247" font-size="14" fill="#D83931" font-weight="bold" text-anchor="end">专挑无状态边缘服务</text>
+<line x1="60" y1="261" x2="568" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="285" font-size="14" fill="#646A73">事前准备</text>
+<rect x="396.8" y="270" width="171.2" height="24" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="value-chip"/>
+<text x="560" y="285" font-size="14" fill="#D83931" font-weight="bold" text-anchor="end">提前扩容与秘密预热</text>
+<line x1="60" y1="299" x2="568" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="323" font-size="14" fill="#646A73">演练时机</text>
+<text x="568" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">凌晨低谷跳过关键依赖</text>
+<line x1="60" y1="337" x2="568" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="361" font-size="14" fill="#646A73">值班参与</text>
+<text x="568" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">仅演练脚本作者知情</text>
+<line x1="60" y1="375" x2="568" y2="375" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="399" font-size="14" fill="#646A73">事后产出</text>
+<text x="568" y="399" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">写完报告即归档关闭</text>
+<rect x="612" y="128" width="548" height="301" rx="12" fill="#F0FBEF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<rect x="624" y="127" width="524" height="3" rx="1.5" fill="#34C724" data-role="colorline"/>
+<rect x="1041.7" y="148" width="98.3" height="24" rx="12" fill="#E4FAE1" stroke="#8EE085" stroke-width="1" data-role="pill"/>
+<text x="1090.8" y="164.2" font-size="12" fill="#2EA121" text-anchor="middle" data-role="pill">推荐工程标准</text>
+<circle cx="643" cy="157" r="11" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="card-id"/>
+<text x="643" y="162" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">②</text>
+<text x="662" y="168.5" font-size="20" fill="#2EA121" font-weight="bold" data-role="card-title">✓ 高真效度演练 (High-Fidelity)</text>
+<text x="662" y="191.6" font-size="13" fill="#646A73">为暴露真实隐患而设计</text>
+<line x1="632" y1="213" x2="1140" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="632" y="247" font-size="14" fill="#646A73">对象选择</text>
+<text x="1140" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">覆盖核心链路与有状态存储</text>
+<line x1="632" y1="261" x2="1140" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="632" y="285" font-size="14" fill="#646A73">事前准备</text>
+<text x="1140" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">不提前扩容，按常态容量跑</text>
+<line x1="632" y1="299" x2="1140" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="632" y="323" font-size="14" fill="#646A73">演练时机</text>
+<text x="1140" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">白天真实流量 + 预算护栏</text>
+<line x1="632" y1="337" x2="1140" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="632" y="361" font-size="14" fill="#646A73">值班参与</text>
+<text x="1140" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">真实轮值人员盲测排障</text>
+<line x1="632" y1="375" x2="1140" y2="375" stroke="#EFF0F1" stroke-width="1"/>
+<text x="632" y="399" font-size="14" fill="#646A73">事后产出</text>
+<text x="1140" y="399" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">缺陷转为自动化回归与护栏</text>
+<text x="40" y="469" font-size="12" fill="#646A73" data-role="source">来源：Google DiRT、Wikimedia 双中心切换与本文真效度框架</text>
+</svg>

@@ -1,0 +1,151 @@
+{
+  "type": "timeline",
+  "title": "纸面 30 秒中止常在采集、评估与收敛四段叠加下拖成 150 秒",
+  "subtitle": "四类常见监控与执行栈的端到端中止拆解；评估周期与多点确认是最大延迟源",
+  "source": "来源：calc/17.py Model 3、Prometheus 与 AWS FIS 文档",
+  "axis": {
+    "min": 0,
+    "max": 220,
+    "ticks": [
+      0,
+      30,
+      60,
+      120,
+      150,
+      210
+    ],
+    "unit": "s"
+  },
+  "lanes": [
+    {
+      "label": "极速流式 (20 s)",
+      "spans": [
+        {
+          "start": 0,
+          "end": 5,
+          "text": "采",
+          "tone": "base"
+        },
+        {
+          "start": 5,
+          "end": 15,
+          "text": "评",
+          "tone": "main"
+        },
+        {
+          "start": 15,
+          "end": 20,
+          "text": "撤",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "label": "Prom+Chaos (60 s)",
+      "spans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "采集",
+          "tone": "base"
+        },
+        {
+          "start": 15,
+          "end": 45,
+          "text": "评估 30 s",
+          "tone": "main"
+        },
+        {
+          "start": 45,
+          "end": 50,
+          "text": "发",
+          "tone": "contrast"
+        },
+        {
+          "start": 50,
+          "end": 60,
+          "text": "收敛",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "label": "CW 2点+FIS (150 s)",
+      "spans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "采",
+          "tone": "base"
+        },
+        {
+          "start": 15,
+          "end": 135,
+          "text": "CloudWatch 1m×2 评估 120 s",
+          "tone": "contrast",
+          "emph": true
+        },
+        {
+          "start": 135,
+          "end": 150,
+          "text": "撤+收",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "label": "CW 3点+FIS (210 s)",
+      "spans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "采",
+          "tone": "base"
+        },
+        {
+          "start": 15,
+          "end": 195,
+          "text": "CloudWatch 1m×3 评估 180 s",
+          "tone": "risk",
+          "emph": true
+        },
+        {
+          "start": 195,
+          "end": 210,
+          "text": "撤+收",
+          "tone": "good"
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "at": 60,
+      "label": "60 s 护栏线",
+      "tone": "main"
+    },
+    {
+      "at": 150,
+      "label": "常见默认 150 s",
+      "tone": "risk"
+    }
+  ],
+  "legend": [
+    {
+      "label": "采集上报",
+      "tone": "base"
+    },
+    {
+      "label": "规则评估",
+      "tone": "main"
+    },
+    {
+      "label": "长窗评估放大",
+      "tone": "risk"
+    },
+    {
+      "label": "下发与收敛",
+      "tone": "good"
+    }
+  ]
+}

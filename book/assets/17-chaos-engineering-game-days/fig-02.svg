@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 458" width="1200" height="458">
+<rect x="0" y="0" width="1200" height="458" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">60 秒中止将 1% 到 10% 流量实验最坏预算消耗锁在 0.46% 内</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">假设实验组 100% 失败，按 99.95% 月度错误预算（21.6 min）折算单次最坏占比</text>
+<text x="202.7" y="146.9" font-size="14" fill="#1F2329" text-anchor="end">1% 流量 · 30 s 中止</text>
+<rect x="216.7" y="128" width="943.3" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.7" y="128" width="10.9" height="28" rx="4" fill="#34C724" data-role="bar"/>
+<text x="235.6" y="146.5" font-size="13" fill="#2EA121" font-weight="bold">0.02%</text>
+<text x="202.7" y="188.9" font-size="14" fill="#1F2329" text-anchor="end">1% 流量 · 60 s 中止</text>
+<rect x="216.7" y="170" width="943.3" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.7" y="170" width="27.2" height="28" rx="4" fill="#34C724" data-role="bar"/>
+<text x="252" y="188.5" font-size="13" fill="#2EA121" font-weight="bold">0.05%</text>
+<text x="202.7" y="230.9" font-size="14" fill="#1F2329" text-anchor="end">5% 流量 · 60 s 中止</text>
+<rect x="216.7" y="212" width="943.3" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.7" y="212" width="125.2" height="28" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="349.9" y="230.5" font-size="13" fill="#245BDB" font-weight="bold">0.23%</text>
+<text x="202.7" y="272.9" font-size="14" fill="#1F2329" text-anchor="end">10% 流量 · 60 s 中止</text>
+<rect x="216.7" y="254" width="943.3" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.7" y="254" width="250.4" height="28" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="475.1" y="272.5" font-size="13" fill="#245BDB" font-weight="bold">0.46%</text>
+<text x="532.4" y="272.5" font-size="13" fill="#646A73">· 在 0.5% 红线内</text>
+<text x="202.7" y="314.9" font-size="14" fill="#1F2329" text-anchor="end">25% 流量 · 60 s 中止</text>
+<rect x="216.7" y="296" width="943.3" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.7" y="296" width="631.3" height="28" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="856.1" y="314.5" font-size="13" fill="#D46B08" font-weight="bold">1.16%</text>
+<text x="202.7" y="356.9" font-size="14" fill="#1F2329" text-anchor="end">10% 流量 · 180 s 中止</text>
+<rect x="216.7" y="338" width="943.3" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="216.7" y="338" width="756.5" height="28" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="981.2" y="356.5" font-size="13" fill="#D83931" font-weight="bold">1.39%</text>
+<text x="1038.6" y="356.5" font-size="13" fill="#646A73">· 超单次红线</text>
+<line x1="488.9" y1="122" x2="488.9" y2="252" stroke="#8F959E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="488.9" y1="284" x2="488.9" y2="372" stroke="#8F959E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="488.9" y="390" font-size="12" fill="#646A73" text-anchor="middle">单次实验预算红线 0.5%</text>
+<text x="40" y="434" font-size="12" fill="#646A73" data-role="source">来源：calc/17.py Model 1 输出</text>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 466" width="1200" height="466">
+<rect x="0" y="0" width="1200" height="466" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">纸面 30 秒中止常在采集、评估与收敛四段叠加下拖成 150 秒</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">四类常见监控与执行栈的端到端中止拆解；评估周期与多点确认是最大延迟源</text>
+<rect x="40" y="129" width="14" height="14" rx="3" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5"/>
+<text x="62" y="141" font-size="13" fill="#646A73">采集上报</text>
+<rect x="149.1" y="129" width="14" height="14" rx="3" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5"/>
+<text x="171.1" y="141" font-size="13" fill="#646A73">规则评估</text>
+<rect x="258.2" y="129" width="14" height="14" rx="3" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5"/>
+<text x="280.2" y="141" font-size="13" fill="#646A73">长窗评估放大</text>
+<rect x="394.9" y="129" width="14" height="14" rx="3" fill="#E4FAE1" stroke="#8EE085" stroke-width="1.5"/>
+<text x="416.9" y="141" font-size="13" fill="#646A73">下发与收敛</text>
+<line x1="446.8" y1="186" x2="446.8" y2="366" stroke="#3370FF" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="446.8" y="180" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">60 s 护栏线</text>
+<line x1="815" y1="186" x2="815" y2="366" stroke="#F54A45" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="815" y="180" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">常见默认 150 s</text>
+<text x="187.4" y="214" font-size="14" fill="#1F2329" text-anchor="end">极速流式 (20 s)</text>
+<rect x="202.4" y="192" width="18.5" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<rect x="222.9" y="192" width="38.9" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<text x="242.3" y="213.5" font-size="13" fill="#245BDB" text-anchor="middle">评</text>
+<rect x="263.8" y="192" width="18.5" height="34" rx="6" fill="#E4FAE1" stroke="#8EE085" stroke-width="1.5" data-role="span"/>
+<text x="289.2" y="213.5" font-size="12" fill="#646A73">撤</text>
+<text x="187.4" y="258" font-size="14" fill="#1F2329" text-anchor="end">Prom+Chaos (60 s)</text>
+<rect x="202.4" y="236" width="59.4" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="232.1" y="257.5" font-size="13" fill="#646A73" text-anchor="middle">采集</text>
+<rect x="263.8" y="236" width="120.7" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<text x="324.1" y="257.5" font-size="13" fill="#245BDB" text-anchor="middle">评估 30 s</text>
+<rect x="386.5" y="236" width="18.5" height="34" rx="6" fill="#FFF1E0" stroke="#FFBA6B" stroke-width="1.5" data-role="span"/>
+<rect x="406.9" y="236" width="38.9" height="34" rx="6" fill="#E4FAE1" stroke="#8EE085" stroke-width="1.5" data-role="span"/>
+<text x="426.4" y="257.5" font-size="12" fill="#2EA121" text-anchor="middle">收敛</text>
+<text x="187.4" y="302" font-size="14" fill="#1F2329" text-anchor="end">CW 2点+FIS (150 s)</text>
+<rect x="202.4" y="280" width="59.4" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="232.1" y="301.5" font-size="13" fill="#646A73" text-anchor="middle">采</text>
+<rect x="263.8" y="280" width="488.8" height="34" rx="6" fill="#FFF1E0" stroke="#FF8800" stroke-width="2" data-role="span"/>
+<text x="508.2" y="301.5" font-size="13" fill="#D46B08" text-anchor="middle">CloudWatch 1m×2 评估 120 s</text>
+<rect x="754.6" y="280" width="59.4" height="34" rx="6" fill="#E4FAE1" stroke="#8EE085" stroke-width="1.5" data-role="span"/>
+<text x="784.3" y="301.5" font-size="13" fill="#2EA121" text-anchor="middle">撤+收</text>
+<text x="187.4" y="346" font-size="14" fill="#1F2329" text-anchor="end">CW 3点+FIS (210 s)</text>
+<rect x="202.4" y="324" width="59.4" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="232.1" y="345.5" font-size="13" fill="#646A73" text-anchor="middle">采</text>
+<rect x="263.8" y="324" width="734.2" height="34" rx="6" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="span"/>
+<text x="630.9" y="345.5" font-size="13" fill="#D83931" text-anchor="middle">CloudWatch 1m×3 评估 180 s</text>
+<rect x="1000" y="324" width="59.4" height="34" rx="6" fill="#E4FAE1" stroke="#8EE085" stroke-width="1.5" data-role="span"/>
+<text x="1029.7" y="345.5" font-size="13" fill="#2EA121" text-anchor="middle">撤+收</text>
+<polyline points="201.4,376 1119.3,376" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="1119.3,370 1129.3,376 1119.3,382" fill="#8F959E"/>
+<line x1="201.4" y1="372" x2="201.4" y2="376" stroke="#8F959E" stroke-width="1.5"/>
+<text x="201.4" y="396" font-size="12" fill="#646A73" text-anchor="middle">0</text>
+<line x1="324.1" y1="372" x2="324.1" y2="376" stroke="#8F959E" stroke-width="1.5"/>
+<text x="324.1" y="396" font-size="12" fill="#646A73" text-anchor="middle">30</text>
+<line x1="446.8" y1="372" x2="446.8" y2="376" stroke="#8F959E" stroke-width="1.5"/>
+<text x="446.8" y="396" font-size="12" fill="#646A73" text-anchor="middle">60</text>
+<line x1="692.3" y1="372" x2="692.3" y2="376" stroke="#8F959E" stroke-width="1.5"/>
+<text x="692.3" y="396" font-size="12" fill="#646A73" text-anchor="middle">120</text>
+<line x1="815" y1="372" x2="815" y2="376" stroke="#8F959E" stroke-width="1.5"/>
+<text x="815" y="396" font-size="12" fill="#646A73" text-anchor="middle">150</text>
+<line x1="1060.4" y1="372" x2="1060.4" y2="376" stroke="#8F959E" stroke-width="1.5"/>
+<text x="1060.4" y="396" font-size="12" fill="#646A73" text-anchor="middle">210</text>
+<text x="1137.3" y="380.5" font-size="12" fill="#646A73">s</text>
+<text x="40" y="442" font-size="12" fill="#646A73" data-role="source">来源：calc/17.py Model 3、Prometheus 与 AWS FIS 文档</text>
+</svg>

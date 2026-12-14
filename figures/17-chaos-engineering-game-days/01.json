@@ -1,0 +1,61 @@
+{
+  "type": "flow",
+  "title": "混沌实验五步闭环用稳态假说与自动中止锁定生产风险",
+  "subtitle": "从可量化基线出发，经最小切片与自动止损，最终把次生效应沉淀为永久护栏",
+  "source": "来源：Principles of Chaos 与 AWS FIS 实践",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "稳态假说",
+      "lines": [
+        "锚定 SLI 与错误预算",
+        "排除外部发布混淆"
+      ],
+      "metric": "99.95%",
+      "tone": "base"
+    },
+    {
+      "title": "对照切片",
+      "lines": [
+        "实验组 vs 对照组",
+        "按样本量定观测窗"
+      ],
+      "metric": "1%–10%",
+      "tone": "main"
+    },
+    {
+      "title": "阶梯注入",
+      "lines": [
+        "Pod → 节点 → 单 AZ",
+        "先单因素后复合"
+      ],
+      "metric": "Pod→AZ",
+      "tone": "contrast"
+    },
+    {
+      "title": "自动中止",
+      "lines": [
+        "越界自动撤回注入",
+        "叠加带外硬超时"
+      ],
+      "metric": "30–60 s",
+      "tone": "risk",
+      "emph": true
+    },
+    {
+      "title": "永久护栏",
+      "lines": [
+        "修复超时重试与依赖",
+        "固化为持续回归"
+      ],
+      "metric": "100% 闭环",
+      "tone": "good"
+    }
+  ],
+  "labels": [
+    "",
+    "",
+    "",
+    ""
+  ]
+}

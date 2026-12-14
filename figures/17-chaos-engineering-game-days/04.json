@@ -1,0 +1,48 @@
+{
+  "type": "table",
+  "title": "三层故障注入工具在粒度、权限面与清理风险上各划边界",
+  "subtitle": "对比内核网络、代理应用与集群云控三层注入器的工程权衡；推荐按最小权限选层",
+  "source": "来源：tc-netem(8)、Envoy、Chaos Mesh 与 AWS FIS 官方文档",
+  "columns": [
+    "对比维度",
+    "内核网络层 (tc netem)",
+    "代理应用层 (Envoy)",
+    "集群与云控 (Chaos Mesh · FIS)"
+  ],
+  "rows": [
+    [
+      "隔离粒度",
+      "网卡 / netns 级",
+      {
+        "text": "请求头 / 路由 / 百分比",
+        "tone": "good"
+      },
+      "Pod / 子网 / 单 AZ 级"
+    ],
+    [
+      "典型注入",
+      "延迟、抖动、5% 丢包",
+      "HTTP/gRPC 中止与限速",
+      "停实例、30 min 断电、黑洞"
+    ],
+    [
+      "原生护栏",
+      "无内置中止与 TTL",
+      "max_active_faults 限流",
+      "5 个 FIS 告警 / StatusCheck"
+    ],
+    [
+      "清理风险",
+      {
+        "text": "qdisc 孤儿残留",
+        "tone": "risk"
+      },
+      "热删路由规则即生效",
+      {
+        "text": "Finalizer 阻塞或不可逆停机",
+        "tone": "contrast"
+      }
+    ]
+  ],
+  "highlight_col": 2
+}

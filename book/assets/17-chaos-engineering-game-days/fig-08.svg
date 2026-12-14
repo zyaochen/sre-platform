@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 576" width="1200" height="576">
+<rect x="0" y="0" width="1200" height="576" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">按业务关键度与爆炸半径分象限推进，先小切片再跨区盲演</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">横轴为注入半径与回滚复杂度，纵轴为服务关键度；从左上角稳态验证逐步向右拓展</text>
+<rect x="128.9" y="152" width="509.5" height="150" rx="12" fill="#E4FAE1" stroke="#34C724" stroke-width="2" data-role="quadrant"/>
+<text x="148.9" y="192.3" font-size="18" fill="#2EA121" font-weight="bold">优先常态化（持续回归）</text>
+<circle cx="152.9" cy="221" r="3" fill="#34C724"/>
+<text x="164.9" y="225.9" font-size="14" fill="#1F2329">1%–5% Envoy 延迟/中止</text>
+<circle cx="152.9" cy="243" r="3" fill="#34C724"/>
+<text x="164.9" y="247.9" font-size="14" fill="#1F2329">60 s 自动中止 + CI 每日跑</text>
+<rect x="650.4" y="152" width="509.5" height="150" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="quadrant"/>
+<text x="670.4" y="192.3" font-size="18" fill="#D46B08" font-weight="bold">受控季度大演（GameDay）</text>
+<circle cx="674.4" cy="221" r="3" fill="#FF8800"/>
+<text x="686.4" y="225.9" font-size="14" fill="#1F2329">AWS FIS 30 min 单 AZ 断电</text>
+<circle cx="674.4" cy="243" r="3" fill="#FF8800"/>
+<text x="686.4" y="247.9" font-size="14" fill="#1F2329">双中心活流切换 + Safety Lever</text>
+<rect x="128.9" y="314" width="509.5" height="150" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="quadrant"/>
+<text x="148.9" y="354.3" font-size="18" fill="#646A73" font-weight="bold">自助实验区（入门）</text>
+<circle cx="152.9" cy="383" r="3" fill="#BBBFC4"/>
+<text x="164.9" y="387.9" font-size="14" fill="#1F2329">单 Pod 驱逐与单向 netem</text>
+<circle cx="152.9" cy="405" r="3" fill="#BBBFC4"/>
+<text x="164.9" y="409.9" font-size="14" fill="#1F2329">验证探针与清理无残留</text>
+<rect x="650.4" y="314" width="509.5" height="150" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="quadrant"/>
+<text x="670.4" y="354.3" font-size="18" fill="#646A73" font-weight="bold">专项降级演练</text>
+<circle cx="674.4" cy="383" r="3" fill="#BBBFC4"/>
+<text x="686.4" y="387.9" font-size="14" fill="#1F2329">弱依赖黑洞与全量弃载</text>
+<circle cx="674.4" cy="405" r="3" fill="#BBBFC4"/>
+<text x="686.4" y="409.9" font-size="14" fill="#1F2329">验证静态稳定与优雅降级</text>
+<polyline points="106.9,464 106.9,162" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="100.9,162 106.9,152 112.9,162" fill="#8F959E"/>
+<text x="106.9" y="142" font-size="13" fill="#1F2329" font-weight="bold" text-anchor="middle">业务关键度</text>
+<text x="96.9" y="176" font-size="13" fill="#646A73" text-anchor="end">核心强依赖</text>
+<text x="96.9" y="456" font-size="13" fill="#646A73" text-anchor="end">边缘弱依赖</text>
+<polyline points="128.9,484 1150,484" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="1150,478 1160,484 1150,490" fill="#8F959E"/>
+<text x="128.9" y="506" font-size="13" fill="#646A73">单 Pod / 请求头切片</text>
+<text x="1160" y="506" font-size="13" fill="#646A73" text-anchor="end">单 AZ / 跨区切流</text>
+<text x="644.4" y="506" font-size="13" fill="#1F2329" font-weight="bold" text-anchor="middle">爆炸半径与回滚复杂度</text>
+<text x="40" y="552" font-size="12" fill="#646A73" data-role="source">来源：Netflix ChAP 与 AWS FIS 渐进式演练实践</text>
+</svg>

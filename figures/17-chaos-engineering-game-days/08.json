@@ -1,0 +1,51 @@
+{
+  "type": "matrix",
+  "title": "按业务关键度与爆炸半径分象限推进，先小切片再跨区盲演",
+  "subtitle": "横轴为注入半径与回滚复杂度，纵轴为服务关键度；从左上角稳态验证逐步向右拓展",
+  "source": "来源：Netflix ChAP 与 AWS FIS 渐进式演练实践",
+  "x": {
+    "label": "爆炸半径与回滚复杂度",
+    "low": "单 Pod / 请求头切片",
+    "high": "单 AZ / 跨区切流"
+  },
+  "y": {
+    "label": "业务关键度",
+    "low": "边缘弱依赖",
+    "high": "核心强依赖"
+  },
+  "quadrants": [
+    {
+      "title": "优先常态化（持续回归）",
+      "items": [
+        "1%–5% Envoy 延迟/中止",
+        "60 s 自动中止 + CI 每日跑"
+      ],
+      "tone": "good",
+      "highlight": true
+    },
+    {
+      "title": "受控季度大演（GameDay）",
+      "items": [
+        "AWS FIS 30 min 单 AZ 断电",
+        "双中心活流切换 + Safety Lever"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "自助实验区（入门）",
+      "items": [
+        "单 Pod 驱逐与单向 netem",
+        "验证探针与清理无残留"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "专项降级演练",
+      "items": [
+        "弱依赖黑洞与全量弃载",
+        "验证静态稳定与优雅降级"
+      ],
+      "tone": "base"
+    }
+  ]
+}
