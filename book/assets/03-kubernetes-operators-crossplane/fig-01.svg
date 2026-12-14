@@ -12,7 +12,7 @@
 <text x="680.8" y="187" font-size="12" fill="#646A73" text-anchor="middle">渲染与依赖声明</text>
 <rect x="843.2" y="144" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
 <text x="993.6" y="167" font-size="14" fill="#1F2329" text-anchor="middle">VAP 准入拦截</text>
-<text x="993.6" y="187" font-size="12" fill="#646A73" text-anchor="middle">阻断无注解误删</text>
+<text x="993.6" y="187" font-size="12" fill="#646A73" text-anchor="middle">拦截保护标签误删</text>
 <polyline points="600,219 600,231" fill="none" stroke="#8F959E" stroke-width="1.5"/>
 <polygon points="594,231 600,241 606,231" fill="#8F959E"/>
 <rect x="40" y="244" width="1120" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>

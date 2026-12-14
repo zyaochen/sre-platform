@@ -10,7 +10,7 @@
 <text x="339.3" y="187" font-size="12" fill="#646A73" text-anchor="middle">2 个静态 IPv4，无 DNS 缓存尾</text>
 <rect x="473.1" y="144" width="243.5" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
 <text x="594.8" y="167" font-size="14" fill="#1F2329" text-anchor="middle">ARC 5 区域路由控制</text>
-<text x="594.8" y="187" font-size="12" fill="#646A73" text-anchor="middle">5 集群独立端点，绕过控制台</text>
+<text x="594.8" y="187" font-size="12" fill="#646A73" text-anchor="middle">5 区域独立端点，绕过控制台</text>
 <rect x="728.5" y="144" width="243.5" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
 <text x="850.3" y="167" font-size="14" fill="#1F2329" text-anchor="middle">Route 53 故障转移</text>
 <text x="850.3" y="187" font-size="12" fill="#646A73" text-anchor="middle">健康检查 + 60 s 短 TTL</text>

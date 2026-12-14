@@ -411,9 +411,14 @@ def main():
     m2 = shadowing_overhead()
     print(f"\n[Model 2] Traffic Shadowing Overhead (40,000 req/s, req=6 KiB, resp=18 KiB, base={m2['base_vcpu']:.1f} vCPU)")
     print(f"{'Mir%':>6} {'+vCPU':>7} {'TotCPU':>7} {'CPU+%':>7} {'EgGbps':>7} {'InGbps':>7} {'TotGbps':>8} {'GB/h':>9} {'$/h(AZ)':>9} {'$/mo(AZ)':>10} {'$/h(204)':>9}")
+    from decimal import Decimal, ROUND_HALF_UP
+
+    def _d2(v):
+        return str(Decimal(f"{v:.6f}").quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
     for r in m2["rows"]:
         print(
-            f"{r['mirror_pct']:5.0f}% {r['extra_vcpu']:7.2f} {r['total_vcpu']:7.2f} "
+            f"{r['mirror_pct']:5.0f}% {_d2(r['extra_vcpu']):>7} {_d2(r['total_vcpu']):>7} "
             f"{r['cpu_overhead_pct']:6.2f}% {r['egress_gbps']:7.2f} {r['ingress_gbps']:7.2f} "
             f"{r['total_gbps']:8.2f} {r['total_gb_per_h']:9.2f} {r['cross_az_usd_h']:9.2f} "
             f"{r['cross_az_usd_month']:10.2f} {r['cross_az_204_usd_h']:9.2f}"

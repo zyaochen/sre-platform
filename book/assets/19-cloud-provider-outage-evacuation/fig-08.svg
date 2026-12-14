@@ -21,7 +21,7 @@
 <rect x="287.2" y="314" width="430.4" height="150" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="quadrant"/>
 <text x="307.2" y="354.3" font-size="18" fill="#245BDB" font-weight="bold">单云双区最佳甜点区</text>
 <circle cx="311.2" cy="383" r="3" fill="#3370FF"/>
-<text x="323.2" y="387.9" font-size="14" fill="#1F2329">90% 互联网与 SaaS 团队落在此区</text>
+<text x="323.2" y="387.9" font-size="14" fill="#1F2329">绝大多数互联网与 SaaS 团队落在此区</text>
 <circle cx="311.2" cy="405" r="3" fill="#3370FF"/>
 <text x="323.2" y="409.9" font-size="14" fill="#1F2329">单云 Warm Standby + 核心 ODCR</text>
 <circle cx="311.2" cy="427" r="3" fill="#3370FF"/>

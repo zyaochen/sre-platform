@@ -3,7 +3,7 @@
 > **一句话**：Kubernetes 每年 3 个次版本与 14 个月标准支持窗口决定了舰队无法靠「稳定就不动」维持安全；拖延会让 10 集群控制面管理费放大 6 倍并触发强制跨版险跳，按边界切分原地滚动与蓝绿重建、以四层漏斗清零旧版 API 与 Helm 元数据、将 Surge 并发与 PDB `AlwaysAllow` 纳入量化门禁，才能把升级收敛为可复算的常态工程。
 >
 > 🎯 **这篇文档解决什么问题**：
-> - 500 节点集群把并发从 `k=1` 提到 `k=20`，总耗时从 66.67 小时压至 3.33 小时，额外 Surge 核时为何恒定在 66.67 节点小时（约 12.80 美元，示意）？
+> - 500 节点集群把并发从 `k=1` 提到 `k=20`，数据面耗时从 66.67 小时压至 3.33 小时，额外 Surge 核时为何恒定在 66.67 节点小时（约 12.80 美元，示意）？
 > - 控制面升级通过后线上 Pod 照常运行，下一次 `helm upgrade` 为何报 `no matches for kind` 锁死，且云端预检仍漏报 CRD 弃用？
 > - 单个 `CrashLoopBackOff` 坏 Pod 或 `minAvailable: 100%` PDB 为何触发 `HTTP 429` 并把 500 节点升级拉长 2.30 倍乃至死锁？
 > - 10 集群单轮升级拖至 115 天为何与上游 120 天周期相撞，滑入 0.60 USD/h 扩展支持悬崖？
@@ -58,7 +58,7 @@
 主流托管 Kubernetes 已将超期版本的维护代价直接转化为显性账单（以下核对于 2026 年 12 月）：
 
 - **Amazon EKS（26 个月支持，默认退出式计费）**：每版 14 个月标准支持（0.10 USD/cluster/h），到期自动转入 12 个月扩展支持，自 2024 年 4 月计费周期起按 0.60 USD/cluster/h 收费（+0.50 USD/h，6 倍）[[9]](https://aws.amazon.com/blogs/containers/amazon-eks-extended-support-for-kubernetes-versions-pricing/)[[10]](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html)。默认策略为 `EXTENDED`：未在标准期结束前改为 `STANDARD` 即刻按 0.60 USD/h 扣费，且进入后无法切回 `STANDARD` 停费；满 26 个月仍未升级将被强制推进 1 个次版本。
-- **Google GKE（最长 24 个月支持，需加入 Extended 频道）**：标准管理费同为 0.10 USD/cluster/h（每结算账户每月 74.40 美元免费额度，抵扣 1 个区域 Standard/Autopilot 集群）[[15]](https://cloud.google.com/kubernetes-engine/pricing)。Standard 集群可加入 Extended 频道获 14 个月标准 + 约 10 个月扩展支持，超期加收 0.50 USD/cluster/h（合计 0.60 USD/cluster/h，74.40 美元额度不可抵扣；GKE Enterprise 内含）[[16]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels)。「No Channel」已弃用，2027 年 6 月 14 日移除。
+- **Google GKE（最长 24 个月支持，需加入 Extended 频道）**：标准管理费同为 0.10 USD/cluster/h（每结算账户每月 74.40 美元免费额度，仅抵扣 1 个可用区 Zonal Standard 或 Autopilot 集群，不可抵扣区域 Regional 集群）[[15]](https://cloud.google.com/kubernetes-engine/pricing)。Standard 集群可加入 Extended 频道获 14 个月标准 + 约 10 个月扩展支持，超期以独立 SKU 加收 0.50 USD/cluster/h（合计 0.60 USD/cluster/h，74.40 美元免费额度不可抵扣）[[16]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels)。「No Channel」已弃用，2027 年 6 月 14 日移除。
 
 运行 `python3 calc/10.py`（按月均 730 小时、年计 8,760 小时，不含工作节点算力），各规模舰队的控制面管理费对照如下：
 
@@ -123,7 +123,7 @@ $$T_{\text{fleet}} = T_{\text{prep}} + \sum_{w=0}^{3} \left( T_{\text{exec},w} +
 
 ![蓝绿集群重建以 48 小时双倍容量换取可逆流量切回路径](assets/10-k8s-fleet-upgrades-lifecycle/fig-05.svg)
 
-蓝绿集群重建分三段推进：阶段 1（0–12h）经声明式 IaC（见 [PLT-01](./01-iac-state-blast-radius.md)）拉起目标版本绿集群与 500 节点池，由 GitOps（见 [PLT-07](./07-gitops-at-scale.md)）同步无旧版 API 的全套清单，并建立有状态从库与配置只读同步；阶段 2（12–48h）在全局 DNS/Gateway 层按 `5% -> 25% -> 50% -> 100%` 灰度切流并采集 SLO 指标，切满后保留蓝集群热备完成 48 小时烘焙；阶段 3 若出现异常则一键切回蓝集群，完全绕过控制面不可降级死结，全绿后排空销毁旧群。
+蓝绿集群重建分三段推进：阶段 1（0–12h）经声明式 IaC（见 [PLT-01](./01-iac-state-blast-radius.md)）拉起目标版本绿集群与 500 节点池，由 GitOps（见 [PLT-07](./07-gitops-at-scale.md)）同步无旧版 API 的全套清单，并建立有状态从库与配置只读同步；阶段 2（12–48h）在全局 DNS/Gateway 层按 `5% -> 25% -> 50% -> 100%` 灰度切流并采集 SLO 指标，切满后保留蓝集群热备直至 48 小时总双跑窗口结束完成烘焙；阶段 3 若出现异常则一键切回蓝集群，完全绕过控制面不可降级死结，全绿后排空销毁旧群。
 
 ### 2.3 三种范式的定量成本拐点与选型矩阵
 
@@ -245,7 +245,7 @@ Kubernetes Deprecation Policy 的 Rule #4a 按稳定级别规定了 API 寿命[[
 | v1.16 | `extensions/v1beta1`、`apps/v1beta1`、`apps/v1beta2` | `apps/v1` | `spec.selector` 必填不可变，大批存量 Helm Release 锁死[[26]](https://github.com/helm/helm/issues/7219) |
 | v1.22 | `extensions/v1beta1` & `networking.k8s.io/v1beta1`（Ingress）、`apiextensions.k8s.io/v1beta1`（CRD）、`admissionregistration.k8s.io/v1beta1` | 对应 `v1` | Ingress 必填 `pathType`；CRD 强制 OpenAPI v3 Schema |
 | v1.25 | `policy/v1beta1`（PDB、PSP）、`batch/v1beta1`（CronJob）、`events.k8s.io/v1beta1` | `policy/v1`、PSA、`batch/v1` | PSP 退场；`policy/v1` 空选择器语义反转[[4]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/) |
-| v1.26 / v1.27 | `autoscaling/v2beta2`（HPA）、`flowcontrol.apiserver.k8s.io/v1beta1`、`storage.k8s.io/v1beta1` | 对应 `v2` / `v1` | 多指标 HPA 与 APF 模板报错 |
+| v1.26 / v1.27 | `autoscaling/v2beta2`（HPA，v1.26）、`flowcontrol.apiserver.k8s.io/v1beta1`（v1.26）、`storage.k8s.io/v1beta1`（v1.27） | `v2` / `v1beta2`（v1.29 起 `v1`）/ `v1` | 多指标 HPA 与 APF 模板报错 |
 | v1.32 | `flowcontrol.apiserver.k8s.io/v1beta3`（FlowSchema、PriorityLevelConfiguration） | `flowcontrol.apiserver.k8s.io/v1`（自 v1.29） | 自定义多租户 APF 公平调度规则失效（见 [PLT-11](./11-multi-tenancy-noisy-neighbors.md)）[[4]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/) |
 
 ### 4.2 四层 API 弃用治理漏斗与 Helm Release 修复闭环
@@ -285,19 +285,19 @@ sum by (group, version, resource, removed_release) (
 
 ### 5.1 【公开事故】loveholidays GKE 1.10 至 1.12 跨版升级事故（2019 年 3 月）
 
-2019 年 3 月，loveholidays 工程师 Dmitri Lerko 公开复盘了一次 GKE 1.10.X 至 1.12.5-gke.10 的生产集群升级事故[[22]](https://deploy.live/blog/the-shipwreck-of-gke-cluster-upgrade/)。前期专注迁云导致节点池滞后两个次版本；原估 2–2.5 小时的维护最终演变为约 7 小时连环排障，同晚暴露出五类典型问题[[22]](https://deploy.live/blog/the-shipwreck-of-gke-cluster-upgrade/)：
+2019 年 3 月，loveholidays 工程师 Dmitri Lerko 公开复盘了一次 GKE 1.10.X 至 1.12.5-gke.10 的生产集群升级事故[[22]](https://deploy.live/blog/the-shipwreck-of-gke-cluster-upgrade/)。前期专注迁云导致节点池滞后两个次版本；原估 2–2.5 小时的维护最终演变为跨夜连环排障（复盘未公布总耗时，卡死节点升级记录始于次日 02:23 UTC），期间暴露出五类典型问题[[22]](https://deploy.live/blog/the-shipwreck-of-gke-cluster-upgrade/)：
 
 1. **误选已撤回版本**：GKE 3 月 14 日已公告 `1.12.5-gke.10` 因控制面错误率升高下线，3 月 19 日操作时控制台仍允许选中并触发升级。
 2. **`emptyDir` 与 600 秒停机拖垮串行排空**：首批 14 节点（5 分钟/台）即耗逾 1 小时；进入百节点池后单节点排空超 15 分钟，根因是 `emptyDir` Pod 缺 `cluster-autoscaler.kubernetes.io/safe-to-evict: "true"` 注解，且遗留应用设了 `terminationGracePeriodSeconds: 600`（10 分钟），迫使值班人员深夜手工 `kubectl drain --ignore-daemonsets --delete-local-data` 预排空。
 3. **6 台僵尸 MIG 节点与 `UPGRADE_NODES` 锁死 UI**：旧节点池滞留 6 台无 Pod 却不回收、不调度的僵尸实例；另一节点池停在 `Done with 1 out of 20 nodes (5.0%)` 且无法在 UI 取消，只能经 `gcloud beta container operations cancel` 强停并留下混版节点。
 4. **3 字符命名差掩盖 44–47 字符 Ingress 缺陷**：升级后内部 Ingress 失效，命中仅在 `namespace + name` 长度 44–47 字符触发的已知缺陷（`1.12.6-gke.7` 修复）；测试环境因名称少 3 个字符未能拦住。
-5. **次日 HPA 失控与双活跃 ReplicaSet**：次日 CPU HPA 停止上报负载并将副本顶满（10 扩至 100），多个 Deployment 残留两个活跃 ReplicaSet 数小时。
+5. **次日 HPA 失控与双活跃 ReplicaSet**：次日 CPU HPA 停止上报负载并将副本顶满上限（复盘以 10 副本增至 100 副本为例说明下游连接压力），部分 Deployment 残留两个活跃 ReplicaSet 数小时。
 
 该案例印证了 Wave 0 核查云版本撤回公告、事前治理 `emptyDir` 与长优雅停机、保持预发与生产命名同构的必要性。
 
 ### 5.2 【公开事故】Monzo Kubernetes/etcd 升级重配与 Linkerd API 失配全站中断（2017 年 10 月）
 
-2017 年 10 月 27 日，Monzo 发生约 81 分钟（14:10–15:31 UTC，复盘描述约 1.5 小时）全平台中断，影响预付卡、活期支付与 App 刷新；工程负责人于 10 月 30 日发表一手复盘[[23]](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)。两周前平台将 etcd 升级并从 3 节点扩至 9 节点（3 AZ 各 3 台），当日无中断却埋下 Kubernetes/etcd 客户端请求超时缺陷；前一天业务将异常服务缩至 0 副本但保留了空 `Service`。14:10 支付发布后，超时缺陷导致 Linkerd 未收到新 Endpoint 更新（14:12 回滚无效）；14:26 全量重启数百个 Linkerd 实例（14:37 同步重启 3 个 `kube-apiserver`）后，15:13 全站流量归零。15:27 日志确认 Linkerd 解析 `kube-apiserver` 服务发现响应抛 `NullPointerException`——生产 Kubernetes 与 Linkerd 存在 API 兼容失配，无法解析 0 副本空 Service（修复版尚在预发测试）。15:31 删除该空 Service 后全站恢复[[23]](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)。底座升级引发的 API 失配常呈「冷启动毒丸」形态潜伏，直到数周后节点排空或重启迫使代理全量 List/Watch 才引爆，因此 Wave 0/1 烘焙宜包含核心代理重建验证。
+2017 年 10 月 27 日，Monzo 发生约 81 分钟（14:10–15:31 英国当地时间，复盘描述约 1.5 小时）重大中断，最初仅影响活期支付，后升级为波及预付卡、活期支付与 App 刷新的全平台中断；工程负责人于 10 月 30 日发表一手复盘[[23]](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)。两周前平台将 etcd 升级并从 3 节点扩至 9 节点（3 AZ 各 3 台），当日无中断却埋下 Kubernetes/etcd 客户端请求超时缺陷；前一天业务将异常服务缩至 0 副本但保留了空 `Service`。14:10 支付发布后，超时缺陷导致 Linkerd 未收到新 Endpoint 更新（14:12 回滚无效）；14:26 全量重启数百个 Linkerd 实例（14:37 同步重启 3 个 `kube-apiserver`）后，15:13 全站流量归零。15:27 日志确认 Linkerd 解析 `kube-apiserver` 服务发现响应抛 `NullPointerException`——生产 Kubernetes 与 Linkerd 存在 API 兼容失配，无法解析 0 副本空 Service（修复版尚在预发测试）。15:31 删除该空 Service 后全站恢复[[23]](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)。底座升级引发的 API 失配常呈「冷启动毒丸」形态潜伏，直到数周后节点排空或重启迫使代理全量 List/Watch 才引爆，因此 Wave 0/1 烘焙宜包含核心代理重建验证。
 
 ### 5.3 【公开事件·审计报告】Kubernetes #72320 / PR #123428 与 Helm #7219：PDB 排空死锁与旧版 API 锁死发布
 
@@ -310,7 +310,7 @@ sum by (group, version, resource, removed_release) (
 
 以下为按机制构造的示意场景，数字为算例，不涉及任何具名组织。某平台运维 10 个集群（核心生产集群 500 节点，常规负载 70%，峰值节点池 78%）。因连续三次封网推迟 3 个次版本，10 个集群超期滑入扩展支持，控制面月费从 730.00 USD 升至 4,380.00 USD（年多付 43,800.00 USD）。在强制升级倒计时下，团队在凌晨 4 小时窗口内对 500 节点核心集群以 $`k=10`$（理论数据面即需 400.0 分钟 / 6.67 小时）启动原地滚动，连踩三雷：控制面升完 20 分钟核心网关因 14 个月未发布的旧 Helm Secret 报 `no matches for kind` 锁死紧急发布（事前漏跑 `pluto detect-helm` 且漏检 CRD 弃用）；随后 6 个单副本 `minAvailable: 100%` 与 4 个未设 `AlwaysAllow` 的 `CrashLoopBackOff` 坏 Pod 分散在 10 台节点上，连续触发 10 次 EKS 15 分钟 `PodEvictionFailure` 中断与人工 50 分钟处置重入，把 400.0 分钟排空拉长至 900.0 分钟（15.00 小时，2.25 倍）并拖入白天高峰；值班慌乱切零 Surge 并把并发拉到 `k=50`，使 78% 高密池负载跳至 86.67% 引发 `Pending` 与 OOMKill。
 
-止血与重构动作精准对应前文算术：冻结零 Surge 并切回 Surge `k=20`（20 台缓冲节点、总额外核时恒定 66.67 节点小时），批量为无状态 PDB 补齐 `AlwaysAllow` 并临时调松零容忍 PDB，用 `helm mapkubeapis` 改写卡死网关元数据；对其余 9 台落后 3 版的集群停用多跳原地路线，改走蓝绿集群重建直达最新标准支持版（单 500 节点群 48 小时双群算力 4,608.00 USD，不足 2 个月节省的扩展附加费即回本），随后固化 45 天四波次与四层弃用门禁。
+止血与重构动作精准对应前文算术：冻结零 Surge 并切回 Surge `k=20`（20 台缓冲节点、总额外核时恒定 66.67 节点小时），批量为无状态 PDB 补齐 `AlwaysAllow` 并临时调松零容忍 PDB，用 `helm mapkubeapis` 改写卡死网关元数据；对其余 9 台落后 3 版的集群停用多跳原地路线，改走蓝绿集群重建直达最新标准支持版（单 500 节点群 48 小时双群算力 4,608.00 USD，约相当于该单群 1 年扩展附加费 4,380.00 USD，或 10 集群全舰队 1.26 个月的扩展附加费 3,650.00 USD/月），随后固化 45 天四波次与四层弃用门禁。
 
 ![升级卡死按 API 报错、429 排空拒绝与 CNI 失配三条分支处置](assets/10-k8s-fleet-upgrades-lifecycle/fig-09.svg)
 
@@ -341,7 +341,7 @@ sum by (group, version, resource, removed_release) (
 - [ ] **检查项 8 · Admission Webhook 高可用与 `kube-system` 豁免校验**：查全集群 `failurePolicy: Fail` 的 `ValidatingWebhookConfiguration` / `MutatingWebhookConfiguration`。阈值：后端 Deployment 副本 ≥ 2、配置跨节点/AZ 反亲和与合理 PDB（`minAvailable: 1`），且 `namespaceSelector` 显式排除 `kube-system` 与核心平台命名空间。
 - [ ] **检查项 9 · 目标版本撤回核查与 CNI / CSI 逐版兼容验证**：升级前核对云厂商 Release Notes 确认目标补丁未被撤回；用 `aws eks describe-addon --cluster-name <c> --addon-name vpc-cni` 核对 CNI/CSI 版本兼容矩阵。阈值：Amazon VPC CNI 单步升级 ≤ 1 个次版本；CSI 在 Wave 0 完成「建卷 → 写入 → 排空重挂 → 读校验」端到端验证。
 - [ ] **检查项 10 · 500 节点并发度、Surge 缓冲与子网 IP 核算**：运行 `python3 calc/10.py` 核算并发 $`k`$、耗时与缓冲节点数，核验子网空闲 IP ≥ $`k \times (\text{单节点最大 Pod 数} + 1)`$ 与云账号 vCPU 配额。阈值：核心节点组优先 `maxSurge=k, maxUnavailable=0`；若改用零 Surge，严格控制 $`u_{\text{avg}} \cdot N / (N - k) \le 85\%`$。
-- [ ] **检查项 11 · 排空卡死值班止血（429 与 `PodEvictionFailure`）**：查 `kubectl get events --field-selector reason=EvictionBlocked -A` 与卡死节点上的 Pod；坏 Pod 劫持补 `AlwaysAllow`，错误零容忍 PDB 经业务确认扩容至 2 副本或短暂下调 `minAvailable`；仅针对单阻塞 Pod 受控处置，不以整组全局 `--force` 盲目绕过全部 PDB。
+- [ ] **检查项 11 · 排空卡死值班止血（429 与 `PodEvictionFailure`）**：查排空日志中的 `429 Too Many Requests`、`kubectl get pdb -A`（筛 `ALLOWED DISRUPTIONS=0`）与卡死节点上的 Pod（Karpenter 集群可查 `kubectl get events --field-selector reason=DisruptionBlocked -A`）；坏 Pod 劫持补 `AlwaysAllow`，错误零容忍 PDB 经业务确认扩容至 2 副本或短暂下调 `minAvailable`；仅针对单阻塞 Pod 受控处置，不以整组全局 `--force` 盲目绕过全部 PDB。
 - [ ] **检查项 12 · 升级后烘焙验收与不可逆降级兜底**：每波次按 5–7 天稳健烘焙窗完成至少一轮常规发布、一次核心代理/网关 Pod 重建测试（防冷启动 API 失配潜伏），并配告警监控「单 Deployment 双活跃 ReplicaSet 持续 > 30 min」与「HPA 达 100% 上限」。自建集群升级前落盘并演练恢复 etcd 快照；托管集群出现控制面不可恢复退化时触发两步烘焙回滚（GKE 1.33+）或蓝绿全局切回。
 
 ---

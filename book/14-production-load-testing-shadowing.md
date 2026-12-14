@@ -138,7 +138,7 @@ export default function () {
 | 响应语义 | fire-and-forget，丢弃响应 | 后台 subrequest，忽略响应 | fire-and-forget，丢弃响应 | 规范要求 Gateway 忽略响应 |
 | 采样控制 | `runtime_fraction` 分子/分母 | 借 `split_clients` 间接实现 | `mirrorPercentage.value` | `percent` 或 `fraction` |
 | Host 改写 | 默认加 `-shadow`（可关） | 保持原 Host | 继承 Envoy 加 `-shadow` | 依赖具体数据面实现 |
-| 请求体缓冲 | 历史全量缓冲；PR `#24365` 加可选流式背压[[24]](https://github.com/envoyproxy/envoy/pull/24365) | 默认 `mirror_request_body on` 禁用无缓冲代理 | 继承 Envoy 路由缓冲 | 请求体语义实现差异大 |
+| 请求体缓冲 | 历史全量缓冲；PR `#24365` 引入流式背压（1.33 默认开、1.36 移除开关）[[24]](https://github.com/envoyproxy/envoy/pull/24365) | 默认 `mirror_request_body on` 禁用无缓冲代理 | 继承 Envoy 路由缓冲 | 请求体语义实现差异大 |
 | 协议边界 | 不支持 HTTP CONNECT/升级；Redis 支持全量或仅写镜像[[8]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/other_protocols/redis.html) | HTTP/HTTPS 子请求 | HTTP/1.1、HTTP/2、gRPC | `HTTPRoute` HTTP/HTTPS |
 
 Envoy 文档注明主集群不存在时镜像不触发，且不支持 HTTP `CONNECT` 与升级协议[[7]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/route/v3/route_components.proto)。2026 年 11 月合入的 PR `#48470` 为 `RequestMirrorPolicy` 新增 `stat_prefix`，输出 `rq_sampled`、`rq_no_cluster`、`rq_started`、`rq_success`、`rq_failure` 与 `rq_cancelled`，填补了过往「命中采样却未发出」的监控盲区[[26]](https://github.com/envoyproxy/envoy/pull/48470)。
@@ -151,7 +151,7 @@ Envoy 文档注明主集群不存在时镜像不触发，且不支持 HTTP `CONN
 
 1. **非幂等写与重复外部计费**：将 `POST` 下单、扣款或通知镜像至共享生产库或外呼网关的新集群，会直接造成双倍扣款与重复订单。影子集群需在 `NetworkPolicy` 与 IAM/DB 凭据层物理阻断生产写库与真实计费域名，仅对接只读副本或外呼 Mock。
 2. **共享第三方 API 配额击穿**：即便影子集群纯只读，若与主集群共用第三方 API Key 或受限流的下游微服务，100% 镜像会把下游 QPS 翻倍，反手让主路径用户收到 HTTP `429`。
-3. **请求体缓冲与流式背压**：NGINX `mirror_request_body` 默认 `on`，会强制先读完整请求体并禁用 `proxy_request_buffering off`[[10]](https://nginx.org/en/docs/http/ngx_http_mirror_module.html)，导致上传流量撑爆内存/临时盘。Envoy 在 PR `#24365` 引入流式影子 `envoy.reloadable_features.streaming_shadow`（默认关）以防缓冲 OOM，但明确允许影子流向下游施加背压[[24]](https://github.com/envoyproxy/envoy/pull/24365)——慢影子集群开启流式镜像反而会拖慢主路径客户端。
+3. **请求体缓冲与流式背压**：NGINX `mirror_request_body` 默认 `on`，会强制先读完整请求体并禁用 `proxy_request_buffering off`[[10]](https://nginx.org/en/docs/http/ngx_http_mirror_module.html)，导致上传流量撑爆内存/临时盘。Envoy 在 PR `#24365` 引入流式影子 `envoy.reloadable_features.streaming_shadow`（初始默认关，Envoy 1.33 起默认启用、1.36 移除开关）以防缓冲 OOM，但明确允许影子流向下游施加背压[[24]](https://github.com/envoyproxy/envoy/pull/24365)——在流式镜像下，慢影子集群反而会拖慢主路径客户端。
 4. **`-shadow` Host 后缀破坏下游路由**：Envoy/Istio 默认把 `Host` 改为 `<host>-shadow`[[7]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/route/v3/route_components.proto)[[11]](https://istio.io/latest/docs/tasks/traffic-management/mirroring/)，会导致下游按域名匹配的反向代理全量返回 `404`；PR `#31930` 于 2024 年 4 月补齐了关闭开关 `disable_shadow_host_suffix_append`[[25]](https://github.com/envoyproxy/envoy/pull/31930)。
 
 下面给出限 `GET` 只读、5% 采样、关闭 `-shadow` 后缀并配 `stat_prefix` 的 Envoy v3 路由片段与等价 Gateway API 配置[[12]](https://gateway-api.sigs.k8s.io/guides/http-request-mirroring/)：
@@ -207,7 +207,7 @@ $$C_{\text{total}}(m) = C_{\text{base}}(1 + m\gamma_{\text{cpu}}), \quad B_{\tex
 
 | 镜像比例 | 镜像 QPS | 额外 vCPU | 总 vCPU | CPU 增幅 | 请求出向 | 响应回传 | 总带宽 | 每小时流量 | 跨 AZ 费（完整响应） | 30 天跨 AZ 费 | 跨 AZ 费（204 响应） |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1% | 400 | 0.08 | 10.07 | +0.75% | 0.02 Gbps | 0.06 Gbps | 0.08 Gbps | 35.39 GB/h | 0.71 USD/h | 509.61 USD | 0.18 USD/h |
+| 1% | 400 | 0.08 | 10.08 | +0.75% | 0.02 Gbps | 0.06 Gbps | 0.08 Gbps | 35.39 GB/h | 0.71 USD/h | 509.61 USD | 0.18 USD/h |
 | 5% | 2,000 | 0.38 | 10.38 | +3.75% | 0.10 Gbps | 0.29 Gbps | 0.39 Gbps | 176.95 GB/h | 3.54 USD/h | 2,548.04 USD | 0.91 USD/h |
 | 10% | 4,000 | 0.75 | 10.75 | +7.50% | 0.20 Gbps | 0.59 Gbps | 0.79 Gbps | 353.89 GB/h | 7.08 USD/h | 5,096.08 USD | 1.83 USD/h |
 | 25% | 10,000 | 1.88 | 11.88 | +18.75% | 0.49 Gbps | 1.47 Gbps | 1.97 Gbps | 884.74 GB/h | 17.69 USD/h | 12,740.20 USD | 4.57 USD/h |
@@ -231,8 +231,8 @@ $$C_{\text{total}}(m) = C_{\text{base}}(1 + m\gamma_{\text{cpu}}), \quad B_{\tex
 落地 W3C Baggage 染色需守住三条边界：
 
 - **容量上限防静默截断**：W3C Baggage 要求平台透传的条件为成员数 ≤64 个且编码总长 ≤8,192 字节，超限时中间件可静默丢弃成员[[14]](https://www.w3.org/TR/baggage/)。需限制业务 `baggage` 键白名单并将 `shadow` 置为最高优先级保留键，避免压测标记在链路中段被截断演化为脏写。
-- **公网边界剥离与 HMAC 鉴权**：W3C Baggage 第 4.1 节提示了跨信任边界的暴露与注入风险[[14]](https://www.w3.org/TR/baggage/)。边缘网关默认剥离外部请求的 `shadow` 键，仅对来自发压集群白名单且携带有效短期 HMAC 签名（`x-loadtest-token`）的请求注入可信 `baggage: shadow=true,loadtest-run=<id>`。
-- **监控指标低基数解耦**：OpenTelemetry 规定 Baggage 不会自动写入 Span/Metric 属性[[15]](https://opentelemetry.io/docs/specs/otel/baggage/api/)。指标层仅附加低基数标签 `traffic_type="shadow"|"prod"`，切忌把 `loadtest-run` ID 直接塞进 Prometheus 标签引爆高基数内存。
+- **公网边界剥离与 HMAC 鉴权**：W3C Baggage 第 4 节（安全考量，含 4.1 节信息暴露）提示了恶意头部注入与跨信任边界信息暴露风险[[14]](https://www.w3.org/TR/baggage/)。边缘网关默认剥离外部请求的 `shadow` 键，仅对来自发压集群白名单且携带有效短期 HMAC 签名（`x-loadtest-token`）的请求注入可信 `baggage: shadow=true,loadtest-run=<id>`。
+- **监控指标低基数解耦**：OpenTelemetry 规定 Baggage 不会自动写入 Span/Metric 属性[[27]](https://opentelemetry.io/docs/concepts/signals/baggage/)。指标层仅附加低基数标签 `traffic_type="shadow"|"prod"`，切忌把 `loadtest-run` ID 直接塞进 Prometheus 标签引爆高基数内存。
 
 ![W3C Baggage 贯穿同步 RPC 与异步队列隔离压测写操作](assets/14-production-load-testing-shadowing/fig-06.svg)
 
@@ -398,7 +398,7 @@ Discord 2026 年 4 月 29 日一手复盘还原了故障链[[21]](https://discor
 对 Envoy 上游 GitHub Issue 与 PR 的状态核查（均核实真实 `state` 与 `merged`）揭示了生产流量镜像的四类真实软件陷阱：
 
 1. **Redis 镜像 `MULTI`/`EXEC` 段错误崩溃（`#26342` / `#28244`）**：2023 年 3 月 24 日 `#26342` 披露，Envoy Redis 代理开启镜像且包含读命令时，`MULTI`/`EXEC` 事务触发段错误崩溃；排除读镜像时事务不向影子端执行[[22]](https://github.com/envoyproxy/envoy/issues/26342)。2023 年 7 月 7 日 PR `#28244` 合入（`merged=true`，取代未合入的 `#28149`），将 `MULTI`/`EXEC`/`DISCARD` 归为写命令并为镜像节点建立专用事务连接[[23]](https://github.com/envoyproxy/envoy/pull/28244)。
-2. **流式镜像防 OOM 引入下游背压（`#24365`）**：2023 年 1 月 26 日 PR `#24365` 合入（`merged=true`），引入 `envoy.reloadable_features.streaming_shadow`（默认关）替代全量请求体缓冲，但为防影子流 OOM 允许影子流向下游施加背压——慢影子集群可借此拖慢主链路[[24]](https://github.com/envoyproxy/envoy/pull/24365)。
+2. **流式镜像防 OOM 引入下游背压（`#24365`）**：2023 年 1 月 26 日 PR `#24365` 合入（`merged=true`），引入 `envoy.reloadable_features.streaming_shadow`（当时默认关，后续于 Envoy 1.33 默认开启、1.36 移除开关）替代全量请求体缓冲，但为防影子流 OOM 允许影子流向下游施加背压——慢影子集群可借此拖慢主链路[[24]](https://github.com/envoyproxy/envoy/pull/24365)。
 3. **`-shadow` Host 后缀破坏下游路由（`#31930`）**：默认追加 `-shadow` 后缀长期覆盖 `host_rewrite` 并击穿下游虚拟主机路由，历时四年半才由 PR `#31930` 于 2024 年 4 月 30 日合入（`merged=true`）提供关闭开关[[25]](https://github.com/envoyproxy/envoy/pull/31930)。
 4. **Fire-and-Forget 每策略统计盲区（`#48470`）**：此前缺乏策略级指标，难以发现命中采样却因无集群或主路径本地拒绝而未发出的镜像；2026 年 11 月 9 日 PR `#48470` 合入（`merged=true`）新增 `stat_prefix` 与六项细粒度计数器[[26]](https://github.com/envoyproxy/envoy/pull/48470)。
 
@@ -422,7 +422,7 @@ Discord 2026 年 4 月 29 日一手复盘还原了故障链[[21]](https://discor
 - [ ] **6. 执行 60 秒 5 req/s 染色探针巡检（Tag Canary Probe）**：先发 300 条染色写请求，核对生产主表测试号段新增 `0` 行、Fail-Closed 拦截告警 `0` 次、影子表与影子 Topic 落盘条数吻合、外部支付/短信真实调用增量 `0`；出现任一泄漏立即停测查断链。
 - [ ] **7. 校准外呼 Mock 挡板延迟分布保真度**：执行 `curl -sS http://shadow-mock-gateway.internal/metrics | grep mock_injected_latency_ms`，确认挡板 P50/P99 与真实三方接口偏差在 ±20% 内，禁止 0 ms 瞬返掩盖线程瓶颈。
 - [ ] **8. 核验 Envoy/NGINX 镜像缓冲、Host 后缀与策略统计**：执行 `curl -sS http://127.0.0.1:9901/config_dump | jq '.. | .request_mirror_policies? // empty'`，确认 `runtime_fraction` 从 ≤5% 起步、`trace_sampled: false`、必要时开启 `disable_shadow_host_suffix_append: true` 与 `stat_prefix`[[7]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/route/v3/route_components.proto)[[25]](https://github.com/envoyproxy/envoy/pull/31930)[[26]](https://github.com/envoyproxy/envoy/pull/48470)；NGINX 大文件上传路由设 `mirror_request_body off`[[10]](https://nginx.org/en/docs/http/ngx_http_mirror_module.html)。
-- [ ] **9. 监控源代理 CPU、内存与流式背压征兆**：镜像期间每 60 s 检查 `envoy_http_mirror_<stat_prefix>_rq_cancelled`、源代理 CPU 与内存及主路径 P99；源代理 CPU 超 `75%`、内存增幅超 `20%` 或主路径 P99 抬升超 `10%`[[24]](https://github.com/envoyproxy/envoy/pull/24365) 时立即经 runtime key 归零采样。
+- [ ] **9. 监控源代理 CPU、内存与流式背压征兆**：镜像期间每 60 s 检查 `envoy_mirror_rq_cancelled{envoy_mirror_prefix="<stat_prefix>"}`（原始统计名 `mirror.<stat_prefix>.rq_cancelled`）、源代理 CPU 与内存及主路径 P99；源代理 CPU 超 `75%`、内存增幅超 `20%` 或主路径 P99 抬升超 `10%`[[24]](https://github.com/envoyproxy/envoy/pull/24365) 时立即经 runtime key 归零采样。
 - [ ] **10. 校验多区排流对照组、HPA 锁定与 2 分钟自动熔断**：核实三区基线偏差 ≤2%、C 区锁定为对照组、B 区 `5xx > 1.5%` 或 `P99_B / P99_C > 1.8` 持续 60 s 自动回切已过 dry-run，并登记 HPA 是否锁定。
 - [ ] **11. 执行三段自适应步长与 5 分钟稳态驻留**：按「$`\rho < 0.70`$ 步长 10%、$`0.70\text{–}0.85`$ 步长 5%、$`\ge 0.85`$ 步长 2%」推进，每档驻留 ≥5 min（120 s 预热 + 180 s 观测）；连续两档 P99 斜率超基线 3 倍、$`P_Q > 45\%`$ 或风向标下游触及 80% 即定为安全拐点并停止加压。
 - [ ] **12. 归零流量、清理影子数据并回填容量基线表**：依次停发压器、归零镜像比例、恢复 GSLB 三区均分（33.33%），执行 `TRUNCATE TABLE public._shadow_orders;` 与影子 Topic 清理，把实测拐点 QPS 与瓶颈组件回填至容量规划基线表，供 [PLT-13](./13-capacity-modeling-demand-forecast.md) 与 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 校准。
@@ -502,6 +502,8 @@ Discord 2026 年 4 月 29 日一手复盘还原了故障链[[21]](https://discor
 [25] Envoy Proxy Community. Pull Request #31930: Disable shadow host suffix append (merged 2024-04-30) [https://github.com/envoyproxy/envoy/pull/31930](https://github.com/envoyproxy/envoy/pull/31930)
 
 [26] Envoy Proxy Community. Pull Request #48470: router: add per mirror policy statistics (merged 2026-11-09) [https://github.com/envoyproxy/envoy/pull/48470](https://github.com/envoyproxy/envoy/pull/48470)
+
+[27] OpenTelemetry Documentation. Concepts — Baggage (2026) [https://opentelemetry.io/docs/concepts/signals/baggage/](https://opentelemetry.io/docs/concepts/signals/baggage/)
 
 ---
 

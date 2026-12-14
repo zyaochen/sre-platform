@@ -49,7 +49,7 @@
     {
       "from": "RESTMapper",
       "to": "Provider Reconciler",
-      "text": "单轮 614 次 GET，堆峰 2276 MiB",
+      "text": "单轮 614+614 次 GET，堆峰 2276 MiB",
       "reply": true
     },
     {
@@ -65,12 +65,12 @@
     {
       "from": "RESTMapper",
       "to": "kube-apiserver",
-      "text": "仅首次拉取，免去 614 次重复 GET"
+      "text": "仅首次拉取，免去 614+614 次重拉"
     },
     {
       "from": "kube-apiserver",
       "to": "Provider Reconciler",
-      "text": "回归 v1.2.1 级 3 次发现请求",
+      "text": "回归 v1.2.1 级 3+3 次发现请求",
       "reply": true
     }
   ],

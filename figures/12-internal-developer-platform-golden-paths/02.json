@@ -10,7 +10,7 @@
         {
           "id": "app_val",
           "title": "精简 values",
-          "sub": "仅暴露 3 个字段",
+          "sub": "仅 20 行高层输入",
           "tone": "main"
         },
         {

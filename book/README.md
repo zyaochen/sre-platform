@@ -21,26 +21,26 @@
 
 ## 篇目
 
-全书 22 篇：20 篇正文分五个阶段，外加 PLT-21、PLT-22 两篇索引卷，合计约 93.5 万字符（934,714 字符；其中正文 20 篇 846,158 字符）、198 张章节配图，加上本篇 2 张共 200 张配图。每篇都有一份 12 项的 Runbook 清单：20 篇正文共 240 项检查，两篇索引卷 24 项，全书 264 项。PLT-21 按阶段、场景与根因模式重排全部清单，并收录 60 篇次公开一手案例（31 起公开事故、1 起公开事故·媒体报道、7 则厂商公告、21 起公开事件·审计报告；注：Google Cloud 2025-06-12 Service Control 全球中断在 PLT-18 与 PLT-19 错位剖析两种机制，按独立事件计 59 组）与 20 组示意推演；PLT-22 汇总五组 28 条核心公式，配套 `tools/arith.py` 与各篇 `calc/01.py`–`calc/20.py` 只依赖 Python 标准库，均可逐条复算。
+全书 22 篇：20 篇正文分五个阶段，外加 PLT-21、PLT-22 两篇索引卷，合计约 94.4 万字符（943,722 字符；其中正文 20 篇 855,087 字符）、198 张章节配图，加上本篇 2 张共 200 张配图。每篇都有一份 12 项的 Runbook 清单：20 篇正文共 240 项检查，两篇索引卷 24 项，全书 264 项。PLT-21 按阶段、场景与根因模式重排全部清单，并收录 60 篇次公开一手案例（31 起公开事故、1 起公开事故·媒体报道、7 则厂商公告、21 起公开事件·审计报告；注：Google Cloud 2025-06-12 Service Control 全球中断在 PLT-18 与 PLT-19 错位剖析两种机制，按独立事件计 59 组）与 20 组示意推演；PLT-22 汇总五组 28 条核心公式，配套 `tools/arith.py` 与各篇 `calc/01.py`–`calc/20.py` 只依赖 Python 标准库，均可逐条复算。
 
 | # | 阶段 | 篇目 | 图 | 字符 |
 |---|---|---|---|---|
 | 01 | 声明式底座 | [IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md) | 9 | 4.2 万 |
-| 02 | 声明式底座 | [基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md) | 9 | 4.3 万 |
+| 02 | 声明式底座 | [基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md) | 9 | 4.4 万 |
 | 03 | 声明式底座 | [声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md) | 9 | 4.3 万 |
 | 04 | 声明式底座 | [不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡](./04-immutable-infra-image-factory.md) | 9 | 4.5 万 |
 | 05 | 交付与自依赖 | [CI/CD 流水线可用性与自依赖破局：当发布系统挂在事故同一条船上](./05-cicd-pipeline-resilience.md) | 9 | 4.0 万 |
 | 06 | 交付与自依赖 | [制品库、镜像分发与大规模拉取风暴：OCI Registry 高可用、限流熔断与 P2P 加速](./06-artifact-registry-image-distribution.md) | 9 | 4.3 万 |
 | 07 | 交付与自依赖 | [大规模 GitOps 协调运维：ArgoCD/Flux 同步瓶颈、仓库结构与防全局错配](./07-gitops-at-scale.md) | 9 | 4.5 万 |
 | 08 | 交付与自依赖 | [应急变更通道与 Break-Glass 工程：离线回滚、静态配置逃生与事后状态回填](./08-break-glass-emergency-delivery.md) | 9 | 4.4 万 |
-| 09 | 多集群平台 | [多集群舰队架构与规模拐点：单大集群上限、Cell 化拆分与跨集群流量治理](./09-multi-cluster-fleet-architecture.md) | 9 | 4.1 万 |
-| 10 | 多集群平台 | [Kubernetes 舰队升级与 API 弃用治理：原地升级 vs 蓝绿重建、节点滚动排空与 PDB 死锁](./10-k8s-fleet-upgrades-lifecycle.md) | 9 | 4.1 万 |
+| 09 | 多集群平台 | [多集群舰队架构与规模拐点：单大集群上限、Cell 化拆分与跨集群流量治理](./09-multi-cluster-fleet-architecture.md) | 9 | 4.2 万 |
+| 10 | 多集群平台 | [Kubernetes 舰队升级与 API 弃用治理：原地升级 vs 蓝绿重建、节点滚动排空与 PDB 死锁](./10-k8s-fleet-upgrades-lifecycle.md) | 9 | 4.2 万 |
 | 11 | 多集群平台 | [多租户平台隔离与噪声邻居治理：APF 优先级公平、配额超卖、Namespace 边界与虚拟集群](./11-multi-tenancy-noisy-neighbors.md) | 9 | 4.4 万 |
 | 12 | 多集群平台 | [内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助护栏](./12-internal-developer-platform-golden-paths.md) | 9 | 4.2 万 |
-| 13 | 容量与经济性 | [容量建模与需求预测：业务指标映射、季节性高峰、提前期安全库存与瓶颈木桶](./13-capacity-modeling-demand-forecast.md) | 9 | 4.1 万 |
-| 14 | 容量与经济性 | [全链路生产压测与流量回放：影子流量隔离、写操作染色防污染与真实拐点探测](./14-production-load-testing-shadowing.md) | 9 | 4.0 万 |
-| 15 | 容量与经济性 | [云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md) | 9 | 4.5 万 |
-| 16 | 容量与经济性 | [云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md) | 9 | 4.4 万 |
+| 13 | 容量与经济性 | [容量建模与需求预测：业务指标映射、季节性高峰、提前期安全库存与瓶颈木桶](./13-capacity-modeling-demand-forecast.md) | 9 | 4.2 万 |
+| 14 | 容量与经济性 | [全链路生产压测与流量回放：影子流量隔离、写操作染色防污染与真实拐点探测](./14-production-load-testing-shadowing.md) | 9 | 4.1 万 |
+| 15 | 容量与经济性 | [云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md) | 9 | 4.8 万 |
+| 16 | 容量与经济性 | [云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md) | 9 | 4.5 万 |
 | 17 | 混沌与冷启动 | [混沌工程实验设计与安全护栏：稳态假说、故障注入层次、自动中止与演练真效度](./17-chaos-engineering-game-days.md) | 9 | 4.1 万 |
 | 18 | 混沌与冷启动 | [隐蔽依赖发现与控制面隔离：静态稳定性、强弱依赖降级与隐性单点审计](./18-dependency-mapping-hidden-couplings.md) | 9 | 4.0 万 |
 | 19 | 混沌与冷启动 | [云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md) | 9 | 4.1 万 |

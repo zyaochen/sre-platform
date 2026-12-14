@@ -267,7 +267,7 @@ infra/
 
 拆分存量单体 State 时，删旧代码建新目录直接 `apply` 会先毁线上资源再重建。现代 Terraform（v1.7+）与 OpenTofu（v1.7+）已将重构全面声明式化，全部操作均可走 Git PR 审查：
 
-- **同状态内改名或拆子模块用 `moved` 块**：自 Terraform v1.1 引入的 `moved` 块允许在代码里声明旧地址到新地址的映射，引擎在 `plan` 阶段原地改写状态绑定而不触发重建[[7]](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)。
+- **同状态内改名或拆子模块用 `moved` 块**：自 Terraform v1.1 引入的 `moved` 块允许在代码里声明旧地址到新地址的映射，引擎会在 `plan` 阶段生成地址迁移计划并在 `apply` 阶段原地更新状态绑定而不触发重建[[7]](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)。
 - **跨状态剥离资源用 `import` 块 + `removed` 块**：Terraform v1.7.0 与 OpenTofu v1.7.0 均引入声明式 `removed` 块（配 `lifecycle { destroy = false }`）[[12]](https://github.com/hashicorp/terraform/releases/tag/v1.7.0)[[18]](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)。跨状态零停机剥离一台线上 RDS 的两阶段配置如下：
 
 ```hcl
@@ -316,14 +316,14 @@ GitHub 经典议题 `hashicorp/terraform#17599`（2018 年 3 月 15 日提出，
 
 ### 4.2 Policy-as-Code 门禁：解析 Plan JSON、OPA 爆炸半径评分与 Sentinel 强制分级
 
-能准确捕捉「代码块被删导致远端对象即将销毁」的唯一检查点，是对执行计划产物（Terraform Plan JSON）的策略审查。无论是删除配置块、`for_each` 键集合缩水还是 ForceNew 替换，`terraform show -json tfplan.bin` 都会把全部拟议动作如实暴露在 `resource_changes[].change.actions` 中（如 `["delete"]` 或 `["delete", "create"]`）[[9]](https://developer.hashicorp.com/terraform/internals/json-format)。
+能在执行前自动捕捉「代码块被删导致远端对象即将销毁」的关键检查点，是对执行计划产物（Terraform Plan JSON）的策略审查。无论是删除配置块、`for_each` 键集合缩水还是 ForceNew 替换，`terraform show -json tfplan.bin` 都会把全部拟议动作如实暴露在 `resource_changes[].change.actions` 中（如 `["delete"]` 或 `["delete", "create"]`）[[9]](https://developer.hashicorp.com/terraform/internals/json-format)。
 
 ![从 PR 提交到 Apply 执行的四道防线逐层截断误删链路](assets/01-iac-state-blast-radius/fig-07.svg)
 
 两条主流 Policy-as-Code 方案均围绕 Plan JSON 构建确定性拦截：
 
 - **OPA 爆炸半径评分模型**：OPA 官方 Terraform 文档采用量化评分而非单一开关，按资源类型与增删改动作加权计算整份 Plan 的爆炸半径得分，仅当得分严格小于阈值且不改动 IAM 时允许自动放行[[21]](https://www.openpolicyagent.org/docs/terraform)。官方基准权重中，`aws_autoscaling_group` 为 delete 100 / create 10 / modify 1，`aws_instance` 为 delete 10 / create 1 / modify 1，自动放行阈值 `blast_radius := 30`，同时硬性要求 `not touches_iam`[[21]](https://www.openpolicyagent.org/docs/terraform)。
-- **生产权重扩展与 Sentinel 强制分级**：生产落地时把 `aws_db_instance` 与 `aws_vpc` 的删除权重设为 1,000、`aws_eks_cluster` 设为 500，让任何核心有状态删除瞬间击穿阈值。在 HCP Terraform 体系中，Sentinel 进一步区分 `advisory`（仅告警）、`soft-mandatory`（阻断但允许具 `Manage Policy Overrides` 权限的审批人审计特批）与 `hard-mandatory`（不可绕过硬阻断）三个级别[[10]](https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement/manage-policy-sets)。
+- **生产权重扩展与 Sentinel 强制分级**：生产落地时把 `aws_db_instance` 与 `aws_vpc` 的删除权重设为 1,000、`aws_eks_cluster` 设为 500，让任何核心有状态删除瞬间击穿阈值。在 HCP Terraform 体系中，Sentinel 进一步区分 `advisory`（仅告警）、`soft-mandatory`（阻断但允许有覆写权限的审批人审计特批）与 `hard-mandatory`（默认不可绕过硬阻断，除非策略集显式开启强制策略覆写选项）三个级别[[10]](https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement/manage-policy-sets)。
 
 以下是可直接配合 `opa eval` 接入 CI 的精简 Rego 策略：
 
@@ -423,13 +423,13 @@ authz if { score < blast_radius_limit; not touches_iam }
 
 ![DataTalks.Club 误删事故在 1 小时内清空全栈并耗时约 24 小时恢复](assets/01-iac-state-blast-radius/fig-09.svg)
 
-2 月 27 日约 00:00，作者紧急升级至 AWS Business Support（导致后续 AWS 月账单增加 10%）以获取快速响应；约 00:30，AWS 确认底层留有一份控制台不可见的内部快照；01:00–02:00 升级至内部恢复团队；直至 2 月 27 日约 22:00（历时约 24 小时），数据库才恢复上线，仅 `courses_answer` 单表就找回 1,943,200 行学员记录[[25]](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)。事后整改措施与本文防线一一对应：迁移状态至远端 S3、拆分两套项目配置、同时启用云端 RDS 删除保护与独立于 RDS 生命周期的 S3 备份，不再将 `plan`/`apply`/`destroy` 直接交由代理在本地执行。
+2 月 27 日约 00:00，作者紧急升级至 AWS Business Support（导致后续 AWS 月账单增加 10%）以获取快速响应；约 00:30，AWS 确认底层留有一份控制台不可见的内部快照；01:00–02:00 升级至内部恢复团队；直至 2 月 27 日约 22:00（历时约 24 小时），数据库才恢复上线，仅 `courses_answer` 单表就找回 1,943,200 行学员记录[[25]](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)。事后整改措施与本文防线一一对应：迁移状态至远端 S3、同时启用云端 RDS 删除保护与独立于 RDS 生命周期的 S3 备份、计划为 AI Shipping Labs 采用独立 AWS 账户隔离，并不再将 `plan`/`apply`/`destroy` 直接交由代理在本地执行。
 
 ### 5.2 【公开事故】Google Cloud GCVE 与 UniSuper 私有云自动销毁（2024 年 5 月）：基础设施编排中缺失默认护栏的静默清理
 
 需要明确工具边界：2024 年 5 月澳大利亚养老基金 UniSuper 私有云被删事故并非由 Terraform 引发，而是源于云厂商内部容量编排工具的参数缺省。但 Google Cloud 于 2024 年 5 月 24 日发布的官方复盘揭示了「空白参数 → 隐式破坏性默认动作 → 无预警自动清理」这一基础设施编排领域的共性失稳模式，值得所有平台工程师正视[[26]](https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident)。
 
-据官方复盘，2023 年初 Google 运维人员使用一套内部容量管理工具（该工具于 2023 年 Q4 废弃并转为全自动流程）为客户部署一处 Google Cloud VMware Engine（GCVE）私有云时，将一个输入参数留空（left blank）[[26]](https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident)。空白输入触发了一项当时未知的默认逻辑：系统将该私有云静默设定为固定 1 年有效期，到期自动删除。一年后的 2024 年 5 月期限届满，系统未发送客户预警便自动删除了该 GCVE 私有云。所幸官方复盘明确说明，客户的 Google 账户、组织、项目、其他 GCVE 私有云及存放在 Google Cloud Storage（GCS）中的备份均未受波及（加上客户在另一服务商处留有异地备份），最终支撑了重建恢复[[26]](https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident)。
+据官方复盘，2023 年初 Google 运维人员使用一套内部容量管理工具（该工具于 2023 年 Q4 废弃并转为全自动流程）为客户部署一处 Google Cloud VMware Engine（GCVE）私有云时，将一个输入参数留空（left blank）[[26]](https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident)。空白输入触发了一项当时未知的默认逻辑：系统将该私有云静默设定为固定 1 年有效期，到期自动删除。一年后的 2024 年 5 月期限届满，系统未发送客户预警便自动删除了该 GCVE 私有云。所幸官方复盘明确说明，客户的 Google 账户、组织、项目、其他 GCVE 私有云及存放在同区域 Google Cloud Storage（GCS）中的备份均未受波及（并配合第三方备份软件），最终支撑了重建恢复[[26]](https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident)。
 
 这起事故留下两条跨工具的通用工程启示：其一，在任何 IaC 模块或平台编排器中，缺失参数与默认值都应偏向保守拒绝，绝不允许空白输入映射为静默销毁；其二，把最终可恢复备份放在与业务编排引擎物理正交的存储域中，是抵御控制面毁灭性缺陷的最后一道底线。
 
@@ -460,12 +460,12 @@ authz if { score < blast_radius_limit; not touches_iam }
 - [ ] **量化复算当前车队锁排队利用率与刷新耗时**：按实际资源数、云 API 补充速率与每小时 `apply` 到达率，运行 `python3 calc/01.py` 复算锁利用率 $`\rho`$ 与平均等待时间 $`W_q`$。阈值：任一状态域 $`\rho > 0.30`$ 或单次 `plan` 超过 3 分钟，优先按区域或服务水平切分，不靠调大 `-parallelism` 硬顶限流。
 - [ ] **检查跨层依赖方向与消除全量 `terraform_remote_state` 越权读取**：在仓库根目录执行 `grep -rn "terraform_remote_state" live/` 审计跨层引用。阈值：L3 应用层或 L2 集群层不得直接读取 L0/L1 完整状态桶，统一改为消费只读 SSM 参数或原生云 Data Source，核对依赖图无反向边。
 - [ ] **排查状态文件中的明文敏感数据暴露面**：执行 `terraform state pull | jq '[.resources[] | select(.type | test("password|secret|key|db_instance")) | .type + "." + .name]'` 定位高敏资源。处置：Terraform v1.11+ 迁移至 `ephemeral` 与 `*_wo` 只写属性；OpenTofu v1.7+ 开启 `encryption { state { enforced = true } }` 客户端 AES-GCM 加密。
-- [ ] **配置并演练 OPA Plan JSON 爆炸半径门禁**：在 CI 执行 `terraform plan -out=tfplan.bin && terraform show -json tfplan.bin > tfplan.json && opa eval -i tfplan.json -d policy/blast_radius.rego "data.terraform.blast_radius"`。阈值：`score >= 30` 或 `touches_iam == true` 时 CI 返回非零退出码并转领域 Owner 双人审批；评测完立即 `rm -f tfplan.json` 擦除明文计划。
+- [ ] **配置并演练 OPA Plan JSON 爆炸半径门禁**：在 CI 执行 `terraform plan -out=tfplan.bin && terraform show -json tfplan.bin > tfplan.json && opa eval --fail -i tfplan.json -d policy/blast_radius.rego "data.terraform.blast_radius.authz == true"`。阈值：`score >= 30` 或 `touches_iam == true` 时 CI 返回非零退出码并转领域 Owner 双人审批；评测完立即 `rm -f tfplan.json` 擦除明文计划。
 - [ ] **核验二进制 Plan 哈希绑定与「所审即所执」闭环**：检查 CI 是否在审批阶段计算 `sha256sum tfplan.bin` 并在执行阶段校验哈希匹配后运行 `terraform apply tfplan.bin`，全仓检索确认生产环境无裸跑 `-auto-approve`。审批与执行分跑两次独立 Plan 的流水线立即按高危漏洞整改。
 - [ ] **抽查有状态生产资源的云端硬防线与独立备份**：执行 `aws rds describe-db-instances --query 'DBInstances[*].[DBInstanceIdentifier,DeletionProtection,BackupRetentionPeriod]'` 与 `aws backup list-backup-vaults`。阈值：任一生产数据库 `DeletionProtection` 为 `false`，或唯一备份未脱离 RDS 实例生命周期写入独立 Backup Vault / 跨账户 S3 的，24 小时内补齐。
 - [ ] **死锁告警的「先证死再破锁」标准化处置**：当 CI 报 `Error acquiring the state lock` 持续超过常规持锁时长 2 倍（如 >30 分钟）时，先执行 `aws s3 cp s3://<BUCKET>/<KEY>.tflock -` 读取锁 JSON 中的 `ID`、`Who`、`Created`；到 CI 平台确认对应 Job 已终止且近 5 分钟 CloudTrail 无该角色变更调用后，再执行 `terraform force-unlock <LOCK_ID>`，随后先跑只读 `terraform plan -refresh-only` 盘点半成品变更。
 - [ ] **零停机跨状态迁移的验收门槛**：拆分存量单体状态前，先执行 `aws s3api list-object-versions --bucket <BUCKET> --prefix <KEY>` 记录基线 `VersionId`；新状态配置 `import` 块跑 `plan`，确认输出 `0 to add, 0 to change, 0 to destroy` 后执行接管；再在旧状态提交 `removed { lifecycle { destroy = false } }` 并验证旧 `plan` 零物理销毁后合入。
-- [ ] **空状态写入或误覆盖后的 S3 版本秒级回滚**：一旦发现状态资源数跌至 0 或被旧本地状态覆盖，立即冻结该状态域 CI 通道，执行 `aws s3api list-object-versions --bucket <BUCKET> --key <KEY>` 定位事故前最后一份正常 `VersionId`，通过 `aws s3api get-object --bucket <BUCKET> --key <KEY> --version-id <GOOD_VER> recovered.tfstate` 拉取并核对 `serial` 与资源数无误后，用 `terraform state push recovered.tfstate` 恢复（状态未恢复前绝不再次执行 `apply`）。
+- [ ] **空状态写入或误覆盖后的 S3 版本秒级回滚**：一旦发现状态资源数跌至 0 或被旧本地状态覆盖，立即冻结该状态域 CI 通道，执行 `aws s3api list-object-versions --bucket <BUCKET> --prefix <KEY>` 定位事故前最后一份正常 `VersionId`，通过 `aws s3api get-object --bucket <BUCKET> --key <KEY> --version-id <GOOD_VER> recovered.tfstate` 拉取并核对 `lineage`、`serial` 与资源数无误后，将 `recovered.tfstate` 的 `serial` 调高于当前远端版本（或在确认 `lineage` 一致后加 `-force`）再执行 `terraform state push recovered.tfstate` 恢复（状态未恢复前绝不再次执行 `apply`）。
 
 ---
 

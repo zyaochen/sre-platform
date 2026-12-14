@@ -257,7 +257,7 @@ def cold_cache_ramp_model():
       Amplification factor:  A = Q_db,cold / Q_db,steady = 1 / (1 - h_0)
       Exponential warm-up:   h(V) = h_0 * (1 - exp(-V / V_0))
         where V is cumulative admitted request volume and V_0 is characteristic working-set
-        fill volume (illustrative V_0 = 1.2e7 requests; Q_in = 100,000 QPS; h_0 = 0.95;
+        fill volume (illustrative V_0 = 1.0e7 requests; Q_in = 100,000 QPS; h_0 = 0.95;
         DB sustainable peak capacity C_db = 12,000 QPS, safe operating ceiling = 85% = 10,200 QPS).
     """
     q_in = 100_000.0

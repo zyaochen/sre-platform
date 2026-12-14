@@ -151,7 +151,7 @@ spec:
 
 ### 1.3 APF 拦不住的内存暗礁：WatchList、流式编码与大 LIST 估席
 
-并发座椅限制 CPU 与并发槽位，却挡不住大体积 `LIST` 引发的堆内存尖峰。传统路径先把整批对象在堆上组装并一次性序列化，客户端慢读会把数百 MB 响应钉在内存里；一台 `kube-apiserver` OOM 重启后，数千条 Watch 断开并涌向存活副本触发重列风暴，形成三副本多米诺雪崩[[6]](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/)。Kubernetes 上游通过三项机制堵上了这条缺口：
+并发座椅限制 CPU 与并发槽位，却挡不住大体积 `LIST` 引发的堆内存尖峰。传统路径先把整批对象在堆上组装并一次性序列化，客户端慢读会把数百 MB 响应钉在内存里；一台 `kube-apiserver` OOM 崩溃后，同样的大列表请求与客户端重连涌向高可用架构中的其他存活副本，可能触发多副本连续雪崩[[6]](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/)。Kubernetes 上游通过三项机制堵上了这条缺口：
 
 - **WatchList 流式拉取（KEP-3157）**：将全量 `LIST` 转为基于 Watch 缓存的逐条流式推送。2024 年 12 月官方测试显示内存从约 20 GB 降至 2 GB（10 倍）[[6]](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/)；特性门控 `WatchList` 自 v1.34 起 Beta 默认开启，`WatchListClient` 自 v1.35 起默认开启[[5]](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)。
 - **服务端流式集合编码（v1.33）**：无须客户端改造，对 `*List` 与 `UnstructuredList` 逐项编码并流式写出；2025 年 5 月官方基准（10 并发 × 1 GB 列表）将堆内存从 70–80 GB 压至 3 GB（20 倍）[[7]](https://kubernetes.io/blog/2025/05/09/kubernetes-v1-33-streaming-list-responses/)。
@@ -193,13 +193,13 @@ $$P_{\text{win}}^{\text{corr}}(\rho) = \sum_{k=k^*}^{n} \binom{n}{k} \frac{\math
 
 ### 2.3 本地临时存储写满与多节点级联 OOM 扩散
 
-节点本地临时存储（`ephemeral-storage`）同时承载容器可写层、`/var/log/pods` 标准输出日志与磁盘型 `emptyDir`（`tmpfs` 内存型 `emptyDir` 计入容器内存）[[11]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。默认 `kubelet` 依赖周期性扫描目录计量，基于 XFS/ext4 project quota 的内核计量特性 `LocalStorageCapacityIsolationFSQuotaMonitoring` 在 v1.31 升为 Beta 后默认仍为 `false`[[5]](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)。
+节点本地临时存储（`ephemeral-storage`）同时承载容器可写层、`/var/log/pods` 标准输出日志与磁盘型 `emptyDir`（`tmpfs` 内存型 `emptyDir` 计入容器内存）[[11]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。默认 `kubelet` 依赖周期性扫描目录计量，基于 XFS/ext4 project quota 监控 `emptyDir` 卷的内核计量特性 `LocalStorageCapacityIsolationFSQuotaMonitoring` 在 v1.31 升为 Beta 后默认仍为 `false`（且不覆盖容器可写层与标准输出日志）[[5]](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)。
 
 沿用 30 节点集群基线：每节点 200 GiB 本地根盘、OS 与镜像已占 100 GiB，默认硬驱逐阈值为 `nodefs.available < 10%`（剩余 20 GiB；另含 `imagefs.available < 15%` 与 `nodefs.inodesFree < 5%`）[[12]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。可用写入缓冲仅 80.0 GiB（81,920 MiB）。一个未设限额、以 25 MiB/s 狂写 debug 日志的 Pod 击穿阈值只需：
 
 $$T_{\text{DiskPressure}} = \frac{80.0 \times 1024}{25.0} = 3{,}276.8\text{ s} \approx 54.61\text{ min}$$
 
-触线后节点被打上 `node.kubernetes.io/disk-pressure:NoSchedule` 污点，kubelet 忽略 PDB 且不看 QoS 等级，优先驱逐未声明 `requests.ephemeral-storage` 的无辜邻居 Pod[[12]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。若失控多副本拖垮 $`d`$ 台节点，全集群 1,536 GiB 承诺内存涌向剩余 $`30 - d`$ 台存活节点（`calc/11.py`）：
+触线后节点被打上 `node.kubernetes.io/disk-pressure:NoSchedule` 污点，kubelet 忽略 PDB 且不按 QoS 分级，而是优先驱逐实际磁盘用量超出 `requests.ephemeral-storage` 的 Pod（先按低优先级、再按超额量降序；未声明 `requests.ephemeral-storage` 等价于请求为 0，只要有盘占用就会落入首批被逐的无辜邻居）[[12]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。若失控多副本拖垮 $`d`$ 台节点，全集群 1,536 GiB 承诺内存涌向剩余 $`30 - d`$ 台存活节点（`calc/11.py`）：
 
 | 失活节点数 $`d`$ | 存活节点数 | 存活节点平均内存承诺率 | 距 63.90 GiB 驱逐水位余量 | 集群状态 |
 |---:|---:|---:|---:|---|
@@ -354,7 +354,7 @@ CNCF 沙箱项目 Project Capsule 成为当前软多租户治理的主流底座�
 
 - **缺陷现状**：2019 年 9 月 25 日由 Zalando 工程师 `aermakov-zalando` 报告的 Issue #83107，截至 2026 年 12 月仍为 `open` 状态。
 - **误杀机制**：Pod 在 `emptyDir` 或容器层写出大文件后删除但进程仍持打开文件描述符（fd），磁盘块不会释放；而 `kubelet`/cAdvisor 默认靠目录遍历统计 `ephemeral-storage`，看不见已 `unlink` 句柄。宿主机 `statfs` 击穿 `nodefs.available < 10%` 触发 `DiskPressure` 时，肇事 Pod 计量近乎为 0，kubelet 于是先杀光同机计量清晰的正常邻居，肇事 Pod 继续写满整机。
-- **启示**：在基于 XFS/ext4 project quota 的 `LocalStorageCapacityIsolationFSQuotaMonitoring`（v1.31 Beta 默认关闭）全面落地前，`DiskPressure` 排障需默认查 `lsof +L1`，并将高风险日志/批处理租户迁往独立节点池。
+- **启示**：由于基于 XFS/ext4 project quota 的 `LocalStorageCapacityIsolationFSQuotaMonitoring`（v1.31 Beta 默认关闭）目前仅覆盖 `emptyDir` 卷而不覆盖容器可写层，`DiskPressure` 排障需默认查 `lsof +L1`，并将高风险日志/批处理租户迁往独立节点池。
 
 ### 5.4 【示意】30 节点 10 租户共享集群的控制面与数据面复合连坐推演
 
@@ -373,9 +373,9 @@ CNCF 沙箱项目 Project Capsule 成为当前软多租户治理的主流底座�
 值班排障或季度平台体检按以下 12 项逐条执行，算例复算统一运行 `python3 calc/11.py`。
 
 - [ ] **核验 `kube-apiserver` 总座椅与 APF API 版本**：执行 `kubectl get --raw /metrics | grep -E 'apiserver_flowcontrol_(nominal|current)_limit_seats'` 与 `kubectl get prioritylevelconfigurations.flowcontrol.apiserver.k8s.io`。阈值：确认全部清单已迁至 `flowcontrol.apiserver.k8s.io/v1`，且 `node-high`/`system`/`leader-election` 的 `nominal_limit_seats` 未因新增自定义层而被过度稀释。
-- [ ] **审计系统关键层零出借与租户借用上限**：执行 `kubectl get prioritylevelconfigurations -o custom-columns=NAME:.metadata.name,SHARES:.spec.limited.nominalConcurrencyShares,LEND:.spec.limited.lendablePercent,BORROW:.spec.limited.borrowingLimitPercent,AUTO:.metadata.annotations.apf\.kubernetes\.io/autoupdate-spec`。阈值：`node-high`/`system`/`leader-election` 的 `LEND > 0` 或业务租户层 `BORROW` 为 `<none>` 即定为 P1 加固项；修改内建对象前先将 `apf.kubernetes.io/autoupdate-spec` 置为 `"false"`。
+- [ ] **审计系统关键层零出借与租户借用上限**：执行 `kubectl get prioritylevelconfigurations -o 'custom-columns=NAME:.metadata.name,SHARES:.spec.limited.nominalConcurrencyShares,LEND:.spec.limited.lendablePercent,BORROW:.spec.limited.borrowingLimitPercent,AUTO:.metadata.annotations.apf\.kubernetes\.io/autoupdate-spec'`。阈值：`node-high`/`system`/`leader-election` 的 `LEND > 0` 或业务租户层 `BORROW` 为 `<none>` 即定为 P1 加固项；修改内建对象前先将 `apf.kubernetes.io/autoupdate-spec` 置为 `"false"`。
 - [ ] **按 PromQL 定位 APF 429 拒载与大 LIST 席位热点**：查询 Counter `sum by (priority_level, flow_schema) (rate(apiserver_flowcontrol_rejected_requests_total[5m]))`，并用 Histogram `histogram_quantile(0.99, sum by (le, priority_level) (rate(apiserver_flowcontrol_work_estimated_seats_bucket[5m])))` 与 `apiserver_flowcontrol_request_wait_duration_seconds_bucket` 核查高席位列表与尾延迟。阈值：非 `catch-all` 层连续 5 分钟 `rejected > 0` 或 `p99` 排队超 `1.0 s`，立即从审计日志按 `user.username` / `userAgent` 锁定肇事租户。
-- [ ] **排查 50+ 副本组件直连 API 轮询风险**：执行 `kubectl get deploy,ds -A -o json | jq -r '.items[] | select((.spec.replicas // 99) >= 50 or .kind=="DaemonSet") | "\(.kind)\t\(.metadata.namespace)/\(.metadata.name)"'`，结合 `sum by (user_agent) (rate(apiserver_request_total{verb="LIST"}[5m]))` 审计高频轮询。阈值：单组件在 50+ 副本下持续 `LIST > 10 req/s` 且未启用 WatchList 或缓存代理的，限期整改（参照第 5.1 节 ETag 代理）。
+- [ ] **排查 50+ 副本组件直连 API 轮询风险**：执行 `kubectl get deploy,ds -A -o json | jq -r '.items[] | select((.spec.replicas // 1) >= 50 or .kind=="DaemonSet") | "\(.kind)\t\(.metadata.namespace)/\(.metadata.name)"'`，结合 `sum by (resource, group, scope) (rate(apiserver_request_total{verb="LIST"}[5m]))` 并从审计日志按 `userAgent` 反查高频轮询客户端。阈值：单组件在 50+ 副本下持续 `LIST > 10 req/s` 且未启用 WatchList 或缓存代理的，限期整改（参照第 5.1 节 ETag 代理）。
 - [ ] **核查 `SizeBasedListCostEstimate` 与流式 LIST 特性状态**：执行 `kubectl get --raw /metrics | grep -E 'kubernetes_feature_enabled.*(SizeBasedListCostEstimate|WatchList)'`。阈值：超 100 节点的多租户集群仍低于 v1.34 或缺少流式编码保护的，列入优先升级清单；升级前先核查 32/64/100 席高分桶调用方。
 - [ ] **巡检租户命名空间 `LimitRange` 与 `ResourceQuota` 覆盖率**：执行 `for ns in $(kubectl get ns -l tenant=true -o jsonpath='{.items[*].metadata.name}'); do printf "%s\tLR=%d\tRQ=%d\n" "$ns" "$(kubectl -n "$ns" get limitrange --no-headers 2>/dev/null | wc -l)" "$(kubectl -n "$ns" get resourcequota --no-headers 2>/dev/null | wc -l)"; done`。阈值：任一计数为 `0` 即按「先 `LimitRange` 后 `ResourceQuota`」顺序补齐。
 - [ ] **核算节点内存超卖比并复算月度 OOM 驱逐概率**：在 Prometheus 执行 `sum by (node) (kube_pod_container_resource_limits{resource="memory"}) / on(node) kube_node_status_allocatable{resource="memory"}`，并将超卖比与业务相关性代入 `python3 calc/11.py` 复算。阈值：通用共享池单节点超卖比超过 `1.25` 预警、超过 `1.50` 立即收紧 `maxLimitRequestRatio` 或扩容；核心交易租户要求 Guaranteed。

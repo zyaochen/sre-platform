@@ -166,7 +166,7 @@ Envoy 无法模拟底层内核 TCP 半开连接耗尽、宿主机磁盘挂起或
 ### 2.3 集群与云控制面层：Chaos Mesh、LitmusChaos 与 AWS FIS 对比
 
 - **Chaos Mesh**：由 Controller Manager 与节点级特权 DaemonSet（`chaos-daemon`）组成。`NetworkChaos` 依赖内核 `NET_SCH_NETEM` 模块支持网络分区、延迟/丢包/乱序模拟与带宽限制[[18]](https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/)。官方文档明示前提：注入期间 Controller Manager 与 Chaos Daemon 之间的连接需要保持畅通，否则已注入的网络故障无法恢复[[18]](https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/)。工作流中通过 `StatusCheck` 执行 HTTP 健康探测并支持失败自动中止[[19]](https://chaos-mesh.org/docs/status-check-in-workflow/)，依赖 Kubernetes Finalizer 确保故障恢复后才删除 CRD[[20]](https://chaos-mesh.org/docs/clean-up-chaos-experiments/)。
-- **LitmusChaos**：核心差异在于可插拔 Resilience Probes（`httpProbe`、`promProbe`、`cmdProbe`、`k8sProbe`），支持 `SoT`、`EoT`、`Edge`、`Continuous` 与 `OnChaos`（仅在故障持续期内轮询）五种执行阶段，以逻辑与汇总 `probeSuccessPercentage` 写入 `ChaosResult`[[21]](https://docs.litmuschaos.io/docs/concepts/probes)。
+- **LitmusChaos**：核心差异在于可插拔 Resilience Probes（`httpProbe`、`promProbe`、`cmdProbe`、`k8sProbe`），支持 `SoT`、`EoT`、`Edge`、`Continuous` 与 `OnChaos`（仅在故障持续期内轮询）五种执行阶段，将各探针通过比例 `probeSuccessPercentage` 写入 `ChaosResult`，并以全部探针与内置准入/退出条件的逻辑与作为最终通过判据[[21]](https://docs.litmuschaos.io/docs/concepts/probes)。
 - **AWS Fault Injection Service（FIS）**：面向云基础设施层的托管注入平台。其官方场景库提供预构建的 AZ Availability: Power Interruption 场景，组合多项症状模拟单可用区彻底断电[[10]](https://docs.aws.amazon.com/fis/latest/userguide/az-availability-scenario.html)：通过 `aws:ec2:stop-instances` 停掉带 `AzImpairmentPower` 标签的实例（连带删除 EKS Pod、停止 ECS 任务），通过 `aws:ec2:asg-insufficient-instance-capacity-error` 阻断坏区 Auto Scaling 扩容以检验静态稳定性[[13]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)，同步叠加子网断联、RDS 与 ElastiCache 故障转移、EBS 卷无响应及 S3 Express One Zone 受损；默认先注入 30 min 断电症状，随后追加 30 min 模拟恢复期抖动[[10]](https://docs.aws.amazon.com/fis/latest/userguide/az-availability-scenario.html)。每个模板可配最多 5 条 Stop Conditions[[11]](https://docs.aws.amazon.com/fis/latest/userguide/fis-quotas.html)，且每账户每区域提供全局一键拉闸的 Safety Lever[[9]](https://docs.aws.amazon.com/fis/latest/userguide/safety-lever.html)。
 
 ![三层故障注入工具在粒度、权限面与清理风险上各划边界](assets/17-chaos-engineering-game-days/fig-04.svg)
@@ -244,7 +244,7 @@ $$T_{\text{total}} = H \cdot (t_0 + \Delta d) + \sum_{i=1}^{M} R(k_i), \qquad P_
 
 ```bash
 aws fis update-safety-lever-state \
-  --id "$AWS_ACCOUNT_ID" \
+  --id "default" \
   --state '{"status": "engaged", "reason": "INC-2026-1214 production latency spike"}'
 ```
 
@@ -254,7 +254,7 @@ aws fis update-safety-lever-state \
 
 防备「控制面断联致底层规则永久残留」依靠三道防线：
 - **带外硬超时（Dead-Man's Switch）**：手工或脚本级 `tc netem` 注入前，先用节点本地独立定时器（如 `systemd-run --on-active=120s`）预埋清理任务，即使控制面彻底失联也能按本地时钟自清。
-- **慎用 Finalizer 强删**：Chaos Mesh 官方文档警示，`cleanFinalizer=forced` 仅强制剥离卡死的 CRD Finalizer，可能在目标对象上遗留未恢复的底层规则[[20]](https://chaos-mesh.org/docs/clean-up-chaos-experiments/)；强删后需随即巡检节点网络命名空间或滚动重建目标 Pod。
+- **慎用 Finalizer 强删**：Chaos Mesh 官方文档警示，`chaos-mesh.chaos-mesh.org/cleanFinalizer=forced` 注解仅强制剥离卡死的 CRD Finalizer，可能在目标对象上遗留未恢复的底层规则[[20]](https://chaos-mesh.org/docs/clean-up-chaos-experiments/)；强删后需随即巡检节点网络命名空间或滚动重建目标 Pod。
 - **实验后零残留机械验收**：流水线末尾统一核查 `tc qdisc show`、`iptables-save`、`ipset list` 与 Envoy `config_dump`，并确认 SLI 在 3 分钟内回归基线。
 
 ---
@@ -276,9 +276,9 @@ aws fis update-safety-lever-state \
 
 两套公开长期运行的高真效度体系为平台团队提供了可参照标尺：
 
-- **Google DiRT（Disaster Recovery Testing）**：Google SRE 书第 33 章记载，年度 DiRT 主动把生产系统推向极限并制造可控真实中断，目标明确指向三件事：验证系统反应符合预期、发现意外弱点、加固系统以防失控事故[[4]](https://sre.google/sre-book/lessons-learned/)。DiRT 同时检验技术栈与组织协同（告警、跨组沟通、值班决策），严守「真实事故优先于演练」原则并以无指责复盘推动高优整改[[4]](https://sre.google/sre-book/lessons-learned/)。
-- **Wikimedia 半年期活流量数据中心切换**：`Switch_Datacenter` 规范规定主备双中心（`eqiad` 与 `codfw`）每半年互换且不立刻切回[[24]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。正式切换前 10 周公告，前 3 周对核心自动化剧本（`sre.switchdc.mediawiki`、`sre.discovery.datacenter`）执行 `--dry-run` 与 Live Test 扫描脚本回归；正式切换分 8 天推进（Day 1 流量与基础服务排空 → Day 2 短时只读窗口完成 MediaWiki 数据库主从锁写切换 → Day 3 部署服务与特殊任务 → Day 8 重新合池）[[24]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。切过去要真实承接半年全球流量，彻底堵死了临时扩容作弊空间。
-- **Netflix ChAP 持续微实验**：将延迟与故障注入嵌入 Spinnaker 流水线，以真实流量小切片常态化比对基线与实验组，把单次演练发现沉淀为永不退化的持续回归[[3]](https://arxiv.org/abs/1905.04648)。
+- **Google DiRT（Disaster Recovery Testing）**：Google SRE 书第 33 章记载，年度 DiRT 主动把生产系统推向极限并制造可控真实中断，目标明确指向三件事：验证系统反应符合预期、发现意外弱点、加固系统以防失控事故[[4]](https://sre.google/sre-book/lessons-learned/)。该章亦将灾备演练（Preparedness and Disaster Testing）与无指责复盘文化（Postmortem Culture）并列为高可靠行业共有的核心实践，强调通过系统性调查与纠正预防措施防止同类故障复发[[4]](https://sre.google/sre-book/lessons-learned/)。
+- **Wikimedia 半年期活流量数据中心切换**：`Switch_Datacenter` 规范规定主备双中心（`eqiad` 与 `codfw`）每半年互换且不立刻切回[[24]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。正式切换前 10 周公告，前 3 周对 `sre.switchdc.mediawiki` 与 `sre.discovery.datacenter` 执行 `--dry-run`、并对 `sre.switchdc.mediawiki` 执行 `--live-test` 扫描脚本回归；正式切换分 8 天推进（Day 1 流量与基础服务排空 → Day 2 短时只读窗口完成 MediaWiki 数据库主从锁写切换 → Day 3 部署服务与特殊任务 → Day 8 重新合池）[[24]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。切过去要真实承接半年全球流量，彻底堵死了临时扩容作弊空间。
+- **Netflix ChAP 持续微实验**：将延迟与故障注入嵌入 Spinnaker 流水线，以真实流量小切片常态化比对基线与实验组，把单次演练发现沉淀为持续回归检测[[3]](https://arxiv.org/abs/1905.04648)。
 
 ### 4.3 演练真效度 5 维审计卡与四象限推进矩阵
 
@@ -321,7 +321,7 @@ aws fis update-safety-lever-state \
 
 ### 5.3 【厂商公告】Wikimedia Foundation 半年期活流量切换与 Google DiRT 演练纪律
 
-Wikimedia 公开的 `Switch_Datacenter` 手册将双中心（`eqiad`/`codfw`）每半年一次的活流量切换固定为制度化交付：提前 10 周通知、提前 3 周用 `--dry-run` 与 Live Test 扫描剧本漂移、正式切换按 Day 1 流量排空 → Day 2 短时只读锁主切换 → Day 3 部署机迁移 → Day 8 合池推进，且切过去真实运行半年不回切，从机制上根除了事前临时扩容作弊[[24]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。Google SRE Book 第 33 章记录的年度 DiRT 演练则将「主动制造可控生产中断以暴露未知弱点并经无指责复盘固化修复」确立为跨团队工程纪律[[4]](https://sre.google/sre-book/lessons-learned/)。
+Wikimedia 公开的 `Switch_Datacenter` 手册将双中心（`eqiad`/`codfw`）每半年一次的活流量切换固定为制度化交付：提前 10 周通知、提前 3 周用 `--dry-run` 与 Live Test 扫描剧本漂移、正式切换按 Day 1 流量排空 → Day 2 短时只读锁主切换 → Day 3 部署机迁移 → Day 8 合池推进，且切过去真实运行半年不回切，从机制上根除了事前临时扩容作弊[[24]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。Google SRE Book 第 33 章记录的年度 DiRT 演练与无指责复盘文化，则将「主动制造可控生产中断以验证系统响应、暴露未知弱点并加固系统」确立为常态化工程纪律[[4]](https://sre.google/sre-book/lessons-learned/)。
 
 ### 5.4 【示意】3 层串行 RPC 复合注入叠加监控自依赖导致的自动中止失灵推演
 
@@ -346,10 +346,10 @@ Wikimedia 公开的 `Switch_Datacenter` 手册将双中心（`eqiad`/`codfw`）�
 - [ ] **核验 Envoy 故障注入头部控制与并发上限**：检查 Envoy `envoy.filters.http.fault` 配置与 `curl -s http://127.0.0.1:9901/stats | grep fault`。阈值：启用 `header_delay`/`header_abort` 的入口网关未配 `max_active_faults` 或未在边缘剥离不可信 `x-envoy-fault-*` 头部时，定为 P1 安全缺陷立即封堵。
 - [ ] **核查自动中止的缺失数据策略、窗口延迟与配置自洽**：执行 `aws cloudwatch describe-alarms --alarm-names <STOP_ALARM> --query 'MetricAlarms[*].[AlarmName,Period,EvaluationPeriods,DatapointsToAlarm,TreatMissingData]'`。阈值：持续上报指标的 `TreatMissingData` 不为 `breaching` 或 `Period × DatapointsToAlarm` 超出设计 $`T_{\text{abort}}`$ 时，改为 10 s 高精度指标与 `breaching`；Chaos Mesh `StatusCheck` 同步核验 `recordsHistoryLimit >= max(failureThreshold, successThreshold)`（规避 `#5306`）。
 - [ ] **执行「中止开关负测试」验真**：正式进生产前，将 Stop Condition / StatusCheck 临时调至必然触发的假阈值（如延迟 > 1 ms）跑一次短时预演，实测触发至完全撤回秒数。阈值：未自动停止、耗时超设计 $`T_{\text{abort}}`$ 的 1.5 倍或撤回后有残留的，暂停正式演练并排查告警链路。
-- [ ] **预埋带外硬超时（TTL）与全局拉闸权限**：底层 `tc netem` 注入前先注册本地独立定时恢复（如 `systemd-run --on-active=120s tc qdisc del dev <IF> root`）；AWS FIS 演练前确认值班账号具备 `aws fis update-safety-lever-state` 权限并备好可直接粘贴的拉闸命令。
+- [ ] **预埋带外硬超时（TTL）与全局拉闸权限**：底层 `tc netem` 注入前先注册本地独立定时恢复（如 `systemd-run --on-active=120s nsenter -t <TARGET_PID> -n tc qdisc del dev <IF> root`）；AWS FIS 演练前确认值班账号具备 `aws fis update-safety-lever-state` 权限并备好可直接粘贴的拉闸命令。
 - [ ] **核验中止观测平面与注入故障域物理隔离**：检查 Prometheus/Alertmanager、指标上报代理与 Chaos Controller 的所在 AZ、节点组与网段。阈值：中止依赖组件落入实验爆炸半径内时，迁至独立管理集群或增配区外黑盒合成探针。
-- [ ] **实验后强制执行三层「零残留」机械验收**：批量核查目标节点与 Pod 的 `tc -s qdisc show`、`iptables-save | grep -i chaos`、`ipset list -n`、`kubectl get networkchaos -A` 及 `aws fis get-experiment --id <EXP_ID> --query 'experiment.state'`。阈值：发现遗留 `netem`/`chaos` 规则或卡在 `Deleting` 态的 Finalizer，不可仅靠 `cleanFinalizer=forced` 了事，立即进入目标 pause/sandbox 命名空间清规则或重建受影响 Pod，并确认 Chaos Mesh 已升级至含 PR `#4829` 的版本。
-- [ ] **值班应急：疑似演练失控的 30 秒止损三步法**：真实生产告警触发时无条件执行「真实事故优先」——① AWS 拉闸 `aws fis update-safety-lever-state --id <ACCOUNT_ID> --state '{"status":"engaged","reason":"emergency"}'`（K8s 删全部活跃 Chaos CRD 并暂停 Workflow）；② 核查内核规则清零与 Envoy 故障路由下线；③ 涉及 BGP/DNS 切流立即回滚并持续盯紧路由收敛曲线至 SLI 连续 5 分钟恢复稳态。
+- [ ] **实验后强制执行三层「零残留」机械验收**：批量核查目标节点与 Pod 的 `tc -s qdisc show`、`iptables-save | grep -i chaos`、`ipset list -n`、`kubectl get networkchaos -A` 及 `aws fis get-experiment --id <EXP_ID> --query 'experiment.state'`。阈值：发现遗留 `netem`/`chaos` 规则或卡在 `Deleting` 态的 Finalizer，不可仅靠 `chaos-mesh.chaos-mesh.org/cleanFinalizer=forced` 强删了事，立即进入目标 pause/sandbox 命名空间清规则或重建受影响 Pod，并确认 Chaos Mesh 已升级至含 PR `#4829` 的版本。
+- [ ] **值班应急：疑似演练失控的 30 秒止损三步法**：真实生产告警触发时无条件执行「真实事故优先」——① AWS 拉闸 `aws fis update-safety-lever-state --id "default" --state '{"status":"engaged","reason":"emergency"}'`（K8s 删全部活跃 Chaos CRD 并暂停 Workflow）；② 核查内核规则清零与 Envoy 故障路由下线；③ 涉及 BGP/DNS 切流立即回滚并持续盯紧路由收敛曲线至 SLI 连续 5 分钟恢复稳态。
 - [ ] **演练后 5 维真效度打分与护栏转化闭环**：复盘按第 4.3 节 5 维审计卡逐项打分。阈值：总分低于 6 分判为低效度演练并限期整改；所有暴露出的超时、重试、依赖或监控缺陷在 14 天内关联修复 PR，并以原参数重跑同一实验全程稳态绿灯后关单纳入定期回归。
 
 ---
@@ -375,17 +375,17 @@ Wikimedia 公开的 `Switch_Datacenter` 手册将双中心（`eqiad`/`codfw`）�
 
 ## 参考文献
 
-[1] Principles of Chaos Community. Principles of Chaos Engineering (2018) [https://principlesofchaos.org/](https://principlesofchaos.org/)
+[1] Principles of Chaos Community. Principles of Chaos Engineering (2019) [https://principlesofchaos.org/](https://principlesofchaos.org/)
 
 [2] Ali Basiri, Niosha Behnam, Ruud de Rooij, Lorin Hochstein, Luke Kosewski, Justin Reynolds, Casey Rosenthal. Chaos Engineering (IEEE Software 2016 / arXiv:1702.05843) [https://arxiv.org/abs/1702.05843](https://arxiv.org/abs/1702.05843)
 
 [3] Ali Basiri, Lorin Hochstein, Nora Jones, Haley Tucker. Automating Chaos Experiments in Production (IEEE/ACM ICSE-SEIP 2019 / arXiv:1905.04648) [https://arxiv.org/abs/1905.04648](https://arxiv.org/abs/1905.04648)
 
-[4] Jennifer Petoff, Betsy Beyer, Chris Jones, Niall Richard Murphy (Google). Site Reliability Engineering — Chapter 33: Lessons Learned from Other Industries (DiRT) (2016) [https://sre.google/sre-book/lessons-learned/](https://sre.google/sre-book/lessons-learned/)
+[4] Jennifer Petoff (Google). Site Reliability Engineering — Chapter 33: Lessons Learned from Other Industries (DiRT) (2016) [https://sre.google/sre-book/lessons-learned/](https://sre.google/sre-book/lessons-learned/)
 
-[5] Chris Jones, John Wilkes, Niall Murphy (Google). Site Reliability Engineering — Chapter 4: Service Level Objectives (2016) [https://sre.google/sre-book/service-level-objectives/](https://sre.google/sre-book/service-level-objectives/)
+[5] Chris Jones, John Wilkes, Niall Murphy, Cody Smith (Google). Site Reliability Engineering — Chapter 4: Service Level Objectives (2016) [https://sre.google/sre-book/service-level-objectives/](https://sre.google/sre-book/service-level-objectives/)
 
-[6] Betsy Beyer, Niall Richard Murphy, David K. Rensin, Kent Kawahara, Stephen Thorne (Google). The Site Reliability Workbook — Chapter 5: Alerting on SLOs (2018) [https://sre.google/workbook/alerting-on-slos/](https://sre.google/workbook/alerting-on-slos/)
+[6] Steven Thurgood, Jess Frame, Anthony Lenton, Carmela Quinito, Anton Tolchanov, Nejc Trdin (Google). The Site Reliability Workbook — Chapter 5: Alerting on SLOs (2018) [https://sre.google/workbook/alerting-on-slos/](https://sre.google/workbook/alerting-on-slos/)
 
 [7] Amazon Web Services. AWS Fault Injection Service User Guide: Stop conditions for AWS FIS (2026) [https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html](https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html)
 
@@ -399,7 +399,7 @@ Wikimedia 公开的 `Switch_Datacenter` 手册将双中心（`eqiad`/`codfw`）�
 
 [12] Amazon Web Services. Amazon CloudWatch User Guide: Configuring how CloudWatch alarms treat missing data (2026) [https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html)
 
-[13] Becky Weiss, Mike Furr (AWS Builders' Library). Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
+[13] Mike Furr (AWS Builders' Library). Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
 
 [14] Envoy Proxy Authors. Envoy Documentation: HTTP Fault Injection Filter (2026) [https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)
 

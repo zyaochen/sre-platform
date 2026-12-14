@@ -248,7 +248,7 @@ $$h(V) = h_0 \cdot \left(1 - e^{-V / V_0}\right), \quad Q_{\text{db,peak},k} = f
 
 ### 3.4 入口放量四道闸门与防惊群代理配置
 
-落地层面，入口与通信层协同布置四道防惊群闸门：全局 GSLB 按 10%→20%→40%→70%→100% 绑定数据库指标自动步进；入口代理对冷启动新实例开启慢启动权重爬升并优先弃载低优写接口（见 `CTL-06`）；应用与缓存代理启用 Singleflight 请求合并（同一热键只放行 1 条回源 SQL）、负缓存与随机 TTL 抖动以防周期性集体失效[[7]](https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies)；客户端强制指数退避加 Full Jitter、全集群重试预算 ≤ 10%，且冷启放量期网关对限流请求返回 `HTTP 503` 与 `x-cold-start-no-retry: 1` 阻断立即重试[[10]](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)。
+落地层面，入口与通信层协同布置四道防惊群闸门：全局 GSLB 按 10%→20%→40%→70%→100% 绑定数据库指标自动步进；入口代理对冷启动新实例开启慢启动权重爬升并优先弃载低优写接口（见 `CTL-06`）；应用与缓存代理启用请求合并（Singleflight，同一热键只放行 1 条回源 SQL）与负缓存[[7]](https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies)，并配合随机 TTL 抖动防止周期性集体失效；客户端强制带抖动的指数退避与本地令牌桶限流重试[[10]](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)，同时在代理或客户端配置重试预算（如 ≤ 10%）[[2]](https://sre.google/sre-book/addressing-cascading-failures/)，冷启放量期网关对限流请求返回 `HTTP 503` 与自定义禁重试响应头（如 `x-cold-start-no-retry: 1`）阻断立即重试。
 
 ```yaml
 # Envoy Cluster: 冷启动新实例 120s 慢启动爬坡 + 全集群 10% 重试预算硬封顶
@@ -333,15 +333,15 @@ histogram_quantile(0.99,
 
 ### 5.2 【公开事故】Slack 2022 年 2 月 22 日冷缓存复活雪崩中断：25% 空缓存与过早提速二次过载
 
-2022 年 2 月 22 日 06:00 至 09:14 PST，Slack 遭遇持续逾 3 小时的连接中断；官方复盘《Slack's Incident on 2-22-22》完整呈现了全冷缓存亚稳态崩溃与恢复放量过快的二次雪崩[[22]](https://slack.engineering/slacks-incident-on-2-22-22/)。与 `PLT-13` 讨论的 2021-01-04 假期回归网络拥塞不同，本次事故由例行 Consul Agent 滚动升级（覆盖 25% 舰队）触发：尽管重启逐台缓慢进行，但 Memcached 节点上的 Consul Agent 每次重启都会短暂注销服务目录，缓存控制面 Mcrib 随即用空置备用节点顶替并清空（Flush）归队旧节点，在早高峰拖低了缓存命中率[[22]](https://slack.engineering/slacks-incident-on-2-22-22/)。
+2022 年 2 月 22 日，Slack 遭遇连接中断（据 Slack 官方状态页记录，影响窗口为 06:00 至 09:14 PST，持续逾 3 小时）；工程团队随后发布的官方复盘《Slack's Incident on 2-22-22》完整呈现了全冷缓存亚稳态崩溃与恢复放量过快的二次雪崩[[22]](https://slack.engineering/slacks-incident-on-2-22-22/)。与 `PLT-13` 讨论的 2021-01-04 假期回归网络拥塞不同，本次事故由例行 Consul Agent 滚动升级（覆盖 25% 舰队）触发：尽管重启逐台缓慢进行，但 Memcached 节点上的 Consul Agent 每次重启都会短暂注销服务目录，缓存控制面 Mcrib 随即用空置备用节点顶替并清空（Flush）归队旧节点，在早高峰拖低了缓存命中率[[22]](https://slack.engineering/slacks-incident-on-2-22-22/)。
 
-缓存未命中立刻暴露了一条平时被长 TTL 缓存掩盖的低效路径：客户端启动（booting）拉取多人私信（GDM）成员列表时，查询的 Vitess MySQL 表按 `user_id` 而非 `channel_id` 分片；只要一个频道未命中缓存，Vitess 就向全部分片发出扩散查询（Scatter Query）。读负载随未命中率超线性攀升并大量超时，缓存无法回填——即便应急团队很早停掉了 Consul 升级，系统仍锁死在亚稳态故障区（复盘明确引用 HotOS '21 论文解释该维持环）[[11]](https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf)[[22]](https://slack.engineering/slacks-incident-on-2-22-22/)。团队先严厉限流客户端 boot 请求保住了在线用户，但初次尝试上调 boot 限流配额时步幅过大，数据库立刻再次超载、错误重升，被迫重新压低限流并改用小步幅慢爬，叠加将查询改为仅回源缺失键并切向只读副本后，才于 09:14 PST 全面恢复[[22]](https://slack.engineering/slacks-incident-on-2-22-22/)。
+缓存未命中立刻暴露了一条平时被长 TTL 缓存掩盖的低效路径：客户端启动（booting）拉取多人私信（GDM）成员列表时，查询的 Vitess MySQL 频道成员表按用户 ID 而非频道分片；只要一个频道未命中缓存，Vitess 就向全部分片发出扩散查询（Scatter Query）。读负载随未命中率超线性攀升并大量超时，缓存无法回填——即便应急团队很早停掉了 Consul 升级，系统仍锁死在亚稳态故障区（复盘明确引用 HotOS '21 论文解释该维持环）[[11]](https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf)[[22]](https://slack.engineering/slacks-incident-on-2-22-22/)。团队先严厉限流客户端 boot 请求保住了在线用户，但初次尝试上调 boot 限流配额时步幅过大，数据库立刻再次超载、错误重升，被迫重新压低限流并改用小步幅慢爬，叠加将查询改为仅回源缺失数据并同时路由至只读副本后，缓存逐步回填并恢复服务[[22]](https://slack.engineering/slacks-incident-on-2-22-22/)（状态页于 09:14 PST 宣告恢复）。
 
 ### 5.3 【公开事件·审计报告】Kubernetes 生态冷启动循环死锁三案：Cilium SPIRE、Vault Webhook 与 etcd 日志阻塞
 
 以下三起经 GitHub API 核验真实状态与合入时间的开源社区缺陷调查，证明循环启动死锁就藏在常见底座的默认配置中：
 
-- **案例 A：`cilium/cilium#46392` — SPIRE 信任根存储卷与自身 mTLS 互锁（状态：`closed`，未修复关闭，2026 年 6 月–7 月）**[[23]](https://github.com/cilium/cilium/issues/46392)。开启全集群强制双向认证（`authentication.mode: required`）后，`spire-server` 是全部 Pod 间数据面的认证根；但默认 `dataStorage.enabled=true` 将其 PVC 绑定到集群默认 `StorageClass`。若底层是集群内部网络存储（如 Longhorn，其 CSI 控制面走 Pod 间通信），冷重启时 `spire-server` 等 PVC 挂载，Longhorn 挂载通信又等 `spire-server` 签发 SVID，形成死锁。维护者于 2026 年 7 月 17 日因 Cilium v1.20 弃用该 Mutual Auth 实现（`#47132`）直接关闭未做修复；报告方将 SPIRE 存储钉死到集群外云盘 CSI（`hcloud-csi`）才破环[[23]](https://github.com/cilium/cilium/issues/46392)。
+- **案例 A：`cilium/cilium#46392` — SPIRE 信任根存储卷与自身 mTLS 互锁（状态：`closed`，未修复关闭，2026 年 6 月–7 月）**[[23]](https://github.com/cilium/cilium/issues/46392)。开启全集群强制双向认证（`authentication.mode: required`）后，`spire-server` 是全部 Pod 间数据面的认证根；但默认 `dataStorage.enabled=true` 将其 PVC 绑定到集群默认 `StorageClass`。若底层是集群内部网络存储（如 Longhorn，其 CSI 控制面走 Pod 间通信），冷重启时 `spire-server` 等 PVC 挂载，Longhorn 挂载通信又等 `spire-server` 签发 SVID，形成死锁。维护者于 2026 年 7 月 17 日因 Cilium v1.20 弃用该 Mutual Auth 实现（`#47132`）直接关闭未做修复；报告方将 SPIRE 存储钉死到集群外云盘 CSI（Hetzner `hcloud` StorageClass）才破环[[23]](https://github.com/cilium/cilium/issues/46392)。
 - **案例 B：`hashicorp/vault-k8s#258` 与 `hashicorp/vault-helm#736` — 注入 Webhook 拦截自身启动（状态：`closed`，已合入修复，2021 年 5 月–2022 年 5 月）**[[24]](https://github.com/hashicorp/vault-k8s/issues/258)[[25]](https://github.com/hashicorp/vault-helm/pull/736)。默认 `MutatingWebhookConfiguration` 缺少排除自身 Pod 的选择器；开启 `failurePolicy: Fail` 后，全集群冷启重建第一个 `vault-agent-injector` Pod 时会回调尚未存在的自身端点而被拒建，锁死全集群 Pod 创建。该缺陷由 `hashicorp/vault-helm#736`（2022 年 5 月 24 日 `merged: true`）与 `vault-k8s#351` 补齐 `objectSelector` 修复[[25]](https://github.com/hashicorp/vault-helm/pull/736)。
 - **案例 C：`etcd-io/etcd#22326` — `etcd` 标准输出日志管道阻塞触发 RKE2 无限引导重连（状态：上游 `open`，PR `#22385` 未合入；下游 K3s `#14628` 于 2026 年 9 月 15 日合入）**[[26]](https://github.com/etcd-io/etcd/issues/22326)。当 containerd 停止排空 `etcd` 的 `stdout`/`stderr` 日志管道，`etcd` 在同步写日志路径永久挂死却仍监听 `2379` 端口，导致 RKE2（`#11056`）冷启引导连接本地 `2379` 超时并陷入无限重启死循环，需人工强杀 `etcd` 才能脱困[[26]](https://github.com/etcd-io/etcd/issues/22326)。这表明即便底层共识进程，也会因「同步写日志反向依赖上层日志排空」在冷启时卡死。
 
@@ -351,7 +351,7 @@ histogram_quantile(0.99,
 
 设某单区平台运行本文 12 组件架构（稳态入口 100,000 QPS、命中率 95%、稳态 DB 5,000 QPS、DB 容量 12,000 QPS、异步流 2,000 msg/s），三年未做从零构建演练；半年前合规改造为 `T1-KMS` 新增「解封前同步上报审计至 `T2-OBS`，失败拒解封」校验。某日凌晨全区瞬时失电，35 分钟后柴发稳压交接启动，团队按旧手册一键拉起，遭遇双重打击：
 
-1. **第一重死锁**：第 9.0 min 时 Tier 0 全部就绪，但 `T1-KMS` 苦等 `T2-OBS`、`T2-OBS` 等 `T2-K8S`、`T2-K8S` 等 `T1-IAM`、`T1-IAM` 等 `T1-KMS`，9/12（75.0%）组件冻结。排查定位并手改参数关闭同步审计空耗 42 分钟，随后手工顺序拉起剩余组件再耗 84.0 min。
+1. **第一重死锁**：第 9.0 min 时 Tier 0 全部就绪，但 `T1-KMS` 苦等 `T2-OBS`、`T2-OBS` 等 `T2-K8S`、`T2-K8S` 等 `T1-IAM`、`T1-IAM` 等 `T1-KMS`，9/12（75.0%）组件冻结。排查定位并手改参数关闭同步审计空耗 42 分钟，随后手工顺序拉起剩余 9 个组件再耗 73.0 min（12 组件全串行基线为 84.0 min，已就绪的 Tier 0 占 11.0 min）。
 2. **第二重雪崩**：中断已超 2 小时，指挥官见 `T3-APP` 全绿便直接把 GSLB 切回 100% 并启动积压逾 60 分钟（7.20M 条消息）的异步消费组。全冷缓存把 100,000 QPS（20.0× 稳态、8.33× 容量）直灌 `T1-DB`，叠加 2 次自动重试放大到 300,000 QPS（25.00× 容量）与积压消费者抢连接池，主库 90 秒内全线超时假死，中断被迫再拉长近 2 小时。
 
 若提前落实本文四项防线：CI 阶段 Kahn/Tarjan 门禁早早拦下 `T1-KMS → T2-OBS` 反向边改为本地缓冲异步上报；细粒度 CPM 编排配合 `T2-K8S` 本地 Static Pod `etcd` 在 54.0 min 内点亮全部 12 组件；冻结异步消费并用 5 步渐进预热在 30.0 min 内安全推满 100%（DB 峰值全程 ≤ 10,000 QPS）；最后旁路隔离积压叠加 15 min TTL 剪枝与 2× 消费扩容，15.0 min 排空历史消息，避免二次瘫痪。
@@ -363,9 +363,9 @@ histogram_quantile(0.99,
 - [ ] **1. 复算区域冷启动 DAG 关键路径与放量基线**：运行 `python3 calc/20.py`，核对当前 4 层组件的 CPM RTO、各节点松弛度与 5 步预热 DB 峰值。阈值：关键路径 RTO 超出业务 SLA 85%，或任一步预热峰值超过 $`C_{\text{safe}}`$（85% 容量）。处置：拆分 Slack = 0 的关键路径耦合边（如独立控制面 `etcd`），重算驻留时长或启用 Step 0 热键预加载。
 - [ ] **2. CI 强制执行 Kahn 与 Tarjan 无环及分层单调检查**：在平台依赖清单仓库 PR 门禁跑 `calc/20.py` 同款 Kahn/Tarjan 检测，校验全部启动期强依赖边满足 $`\text{Tier}(p) \le \text{Tier}(u)`$。阈值：存在任意 1 个强连通分量（`len(sccs) > 0`）或阻塞组件数 > 0。处置：自动阻断合并，将反向依赖降级为启动期本地缓冲/种子模式或下沉服务层级。
 - [ ] **3. 审计 Kubernetes 动态准入 Webhook 防自锁选择器**：运行 `kubectl get mutatingwebhookconfigurations,validatingwebhookconfigurations -o json | jq '.items[] | {name:.metadata.name, webhooks:[.webhooks[] | {name:.name, policy:.failurePolicy, ns:.namespaceSelector, obj:.objectSelector}]}'`。阈值：存在 `failurePolicy == "Fail"` 且未排除控制面命名空间与自身标签的条目（≥ 1 条）。处置：补齐 `namespaceSelector`/`objectSelector`（参照 `vault-helm#736`），并在 Tier-0 急救包内置离线清理脚本。
-- [ ] **4. 核验密钥与身份根存储卷无集群内循环挂载**：运行 `kubectl get pvc -n vault,spire,cilium-spire -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,SC:.spec.storageClassName`。阈值：任意 Tier-1 信任根（Vault、SPIRE Server）挂载在受集群内部网络策略或自身 mTLS 管控的软件定义存储上。处置：迁移至宿主本地 NVMe 或集群外原生云盘 CSI，切断 `cilium#46392` 类死锁。
+- [ ] **4. 核验密钥与身份根存储卷无集群内循环挂载**：运行 `kubectl get pvc -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,SC:.spec.storageClassName | grep -E '^(NS|vault|spire|cilium-spire)\b'`。阈值：任意 Tier-1 信任根（Vault、SPIRE Server）挂载在受集群内部网络策略或自身 mTLS 管控的软件定义存储上。处置：迁移至宿主本地 NVMe 或集群外原生云盘 CSI，切断 `cilium#46392` 类死锁。
 - [ ] **5. 校验 Tier-0 离线引导镜像与 Shamir 根密钥鲜度**：在离线引导机运行 `ctr -n k8s.io images ls -q | grep -E 'kube-apiserver|etcd|coredns|pause'` 与 `sha256sum -c /opt/tier0-bootstrap/SHA256SUMS`，核对离线根 CA 与 Shamir 分片持有人。阈值：引导镜像落后线上超 1 个次版本、校验失败，或根 CA 剩余 < 180 天、可用持有人 < 门限值 $`t + 1`$。处置：重建签名离线引导包并轮换分片持有人。
-- [ ] **6. 定期验证 `etcd` 加密快照离线还原能力**：在隔离节点运行 `etcdutl snapshot status /var/backups/etcd/latest.db --write-out=table` 及 `etcdutl snapshot restore /var/backups/etcd/latest.db --data-dir=/tmp/etcd-verify --initial-cluster=seed=https://127.0.0.1:2380 --initial-cluster-token=verify-cold-start`。阈值：快照滞后超 RPO（> 30 min）、校验失败或单节点还原 > 5 min。处置：修复异桶跨区备份链并核验存储物理正交性。
+- [ ] **6. 定期验证 `etcd` 加密快照离线还原能力**：在隔离节点运行 `etcdutl snapshot status /var/backups/etcd/latest.db --write-out=table` 及 `etcdutl snapshot restore /var/backups/etcd/latest.db --name=seed --data-dir=/tmp/etcd-verify --initial-cluster=seed=https://127.0.0.1:2380 --initial-advertise-peer-urls=https://127.0.0.1:2380 --initial-cluster-token=verify-cold-start`。阈值：快照滞后超 RPO（> 30 min）、校验失败或单节点还原 > 5 min。处置：修复异桶跨区备份链并核验存储物理正交性。
 - [ ] **7. 点亮 Tier 0 前确认物理供电稳压与外部入口黑洞**：核对设施侧供电/制冷交接单，并在 GSLB 执行 `dig +short @<gslb-ns> api.example.com` 确认故障区公网权重为 `0`、边界 BGP 前缀已撤销。阈值：故障区权重 > 0% 或仍有 > 1% 外网流量渗入。处置：先在 GSLB 与边界路由彻底切净入站流量再点亮 `T0-NET`。
 - [ ] **8. 检查控制面 Static Pod 清单与非阻塞日志配置**：运行 `ls -la /etc/kubernetes/manifests/` 核实 `etcd` 与控制面三大组件均为 Static Pod，且确认 `etcd` 日志具备文件轮转或非阻塞模式（防 `etcd#22326` 管道阻塞）。阈值：缺失 Static Pod 清单或存在阻塞日志写风险。处置：补齐静态清单并用 `crictl ps -a` 验证离线拉起。
 - [ ] **9. 按细粒度 DAG 推进 Tier 0–3 并用本地探针验收**：每层通过本机 `/healthz`、`vault status`、`etcdctl endpoint health` 验收（不依赖尚未启动的 `T2-OBS` 大盘）后再解锁后继。阈值：任一关键路径节点耗时超过基线 `1.5×`（如 `T1-KMS` > 9.0 min 或 `T2-K8S` > 15.0 min）。处置：立即排查隐蔽反向边，必要时启用 `BOOTSTRAP_MODE=true` 或离线跳启动工具箱破环。
@@ -406,7 +406,7 @@ histogram_quantile(0.99,
 
 [4] Jennifer Petoff (Google SRE). Site Reliability Engineering, Chapter 33: Lessons Learned from Other Industries (DiRT) (2016) [https://sre.google/sre-book/lessons-learned/](https://sre.google/sre-book/lessons-learned/)
 
-[5] Bingzhe Liu, P. Brighten Godfrey, Colin Scott et al. (Google). CAPA: An Architecture For Operating Cluster Networks With High Availability, USENIX NSDI '24 (2024) [https://www.usenix.org/conference/nsdi24/presentation/liu-bingzhe](https://www.usenix.org/conference/nsdi24/presentation/liu-bingzhe)
+[5] Bingzhe Liu, Colin Scott, Mukarram Tariq et al. (UIUC / Google). CAPA: An Architecture For Operating Cluster Networks With High Availability, USENIX NSDI '24 (2024) [https://www.usenix.org/conference/nsdi24/presentation/liu-bingzhe](https://www.usenix.org/conference/nsdi24/presentation/liu-bingzhe)
 
 [6] David Yanacek (Amazon Builders' Library). Avoiding insurmountable queue backlogs (2019) [https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs](https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs)
 

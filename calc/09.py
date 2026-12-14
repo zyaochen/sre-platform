@@ -67,9 +67,14 @@ def cidr_node_ceiling():
     subnet_20_usable = subnet_20_total - aws_reserved_per_subnet  # 4,091
     three_az_20_usable = az_count * subnet_20_usable  # 12,273
 
-    # Secondary IP mode (m6i.2xlarge: 15 IPs/ENI, WARM_ENI_TARGET=1 -> 15 warm IPs)
-    # At 30 pods/node + 1 node primary IP + 15 warm IPs = 46 IPs/node
-    sec_ip_per_node = 30 + 1 + 15  # 46 IPs
+    # Secondary IP mode (m6i.2xlarge: ENILimit=4, IPv4Limit=15 -> 1 primary + 14 secondary Pod IPs/ENI)
+    # WARM_ENI_TARGET=1 keeps a full ENI (14 secondary IPs) warm:
+    # 30 pods -> ceil(30/14)=3 ENIs (42 sec IPs, 12 unused < 14) -> attaches 4th ENI -> 4*15 = 60 VPC IPs/node
+    sec_ips_per_eni = 15 - 1  # 14 assignable Pod IPs per ENI
+    active_enis = math.ceil(30 / sec_ips_per_eni)  # 3 ENIs
+    unused_sec_ips = active_enis * sec_ips_per_eni - 30  # 12 < 14
+    total_enis = min(4, active_enis + (1 if unused_sec_ips < sec_ips_per_eni else 0))  # 4 ENIs
+    sec_ip_per_node = total_enis * 15  # 60 VPC IPs/node
     max_nodes_sec_ip = three_az_20_usable // sec_ip_per_node
 
     # Prefix Delegation mode (/28 = 16 IPs/prefix, WARM_PREFIX_TARGET=1)

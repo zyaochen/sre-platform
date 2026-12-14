@@ -39,7 +39,7 @@
 
 ### 1.1 黄金路径的本意与反模式：从「有主见的推荐路」退化为「黑盒墙」
 
-Spotify 在 2020 年工程博客中将 Golden Path 定义为「有主见且受支持（opinionated and supported）」的构建路径，经由 Backstage 软件模板、TechDocs 教程与 Golden State 检查缓解工具碎片化与口耳相传式开发[[2]](https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem)。原文明确了两条边界：黄金路径是可选推荐而非强制牢笼，团队可以走出路径并自担运维成本；它意在省去重复摸索，而非切断开发者对运行态的可见性[[2]](https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem)。
+Spotify 在 2020 年工程博客中将 Golden Path 定义为「有主见且受支持（opinionated and supported）」的构建路径，经由 Backstage 门户（Explore 目录）、TechDocs 教程与 Golden State 检查缓解工具碎片化与口耳相传式开发[[2]](https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem)。原文明确了两条边界：黄金路径是可选推荐而非强制牢笼，团队可以走出路径并自担运维成本；它意在省去重复摸索，而非切断开发者对运行态的可见性[[2]](https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem)。
 
 Team Topologies 从组织维度给出对应概念：平台团队以 X-as-a-Service 模式服务业务流对齐团队，交付物应保持为最小可行平台（Thinnest Viable Platform，TVP），避免膨胀为拖慢交付的沉重黑盒[[3]](https://teamtopologies.com/key-concepts)。CNCF Platforms White Paper 也强调平台需保持可组合与最薄合理抽象[[1]](https://tag-app-delivery.cncf.io/whitepapers/platforms/)。
 
@@ -100,7 +100,7 @@ $$B_{99.9\%} = 43{,}200 \times (1 - 0.999) = 43.2\text{ min}$$
 为解决 200 个业务仓库里分散十几个模板旧版本的治理难题，平台常滑向三种高危捷径：
 
 - **主干浮动同步（`ref=main` / `targetRevision: HEAD`）**：ArgoCD 多源应用或 Terraform Git 模块直接指向主干分支[[14]](https://developer.hashicorp.com/terraform/language/modules/configuration)，合入后 3–5 分钟内全站集群同步拉新。
-- **补丁/次版本范围浮动（`~2.4.0` / `~> 2.4`）**：Helm 依赖支持 SemVer 范围[[13]](https://helm.sh/docs/topics/charts/)，Terraform Registry 支持悲观约束 `~>`[[14]](https://developer.hashicorp.com/terraform/language/modules/configuration)。若仓库未提交 `Chart.lock` / `.terraform.lock.hcl`，每次业务常规发版重建都会静默拉入新模板，制造同一时刻线上版本混杂的排障噩梦。
+- **补丁/次版本范围浮动（`~2.4.0` / `~> 2.4`）**：Helm 依赖支持 SemVer 范围[[13]](https://helm.sh/docs/topics/charts/)，Terraform Registry 支持版本约束（含悲观约束 `~>`）[[14]](https://developer.hashicorp.com/terraform/language/modules/configuration)。Helm 仓库若未提交 `Chart.lock`，每次业务常规发版重建都会静默拉入新模板；而 Terraform 的 `.terraform.lock.hcl` 仅锁定 Provider 依赖、不记录远程 Module 版本，只要模块使用范围约束，每次全新初始化仍会拉取最新匹配模块，制造同一时刻线上版本混杂的排障噩梦。
 - **精确锁定叠加无冷静期高速自动合入**：虽然改写了精确版本 `2.4.3`，却给 Renovate 配上 `"automerge": true` 且不设 `minimumReleaseAge` 与低并发上限[[15]](https://docs.renovatebot.com/configuration-options/)，新模板发布几小时内就向 200 个仓库批量合入完毕。
 
 现实生态已多次证明 SemVer 不是机器强约束：`kubernetes/ingress-nginx#12622` 报告 Chart `4.12.0` 次版本升级捆绑了控制器 `v1.12.0` 的破坏性变更[[22]](https://github.com/kubernetes/ingress-nginx/issues/12622)；Helm `v4.3.3` 与 `v3.22.2` 在补丁版中为修复 `GHSA-93vf-7wpc-3qjq` 直接禁止 `values.schema.json` 外部 `$ref` 解析，导致依赖远端 Schema 的 Chart 立即报错（`helm/helm#33046`）[[23]](https://github.com/helm/helm/security/advisories/GHSA-93vf-7wpc-3qjq)[[24]](https://github.com/helm/helm/issues/33046)。任何赌「补丁/次版本绝不破坏下游」的自动同步方案都在透支全站韧性。
@@ -158,13 +158,13 @@ $$E[A_{\text{patch}}(t)] = N \cdot \left(1 - e^{-\lambda_{\text{CI}} t}\right)$$
   "schedule": ["after 10am and before 4pm every weekday"],
   "packageRules": [
     {
-      "matchPackagePatterns": ["^oci://registry\\.internal/golden-paths/"],
+      "matchPackageNames": ["oci://registry.internal/golden-paths/**"],
       "matchFileNames": ["rings/ring-0/**"],
       "minimumReleaseAge": "0 hours",
       "automerge": false
     },
     {
-      "matchPackagePatterns": ["^oci://registry\\.internal/golden-paths/"],
+      "matchPackageNames": ["oci://registry.internal/golden-paths/**"],
       "matchFileNames": ["rings/ring-[123]/**"],
       "minimumReleaseAge": "3 days",
       "matchUpdateTypes": ["patch"],
@@ -172,7 +172,7 @@ $$E[A_{\text{patch}}(t)] = N \cdot \left(1 - e^{-\lambda_{\text{CI}} t}\right)$$
       "automergeType": "pr"
     },
     {
-      "matchPackagePatterns": ["^oci://registry\\.internal/golden-paths/"],
+      "matchPackageNames": ["oci://registry.internal/golden-paths/**"],
       "matchUpdateTypes": ["major", "minor"],
       "minimumReleaseAge": "5 days",
       "automerge": false
@@ -447,7 +447,7 @@ Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前�
   ```bash
   kubectl get validatingadmissionpolicies,validatingadmissionpolicybindings
   kubectl get validatingadmissionpolicy require-tier1-ha-spread -o jsonpath='{.status.typeChecking}'
-  # PromQL (Counter): sum(rate(apiserver_admission_step_admission_duration_seconds_count{type="validating",rejected="true"}[5m]))
+  # PromQL (Counter): sum(rate(apiserver_admission_step_admission_duration_seconds_count{type="validate",rejected="true"}[5m]))
   ```
   量化阈值：Tier-1 未启用 `Deny`、`typeChecking` 报错或误拒 > 1% 则介入；处置：新策略先以 `["Audit","Warn"]` 观察 7 天再切 `Deny`，排除 `kube-system`。
 
@@ -473,7 +473,7 @@ Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前�
   jq -r '.dependencies["@backstage/plugin-scaffolder-backend"] // empty' packages/backend/package.json
   grep -rnE 'HAS_STRING_PROPERTY|scaffolder\.task\.read' packages/backend/src/
   ```
-  量化阈值：`plugin-scaffolder-backend` < `4.1.0`、缺 `isTaskOwner`、用 `not` 取反护航高危动作或存长效 PAT 则整改；处置：升级补丁、改 Allow-List 并切短效 OIDC 令牌。
+  量化阈值：`plugin-scaffolder-backend` < `4.3.1`（`CVE-2026-106501` 修于 `4.1.0`，`GHSA-pwpw-w423-mv45` 修于 `4.3.1`）、缺 `isTaskOwner`、用 `not` 取反护航高危动作或存长效 PAT 则整改；处置：升级补丁、改 Allow-List 并切短效 OIDC 令牌。
 
 - [ ] **检查项 11 · 审计 Tier-2 逃生舱占比与到期回收**：防止受控逃生演化成永久脱管 Fork。
   ```bash

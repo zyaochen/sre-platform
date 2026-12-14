@@ -16,7 +16,7 @@
 <text x="60" y="294.3" font-size="18" fill="#D46B08" font-weight="bold">接入代理层</text>
 <rect x="217.6" y="260" width="371.2" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
 <text x="403.2" y="283" font-size="14" fill="#1F2329" text-anchor="middle">连接基数失真</text>
-<text x="403.2" y="303" font-size="12" fill="#646A73" text-anchor="middle">短连接掩盖 H2 复用</text>
+<text x="403.2" y="303" font-size="12" fill="#646A73" text-anchor="middle">少长连接掩盖海量建连</text>
 <rect x="600.8" y="260" width="371.2" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
 <text x="786.4" y="283" font-size="14" fill="#1F2329" text-anchor="middle">Sidecar 配额</text>
 <text x="786.4" y="303" font-size="12" fill="#646A73" text-anchor="middle">忽略代理并发上限</text>

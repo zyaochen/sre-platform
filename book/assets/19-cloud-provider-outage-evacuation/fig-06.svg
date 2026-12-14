@@ -19,7 +19,7 @@
 <text x="358.1" y="155" font-size="14" fill="#1F2329" font-weight="bold">月费用 (USD)</text>
 <text x="565.3" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">成本倍数</text>
 <text x="646.4" y="155" font-size="14" fill="#1F2329" font-weight="bold">年增量 (USD)</text>
-<text x="885" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">实测 RTO</text>
+<text x="885" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">典型 RTO</text>
 <text x="997.4" y="155" font-size="14" fill="#1F2329" font-weight="bold">盈亏平衡损失/h</text>
 <text x="58" y="197.9" font-size="14" fill="#1F2329">Backup &amp; Restore</text>
 <text x="358.1" y="197.9" font-size="14" fill="#1F2329">$110,000</text>

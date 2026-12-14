@@ -15,7 +15,7 @@
 - **单中心耗时随节点线性发散，分片 P2P 把全员拉完压在 35 s 内**：500 节点并发拉取 2 GiB 镜像共传输 1,000 GiB（0.977 TiB、8,589.93 Gbit）。计入 0.85 协议有效效率与 12.0 s 本地解压后，10 Gbps 单中心需 1,022.58 s（17.04 min，理论下界 858.99 s / 14.32 min），40 Gbps 需 264.65 s（4.41 min）；采用分片二叉树 P2P（256 片 × 8.0 MiB、$`k=2`$、树深 8 跳、单节点限速 2 Gbps 保护业务），全员仅需 34.76 s（提速 29.4 倍），3 个种子节点回源仅 6 GiB，出口流量削减 99.4%[[17]](https://www.cncf.io/announcements/2026/01/14/cloud-native-computing-foundation-announces-dragonflys-graduation/)[[18]](https://github.com/uber/kraken)。
 - **共享 NAT 直连公网在十余台扩容时即撞穿限流**：Docker Hub 对匿名用户按每 IPv4 / IPv6 `/64` 每 6 小时限 100 次，免费 Personal 账号按账号每 6 小时限 200 次，付费 Pro/Team/Business 在合理使用下不限次[[3]](https://docs.docker.com/docker-hub/usage/pulls/)。单 NAT 扣去 20 次背景消耗仅余 80 次，单节点拉 8 个镜像时临界数仅 10 台，第 11 台即报 `429` 进入 `ImagePullBackOff`[[1]](https://github.com/opencontainers/distribution-spec/blob/v1.1.1/spec.md)[[5]](https://kubernetes.io/docs/concepts/containers/images/)。
 - **内部 Pull-Through Cache 与 `@sha256` Digest 是生产交付底线**：AWS ECR Pull Through Cache（至少每 24h 回源校验）[[12]](https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html)、Google Artifact Registry 远程仓[[15]](https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-repo)与 CNCF Harbor Proxy Cache（默认 7 天留存策略）[[16]](https://goharbor.io/docs/2.12.0/administration/configure-proxy-cache/)配合 containerd `hosts.toml` 无重启路由[[10]](https://github.com/containerd/containerd/blob/main/docs/hosts.md)，既隔离公网单点故障又把拉取留在同区对象存储内；不可变 Digest 搭配 `IfNotPresent` 同步消除 `:latest` 漂移与冗余回源[[2]](https://github.com/opencontainers/image-spec/blob/v1.1.1/spec.md)[[5]](https://kubernetes.io/docs/concepts/containers/images/)。
-- **源头瘦身的综合回报高于任何传输层补丁**：多阶段构建把镜像从 1.8 GiB 压至 220 MiB（缩减 88.1%、缩小 8.38 倍）[[4]](https://docs.docker.com/build/building/multi-stage/)，单节点 1 Gbps 扩容从 29.25 s 缩至 4.81 s（快 6.1 倍），100 Mbps 拥塞链路下从 168.41 s 降至 21.42 s（快 7.9 倍）；月均 60,000 次冷拉取少传 95,109.4 GiB（102,122.9 GB），可省跨 AZ 费 1,361.64 USD/month、NAT 费 4,595.53 USD/month 或公网出网费 9,191.06 USD/month[[13]](https://aws.amazon.com/ecr/pricing/)[[14]](https://aws.amazon.com/vpc/pricing/)。
+- **对可精简镜像而言，源头瘦身往往带来最高的综合回报**：多阶段构建把镜像从 1.8 GiB 压至 220 MiB（缩减 88.1%、缩小 8.38 倍）[[4]](https://docs.docker.com/build/building/multi-stage/)，单节点 1 Gbps 扩容从 29.25 s 缩至 4.81 s（快 6.1 倍），100 Mbps 拥塞链路下从 168.41 s 降至 21.42 s（快 7.9 倍）；月均 60,000 次冷拉取少传 95,109.4 GiB（102,122.9 GB），可省跨 AZ 费 1,361.64 USD/month、NAT 费 4,595.53 USD/month 或公网出网费 9,191.06 USD/month[[13]](https://aws.amazon.com/ecr/pricing/)[[14]](https://aws.amazon.com/vpc/pricing/)。
 - **惰性加载与节点并发参数均有硬拐点**：FAST '16 Slacker 论文测得拉取占启动耗时 76% 但仅读 6.4% 数据[[22]](https://www.usenix.org/conference/fast16/technical-sessions/presentation/harter)，eStargz / AWS SOCI 在 15% 启动读取下把 1.8 GiB 冷启动压至 7.20 s（快 4.1 倍）[[23]](https://github.com/containerd/stargz-snapshotter)[[24]](https://aws.amazon.com/blogs/containers/under-the-hood-lazy-loading-container-images-with-seekable-oci-and-aws-fargate/)，但读 85% 时反慢至 32.24 s。节点打开并行拉取却漏设 `maxParallelImagePulls`[[6]](https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/)[[7]](https://github.com/kubernetes/kubernetes/pull/115220)时，500 节点并发流从 1,500 条放大到 9,000 条，极易击穿内部 Registry 元数据层。
 
 本篇承接 `PLT-05` 的「交付与自依赖」维度，从流水线控制面下沉到制品库与镜像分发数据面。如果制品库挂在受影响故障域、直连公网受限流约束或缺乏横向分发能力，事故期间的自动扩容与应急回滚都会被整批锁死在 `ImagePullBackOff`。本篇聚焦通用微服务与平台 OCI 镜像分发；百 GB 级大模型权重分发与 GPU 预热详见兄弟书 `AI-12`。
@@ -99,7 +99,7 @@ $$T_{\text{p2p,theory}} = \frac{k \cdot S_{\text{gbit}}}{B_{\text{up}}} \left(1 
 
 - **匿名用户**：每 IPv4 地址或每 IPv6 `/64` 网段每 6 小时（21,600 秒）100 次拉取。
 - **免费认证（Docker Personal）**：每认证账号每 6 小时 200 次拉取，不随出口 IP 数量倍增。
-- **付费订阅（Pro / Team / Business）**：合理使用下不限次；所有层级另受跨产品 Abuse Rate Limit（每 IP 每分钟数千次请求）约束，超限同样返回 `429`。
+- **付费订阅（Pro / Team / Business）**：合理使用下不限次；所有层级另受 Docker Hub Usage 文档中跨产品 Abuse Rate Limit（每 IPv4 或 IPv6 `/64` 每分钟数千次请求）约束，超限同样返回 `429`。
 - **计次口径**：单架构 Manifest `GET` 计 1 次，多架构按架构计次，`HEAD` 版本探测不计次；余量见响应头 `ratelimit-limit` 与 `ratelimit-remaining`[[3]](https://docs.docker.com/docker-hub/usage/pulls/)。
 
 私有子网集群通常共享 $`G`$ 个 NAT 公网 IP。新节点冷启动需拉起 CNI、日志、监控、网格代理与业务容器，单节点公网镜像数 $`I`$ 常为 3–10 个。扣除 6 小时窗口内 CI 背景消耗 $`R_{\text{bg}}`$ 后，触发首例 `429` 的临界并发节点数为：
@@ -120,7 +120,7 @@ $$N_{\text{crit}} = \left\lfloor \frac{Q_{\text{eff}} - R_{\text{bg}}}{I \cdot m
 
 ### 1.4 重试退避与并发流放大：为何拉取失败会把故障转成持续高压
 
-拉取失败后，kubelet 将 Pod 置入 `ImagePullBackOff`，按 `10 s → 20 s → 40 s → 80 s → 160 s → 300 s` 指数退避并在 5 分钟封顶后无限重试[[5]](https://kubernetes.io/docs/concepts/containers/images/)。由 `calc/06.py` 算得，500 个受阻 Pod 在前 30 秒内（$`t=0,10,30\text{ s}`$）会连续轰出 1,500 次失败请求；封顶后稳态仍保持 1.67 req/s（100 req/min）背景冲击，不断拖慢故障中内部 Registry 的恢复（重试预算控制论分析见 `CTL-07`）。
+拉取失败后，kubelet 将 Pod 置入 `ImagePullBackOff`，以源码默认初始 10 s 步长（`imageBackOffPeriod = 10s`）按 `10 s → 20 s → 40 s → 80 s → 160 s → 300 s` 指数退避，并在官方文档说明的 300 秒（5 分钟）封顶后持续重试[[5]](https://kubernetes.io/docs/concepts/containers/images/)。由 `calc/06.py` 算得，500 个受阻 Pod 在前 30 秒内（$`t=0,10,30\text{ s}`$）会连续轰出 1,500 次失败请求；封顶后稳态仍保持 1.67 req/s（100 req/min）背景冲击，不断拖慢故障中内部 Registry 的恢复（重试预算控制论分析见 `CTL-07`）。
 
 节点并发乘法同样危险。集群总活跃 Blob 流等于「节点数 × 单节点并行镜像数 × 单镜像并发层数」。kubelet 默认 `serializeImagePulls: true`[[6]](https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/)，containerd 默认 `max_concurrent_downloads = 3`[[9]](https://github.com/containerd/containerd/blob/main/docs/cri/config.md)。若仅将 `serializeImagePulls` 改为 `false` 而未设 `maxParallelImagePulls`（默认 `nil` 不设限），500 节点的并发流就会急剧放大：
 
@@ -201,7 +201,7 @@ ENTRYPOINT ["/ordersvc"]
 |---|---:|---:|---:|---:|
 | 单节点扩容（1.0 Gbps） | 29.25 s（拉 15.46 s + 解 12.29 s） | 4.81 s（拉 1.85 s + 解 1.47 s） | 快 6.1 倍 | — |
 | 拥塞扩容（100 Mbps） | 168.41 s（拉 154.62 s + 解 12.29 s） | 21.42 s（拉 18.45 s + 解 1.47 s） | 快 7.9 倍 | — |
-| 月均拉取流量（60,000 次） | 108,000.0 GiB（115,964.1 GB） | 12,890.6 GiB（13,841.2 GB） | -88.1%（省 95,109.4 GiB） | 省 1.14 PiB |
+| 月均拉取流量（60,000 次） | 108,000.0 GiB（115,964.1 GB） | 12,890.6 GiB（13,841.2 GB） | -88.1%（省 95,109.4 GiB） | 省 1.09 PiB（1.23 PB） |
 | 3-AZ 跨区（`$0.02/GB` × 2/3） | 1,546.19 USD/month | 184.55 USD/month | 省 1,361.64 USD/month | 16,339.67 USD |
 | NAT 网关（`$0.045/GB`） | 5,218.39 USD/month | 622.85 USD/month | 省 4,595.53 USD/month | 55,146.37 USD |
 | 公网出网（`$0.09/GB`） | 10,436.77 USD/month | 1,245.71 USD/month | 省 9,191.06 USD/month | 110,292.75 USD |
@@ -209,7 +209,7 @@ ENTRYPOINT ["/ordersvc"]
 
 ![镜像从 1.8 GiB 瘦身到 220 MiB，月省最高 9,191 USD](assets/06-artifact-registry-image-distribution/fig-06.svg)
 
-经 NAT 直连公网拉取 1.8 GiB 镜像时，仅 NAT 数据处理费就达 5,218.39 USD/month，远超私有 ECR 自身存储费（773.09 USD/month）。将同区 ECR Pull-Through Cache（配合 VPC Gateway Endpoint 绕过 NAT）与瘦身至 220 MiB 组合落地后，拉取流量费归零、存储费降至 92.27 USD/month、扩容延迟缩至 4.81 s，同时收割可靠性、延迟与 FinOps 三重收益（云网络成本全貌见 `PLT-16`）。
+经 NAT 直连公网拉取 1.8 GiB 镜像时，仅 NAT 数据处理费就达 5,218.39 USD/month，远超私有 ECR 自身存储费（773.09 USD/month）。将同区 ECR Pull-Through Cache（配合 S3 VPC Gateway Endpoint 绕过 NAT 下载层对象，以及 ECR Interface Endpoint 承接私网 API）与瘦身至 220 MiB 组合落地后，公网与 NAT 镜像层流量费归零、存储费降至 92.27 USD/month、扩容延迟缩至 4.81 s，同时收割可靠性、延迟与 FinOps 三重收益（云网络成本全貌见 `PLT-16`）。
 
 ---
 
@@ -232,7 +232,7 @@ ENTRYPOINT ["/ordersvc"]
 
 ![三类 P2P 分发方案在控制面复杂度与无状态部署上各有取舍](assets/06-artifact-registry-image-distribution/fig-07.svg)
 
-- **CNCF Dragonfly**：阿里巴巴于 2017 年 11 月开源，2018 年 10 月入 CNCF Sandbox，2020 年 4 月晋升 Incubation，2026 年 1 月 14 日由 CNCF 宣布毕业（Graduated）[[17]](https://www.cncf.io/announcements/2026/01/14/cloud-native-computing-foundation-announces-dragonflys-graduation/)。官方毕业公告披露其在蚂蚁集团、阿里巴巴、Datadog、滴滴、快手等生产环境中支撑每日数千万次容器启动，最高节省 90% 存储带宽并将启动时间从分钟级压至秒级，并借子项目 Nydus 支持块级懒加载与 AI 权重分发[[17]](https://www.cncf.io/announcements/2026/01/14/cloud-native-computing-foundation-announces-dragonflys-graduation/)。架构包含 Manager、Scheduler、Seed Peer 与宿主机 `dfdaemon`，精细调度能力强，代价是需独立运维高可用控制面与数据库。
+- **CNCF Dragonfly**：阿里巴巴于 2017 年 11 月开源，2018 年 10 月入 CNCF Sandbox，2020 年 4 月晋升 Incubation，2026 年 1 月 14 日由 CNCF 宣布毕业（Graduated）[[17]](https://www.cncf.io/announcements/2026/01/14/cloud-native-computing-foundation-announces-dragonflys-graduation/)。官方毕业公告披露其在蚂蚁集团、阿里巴巴、Datadog、滴滴、快手等生产环境中支撑每日数千万次容器启动，最高节省 90% 存储带宽并将启动时间从分钟级压至秒级，同时扩展至 AI 模型权重分发与镜像布局优化（子项目 Nydus 于 2020 年 1 月开源）[[17]](https://www.cncf.io/announcements/2026/01/14/cloud-native-computing-foundation-announces-dragonflys-graduation/)。架构包含 Manager、Scheduler、Seed Peer 与宿主机 `dfdaemon`，精细调度能力强，代价是需独立运维高可用控制面与数据库。
 - **Uber Kraken**：Uber 开源的 P2P 驱动 Docker Registry，面向大规模混合云多数据中心异步复制与高速分发[[18]](https://github.com/uber/kraken)。它由可插拔存储后端（S3、HDFS 或上游 Registry）的 Origin 种子、把节点编织成高连通伪随机正则图的 Tracker 及主机 Agent 组成[[18]](https://github.com/uber/kraken)，适合自建超大规模专有 Registry 的团队，在云托管 ECR/GAR 体系下替换门槛偏高。
 - **Spegel**：官方定位为「无状态、集群本地的 OCI Registry Mirror」[[19]](https://github.com/spegel-org/spegel)。它仅以 Kubernetes DaemonSet 运行，通过 DHT 彼此宣告各节点 `containerd` 内容库中已有的镜像层，零独立控制面数据库、零额外磁盘缓存，集群内未命中时自动回退上游 Registry[[19]](https://github.com/spegel-org/spegel)。部署前提是节点保持 `discard_unpacked_layers = false`（`containerd` 当前 CRI 默认即为 `false`[[9]](https://github.com/containerd/containerd/blob/main/docs/cri/config.md)，精简节点镜像启用前需逐池复核）。
 
@@ -371,7 +371,7 @@ Docker 官方事后将两项措施置顶：一是扩展缓存层（Caching Strat
 - [ ] **审计高频镜像体积红线与多阶段构建覆盖率**：对生产 Top-20 镜像执行 `crictl images --digests` 或查仓库 API 压缩体积与层数。阈值：通用微服务（非 AI 权重）压缩体积超过 500 MiB 或层数超过 15 层纳入瘦身整改，目标压至 250 MiB 以内并清理包管理缓存层。
 - [ ] **核查 kubelet 与 `containerd` 并发护栏与内容库开关**：抽检 `kubectl get --raw /api/v1/nodes/<NODE>/proxy/configz | jq '.kubeletconfig | {serializeImagePulls, maxParallelImagePulls, registryPullQPS, registryBurst, imageGCHighThresholdPercent, imageGCLowThresholdPercent}'` 与 `/etc/containerd/config.toml`。阈值：`serializeImagePulls=false` 且 `maxParallelImagePulls=null` 属高危，立即补为 `2`–`3`；启用 Spegel 的节点若 `discard_unpacked_layers=true` 立即改为 `false` 并核对 `/var/lib/containerd` 容量。
 - [ ] **检查自建 Registry（Harbor / Quay）元数据连接池与只读分流**：核对 Registry Pod 副本数 × 单 Pod 最大 DB 连接数是否低于 DB `max_connections` 的 70%，监控 `rate(registry_http_requests_total{code=~"429|5.."}[5m])`。阈值：DB 活跃连接超 70% 或 `5xx`/`429` 错误率超 0.5% 持续 2 分钟，立即限流降级、暂停非紧急 CI 推送并扩容只读副本与 Redis。
-- [ ] **审计区域 Pull-Through Cache 命中率与 NAT 镜像流量**：统计仓库 `cache_hit_ratio` 并查 AWS VPC Flow Logs 中发往公网 Registry 443 端口的字节量。阈值：稳态命中率低于 95% 检查留存策略（默认 7 天）是否过短或标签未固定；NAT 日镜像流量超过 50 GiB/day 立即定位逃逸负载并启用同区 VPC Gateway Endpoint。
+- [ ] **审计区域 Pull-Through Cache 命中率与 NAT 镜像流量**：统计仓库 `cache_hit_ratio` 并查 AWS VPC Flow Logs 中发往公网 Registry 443 端口的字节量。阈值：稳态命中率低于 95% 检查留存策略（默认 7 天）是否过短或标签未固定；NAT 日镜像流量超过 50 GiB/day 立即定位逃逸负载，并核验同区 S3 VPC Gateway Endpoint 与 ECR Interface Endpoint 配置。
 - [ ] **演练 P2P 失效自动回退与陈旧 Peer 驱逐**：在预发环境停掉单节点 P2P DaemonSet 并强杀持有热镜像的节点，观测新 Pod 是否在 5 s 内跳过死 Peer 回退区域缓存。阈值：出现 `context canceled` 或拨号卡顿超 10 s 时，核验 Spegel 是否包含 `PR #1227` 竞速拨号修复，或在 `hosts.toml` 临时摘除 P2P 端点。
 - [ ] **实测 SOCI / eStargz 启动读取率拐点**：为 >1 GiB 镜像生成 SOCI Index（`soci create`）前，用 `soci-snapshotter` 指标与 FUSE 日志统计启动至 Ready 的字节读取占比与 Range 次数。阈值：读取率低于 50% 且延迟明显下降时推广；高于 75%–80% 或出现冷文件读超时时改用 P2P 或 Parallel Pull。
 - [ ] **核验 Tier-0 系统镜像跨区主动双写与离线冷启动能力**：核对 CNI、CoreDNS、kube-proxy、CSI、Ingress 与 Pause 镜像清单是否全部经 `skopeo copy --all` 主动同步至两个独立区域私有仓库。阈值：任一 Tier-0 镜像仅存单区或依赖公网被动回源的，48 小时内补齐双写。
@@ -432,7 +432,7 @@ Docker 官方事后将两项措施置顶：一是扩展缓存层（Caching Strat
 
 [15] Google Cloud. Artifact Registry Documentation: Create Remote Repositories (2025) [https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-repo](https://docs.cloud.google.com/artifact-registry/docs/repositories/remote-repo)
 
-[16] CNCF Harbor. Harbor v2.12 Documentation: Configure Proxy Cache (2025) [https://goharbor.io/docs/2.12.0/administration/configure-proxy-cache/](https://goharbor.io/docs/2.12.0/administration/configure-proxy-cache/)
+[16] CNCF Harbor. Harbor v2.12 Documentation: Configure Proxy Cache (2024) [https://goharbor.io/docs/2.12.0/administration/configure-proxy-cache/](https://goharbor.io/docs/2.12.0/administration/configure-proxy-cache/)
 
 [17] Cloud Native Computing Foundation (CNCF). CNCF Announces Dragonfly's Graduation (2026) [https://www.cncf.io/announcements/2026/01/14/cloud-native-computing-foundation-announces-dragonflys-graduation/](https://www.cncf.io/announcements/2026/01/14/cloud-native-computing-foundation-announces-dragonflys-graduation/)
 

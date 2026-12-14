@@ -12,7 +12,7 @@
 
 ## 导读 · 先给结论
 
-- **单集群硬拐点远早于 5,000 节点到来**：Kubernetes v1.37 官方扩展目标同时受 5,000 节点、110 Pods/节点、150,000 总 Pods 与 300,000 总容器四项联合约束[[1]](https://kubernetes.io/docs/setup/best-practices/cluster-large/)，AWS EKS 指南更建议在超过 300 节点或 5,000 Pods 前提前制定扩容方案[[9]](https://docs.aws.amazon.com/eks/latest/best-practices/scalability.html)。生产中最先触底的常是 `/16` 网段配默认 `--node-cidr-mask-size=24` 锁死的 256 节点上限[[7]](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-controller-manager/)、AWS 3×`/20` 子网下 250–266 节点的 IP 瓶颈[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-linux.html)[[13]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)，以及 Event 混布或 CRD 膨胀后逼近 8 GiB 建议上限的 etcd `NOSPACE` 写锁死[[3]](https://etcd.io/docs/v3.5/dev-guide/limit/)[[4]](https://etcd.io/docs/v3.5/op-guide/maintenance/)。
+- **单集群硬拐点远早于 5,000 节点到来**：Kubernetes v1.37 官方扩展目标同时受 5,000 节点、110 Pods/节点、150,000 总 Pods 与 300,000 总容器四项联合约束[[1]](https://kubernetes.io/docs/setup/best-practices/cluster-large/)，AWS EKS 指南更建议在超过 300 节点或 5,000 Pods 前提前制定扩容方案[[9]](https://docs.aws.amazon.com/eks/latest/best-practices/scalability.html)。生产中最先触底的常是 `/16` 网段配默认 `--node-cidr-mask-size=24` 锁死的 256 节点上限[[7]](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-controller-manager/)、AWS 3×`/20` 子网下 204–250 节点的 IP 瓶颈[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-linux.html)[[13]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)，以及 Event 混布或 CRD 膨胀后逼近 8 GiB 建议上限的 etcd `NOSPACE` 写锁死[[3]](https://etcd.io/docs/v3.5/dev-guide/limit/)[[4]](https://etcd.io/docs/v3.5/op-guide/maintenance/)。
 - **EndpointSlice 把全节点 WATCH 扇出从平方级压回线性**：全节点 Service 每秒 0.5 次变更时，传统 `Endpoints` 在 5,000 节点下的理论广播带宽达 1,788.14 MiB/s；启用 v1.21 稳定的 `EndpointSlice`（默认 100 端点/片）后降至 35.76 MiB/s，压低 50.0 倍[[5]](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/)。OpenAI 在 7,500 节点集群中亦实测 `EndpointSlice` 将超 1 GB/s 的 `O(N^2)` 推送负载压低了约 1,000 倍[[22]](https://openai.com/index/scaling-kubernetes-to-7500-nodes/)。
 - **最小集群数由可承受爆炸半径与 80% 安全水位共同推导**：有效峰值 1,600 节点、单集群安全水位上限 80%（无冗余基线 2,000 节点）下，单点故障影响 $`\le 10\%`$ 要求至少 $`K_{\min} = 10`$ 个集群。相比 `K=2`（平时水位 40.00%、N+1 需 4,000 节点），`K=10` 让平时水位回到 72.00%、N+1 总节点降至 2,230 台，省下 44.25% 冗余算力[[8]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html)。
 - **4×500 与 10×200 落在通用在线业务的成本-韧性甜蜜区**：以 2,000 基线 Worker（440,000 USD/month 示意）及 AWS EKS 标准支持 0.10 USD/cluster/hour（73.00 USD/month）计[[14]](https://aws.amazon.com/eks/pricing/)，`1×2,000` 拆成 `4×500` 仅令月平台税由 14,813.00 USD（3.37%）升至 23,772.00 USD（5.40%），多花 2.04% 算力费即压低 75% 爆炸半径；而 `40×50` 会把平台税推高至 97,400.00 USD/month（22.14%），若升级滞后进入 EKS 扩展支持（0.60 USD/cluster/hour，438.00 USD/month），仅托管控制面费就达 17,520.00 USD/month[[14]](https://aws.amazon.com/eks/pricing/)。
@@ -113,7 +113,7 @@ $$N_{\max}(/16,\; /m) = 2^{m - 16}$$
 
 在云原生 VPC 路由型 CNI（如 Amazon EKS 默认 AWS VPC CNI，底层见兄弟书 `NET-14`）中，热池预占与子网碎片化会让地址耗尽来得更早：
 
-- **子网保留 IP 与热池预占**：AWS 每个子网（允许 `/16` 到 `/28`）固定保留前 4 个与最后 1 个共 5 个 IP[[13]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)。三可用区每区 1 个 `/20`（4,096 IP）扣除保留后共 12,273 个可用 IP。在 Secondary IP 模式下，以 `m6i.2xlarge`（15 IP/ENI）且默认 `WARM_ENI_TARGET=1` 预占整块 ENI 计，30 Pods + 1 主 IP + 15 热池 = 46 IP/节点，三 AZ `/20` 上限仅 `12,273 // 46 = 266` 节点。
+- **子网保留 IP 与热池预占**：AWS 每个子网（允许 `/16` 到 `/28`）固定保留前 4 个与最后 1 个共 5 个 IP[[13]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)。三可用区每区 1 个 `/20`（4,096 IP）扣除保留后共 12,273 个可用 IP。在 Secondary IP 模式下，以 `m6i.2xlarge`（最多 4 块 ENI，每 ENI 15 个私有 IP = 1 个主 IP + 14 个可分配 Pod 的辅助 IP）且默认 `WARM_ENI_TARGET=1` 计，30 Pods 需跨 3 块 ENI（42 个辅助 IP，余 12 < 14），触发挂满第 4 块热 ENI，单节点实占 `4 × 15 = 60` 个子网 IP，三 AZ `/20` 上限仅 `12,273 // 60 = 204` 节点。
 - **前缀委派的连续 `/28` 碎片陷阱**：开启 `ENABLE_PREFIX_DELEGATION=true` 改为向 ENI 分配 `/28`（16 个连续 IP）前缀[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-linux.html)。30 Pods 占 2 个活跃 `/28` 加默认 `WARM_PREFIX_TARGET=1` 与 1 主 IP 共 49 IP/节点，三 AZ `/20` 理论上限 250 节点。一旦子网混布零散单 IP 资源导致缺少对齐的 16 连续地址，EC2 即报 `InsufficientCidrBlocks`[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-linux.html)，并在缺失退避冷却时演变为第 5.3 节所述的 EC2 API 重试风暴[[25]](https://github.com/aws/amazon-vpc-cni-k8s/issues/3941)[[26]](https://github.com/aws/amazon-vpc-cni-k8s/issues/3943)。
 - **二次网段隔离方案**：EKS 自定义网络（Custom Networking）推荐挂载 RFC 6598 共享地址空间（`100.64.0.0/10`）作为辅助 CIDR（例如 `100.64.0.0/16` 切为 3×`/18`，共 49,137 个可用 IP），经 `ENIConfig` 专供 Pod 使用[[12]](https://docs.aws.amazon.com/eks/latest/best-practices/custom-networking.html)，将前缀模式承载上限拉升至 1,023 节点，同时避免消耗企业私网 RFC 1918 地址。若未来需跨集群直连（如 Cilium Cluster Mesh），互通集群的 Pod CIDR 不可重叠[[19]](https://docs.cilium.io/en/v1.16/network/clustermesh/clustermesh/)，前期 IPAM 规划至关重要。
 
@@ -176,11 +176,11 @@ $$N_{\text{N+1}}(K) = K \cdot \left\lceil \frac{D}{K \cdot u_{\text{normal}}(K)}
 
 ### 2.3 Cell Router 极薄化、分区键选择与租户在线迁移边界
 
-Cell 化将单集群风险压到 $`1/K`$，但也引入了全部 Cell 之上的全局入口——Cell Router。AWS 白皮书将其定义为「尽可能极薄的一层」，只负责按分区键（如 `tenant_id`、`account_id` 或 `resource_id`）查表转发，不承担业务逻辑与重型写状态[[8]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html)。落地需守住四条边界[[8]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html)：
+Cell 化将单集群风险压到 $`1/K`$，但也引入了全部 Cell 之上的全局入口——Cell Router。AWS 白皮书将其定义为「尽可能极薄的一层」，只负责按分区键（如 `tenant_id`、`account_id` 或 `resource_id`）查表转发，不承担业务逻辑与重型写状态[[8]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html)。落地需守住四条工程边界：
 
-- **分区键贴合业务粒度**：力争 95% 以上请求在单个 Cell 内闭环，避免高扇出跨 Cell RPC 穿透隔舱。
+- **分区键贴合业务粒度**：力争 95% 以上请求在单个 Cell 内闭环（工程经验目标），避免高扇出跨 Cell RPC 穿透隔舱。
 - **路由映射静态稳定**：路由实例本地内存缓存体量小、低频变更的分区映射表，即使控制面失联，数据面仍可照旧转发（见 `PLT-18`）。
-- **第 1 天即备在线迁移通道**：大租户热点增长触及单 Cell 固定容量上限时，经「目标 Cell 克隆副本（Clone）→ 追平翻转权威（Flip）→ 切换路由（Redirect）→ 延迟清理源数据（Forget）」平滑迁出。
+- **第 1 天即备在线迁移通道**：大租户热点增长触及单 Cell 固定容量上限时，经「目标 Cell 克隆副本（Clone）→ 追平翻转权威（Flip）→ 切换路由（Redirect）→ 延迟清理源数据（Forget）」平滑迁出[[27]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/cell-migration.html)。
 - **以 Cell 为发布最小波次**：任何平台与业务变更先入金丝雀 Cell 观察完整周期，再按 1 → 2 → 4 → 全量推进。
 
 ---
@@ -216,14 +216,14 @@ Cell 化将单集群风险压到 $`1/K`$，但也引入了全部 Cell 之上的�
 
 - **`1×2,000` → `4×500` 是性价比最高的第一步拆分**：EKS 标准月平台税仅增 8,959.00 USD（占 440,000 USD 算力基线的 2.04%；自建也仅多 11,820.00 USD / 2.69%），却将控制面故障半径压低 75%（100.00% → 25.00%），传统 `Endpoints` 平方级负载降 16 倍，etcd 混布体积由 4.11 GiB 回落到 1.22 GiB。
 - **`10×200` 守在 10% 平台税警戒线内且兑现 10% Cell 韧性**：月平台税 40,810.00 USD（9.28%），叠加第 2.2 节 N+1 相比双集群省下的 1,770 台机器，综合 TCO 远优于双集群。
-- **`40×50` 揭示过度拆分的三重反噬**：真正吞噬预算的是 48,400.00 USD 装箱碎片（220 节点）、26,400.00 USD 重复 Add-on（120 节点）与 19,680.00 USD SRE 工时（164.0 h/月），令 EKS 标准平台税达 97,400.00 USD/month（22.14%）。一旦升级协调拖延跌入 EKS Extended Support，仅控制面账单即增加 14,600.00 USD 推高总税至 112,000.00 USD[[14]](https://aws.amazon.com/eks/pricing/)；自建控制面（240 节点）更将平台税推至 147,280.00 USD/month（33.47%）。Google Cloud 舰队指南倡导「运行尽可能少的集群」[[15]](https://cloud.google.com/kubernetes-engine/docs/fleets-overview)，直指这条右半支陡峭成本曲线。
+- **`40×50` 揭示过度拆分的三重反噬**：真正吞噬预算的是 48,400.00 USD 装箱碎片（220 节点）、26,400.00 USD 重复 Add-on（120 节点）与 19,680.00 USD SRE 工时（164.0 h/月），令 EKS 标准平台税达 97,400.00 USD/month（22.14%）。一旦升级协调拖延跌入 EKS Extended Support，仅控制面账单即增加 14,600.00 USD 推高总税至 112,000.00 USD[[14]](https://aws.amazon.com/eks/pricing/)；自建控制面（240 节点）更将平台税推至 147,280.00 USD/month（33.47%）。Google Cloud 多集群用例指南倡导「使用尽可能少的集群」[[28]](https://docs.cloud.google.com/kubernetes-engine/fleet-management/docs/multi-cluster-use-cases)，直指这条右半支陡峭成本曲线。
 
 ### 3.3 何时保留超大单集群：AI 批量训练与 Gang Scheduling 例外
 
 200–500 节点甜蜜区面向高密度、高频发布微服务；分布式 AI 训练与 HPC 存在明确例外：
 
 - **OpenAI 7,500 节点单集群（2021）**：为满足 GPT-3/CLIP/DALL·E 等大规模 MPI 作业的 Gang Scheduling（Coscheduling）并避免 GPU 池跨集群碎片化，OpenAI 运行 5 API Server + 5 etcd（Events 独立）与原生 Azure VMSS 别名 IP 网络（支撑约 200,000 个活跃 IP）。其关键减压条件在于训练作业常以单 Pod 独占整台多卡节点（直通 NVLink/GPUDirect），节点虽多但 Pod 密度与常态换手远低于同规模微服务集群[[22]](https://openai.com/index/scaling-kubernetes-to-7500-nodes/)。
-- **GKE 65,000 节点单集群（2024）**：Google Cloud 以 Spanner 存储替换单体 BoltDB etcd，使单集群可调度超 250,000 块 TPU 加速器，同样明确面向单节点单 Pod 的超大规模 AI/HPC 场景[[16]](https://cloud.google.com/kubernetes-engine/quotas)[[17]](https://cloud.google.com/blog/products/containers-kubernetes/gke-65k-nodes-and-counting)。
+- **GKE 65,000 节点单集群（2024）**：Google Cloud 以 Spanner 存储替换开源 etcd，使单集群可管理逾 250,000 块加速器（如每节点 4 芯片的 Cloud TPU v5e），同样明确面向单节点单 Pod 的超大规模 AI/HPC 场景[[16]](https://cloud.google.com/kubernetes-engine/quotas)[[17]](https://cloud.google.com/blog/products/containers-kubernetes/gke-65k-nodes-and-counting)。
 
 普通在线业务既享受不到单节点单 Pod 的低换手红利，又承受不了 100% 爆炸半径，不宜盲目追逐数千节点超大单集群。
 
@@ -250,7 +250,7 @@ Cell 化将单集群风险压到 $`1/K`$，但也引入了全部 Cell 之上的�
 
 ### 4.2 跨集群配置分发与防共因雪崩：Fleet Hub、GitOps 波次门禁与集群漂移
 
-多集群配置治理（如 GKE Fleet Config Sync + Policy Controller[[15]](https://cloud.google.com/kubernetes-engine/docs/fleets-overview)，或分层 Argo CD / Flux，见 `PLT-07`）需靠四项机制兼顾一致性与隔离性：
+多集群配置治理（如 GKE Fleet Config Sync 配合 Kubernetes 原生 `ValidatingAdmissionPolicy` 或自托管 OPA Gatekeeper——原 GKE Policy Controller 已于 2026 年 11 月弃用[[29]](https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller)，或分层 Argo CD / Flux，见 `PLT-07`）需靠四项机制兼顾一致性与隔离性：
 
 1. **拉模式优先**：各集群本地 Agent 主动拉取 Git/OCI 期望状态，避免中央 Hub 故障波及数据面，也避免在中心 CI 堆积全舰队高权限 `kubeconfig`。
 2. **分波次 + 长于缓存 TTL 的浸泡窗**：集群级组件变更依次推进 Wave 0（大尺寸压测群）→ Wave 1（金丝雀 Cell，浸泡 `>= 60 min`）→ Wave 2（20%）→ Wave 3（全量）。观察窗需显著长于节点 DNS 缓存周期（如 20 分钟），防止缓存遮蔽早期失稳[[23]](https://status.openai.com/incidents/ctrsv3lwd797)。
@@ -262,7 +262,7 @@ Cell 化将单集群风险压到 $`1/K`$，但也引入了全部 Cell 之上的�
 多集群监控既要避免值班人员逐群盲查，也要防止全量原始指标压垮中心单点（分布式时序底座见兄弟书 `OBS-08`）。Thanos 架构给出了标准化分层解法[[21]](https://thanos.io/tip/thanos/design.md/)：
 
 - **本地采集抗断**：每个业务集群保留高可用本地 Prometheus，负责本地抓取、热块查询与本地兜底告警。
-- **对象存储块与无状态全局查询**：Thanos Sidecar 将 2 小时压缩块上传对象存储；中心无状态 Thanos Query 按时间窗并发查询各集群 Sidecar 与 Store Gateway，依据 `external_labels`（`cluster`/`cell`/`region`）自动对高可用双副本去重，输出统一全局视图[[21]](https://thanos.io/tip/thanos/design.md/)。
+- **对象存储块与无状态全局查询**：Thanos Sidecar 将 Prometheus 每 2 小时生成的压缩块上传对象存储[[30]](https://thanos.io/tip/components/sidecar.md/)；中心无状态 Thanos Query 按时间窗并发查询各集群 Sidecar 与 Store Gateway，依据 `external_labels`（`cluster`/`cell`/`region`）自动对高可用副本去重，输出统一全局视图[[21]](https://thanos.io/tip/thanos/design.md/)[[31]](https://thanos.io/tip/components/query.md/)。
 - **高基数与自依赖防线**：在成员集群侧用 Recording Rules 预聚合以限制跨群 `pod` 级宽查询扇出；并将 Thanos Query、Store Gateway 与全局 Alertmanager 部署在独立云账号的专属管理集群中，避免业务集群崩溃时监控随之致盲（见 `PLT-05` 与 `PLT-08`）。
 
 ---
@@ -296,7 +296,7 @@ Datadog 常规发布严格按区域、集群、节点蓝绿替换，但这条被
 - **`aws/amazon-vpc-cni-k8s#3941`（2026 年 10 月 29 日提交，已于 2026 年 11 月 23 日随合入 PR `#3942` 修复关闭）**：在开启 Prefix Delegation 且 `ENABLE_SUBNET_DISCOVERY=true`（默认）时，若节点子网耗尽全部连续 `/28` 地址块且子网发现跳过全部 ENI，`ipamd` 未能启动 120 s `insufficientCidrErrorCooldown` 冷却[[25]](https://github.com/aws/amazon-vpc-cni-k8s/issues/3941)。CloudTrail 观测到每台受影响节点以 6 s 中位间隔持续重试，每分钟发出 20 次失败 `AssignPrivateIpAddresses`（`Client.InsufficientCidrBlocks`）与 10 次失败 `CreateNetworkInterface`（`Client.InvalidParameterValue`），合计 30 次失败 EC2 调用/分钟/节点。社区 PR `#3942` 于 2026 年 11 月 23 日合入修复了该路径[[25]](https://github.com/aws/amazon-vpc-cni-k8s/issues/3941)。
 - **`aws/amazon-vpc-cni-k8s#3943`（2026 年 10 月 30 日提交，截至 2026 年 12 月仍为 `open` 状态）**：在关闭子网发现（`ENABLE_SUBNET_DISCOVERY=false`）的 `us-east-1` 集群中，3 天内累计发起 98,352 次 `CreateNetworkInterface` 调用，其中 81,759 次报 `InvalidParameterValue` 失败，11,796 次触发账号级限流 `RequestLimitExceeded`[[26]](https://github.com/aws/amazon-vpc-cni-k8s/issues/3943)。源码定位显示 `ipamd` 仅对 `InsufficientCidrBlocks` 与 `InsufficientFreeAddressesInSubnet` 两个错误码执行冷却，其余失败均每 5 s 无条件重试[[26]](https://github.com/aws/amazon-vpc-cni-k8s/issues/3943)。
 
-这一调查直接印证了第 1.4 节与第 2.1 节的隔离原则：多集群若共享同一 AWS 账号与混布子网，单个集群的子网碎片耗尽就会靠 `RequestLimitExceeded` 拖垮同账号内全部健康集群的弹性伸缩；采用独立云账号加专用 RFC 6598 辅助子网方可彻底隔离[[10]](https://docs.aws.amazon.com/eks/latest/best-practices/multi-account-strategy.html)[[12]](https://docs.aws.amazon.com/eks/latest/best-practices/custom-networking.html)。
+这一调查直接印证了第 1.4 节与第 2.1 节的隔离原则：多集群若共享同一 AWS 账号与混布子网，单个集群的子网碎片耗尽就会靠 `RequestLimitExceeded` 拖垮同账号内全部健康集群的弹性伸缩；采用独立云账号加专用 RFC 6598 辅助子网，可将跨集群的账号级 API 限流与子网地址碎片风险有效隔离[[10]](https://docs.aws.amazon.com/eks/latest/best-practices/multi-account-strategy.html)[[12]](https://docs.aws.amazon.com/eks/latest/best-practices/custom-networking.html)。
 
 ### 5.4 【示意】/16 默认 /24 锁死 256 节点叠加单集群升级失控的拆分演进推演
 
@@ -304,7 +304,7 @@ Datadog 常规发布严格按区域、集群、节点蓝绿替换，但这条被
 
 设某在线平台起步时采用单一集群、`/16`（65,536 IP）Pod 网段与默认 `/24` 节点掩码。日常 150 节点（30 Pods/节点，4,500 Pods）运行平稳；大促扩容至 320 节点时，第 257 台节点全部卡在 `NotReady` 报错无可用 Pod CIDR——此时集群仅占用 7,680 IP（利用率 11.72%），却被 `/24` 硬锁死在 256 节点墙上。
 
-次年该平台峰值升至 1,600 节点等效需求（80% 水位对应 2,000 基线节点）。若继续沿用 `1×2,000` 单集群，除升级爆炸半径高达 100.00% 外，混布 Event 与策略 CRD 报告亦使 etcd 涨至 9.87 GiB 触发 `NOSPACE`。按本文模型分两步拆分：第一步迁往 `4×500`（独立云账号与 `100.64.0.0/16` 专用辅助网段），EKS 标准月平台税仅由 14,813.00 USD（3.37%）升至 23,772.00 USD（5.40%），单次故障半径即刻压缩 75%（降至 25.00%），etcd 降至 0.96–1.22 GiB；第二步按租户分区键演进至 `10×200` Cell（N+1 接管池共 2,230 节点、每群 223 节点、平时水位 72.00%），单点半径锁死 10.00%，月平台税 40,810.00 USD（9.28%），叠加 60 分钟金丝雀浸泡窗与独立 Thanos 观测账号，彻底摆脱单集群规模与共因失稳循环。
+次年该平台峰值升至 1,600 节点等效需求（80% 水位对应 2,000 基线节点）。若继续沿用 `1×2,000` 单集群，除升级爆炸半径高达 100.00% 外，混布 Event 与策略 CRD 报告亦使 etcd 涨至 9.87 GiB 触发 `NOSPACE`。按本文模型分两步拆分：第一步迁往 `4×500`（独立云账号与 `100.64.0.0/16` 专用辅助网段），EKS 标准月平台税仅由 14,813.00 USD（3.37%）升至 23,772.00 USD（5.40%），单次故障半径即刻压缩 75%（降至 25.00%），etcd 降至 0.96–1.22 GiB；第二步按租户分区键演进至 `10×200` Cell（N+1 接管池共 2,230 节点、每群 223 节点、平时水位 72.00%），单点半径锁死 10.00%，月平台税 40,810.00 USD（9.28%），叠加 60 分钟金丝雀浸泡窗与独立 Thanos 观测账号，将单集群规模拐点与共因失稳风险收敛在 Cell 边界内。
 
 ---
 
@@ -404,6 +404,16 @@ Datadog 常规发布严格按区域、集群、节点蓝绿替换，但这条被
 [25] AWS Amazon VPC CNI (`aws/amazon-vpc-cni-k8s`). Issue #3941 & PR #3942: ipamd retries every 5 s without cooldown when subnet discovery is enabled and the subnet has no free /28 (2026) [https://github.com/aws/amazon-vpc-cni-k8s/issues/3941](https://github.com/aws/amazon-vpc-cni-k8s/issues/3941)
 
 [26] AWS Amazon VPC CNI (`aws/amazon-vpc-cni-k8s`). Issue #3943: ipamd retries a failed pool increase every 5 s unless EC2 returns one of two error codes (2026) [https://github.com/aws/amazon-vpc-cni-k8s/issues/3943](https://github.com/aws/amazon-vpc-cni-k8s/issues/3943)
+
+[27] AWS Well-Architected. Reducing the Scope of Impact with Cell-Based Architecture: Cell migration (2023) [https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/cell-migration.html](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/cell-migration.html)
+
+[28] Google Cloud Documentation. Multi-cluster use cases | Fleet management (2026) [https://docs.cloud.google.com/kubernetes-engine/fleet-management/docs/multi-cluster-use-cases](https://docs.cloud.google.com/kubernetes-engine/fleet-management/docs/multi-cluster-use-cases)
+
+[29] Google Cloud Documentation. Migrate from Policy Controller | Google Kubernetes Engine (2026) [https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller](https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller)
+
+[30] Thanos Documentation. Sidecar (2026) [https://thanos.io/tip/components/sidecar.md/](https://thanos.io/tip/components/sidecar.md/)
+
+[31] Thanos Documentation. Query (2026) [https://thanos.io/tip/components/query.md/](https://thanos.io/tip/components/query.md/)
 
 ---
 

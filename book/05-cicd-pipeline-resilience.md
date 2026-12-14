@@ -235,7 +235,7 @@ AWS Builders' Library《Avoiding fallback in distributed systems》警示：平�
 AWS Builders' Library《Automating safe, hands-off deployments》强调，安全免值守流水线交付的部署包与容器镜像均为不可变对象，并附带校验和验证完整性；高优告警触发自动回滚时直接切回上一不可变制品[[3]](https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/)。工程落地需消除两类破坏不可变性的做法：
 
 - **用内容摘要替代可变标签**：标签（如 `:latest`、`:v1.4`）只是可变指针，被覆写后会导致节点新旧层混跑或回滚失效。OCI Image Specification Content Descriptors 规范定义了包含媒体类型、内容标识符（`digest`，注册算法含 `sha256`、`sha512`）与字节长度的内容描述符，建议将其嵌入引用以保证确定性[[22]](https://github.com/opencontainers/image-spec/blob/main/descriptor.md)。生产声明统一固化为 `registry.delivery.internal/orders/api@sha256:<digest>`，并在制品库开启 Tag Immutability。
-- **用封闭构建（Hermetic Builds）守住源码可复现性**：Google SRE Book 第 8 章《Release Engineering》指出，封闭构建确保两人在不同机器针对同一源码修订执行构建得到完全一致的结果，不受构建机宿主环境干扰，避免出现「独一无二的雪花版本（unique snowflakes）」[[1]](https://sre.google/sre-book/release-engineering/)。Bazel《Hermeticity》文档进一步通过受管工具链、逐动作沙箱（Linux 命名空间）隔离宿主与显式锁定输入校验和来保障确定性输出[[23]](https://bazel.build/basics/hermeticity)。即便遇到无法直接回退、需在旧分支 cherry-pick 的安全热修，封闭构建也能防止上游小版本漂移编坏补丁。
+- **用封闭构建（Hermetic Builds）守住源码可复现性**：Google SRE Book 第 8 章《Release Engineering》指出，封闭构建确保两人在不同机器针对同一源码修订执行构建得到完全一致的结果，不受构建机宿主环境干扰，避免出现「独一无二的雪花版本（unique snowflakes）」[[1]](https://sre.google/sre-book/release-engineering/)。Bazel《Hermeticity》文档进一步说明，封闭构建通过将构建工具纳入受管文件树隔离宿主环境、以源码哈希标识输入变更，并在逐动作级别开启严格沙箱来保障确定性输出[[23]](https://bazel.build/basics/hermeticity)。即便遇到无法直接回退、需在旧分支 cherry-pick 的安全热修，封闭构建也能防止上游小版本漂移编坏补丁。
 
 ### 3.3 集群内秒级回滚与 GitOps 防回写边界
 
@@ -284,7 +284,7 @@ AWS Builders' Library《Ensuring rollback safety during deployments》提出核�
 - **Harbor Proxy Cache**：自 Harbor v2.1.1 起，代理缓存项目向 Docker Hub 发送 `HEAD` 请求检查层变更，避免扣减拉取配额；项目呈只读形态，客户端加代理前缀透明拉取[[17]](https://goharbor.io/docs/latest/administration/configure-proxy-cache/)。
 - **Amazon ECR Pull Through Cache**：首次拉取自动同步上游镜像入自有私有 ECR，后续拉取同标签镜像时至少每 24 小时检查一次上游更新[[18]](https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html)。
 - **AWS CodeArtifact Upstream Repositories**：通过上游仓库链与外部连接聚合私有库与 npm、PyPI、Maven Central，按声明顺序深度优先解析并将已拉取版本落盘留存[[19]](https://docs.aws.amazon.com/codeartifact/latest/ug/repos-upstream.html)。
-- **Google Cloud Artifact Registry Remote + Virtual Repositories**：Remote 仓库同时覆盖 OCI 镜像与 npm/PyPI/Maven，官方明确其在减少延迟外可在上游中断（upstream outages）期间保持缓存制品可用；搭配 Virtual 仓库设私有库高优先级，可同步防御依赖混淆攻击[[20]](https://cloud.google.com/artifact-registry/docs/repositories/remote-repo)。
+- **Google Cloud Artifact Registry Remote + Virtual Repositories**：Remote 仓库同时覆盖 OCI 镜像与 npm/PyPI/Maven，官方明确其在减少延迟外可在上游中断（upstream outages）期间保持缓存制品可用[[20]](https://cloud.google.com/artifact-registry/docs/repositories/remote-repo)；生产中还可搭配 Virtual 仓库为私有库设置更高解析优先级。
 
 ![代理缓存须同时覆盖容器镜像与语言包并启用元数据校验](assets/05-cicd-pipeline-resilience/fig-07.svg)
 
@@ -369,13 +369,13 @@ AWS 将多数服务与客户业务运行在主网络（main AWS network），同
 
 1. **实时监控率先失明**：边界拥塞立即切断内部实时监控可见性，团队只能退回翻查原始日志才识别出内部 DNS 报错；09:28 PST 将内部 DNS 流量迁离拥塞路径恢复解析后，实时监控依然不可见，全程处于降级视野排障[[10]](https://aws.amazon.com/message/12721/)。
 2. **内部部署系统同网受阻**：复盘明言「our internal deployment systems, which run in our internal network, were impacted, which further slowed our remediation efforts」——跑在内部网络上的部署系统同样陷入拥塞，直接拖慢修复动作[[10]](https://aws.amazon.com/message/12721/)。
-3. **身份登录与状态页切换同步受牵连**：故障区 AWS 控制台登录中断至 14:22 PST，Amazon STS 为第三方 IdP 经 OIDC 签发凭证出现高延迟；边界拥塞还一度阻碍 Service Health Dashboard（SHD）工具切换至备用区域（直至 08:22 PST 恢复状态更新），与 2017 年 S3 事故中 SHD 依赖本区 S3 的教训如出一辙[[9]](https://aws.amazon.com/message/41926/)[[10]](https://aws.amazon.com/message/12721/)。拥塞缓解后，EC2 API 于 13:15 PST 回稳，新实例启动于 14:40 PST 恢复。
+3. **身份登录与状态页切换同步受牵连**：故障区 AWS 控制台登录中断至 14:22 PST，Amazon STS 为第三方 IdP 经 OIDC 签发凭证出现高延迟；边界拥塞还一度阻碍 Service Health Dashboard（SHD）工具切换至备用区域（直至 08:22 PST 恢复状态更新），与 2017 年 S3 事故中 SHD 依赖本区 S3 的教训如出一辙[[9]](https://aws.amazon.com/message/41926/)[[10]](https://aws.amazon.com/message/12721/)。EC2 API 错误率与延迟自 07:33 PST 起攀升，拥塞缓解后于 13:15 PST 回稳，新实例启动于 14:40 PST 恢复。
 
 这说明仅把部署系统挪出客户业务网仍不够；只要部署系统、监控、认证与高并发控制面客户端共享同一网络边界，局部重试风暴即可同步掐断诊断与修复通道。
 
 ### 5.2 【公开事故】Meta 全球骨干网与 DNS/BGP 自依赖中断（2021 年 10 月 4 日）：主用、带外与内部工具同步锁死
 
-2021 年 10 月 5 日，Meta 基础设施副总裁 Santosh Janardhan 在 Engineering at Meta 发布一手复盘《More details about the October 4 outage》，解析了 2021 年 10 月 4 日约 6 小时全球中断的自依赖死结[[8]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
+2021 年 10 月 5 日，Meta 基础设施副总裁 Santosh Janardhan 在 Engineering at Meta 发布一手复盘《More details about the October 4 outage》，解析了 2021 年 10 月 4 日全球中断的自依赖死结[[8]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
 
 常规维护中一条用于评估全球骨干网容量的命令意外切断所有骨干连接，令 Meta 全球数据中心彼此及对外失联，而本应拦下该命令的审计工具因缺陷失效[[8]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。随后，边缘权威 DNS 服务器的健康保护逻辑因无法连通后端数据中心，自动撤回对外 BGP 路由通告（BGP 与 DNS 机制详见 [NET-11](https://zyaochen.github.io/sre-network/11-internet-bgp-anycast/) 与 [NET-04](https://zyaochen.github.io/sre-network/04-udp-quic-dns-tls/)），使全球互联网彻底丢失可达路径[[8]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
 
@@ -386,7 +386,7 @@ AWS 将多数服务与客户业务运行在主网络（main AWS network），同
 托管 SaaS CI 并不自动免疫交付单点。GitHub 2026 年 9 月与 12 月发布的两份一手月度可用性报告给出了具体量化记录[[12]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)[[13]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)：
 
 - **2026 年 11 月 11 日区域数据库崩溃与 340 万条卡死工作流**：11 月 11 日 20:48 UTC 起（影响约 57 分钟），Azure Cosmos DB 单区域网关配置变更触发高负载竞态崩溃，GitHub Actions 与 Webhooks 无法完成新建工作流的数据库写入[[13]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。事故期间几乎所有新工作流延迟或启动失败，约 340 万条启动失败的运行记录滞留在 `pending` 状态且无法取消，在部分仓库直接阻塞了 Pull Request 合入；同月 11 月 9 日另一起 47 分钟（影响约 52 分钟、峰值波及 65% 工作流）的事件还在恢复后留下占用并发组的僵尸作业[[13]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。
-- **2026 年 8 月多起跨小时中断**：2026 年 8 月报告披露 5 起降级事件，其中 8 月 6 日 15:22 UTC 起的事件持续 10 小时 42 分钟，GitHub 靠路由调整将 33% 作业迁往富余集群，才把峰值缓存 CPU 从 98% 压至 80%[[12]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)。
+- **2026 年 8 月多起跨小时中断**：2026 年 8 月报告披露 5 起降级事件，其中 8 月 6 日 15:22 UTC 起的 GitHub Actions 事件持续 10 小时 42 分钟，起因是例行部署短暂缩减单站点 Pod 容量引发服务网格过载，恢复阶段又因 Runner 卡死重试已撤销作业拖慢队列排空；同一月度报告还披露，GitHub 靠路由调整将 33% 作业迁往富余集群，把峰值缓存 CPU 从 98% 压至 80% 作为近期容量缓解[[12]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)。
 
 只要团队把「分支保护必过托管 CI → 托管 CI 构建推送」设成唯一止损路径，外部 SaaS 的一次单区数据库故障或长时排队就会同步冻结自家线上回滚。保留内部 Git 镜像与预存不可变 `@sha256:` 制品、让回滚绕开 PR 必过检查，是应对托管 CI 不可用的现实解。
 
@@ -416,7 +416,7 @@ AWS 将多数服务与客户业务运行在主网络（main AWS network），同
 - [ ] **审计短生命周期隔离 Runner 与外部 SaaS 断联预案**：执行 `kubectl -n actions-runner-system get autoscalingrunnersets`（ARC）或 `kubectl -n gitlab-runner get deploy,pods` 验证 Runner 跑在独立交付集群且单作业后销毁；对依赖托管 SaaS CI 的核心服务，确认已建内部只读 Git 热备镜像与绕开 PR 必过检查的受控回滚通道。
 - [ ] **巡检生产工作负载不可变 `@sha256:` 镜像固化率**：执行 `kubectl get deploy,statefulset -A -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{"\t"}{range .spec.template.spec.containers[*]}{.image}{" "}{end}{"\n"}{end}' | grep -v '@sha256:'`。阈值：核心生产命名空间出现 `:latest` 或未带 `@sha256:` 摘要的可变标签超过 0 个时拦截发布，并在制品库开启 Tag Immutability。
 - [ ] **检查 Deployment 历史版本保留上限 `revisionHistoryLimit`**：执行 `kubectl get deploy -A -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{"\t"}{.spec.revisionHistoryLimit}{"\n"}{end}' | awk '$2 == 0'`。阈值：任一生产 Deployment 的 `revisionHistoryLimit` 为 `0` 即定为 P1 缺陷，立即恢复至默认值 `10`（至少 `>= 5`）。
-- [ ] **核查各生产区域只读镜像副本与跨区复制延迟**：检查 `aws ecr describe-registry` 或 Harbor Replication 状态，抽查近 5 个生产版本 `@sha256:` 摘要是否已在全部生产区只读副本就绪。阈值：跨区同步延迟持续超过 5 分钟或生产节点跨区回源交付主区的，立即修复复制通道与拉取端点。
+- [ ] **核查各生产区域只读镜像副本与跨区复制延迟**：用 `aws ecr describe-registry` 核对跨区复制规则配置、用目标区 `aws ecr describe-images`（或 Harbor Replication 任务状态）抽查近 5 个生产版本 `@sha256:` 摘要是否已在全部生产区只读副本就绪。阈值：跨区同步延迟持续超过 5 分钟或生产节点跨区回源交付主区的，立即修复复制通道与拉取端点。
 - [ ] **验证 GitOps 应急回滚防回写双拍流程**：执行 `argocd app list -o wide` 确认核心应用自动同步状态，核对值班手册已写明「先 `argocd app set <app> --sync-policy none` → 再 `kubectl rollout undo` 或切换上版 `@sha256:` → 止血后补交 Git 修订并恢复同步」。阈值：缺失暂停同步步骤或值班角色无暂停权限的，判定演练不通过。
 - [ ] **审计代理缓存覆盖率与 Docker Hub 6 小时配额余量**：检查 Harbor Proxy Cache（确认版本 ≥ v2.1.1 启用 `HEAD` 免配额校验）、ECR Pull Through Cache 或 Artifact Registry Remote Repo 指标，统计经共享 NAT 发往 Docker Hub 的 6 小时上游拉取量。阈值：上游拉取超过未认证上限 50%（>50 次/6h）或发现裸连公网仓库的作业，立即用 Egress 策略强制收口。
 - [ ] **开展锁文件校验与「断网沙箱构建」命中率体检**：在阻断 `registry.npmjs.org`、`pypi.org`、`repo.maven.apache.org` 与 `registry-1.docker.io` 出口的沙箱内试跑 P0 服务构建，记录单包命中率 $`h`$ 并运行 `python3 calc/05.py` 核算 20 依赖存活率 $`h^{20}`$。阈值：断网构建失败或 $`h < 99.5\%`$ 时，锁定浮动版本、延长代理保留期至 ≥90 天并补齐夜间预热。
@@ -453,9 +453,9 @@ AWS 将多数服务与客户业务运行在主网络（main AWS network），同
 
 [3] Clare Liguori (AWS). The Amazon Builders' Library: Automating safe, hands-off deployments (2020) [https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/](https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/)
 
-[4] Becky Weiss, Mike Furr (AWS). The Amazon Builders' Library: Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
+[4] Mike Furr (AWS). The Amazon Builders' Library: Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
 
-[5] AWS. The Amazon Builders' Library: Ensuring rollback safety during deployments (2020) [https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/)
+[5] Sandeep Pokkunuri (AWS). The Amazon Builders' Library: Ensuring rollback safety during deployments (2019) [https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/)
 
 [6] Jacob Gabrielson (AWS). The Amazon Builders' Library: Avoiding fallback in distributed systems (2019) [https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/](https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/)
 

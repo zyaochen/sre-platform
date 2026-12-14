@@ -76,7 +76,7 @@ Martin Fowler 同日（2012 年 7 月 10 日）撰写《Phoenix Server》（由 
 仅靠制度口头约束「不许 SSH」，深夜 P0 救火时仍会被突破。面向云原生容器编排的专用不可变操作系统——Bottlerocket 与 Talos Linux——选择从内核和文件系统层面物理封死运行期可变性：
 
 - **Bottlerocket（AWS 开源容器宿主 OS）**：根据其 `SECURITY_FEATURES.md`，自 `v0.3.0` 起内置 Linux 内核 `dm-verity` 只读不可变根文件系统（通过 Merkle 哈希树对块设备做透明完整性校验，检测到篡改或损坏即触发内核快速失败）、无状态内存 `tmpfs` `/etc`、默认不装交互式 Shell/Python/包管理器、强制 Enforcing SELinux 与自动安全更新；`v1.1.0` 引入完整性模式内核锁定，`v1.15.0` 支持 Secure Boot[[18]](https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md)。配置通过声明式本地 API（`apiclient`）写入受模式约束的数据存储，OS 升级靠 A/B 双分区原子切换并在启动失败时回退，应急排障仅允许经受审计的独立控制/管理容器接入。
-- **Talos Linux（Sidero Labs 开源 K8s 专用 OS）**：据其官方 `Architecture` 文档，Talos 以单一版本化、签名、不可变镜像分发，无 SSH、无 Shell、无包管理器、无 `systemd`，由加固内核直接拉起 Go 编写的 `machined` 为 PID 1，内部组件经本地 gRPC 通信，外部运维唯一入口是 mTLS gRPC API 与声明式 YAML 机器配置[[19]](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture)。其根文件系统分三层：底层为环回挂载进内存的只读 `squashfs`；中层为每次重启重建的运行期 `tmpfs`（含 `/dev`、`/proc`、`/run`、`/sys`、`/tmp` 与内部 `/system`）；持久层仅把 `/var`（`etcd`、`kubelet`、`containerd`）与 `/etc/kubernetes` 叠加层落盘至独立分区，整包原子升级并支持失败回退[[19]](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture)。
+- **Talos Linux（Sidero Labs 开源 K8s 专用 OS）**：据其官方 `Architecture` 文档，Talos 以单一版本化、签名、不可变镜像原子分发，内部核心组件经本地套接字通过 gRPC 通信[[19]](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture)；其根文件系统分三层：底层为环回挂载进内存的只读 `squashfs`，中层为每次重启重建的运行期 `tmpfs`（含 `/dev`、`/proc`、`/run`、`/sys`、`/tmp` 与内部 `/system`），持久层仅把 `/var`（`etcd`、`kubelet`、`containerd`）与 `/etc/kubernetes` 叠加层落盘至独立分区，内容跨重启与升级保留[[19]](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture)。整体架构上，Talos 移除 SSH、Shell、包管理器与 `systemd`，由 Go 编写的 `machined` 替代传统 Linux init（PID 1），外部通过 `apid` 暴露的声明式 gRPC API 运维，并以 A/B 镜像方案支持升级启动失败时自动回退。
 
 | 对比维度 | 通用 Linux + Ansible | 通用 Linux Golden Image | Bottlerocket | Talos Linux |
 |---|---|---|---|---|
@@ -216,7 +216,7 @@ build {
 
 AWS EC2 官方文档规定，实例 `user-data` 在未 base64 编码前的原始硬上限为 16 KB（编码后长度 $`\lceil n/3 \rceil \times 4`$），且 `user-data` 属于实例属性、不会随制作 AMI 写入镜像[[9]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html)。许多团队为了绕过 16 KB 限制，在 `user-data` 里写一段引导脚本，启动后从对象存储或公网拉取大脚本再执行包安装。
 
-主机内的 `cloud-init` 会按固定顺序走完五个启动阶段（官方《Boot stages》文档）：Detect（`ds-identify` 探测云平台）、Local（联网前初始化）、Network（网卡就绪、从 IMDS 拉取元数据与 `user-data`，随后才开放 SSH/登录）、Config（执行包更新、磁盘分区与系统配置模块 `cloud_config_modules`）以及 Final（执行用户脚本与 `runcmd` 模块 `cloud_final_modules`）[[10]](https://docs.cloud-init.io/en/latest/explanation/boot.html)。一旦把软件安装塞进 Config/Final，实时扩容就被三条脆弱链条绑死：
+主机内的 `cloud-init` 会按固定顺序走完五个启动阶段（官方《Boot stages》文档）：Detect（`ds-identify` 探测云平台）、Local（联网前识别数据源并应用网络配置）、Network（网卡就绪后处理 `user-data` 并执行 `disk_setup`/`mounts` 磁盘分区与挂载，随后开放 SSH/登录）、Config（执行 `cloud_config_modules` 系统配置模块，含 `runcmd`）以及 Final（执行 `cloud_final_modules`，包含软件包安装、配置管理插件与用户 `user-data` 脚本）[[10]](https://docs.cloud-init.io/en/latest/explanation/boot.html)。一旦把软件安装塞进 Config/Final，实时扩容就被三条脆弱链条绑死：
 
 - **公网包镜像站成为全站扩容单点**：`archive.ubuntu.com`、`security.ubuntu.com` 或发行版镜像列表不受自身业务 SLO 约束，抖动即拖慢扩容，停服即阻断扩容。
 - **跨时间批次隐式漂移**：未锁死小版本的 `apt-get install` 会让今天扩出的节点与昨天扩出的节点运行不同依赖补丁，自动扩缩容组反手造出雪花舰队。
@@ -401,7 +401,7 @@ aws autoscaling start-instance-refresh \
 
 ### 5.1 【公开事故·媒体报道】Knight Capital SMARS 手动漏布第 8 台服务器（2012 年 8 月，SEC 行政裁定 File No. 3-15570）
 
-美国证券交易委员会（SEC）于 2013 年 10 月 16 日发布的行政裁定文件（Release No. 34-70694，File No. 3-15570）完整记载了因手工逐机发布造出雪花节点、叠加应急卸载回滚放大故障的经典案例；该案也是 SEC 依据《证券交易法》Rule 15c3-5 做出的首起执法裁决，Knight Capital Americas LLC 最终以 1,200 万美元民事罚款达成和解（未承认亦未否认裁定事实）[[21]](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)。
+美国证券交易委员会（SEC）于 2013 年 10 月 16 日发布的行政裁定文件（Release No. 34-70694，File No. 3-15570）完整记载了因手工逐机发布造出雪花节点、叠加应急卸载回滚放大故障的经典案例；SEC 认定 Knight 违反《证券交易法》Rule 15c3-5 及 Regulation SHO 相关条款，Knight Capital Americas LLC 最终以 1,200 万美元民事罚款达成和解（未承认亦未否认裁定事实）[[21]](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)。
 
 依据 SEC 裁定第 III 节事实认定（第 12–27 段）核实的完整链路如下[[21]](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)：
 
@@ -419,7 +419,7 @@ aws autoscaling start-instance-refresh \
 不可变 OS 同样存在特有的升级失稳模式。以下三份经 GitHub API 核实的一手 Bottlerocket 缺陷记录覆盖了未锁版本、长寿节点跨代升级与双范式混用三类陷阱：
 
 - **Bottlerocket `1.21.0` 配置序列化回归致新节点启动失败（`bottlerocket-os/bottlerocket#4135`，2024 年 8 月，已关闭修复）**：2024 年 8 月 9 日，社区报告追踪最新镜像的节点升级至 `1.21.0` 后启动失败，`early-boot-config` 向本地 API 执行 `PATCH /settings?tx=bottlerocket-launch` 返回 `Status 500: Error serializing Settings: 'unit' not allowed by Serializer`，同版本 `pluto` 解析 `settings.network.no-proxy` 也出现反序列化类型不匹配[[23]](https://github.com/bottlerocket-os/bottlerocket/issues/4135)。维护者定位为 `CredentialProvider` 可选字段缺 `skip_serializing_if = "Option::is_none"`（`bottlerocket-settings-sdk#51` 于 2024-08-09 合并），并于 2024 年 8 月 26 日发布 `v1.21.1` 修复、8 月 28 日验证关闭[[23]](https://github.com/bottlerocket-os/bottlerocket/issues/4135)。教训：即便采用不可变 OS，Launch Template 直接追踪上游 `latest` 而不经过自有金丝雀实机启动门禁，依然会被小版本回归阻断扩容。
-- **跨过多代原地更新打满配置分区（`bottlerocket-os/bottlerocket#2589`，2022 年 11–12 月，已关闭修复）**：用户将旧版 Bottlerocket（`1.0.5`/`1.0.6` 或 EKS `1.7.2`）直接跨代原地更新至 `1.11.0` 时，即便根盘扩至 50 GB 仍报磁盘耗尽、节点失联[[24]](https://github.com/bottlerocket-os/bottlerocket/issues/2589)。维护者确认跨版迁移器（`migrator`）在容量受限的 `/var/lib/bottlerocket` 分区持续堆积历史数据存储副本，修复合入 `v1.12.0`（且完成跃迁后无法降级回旧版）；2025 年 8 月仍有用户反馈从 `1.32` 持续原地更新至 `1.44` 后，35 MB 的 `/var/lib/bottlerocket` 分区已用至 85%[[24]](https://github.com/bottlerocket-os/bottlerocket/issues/2589)。教训：A/B 原地更新无法替代周期性整机 Phoenix 重建。
+- **跨过多代原地更新打满配置分区（`bottlerocket-os/bottlerocket#2589`，2022 年 11–12 月，已关闭修复）**：用户将旧版 Bottlerocket（`1.0.5`/`1.0.6` 或 EKS `1.7.2`）直接跨代原地更新至 `1.10.1`/`1.11.0` 时，即便根盘扩至 50 GB 仍报磁盘耗尽、节点失联[[24]](https://github.com/bottlerocket-os/bottlerocket/issues/2589)。维护者确认跨版迁移器（`migrator`）在容量受限的 `/var/lib/bottlerocket` 分区持续堆积历史数据存储副本，修复合入 `v1.12.0`（且完成跃迁后无法降级回旧版）；2025 年 8 月仍有用户反馈从 `1.32` 持续原地更新至 `1.44` 后，35 MB 的 `/var/lib/bottlerocket` 分区已用至 85%[[24]](https://github.com/bottlerocket-os/bottlerocket/issues/2589)。教训：A/B 原地更新无法替代周期性整机 Phoenix 重建。
 - **EKS Managed Node Group 与 Brupop 混用引发范式撕裂（`bottlerocket-os/bottlerocket-update-operator#705`，2024 年 12 月提交，截至 2026 年 12 月仍 `open`）**：在 MNG 上叠加部署 Brupop 后，存量节点就地升至新版，但 MNG 绑定的旧 AMI 导致每次突发扩容拉起的新节点回退旧版，而更新 MNG AMI 又触发全量重启[[25]](https://github.com/bottlerocket-os/bottlerocket-update-operator/issues/705)。维护者 `KCSesh` 于 2024-12-20 明确表态：MNG 面向节点替换，Brupop 面向原地更新，两种范式冲突，官方不建议混用[[25]](https://github.com/bottlerocket-os/bottlerocket-update-operator/issues/705)。
 
 ### 5.3 【公开事件·审计报告】CentOS Linux 7 软件源停服（2024 年 6 月）与 Karpenter v1 `expireAfter` 强制过期争议（#1750）
@@ -436,7 +436,7 @@ aws autoscaling start-instance-refresh \
 1. **启动拉包组遭遇上游抖动**：外部包源突发间歇 503 使单机失效率升至 25.00%。按 `calc/04.py`，首波 200 台中 50.0 台失败，首波全成率 0.00%，期望经 4.741 轮、耗时 41.84 min 才补齐，大促最关键的前 15 分钟持续背负 50 台以上算力缺口。
 2. **臃肿全烘焙组击穿 FSR 积分**：网关组 85 s 拉起 200 台，但 256 GiB 快照每 AZ 仅有 $`\min(10, 1024/256) = 4.0`$ 个 FSR 积分，3 AZ 合计仅 12 台即时初始化，其余 188 台（94.0%）回退 S3 懒加载；并发容器解压拉高磁盘读延迟并诱发探针超时震荡。
 
-切入分层 Golden Image（根卷瘦身至 64 GiB、零公网包源依赖）并叠配 300 MiB/s 预置卷初始化速率或 Warm Pool 后，200 台首波 85 s 就绪、100% 期望完工时间收窄至 1.63 min（97.9 s），彻底隔离公网源与懒加载双重瓶颈。
+切入分层 Golden Image（根卷瘦身至 64 GiB、零公网包源依赖）并叠配 300 MiB/s 预置卷初始化速率或 Warm Pool 后，200 台首波 85 s 就绪、100% 期望完工时间收窄至 1.63 min（97.9 s），隔离公网源依赖并将卷初始化延迟收进可控边界。
 
 ---
 
@@ -450,12 +450,12 @@ aws autoscaling start-instance-refresh \
 - [ ] **核查根卷容量与 EBS FSR 积分余量**：执行 `aws ec2 describe-images --image-ids <AMI_ID> --query 'Images[0].BlockDeviceMappings[*].[DeviceName,Ebs.VolumeSize,Ebs.SnapshotId]'` 与 `aws ec2 describe-fast-snapshot-restores --filters Name=state,Values=enabled,optimizing`。阈值：根快照超 64 GiB 需瘦身；单区 FSR 开启数达 4/5 立即清理旧快照；齐扩超 30 台的节点组叠配 100–300 MiB/s 预置初始化速率或 Warm Pools。
 - [ ] **校验 CVE 阻断门禁与官方基线锁定**：核对 Packer `source_ami_filter.owners` 或 Image Builder Recipe 基础镜像 ARN 锁定官方账号 ID，抽查近 3 次构建的 Inspector/Trivy 扫描与 SBOM 归档。阈值：存在未阻断 Critical CVE 的流水线暂停分发至生产账号。
 - [ ] **检查 ASG 模板编号锁定与自动回滚**：执行 `aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names <ASG_NAME> --query 'AutoScalingGroups[*].[AutoScalingGroupName,LaunchTemplate.Version]'`。阈值：绑定 `$Latest` 或 `$Default` 会废掉自动回滚，改为明确整数版本号并在刷新参数中显式开启 `AutoRollback: true`、`MinHealthyPercentage: 100` 与 CloudWatch 告警。
-- [ ] **排查 Bottlerocket 范式冲突与小分区空间**：经控制容器执行 `apiclient get settings.updates` 与 `df -h /var/lib/bottlerocket`，核对 EKS MNG 是否同时装了 `brupop`。阈值：MNG 与 Brupop 共存立即停用其一；`/var/lib/bottlerocket` 超 75% 停止跨代原地升级，改走新 AMI 整机替换。
+- [ ] **排查 Bottlerocket 范式冲突与小分区空间**：经控制容器执行 `apiclient get settings.updates`，并通过管理容器（`enter-admin-container`）执行 `df -h /.bottlerocket/rootfs/var/lib/bottlerocket`，同时核对 EKS MNG 是否装了 `brupop`。阈值：MNG 与 Brupop 共存立即停用其一；`/var/lib/bottlerocket` 超 75% 停止跨代原地升级，改走新 AMI 整机替换。
 - [ ] **定位 `cloud-init` 首启慢或退化**：对启动超 120 s 实例执行 `aws ec2 get-console-output --instance-id <ID> --latest`，或在隔离机跑 `cloud-init status --long` 与 `cloud-init analyze blame`。阈值：单模块超 30 s 或状态 `degraded done`（退出码非 0），剥离对应启动期模块。
 - [ ] **复算 1,000 节点波次与 PDB 排空**：升级前运行 `python3 calc/04.py` 核定 `[1%, 5%, 20%, 50%, 100%]` 渐进检查点与 Surge 配额；推进中监控 `kubectl get pdb -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,ALLOWED:.status.disruptionsAllowed`。阈值：`ALLOWED == 0` 卡死超 10 分钟或 `NotReady` 超 1% 暂停检查点并回滚。
 - [ ] **审计镜像包年龄与 Karpenter `expireAfter`**：执行 `kubectl get nodepools -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.template.spec.expireAfter}{"\t"}{.spec.template.spec.terminationGracePeriod}{"\n"}{end}'` 并统计在服 AMI 构建日期。阈值：最老在服 AMI 超 35 天，或设了 `expireAfter` 却缺 `terminationGracePeriod` 时，补齐主动 AMI Drift 维护窗预算与排空上限。
 - [ ] **演练高危 CVE 8.42 小时紧急重建通道**：每季度演练安全通告触发「2.00 h 烘焙扫描+金丝雀实机验收 → 渐进检查点推全舰队」与 HCP Packer 撤销联动。阈值：从触发到首波金丝雀上线超 3 小时，排查私有包代理缓存与跨区快照复制瓶颈。
-- [ ] **按安全顺序废弃并注销过期 AMI**：先用 `aws ec2 describe-instances --filters Name=image-id,Values=<OLD_AMI> Name=instance-state-name,Values=pending,running` 与全账号 Launch Template 扫描确认引用归零；再 `aws ec2 enable-image-deprecation --image-id <OLD_AMI>` 观察 7 天，最后 `aws ec2 deregister-image --image-id <OLD_AMI>` 并清理快照。阈值：未确认模板引用归零前不直接注销，避免 `InvalidAMIID.NotFound` 阻断扩容。
+- [ ] **按安全顺序废弃并注销过期 AMI**：先用 `aws ec2 describe-instances --filters Name=image-id,Values=<OLD_AMI> Name=instance-state-name,Values=pending,running` 与全账号 Launch Template 扫描确认引用归零；再 `aws ec2 enable-image-deprecation --image-id <OLD_AMI> --deprecate-at <UTC_ISO8601>` 观察 7 天，最后 `aws ec2 deregister-image --image-id <OLD_AMI>` 并清理快照。阈值：未确认模板引用归零前不直接注销，避免 `InvalidAMIID.NotFound` 阻断扩容。
 
 ---
 
@@ -516,7 +516,7 @@ aws autoscaling start-instance-refresh \
 
 [18] AWS / Bottlerocket Contributors. Bottlerocket Security Features (SECURITY_FEATURES.md) (2025) [https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md](https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md)
 
-[19] Sidero Labs. Talos Linux Documentation: Architecture (2025) [https://docs.siderolabs.com/talos/v1.14/learn-more/architecture](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture)
+[19] Sidero Labs. Talos Linux Documentation: Architecture (2026) [https://docs.siderolabs.com/talos/v1.14/learn-more/architecture](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture)
 
 [20] Kubernetes SIGs / Karpenter. Karpenter Documentation: Disruption (2025) [https://karpenter.sh/docs/concepts/disruption/](https://karpenter.sh/docs/concepts/disruption/)
 

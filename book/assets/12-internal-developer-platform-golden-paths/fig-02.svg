@@ -26,7 +26,7 @@
 <polygon points="938,354.5 948,360.5 938,366.5" fill="#8F959E"/>
 <rect x="40" y="189.9" width="208" height="65" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="node"/>
 <text x="144" y="217.8" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">精简 values</text>
-<text x="144" y="237.6" font-size="12" fill="#646A73" text-anchor="middle">仅暴露 3 个字段</text>
+<text x="144" y="237.6" font-size="12" fill="#646A73" text-anchor="middle">仅 20 行高层输入</text>
 <rect x="40" y="274.9" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
 <text x="144" y="302.8" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">开发者心智</text>
 <text x="144" y="322.6" font-size="12" fill="#646A73" text-anchor="middle">以为平台已兜底</text>

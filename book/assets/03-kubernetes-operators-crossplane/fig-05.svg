@@ -26,7 +26,7 @@
 <text x="963.3" y="336.6" font-size="13" fill="#1F2329" text-anchor="end">返回全部 1572 CRD 多 MB 载荷</text>
 <polyline points="973.3,345 612,345" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
 <polygon points="612,339 602,345 612,351" fill="#8F959E"/>
-<text x="590" y="377.6" font-size="13" fill="#1F2329" text-anchor="end">单轮 614 次 GET，堆峰 2276 MiB</text>
+<text x="590" y="377.6" font-size="13" fill="#1F2329" text-anchor="end">单轮 614+614 次 GET，堆峰 2276 MiB</text>
 <polyline points="600,386 238.7,386" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
 <polygon points="238.7,380 228.7,386 238.7,392" fill="#8F959E"/>
 <text x="236.7" y="418.6" font-size="13" fill="#1F2329">稳态内存 2.8x，CPU 约 5x</text>
@@ -38,10 +38,10 @@
 <text x="236.7" y="519.5" font-size="13" fill="#1F2329">按凭据命中缓存，复用 Mapper</text>
 <polyline points="226.7,528 588,528" fill="none" stroke="#8F959E" stroke-width="2"/>
 <polygon points="588,522 598,528 588,534" fill="#8F959E"/>
-<text x="610" y="560.5" font-size="13" fill="#1F2329">仅首次拉取，免去 614 次重复 GET</text>
+<text x="610" y="560.5" font-size="13" fill="#1F2329">仅首次拉取，免去 614+614 次重拉</text>
 <polyline points="600,569 961.3,569" fill="none" stroke="#8F959E" stroke-width="2"/>
 <polygon points="961.3,563 971.3,569 961.3,575" fill="#8F959E"/>
-<text x="963.3" y="601.5" font-size="13" fill="#1F2329" text-anchor="end">回归 v1.2.1 级 3 次发现请求</text>
+<text x="963.3" y="601.5" font-size="13" fill="#1F2329" text-anchor="end">回归 v1.2.1 级 3+3 次发现请求</text>
 <polyline points="973.3,610 238.7,610" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
 <polygon points="238.7,604 228.7,610 238.7,616" fill="#8F959E"/>
 <text x="40" y="664" font-size="12" fill="#646A73" data-role="source">来源：crossplane-contrib/provider-kubernetes#541 与 PR #543（2026）</text>

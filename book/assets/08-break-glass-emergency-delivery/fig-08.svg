@@ -35,7 +35,7 @@
 <text x="809.5" y="158.2" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">93.92%</text>
 <circle cx="992" cy="152" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
 <text x="1004" y="153" font-size="13" fill="#D83931" font-weight="bold">碰撞概率 P(collide)</text>
-<text x="1004" y="169" font-size="12" fill="#D83931">100%</text>
+<text x="1004" y="169" font-size="12" fill="#D83931">99.9994%</text>
 <text x="436.6" y="343.1" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">24h 回填 SLA 红线</text>
 <text x="619.1" y="232.4" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">72h 遗忘：1.20 次冲突</text>
 <text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：calc/08.py 模型 4（泊松到达冲突概率公式）</text>

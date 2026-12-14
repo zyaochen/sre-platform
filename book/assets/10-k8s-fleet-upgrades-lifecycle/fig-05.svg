@@ -39,7 +39,7 @@
 <text x="730" y="452.6" font-size="13" fill="#1F2329" text-anchor="end">转发灰度请求并采集 SLO 指标</text>
 <polyline points="740,461 472,461" fill="none" stroke="#8F959E" stroke-width="2"/>
 <polygon points="472,455 462,461 472,467" fill="#8F959E"/>
-<text x="470" y="493.6" font-size="13" fill="#1F2329">延迟与错误率达标，进入 48h 烘焙</text>
+<text x="470" y="493.6" font-size="13" fill="#1F2329">延迟与错误率达标，保留至 48h 末烘焙</text>
 <polyline points="460,502 728,502" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
 <polygon points="728,496 738,502 728,508" fill="#8F959E"/>
 <text x="750" y="534.5" font-size="13" fill="#1F2329">保留热备，随时支持 100% 切回</text>

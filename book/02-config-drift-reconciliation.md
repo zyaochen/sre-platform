@@ -125,7 +125,7 @@
 - **`apply -refresh-only`**：仅在人工审阅确认「接受带外变更入 State」后执行，只更新状态文件与根模块输出，不向云端发送写请求；它不会改写 `.tf` 源码，仍需配套提交 HCL PR 对齐配置。
 - **禁用 `-refresh=false` 提速反模式**：官方 `plan` 文档明确指出，关闭刷新会跳过远端校验，令引擎对带外漂移彻底失明；提速正途是按 [PLT-01](./01-iac-state-blast-radius.md) 切分状态域。
 
-把 `-refresh-only` 接入 CI 定时告警时，有一个极易踩中的退出码盲区。按 CLI 文档，`-detailed-exitcode` 将退出码分为 `0`（无差异）、`1`（报错）、`2`（非空 Diff）。许多模板据此仅靠 `$? -eq 2` 触发告警。但开源社区 `opentofu/opentofu#3107`（2025 年 8 月 6 日在 OpenTofu v1.10.5 报告，截至 2026 年 12 月仍为 `open`）证实：由于引擎内部以「存在至少一个非 `no-op` apply 动作」判定退出码 `2`，而 `-refresh-only` 模式不规划任何资源写动作，导致部分版本在检测到真实带外漂移时依然静默返回 `0`[[20]](https://github.com/opentofu/opentofu/issues/3107)（维护者已于 2026 年 2 月 17 日接受该改进需求，因受退出码层重构 `#3595` 阻塞尚未合入）。
+把 `-refresh-only` 接入 CI 定时告警时，有一个极易踩中的退出码盲区。按 CLI 文档，`-detailed-exitcode` 将退出码分为 `0`（无差异）、`1`（报错）、`2`（非空 Diff）。许多模板据此仅靠 `$? -eq 2` 触发告警。但开源社区 `opentofu/opentofu#3107`（2025 年 8 月 6 日在 OpenTofu v1.10.5 报告，截至 2026 年 12 月仍为 `open`）记录了 `-refresh-only -detailed-exitcode` 在部分场景下面对带外漂移仍静默返回 `0` 的问题[[20]](https://github.com/opentofu/opentofu/issues/3107)（维护者已于 2026 年 2 月 17 日接受该改进需求，但复核源码发现 `Plan.CanApply` 已尝试比对刷新前后状态，疑因特定路径返回空计划等边界条件未触发退出码 `2`，且 `#3595` 退出码层重构仅标为潜在代码冲突提示而非硬阻塞，截至 2026 年 12 月仍在排查复现、尚未合入修复）。
 
 工程上更可靠的判据是直接导出并解析稳定的 Plan JSON 格式[[8]](https://developer.hashicorp.com/terraform/internals/json-format)。规范在顶层明确分离了 `resource_drift`（最新远端状态与上次保存状态的带外差异）与 `resource_changes`（为对齐 HCL 而拟议的变更动作）两个数组。
 
@@ -293,7 +293,7 @@ resource "aws_autoscaling_group" "api_fleet" {
 把巡检真正变成防复发防线，还需在 CI 合并前与值班流程里补上两环：
 
 - **Pre-Apply 漂移交集门禁**：每次常规业务 PR 生成 `tfplan.json` 后，计算 `resource_drift` 非 `no-op` 地址集合 $`D`$ 与 `resource_changes` 非 `no-op` 地址集合 $`C`$ 的交集。只要 $`D \cap C \neq \emptyset`$，说明本次业务发布将顺手覆盖一条尚未回填的带外漂移，CI 直接阻断自动放行，要求发版人先核对 CloudTrail 操作者记录并完成对账。这正是第 1 章算例中 85% 碰撞拦截率的落地形态。
-- **Break-Glass 绑定回填 SLA**：申请生产控制台 Break-Glass 临时写权限时自动生成回填工单（常规 24 小时 SLA，高危网络/WAF 8 小时 SLA）；事件驱动巡检捕到带外变动后，把 `resource_drift` 明细自动贴进工单并生成草稿 PR（提供「固化进 HCL」或「确认撤销」二选一），由值班者审阅合入后方能结单，从流程上根治「明天再补 PR」的遗忘漏洞[[26]](https://blog.cloudflare.com/shift-left-enterprise-scale/)。
+- **Break-Glass 绑定回填 SLA**：参考 Cloudflare 检出漂移即自动向归属团队创建带分级 SLA 工单的实践[[26]](https://blog.cloudflare.com/shift-left-enterprise-scale/)，可在申请生产控制台 Break-Glass 临时写权限时同步生成回填工单（建议常规 24 小时 SLA，高危网络/WAF 8 小时 SLA）；事件驱动巡检捕到带外变动后，把 `resource_drift` 明细自动贴进工单并生成草稿 PR（提供「固化进 HCL」或「确认撤销」二选一），由值班者审阅合入后方能结单，从流程上封堵「明天再补 PR」的遗忘漏洞。
 
 ---
 
@@ -305,7 +305,7 @@ resource "aws_autoscaling_group" "api_fleet" {
 
 ### 4.1 声明式 `import` 块与 `-generate-config-out`：存量资源的批量安全收编
 
-Terraform v1.5.0（2023 年 6 月 12 日）推出配置驱动的 `import` 块与实验性配置生成参数 `-generate-config-out`[[1]](https://developer.hashicorp.com/terraform/language/import)[[2]](https://developer.hashicorp.com/terraform/language/import/generating-configuration)[[12]](https://github.com/hashicorp/terraform/releases/tag/v1.5.0)；v1.7.0（2024 年 1 月 17 日）加入 `for_each` 循环导入[[13]](https://github.com/hashicorp/terraform/releases/tag/v1.7.0)；OpenTofu v1.7.0（2024 年 4 月 30 日）进一步支持动态表达式作为 `import.id`[[17]](https://opentofu.org/docs/language/import/)[[19]](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)。
+Terraform v1.5.0（2023 年 6 月 12 日）推出配置驱动的 `import` 块与实验性配置生成参数 `-generate-config-out`[[1]](https://developer.hashicorp.com/terraform/language/import)[[2]](https://developer.hashicorp.com/terraform/language/import/generating-configuration)[[12]](https://github.com/hashicorp/terraform/releases/tag/v1.5.0)；v1.7.0（2024 年 1 月 17 日）加入 `for_each` 循环导入[[13]](https://github.com/hashicorp/terraform/releases/tag/v1.7.0)；OpenTofu v1.7.0（2024 年 4 月 30 日）同样落地 `for_each` 循环导入，并进一步支持在 `import.to` 地址索引键中使用动态表达式[[17]](https://opentofu.org/docs/language/import/)[[19]](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)。
 
 ```hcl
 # 方式 A：单资源导入并配合 terraform plan -generate-config-out=generated_import.tf 生成初稿
@@ -333,9 +333,9 @@ import {
 使用 `import` 块与配置生成需要提前绕开四条官方与源码级边界：
 
 - **实验性输出与防覆盖**：`-generate-config-out=PATH` 仍为 Experimental，要求目标文件事先不存在以免覆盖已有源码[[2]](https://developer.hashicorp.com/terraform/language/import/generating-configuration)[[5]](https://developer.hashicorp.com/terraform/cli/commands/plan)。
-- **不支持 `for_each`/`count` 自动生成**：配置生成当前无法作用于带 `for_each` 的 `import` 块，也无法生成使用 `count` 或 `for_each` 的目标资源块[[2]](https://developer.hashicorp.com/terraform/language/import/generating-configuration)。
+- **不支持 `for_each`/`count` 自动生成**：配置生成当前无法作用于带 `for_each` 的 `import` 块，也无法生成使用 `count` 或 `for_each` 的目标资源块（Terraform 校验器 `node_resource_validate.go` 直接报错拦截，OpenTofu 导入文档亦明示此限）[[2]](https://developer.hashicorp.com/terraform/language/import/generating-configuration)[[17]](https://opentofu.org/docs/language/import/)。
 - **清理冗余与互斥属性**：自动生成的初稿常混入只读默认值、空值或互斥字段（如安全组行内 `ingress` 与独立规则资源冲突），合入前需人工精简并反复验证 `plan` 达到零修改、零销毁（`0 to add, 0 to change, 0 to destroy`）。
-- **拦截空字符串 ID（`#33505`）**：Terraform v1.5–v1.7 曾存在 `id = ""` 引发规划期 Panic 的真实缺陷（`hashicorp/terraform#33505`），后经 PR `#34625`（2024 年 2 月 7 日合入）随 v1.8.0 修复[[14]](https://github.com/hashicorp/terraform/issues/33505)[[15]](https://github.com/hashicorp/terraform/pull/34625)。批量生成导入块前应对所有外部 ID 做非空校验。
+- **拦截空字符串 ID（`#33505`）**：Terraform v1.5–v1.7.2 曾存在 `id = ""` 引发规划期异常（配合 `-generate-config-out` 时触发 Panic）的真实缺陷（`hashicorp/terraform#33505`），后经 PR `#34625`（2024 年 2 月 7 日合入并回迁 v1.7 分支）随 v1.7.3 修复[[14]](https://github.com/hashicorp/terraform/issues/33505)[[15]](https://github.com/hashicorp/terraform/pull/34625)。批量生成导入块前应对所有外部 ID 做非空校验。
 
 导入完成后，`import` 块在后续运行中变为幂等空操作，可在一个发布周期后安全删除[[1]](https://developer.hashicorp.com/terraform/language/import)[[17]](https://opentofu.org/docs/language/import/)。
 
@@ -384,7 +384,7 @@ removed {
 
 ![声明式 Import 块把 120 个存量资源的纳管工时压缩 81.86%](assets/02-config-drift-reconciliation/fig-08.svg)
 
-分批纳管的唯一硬验收门禁，是在 `apply` 前对 Plan JSON 运行机械断言：`resource_changes` 中任何包含 `"delete"`（含 `ForceNew` `["delete", "create"]`）的条目计数严格为 `0`。
+分批纳管的底线硬验收门禁，是在 `apply` 前对 Plan JSON 运行机械断言：`resource_changes` 中任何包含 `"delete"`（含 `ForceNew` `["delete", "create"]`）的条目计数严格为 `0`。
 
 ---
 
@@ -417,7 +417,7 @@ CircleCI 几乎所有基础设施（含前端 AWS WAF）均由 Terraform 托管�
 
 - **根因**：2023 年 7 月 7 日 16:10 UTC，一条 3 周前为生产数据库升级准备的过时 Terraform 流水线（`config-mgmt` pipeline `2020162`）被重启执行。评审明确指出，在这 3 周间隔内生产环境持续积累了环境漂移（environmental drifts），使这份旧配置计划与线上真实环境严重失步；执行过时计划后，引擎判定多项现役生产服务不在旧蓝图预期内，开始批量移除并替换生产资源。
 - **爆发与处置**：16:15 UTC（开跑仅 5 分钟）值班工程师（EOC）收到黑盒探测告警；16:18 UTC 声明 S2，16:20 UTC 因大面积 5xx 升为 S1。直到 18:25 UTC，一名 DBRE 注意到运行中的 Terraform apply 作业——18:28 UTC 初看关联 Merge Request 看似无害，但 18:30 UTC 检查流水线实际 Plan 才赫然发现其中列出了 617 个待销毁的生产资源。18:31 UTC 紧急中止作业，18:34 UTC 跑本地 Plan 盘点丢失资产。
-- **影响与自依赖阻力**：GitLab.com Web 与 API 自 16:25 UTC 至 18:42 UTC 返回 503（2 小时 17 分钟不可用），Sidekiq 降级至 19:00 UTC，Container Registry 对无本地 DNS 缓存用户不可用至 19:36 UTC（全事件历时约 231 分钟，~16:15–19:36 UTC）；15:55–16:17 UTC 少量 git push 需由客户本地重推。由于 Rails Console 与 Teleport 等排障工具本身也依赖恢复干净的 Terraform 状态，团队被迫拆成两个会议室并行抢修——一路绕过 Terraform 恢复业务，一路修复状态与云资源[[25]](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)（控制面自依赖详见 [PLT-05](./05-cicd-pipeline-resilience.md) 与 [PLT-08](./08-break-glass-emergency-delivery.md)）。
+- **影响与自依赖阻力**：GitLab.com Web 与 API 自 16:25 UTC 至 18:42 UTC 返回 503（2 小时 17 分钟不可用），关联事故单 `#15997` 另记录 Sidekiq 降级至 19:00 UTC，Container Registry 对无本地 DNS 缓存用户不可用至 19:36 UTC（`16:15–19:36 UTC` 实际历时 201 分钟，原事故单 `#15997` 摘要笔误记为 231 分钟）；15:55–16:17 UTC 少量 git push 需由客户本地重推。由于 Rails Console 与 Teleport 等排障工具本身也依赖恢复干净的 Terraform 状态，团队被迫拆成两个会议室并行抢修——一路绕过 Terraform 恢复业务，一路修复状态与云资源[[25]](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)（控制面自依赖详见 [PLT-05](./05-cicd-pipeline-resilience.md) 与 [PLT-08](./08-break-glass-emergency-delivery.md)）。
 
 GitLab `#15999` 留下两条硬教训：Plan 与流水线的时效性需要强门禁锁死，禁止重启超过短窗口的旧计划且执行前强校验当前 Git HEAD 与最新 State Serial；同时，表面无害的 MR 绝不等同无害的 Apply，在累积数周漂移后唯有第 3.4 节的 `resource_drift` 交集拦截与 [PLT-01](./01-iac-state-blast-radius.md) 的 OPA 爆炸半径门禁才能拦住 617 个 `delete` 动作。
 
@@ -425,8 +425,8 @@ GitLab `#15999` 留下两条硬教训：Plan 与流水线的时效性需要强�
 
 以下三条经 GitHub API 核实的开源一手记录说明，引擎自身语义边界同样需要脚本层主动兜底：
 
-- **OpenTofu `#3107`（2025 年 8 月提出，截至 2026 年 12 月仍为 `open`）**：在 OpenTofu v1.10.5 运行 `tofu plan -refresh-only -detailed-exitcode` 检测已知带外漂移时，命令静默返回 `0` 而非 `2`[[20]](https://github.com/opentofu/opentofu/issues/3107)。维护者 `@apparentlymart` 确认现有退出码判定要求存在非 `no-op` apply 动作，与 `-refresh-only` 语义冲突；2026 年 2 月 17 日团队正式接受改进需求，但受退出码层重构 `#3595` 阻塞尚未发布。生产巡检需统一解析 Plan JSON 的 `resource_drift` 数组。
-- **Terraform `#33505` 与 PR `#34625`（2024 年 2 月 7 日合入，随 v1.8.0 修复）**：当声明式 `import` 块传入空字符串 `id = ""` 时，v1.5–v1.7 规划期未给出友好报错而触发未定义行为/Panic；PR `#34625` 在求值阶段补齐空 ID 校验并随 v1.8.0 修复[[14]](https://github.com/hashicorp/terraform/issues/33505)[[15]](https://github.com/hashicorp/terraform/pull/34625)。
+- **OpenTofu `#3107`（2025 年 8 月提出，截至 2026 年 12 月仍为 `open`）**：用户在 OpenTofu v1.10.5 报告运行 `tofu plan -refresh-only -detailed-exitcode` 检测带外漂移时静默返回 `0` 而非 `2`[[20]](https://github.com/opentofu/opentofu/issues/3107)。维护者 `@apparentlymart` 于 2026 年 2 月 17 日正式接受该需求，进一步复核源码后指出 `Plan.CanApply` 已尝试在刷新前后状态存在差异时返回 `2`，问题可能出在特定场景返回 `nil` 计划或特定 Provider 行为（贡献者在主干常规路径测得可返回 `2`，维护者另标注与 `#3595` 退出码层重构存在潜在合并冲突而非硬阻塞），目前仍待复现闭环。生产巡检需统一解析 Plan JSON 的 `resource_drift` 数组。
+- **Terraform `#33505` 与 PR `#34625`（2024 年 2 月 7 日合入，随 v1.7.3 修复）**：当声明式 `import` 块传入空字符串 `id = ""` 时，v1.5–v1.7.2 规划期未给出友好报错而触发未定义行为（配合 `-generate-config-out` 时发生 Panic）；PR `#34625` 在求值阶段补齐空 ID 校验，经回迁 PR `#34631` 随 v1.7.3 修复[[14]](https://github.com/hashicorp/terraform/issues/33505)[[15]](https://github.com/hashicorp/terraform/pull/34625)。
 - **Terraform `#34439`（2023 年 12 月提出，2026 年 7 月 17 日关闭）**：`removed` 块不允许在 `from` 中填写 `for_each`/`count` 实例键，需用「`moved` 至独立地址 + `removed`」或升级后使用资源级 `lifecycle { destroy = false }` 规避[[16]](https://github.com/hashicorp/terraform/issues/34439)。
 
 ### 5.4 【示意】安全组急救规则未回填触发盲目回写复发推演
@@ -524,7 +524,7 @@ GitLab `#15999` 留下两条硬教训：Plan 与流水线的时效性需要强�
 
 [18] OpenTofu. CLI Documentation: tofu plan (-refresh-only and -detailed-exitcode) (2025) [https://opentofu.org/docs/cli/commands/plan/](https://opentofu.org/docs/cli/commands/plan/)
 
-[19] OpenTofu. Release v1.7.0 — Declarative removed Blocks and Dynamic Import IDs (2024) [https://github.com/opentofu/opentofu/releases/tag/v1.7.0](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)
+[19] OpenTofu. Release v1.7.0 — Declarative removed Blocks and Loopable Import Blocks (2024) [https://github.com/opentofu/opentofu/releases/tag/v1.7.0](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)
 
 [20] OpenTofu Contributors. Issue #3107: -detailed-exitcode Should Exit with Status 2 When -refresh-only Mode Detects Changes Outside of OpenTofu (2025) [https://github.com/opentofu/opentofu/issues/3107](https://github.com/opentofu/opentofu/issues/3107)
 

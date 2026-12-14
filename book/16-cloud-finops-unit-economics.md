@@ -39,7 +39,7 @@
 
 ### 1.1 双向计费与双跳陷阱：100 Gbps 持续流量为何每月吃掉 43.2 万至 86.4 万美元
 
-依据 AWS 公开定价与 2026 年 5 月发布的 Amazon EKS 容器网络可观测性文档（核对于 2026 年 12 月），同一 AWS Region 内不同可用区之间的 EC2、RDS、ElastiCache 及弹性网卡私网传输，在发送端（`InterZone-Out`）与接收端（`InterZone-In`）各收 0.01 USD/GB，单次跨区交换有效单价为 0.02 USD/GB[[4]](https://aws.amazon.com/ec2/pricing/on-demand/)[[5]](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)[[6]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)。此外存在两条常见陷阱：即使源与目标位于同一 AZ，若误经公网 IP 或 Elastic IPv4 互通，仍按双向 0.01 USD/GB 收费[[5]](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)；若内部调用穿过开启跨区均衡的 NLB/ALB 或 `NodePort`（Instance 模式目标组），请求从 AZ-A 跳至 AZ-B 节点再转发回 AZ-A 后端，会触发两跳计费，单次交换达到 0.04 USD/GB。
+依据 AWS 公开定价与 2026 年 5 月发布的 Amazon EKS 容器网络可观测性文档（核对于 2026 年 12 月），同一 AWS Region 内不同可用区之间的 EC2、RDS、ElastiCache 及弹性网卡私网传输，在发送端（`InterZone-Out`）与接收端（`InterZone-In`）各收 0.01 USD/GB，单次跨区交换有效单价为 0.02 USD/GB[[4]](https://aws.amazon.com/ec2/pricing/on-demand/)[[5]](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)[[6]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)。此外存在两条常见陷阱：即使源与目标位于同一 AZ，若误经公网 IP 或 Elastic IPv4 互通，仍按双向 0.01 USD/GB 收费[[4]](https://aws.amazon.com/ec2/pricing/on-demand/)；若内部调用穿过开启跨区均衡的 NLB 或 `NodePort`（Instance 模式目标组），请求从 AZ-A 跳至 AZ-B 节点再转发回 AZ-A 后端，会触发两跳计费，单次交换达到 0.04 USD/GB（同 VPC 内经私网 IP 在 ALB 与 EC2 间跨区传输免费，但经 `NodePort` 转发至异区 Pod 仍触发 EC2 间跨区计费）。
 
 按十进制网络口径（$`1\text{ GB} = 10^9\text{ B}`$），100 Gbps 持续流量（12.5 GB/s）在 30 天（2,592,000 s）内的总传输量为：
 
@@ -99,7 +99,7 @@ topologySpreadConstraints:
 
 ![跨区 LB 双跳让单次调用付 0.04 美元，同区优先须防单区偏斜过载](assets/16-cloud-finops-unit-economics/fig-03.svg)
 
-要避免「本区亚健康闷死、邻区闲置」的极端工况，需要在服务网格或 L7 代理侧叠加带健康度感知的平滑溢出。以 Envoy Locality Weighted Load Balancing 为例，Envoy 按可用度 $`\text{availability}(L_X) = \text{overprovisioning\_factor} \times (\text{available}_X / \text{total}_X)`$ 动态折算权重[[11]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)：
+要避免「本区亚健康闷死、邻区闲置」的极端工况，需要在服务网格或 L7 代理侧叠加带健康度感知的平滑溢出。以 Envoy Locality Weighted Load Balancing 为例，Envoy 按可用度 $`\text{availability}(L_X) = 100 \times \text{overprovisioning\_factor} \times (\text{available}_X / \text{total}_X)`$ 动态折算权重[[11]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)：
 
 $$\text{effective\_weight}(L_X) = \text{locality\_weight}_X \times \min\!\bigl(100,\; \text{availability}(L_X)\bigr), \quad \text{load}(L_X) = \frac{\text{effective\_weight}(L_X)}{\sum_{c} \text{effective\_weight}(L_c)}$$
 
@@ -164,7 +164,7 @@ $$\text{ESR} = \frac{\text{All-On-Demand Cost} - \text{Actual Blended Cost}}{\te
 
 ### 2.2 8,760 小时年度负荷曲线验证：Compute SP、EC2 Instance SP 与超买反亏拐点
 
-用 `calc/16.py` 构造含昼夜、周末、季节与 12 天大促尖峰的 8,760 小时负荷曲线：$`D_{\min} = 550.0\text{ vCPU}`$、均值 $`\bar{D} = 1{,}403.2\text{ vCPU}`$、峰值 $`D_{\max} = 2{,}676.6\text{ vCPU}`$，按示意按需单价 0.05 USD/vCPU-hour 计，全按需年费 614,583 USD。AWS Compute Savings Plans 最高省 66% 且跨实例族/区域/Fargate/Lambda 通用，EC2 Instance Savings Plans 最高省 72% 但限定区域与实例族[[14]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)。四档示意折扣的理论分位与网格穷举对账如下：
+用 `calc/16.py` 构造含昼夜、周末、季节与 12 天大促尖峰的 8,760 小时负荷曲线：$`D_{\min} = 550.0\text{ vCPU}`$、均值 $`\bar{D} = 1{,}403.2\text{ vCPU}`$、峰值 $`D_{\max} = 2{,}676.6\text{ vCPU}`$，按示意按需单价 0.05 USD/vCPU-hour 计，全按需年费 614,583 USD。AWS Compute Savings Plans 最高省 66% 且跨实例族/区域/Fargate/Lambda 通用，EC2 Instance Savings Plans 最高省 72% 但限定区域与实例族[[27]](https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html)。四档示意折扣的理论分位与网格穷举对账如下：
 
 | 承诺方案（示意折扣 $`d`$） | 溢出概率 $`1-d`$ | 理论 $`C^*`$（vCPU） | 网格验证（vCPU） | 最优年费（USD） | 覆盖率 | 利用率 | 最优 ESR | 谷底 ESR | 较谷底多省（USD/年） |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -235,7 +235,7 @@ spec:
 
 Amazon S3 Intelligent-Tiering 在对象连续 30 天未访问时自动转入 Infrequent Access（0.0125 USD/GB-month），90 天未访问转入 Archive Instant Access（0.004 USD/GB-month，无取回与转换费），并可选深冷归档至 Deep Archive（0.00099 USD/GB-month）[[17]](https://aws.amazon.com/s3/pricing/)[[18]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html)。但该服务收取 0.0025 USD / 1,000 对象·月的监控自动化费，且官方文档规定：小于 128 KB 的对象既不监控也不分层，始终停留在 Frequent Access（0.023 USD/GB-month）并免收监控费[[18]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html)。
 
-以 1 PB（1,000,000 GB）数据湖（20% 热 / 30% 温 / 50% 冷）核算，每 GB 纯存储单价节省为：
+以 1 PB（1,000,000 GB）数据湖（20% 热 / 30% 温 / 50% 冷）按 US-East-1 首档公开单价（0.023 USD/GB-month，未计入超 50 TB 阶梯降价）简化核算，每 GB 纯存储单价节省为：
 
 $$\Delta p_{\text{storage}} = 0.023 - (0.20 \times 0.023 + 0.30 \times 0.0125 + 0.50 \times 0.004) = 0.01265\text{ USD/GB-month}$$
 
@@ -260,13 +260,19 @@ $$s_{\text{breakeven}} = \frac{2.5}{0.01265} \approx 197.63\text{ KB}$$
 
 ```json
 {
-  "Rules": [{
-    "ID": "logs-lifecycle-and-mpu-gc", "Status": "Enabled",
-    "Filter": { "Prefix": "prod-logs/", "ObjectSizeGreaterThan": 262144 },
-    "Transitions": [{ "Days": 30, "StorageClass": "STANDARD_IA" }, { "Days": 90, "StorageClass": "GLACIER_IR" }],
-    "Expiration": { "Days": 365 },
-    "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
-  }]
+  "Rules": [
+    {
+      "ID": "logs-lifecycle-tiering", "Status": "Enabled",
+      "Filter": { "And": { "Prefix": "prod-logs/", "ObjectSizeGreaterThan": 262144 } },
+      "Transitions": [{ "Days": 30, "StorageClass": "STANDARD_IA" }, { "Days": 90, "StorageClass": "GLACIER_IR" }],
+      "Expiration": { "Days": 365 }
+    },
+    {
+      "ID": "logs-mpu-gc", "Status": "Enabled",
+      "Filter": { "Prefix": "prod-logs/" },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
+    }
+  ]
 }
 ```
 
@@ -451,7 +457,7 @@ $$\text{单次故障直接毛利损失} = 500{,}000\text{ 单/h} \times 4\text{ 
 
 - [ ] **12. 维护单位业务成本看板、FOCUS 口径与日级费用异常告警**：经 OpenCost 与 FOCUS 按周产出每万单四分项成本（单列 N+1 容灾科目），并配置单日费用偏差 > 20% 告警值班 SRE 与 FinOps。
   ```bash
-  curl -s "http://opencost.opencost.svc:9003/allocation/compute?window=7d&aggregate=namespace&idle=true" \
+  curl -s "http://opencost.opencost.svc:9003/allocation/compute?window=7d&aggregate=namespace&includeIdle=true" \
     | jq '.data[0] | to_entries | map({ns:.key, usd:(.value.totalCost|round)}) | sort_by(-.usd)[:10]'
   ```
 
@@ -533,6 +539,8 @@ $$\text{单次故障直接毛利损失} = 500{,}000\text{ 单/h} \times 4\text{ 
 [25] Cilium. Issue #47960: PreferClose/PreferSameZone: starting-up Pod (BackendStateMaintenance, no hint) still trips the missing-hints safeguard for the whole Service (2026) [https://github.com/cilium/cilium/issues/47960](https://github.com/cilium/cilium/issues/47960)
 
 [26] Project Calico. Issue #10430: Traffic Distribution feature (kubernetes 1.33) (2025) [https://github.com/projectcalico/calico/issues/10430](https://github.com/projectcalico/calico/issues/10430)
+
+[27] Amazon Web Services. Savings Plans types (2026) [https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html](https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html)
 
 ---
 

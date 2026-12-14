@@ -1,19 +1,19 @@
 # PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略
 
-> **一句话**：「云的弹性是无限的」是生产 SRE 最危险的幻觉——真实线上扩容并非只受集群调度器约束，而是依次穿过账号/区域硬配额、云控制面 API 令牌桶与可用区物理库存三堵硬墙；只有用 70% 配额水位前瞻申额、精细子网 IP 预算、本地缓存解耦轮询、低相关跨代实例族替代矩阵与分层填槽预留容量（ODCR）协同布防，才能在单 AZ 故障切流与大促脉冲下真正拉出算力。
+> **一句话**：「云弹性无限」是常见误判——线上扩容须依次穿过账号/区域硬配额、云控制面 API 令牌桶与可用区物理库存三堵硬墙；唯有 70% 配额前瞻申额、精细子网 IP 预算、本地缓存解耦轮询、低相关跨代实例族替代矩阵与分层填槽 ODCR 协同布防，才能在单 AZ 切流与大促下真正拉出算力。
 >
 > 🎯 **这篇文档解决什么问题**：
-> - 为何平时 vCPU 配额水位不足 40%、子网真实 Pod 占用率仅 29.4%，一到单 AZ 故障切流 1.5 倍扩容瞬间却同时撞上 `VcpuLimitExceeded` 与 `InsufficientFreeAddressesInSubnet`？
-> - 为何同一账户内 12 个 15 秒监控轮询客户端与 4 个扩缩控制器共用 EC2 令牌桶，会在整分钟突发丢弃 80 次请求，并在故障抢修期把扩容可用余量压到仅剩 7.60 req/s？
-> - 为何给 Karpenter 配了 4 种同族不同规格实例（如 `m6i.2xlarge` 到 `m6i.16xlarge`），突发抢货期的扩容成功率仍止步于 84.59%，而换用跨代跨芯片架构的 4 族替代矩阵就能跃升到 96.27%？
-> - 为何全量空置 30 台按需容量预留（ODCR）一年耗费 201,830.40 USD（叠加 Savings Plans 仍达 145,317.89 USD），却可以通过核心 P0 分层预留加 80% 批处理填槽把综合年成本压到 16,396.29 USD？
+> - 为何 vCPU 水位不足 40%、子网 Pod 占用仅 29.4%，单 AZ 切流 1.5 倍扩容却撞 `VcpuLimitExceeded` 与 `InsufficientFreeAddressesInSubnet`？
+> - 为何 12 个 15 秒轮询端与 4 个扩缩控制器共用 EC2 令牌桶，会整分钟丢弃 80 次请求、把扩容余量压到 7.60 req/s？
+> - 为何同族 4 规格（`m6i.2xlarge` 至 `16xlarge`）抢货成功率止步 84.59%，跨代跨芯片 4 族替代却能跃升至 96.27%？
+> - 为何全量空置 30 台 ODCR 年耗 201,830.40 USD（叠 SP 仍达 145,317.89 USD），分层预留加 80% 批处理填槽可压到 16,396.29 USD？
 >
-> 使用方式：第 1 章拆解逻辑配额、`/22` 子网 VPC CNI 算术与审批滞后；第 2 章建立 EC2 读/写双令牌桶模型与轮询缓存治理；第 3 章给出单族与四族相关性扩容概率模型及 Karpenter/EC2 Fleet 替代矩阵；第 4 章对比 AWS ODCR、GCP 预留机制与分层成本权衡；第 5 章对照 Neon、AWS `us-east-1`、Karpenter 社区缺陷与机制推演；值班排障可直接翻到第 6 章。文中公开资料核对于 2026 年 12 月。
+> 使用方式：第 1 章讲配额与 `/22` 子网算术；第 2 章讲 EC2 双令牌桶与轮询缓存；第 3 章讲相关性模型与替代矩阵；第 4 章讲 ODCR/GCP 预留与成本权衡；第 5 章讲 Neon、AWS `us-east-1`、Karpenter 缺陷与示意推演；第 6 章为 12 项 Runbook。公开资料核对于 2026 年 12 月。
 
 ## 导读 · 先给结论
 
 - **默认按 ENI 预热让 `/22` 子网节点上限减半**：AWS 在每个子网保留前 4 个与最后 1 个地址，`/22`（1,024 地址）实际仅有 1,019 个可用 IP[[9]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)。单节点平均 30 个业务 Pod、单 ENI 支持 15 IP 时，理论上限 32 节点（960 Pod）；Amazon VPC CNI 默认 `WARM_ENI_TARGET=1` 会为每节点锁定 60 个 IP，上限跌至 16 节点（480 Pod），保留 1.5 倍切流余量时常态仅容 10 节点（真实 Pod 占子网 29.4%）[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html)。精调 `WARM_IP_TARGET=5` 可拉回 26 节点，但高周转负载叠加 30 秒 IP 冷却期仍会额外锁址[[23]](https://neon.com/blog/aws-cni-lessons-from-a-production-outage)。
-- **账号硬配额存在隐性占位与审批滞后**：AWS EC2 按账户与区域以 vCPU 分桶计量配额，标准族新账户默认仅 5 vCPU，且闲置的 On-Demand Capacity Reservations（ODCR）同样占用 On-Demand vCPU 配额[[2]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html)。GCP 共享预留更在属主建预留与消费建 VM 时两阶段扣减[[15]](https://docs.cloud.google.com/compute/docs/instances/reservations-overview)。水位超 70% 未提前申额，故障现场常卡在 1–5 工作日人工复核[[1]](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html)。
+- **账号硬配额存在隐性占位与审批滞后**：AWS EC2 按账户与区域以 vCPU 分桶计量配额，标准族新账户默认仅 5 vCPU，且闲置的 On-Demand Capacity Reservations（ODCR）同样占用 On-Demand vCPU 配额[[2]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html)。GCP 共享预留更在属主建预留与消费建 VM 时两阶段扣减[[15]](https://docs.cloud.google.com/compute/docs/instances/reservations-overview)。水位超 70% 未提前申额，大额申请需转 AWS Support 人工复核[[1]](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html)，工程经验常耗时 1–5 个工作日，故障现场远水难救近火。
 - **监控轮询与扩缩共享令牌桶会扼杀控制面速率**：EC2 按账户与区域实施请求桶与资源桶双重限流，非变更读 `DescribeHosts` 容量 100 tokens、补充 20 req/s，`RunInstances` 资源桶容量 1,000 tokens、补充 2 台/s[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。将 12 个采集端轮询间隔从 15 s 改为 60 s 并加 85% 命中率本地共享缓存，释放 11.55 req/s（57.75%），把扩容余量从 7.60 扩至 19.15 req/s（2.52 倍）；拉起 1,600 台仅靠 `RunInstances` 资源桶即至少排队 300.0 s（5.00 min）。
 - **实例族替代矩阵的有效性取决于跨池相关性 $`\rho`$ 而非规格数**：单族可用概率 $`p = 0.70`$ 时，4 种独立规格（$`\rho = 0`$）成功率达 99.19%；同族跨尺寸使 $`\rho = 0.50`$ 时，4–6 种候选仍被锁在 84.59%–84.96%。唯有跨代、跨芯片与跨 AZ 把 $`\rho`$ 压至 0.10 以下，4 族回退才迎来 96.27% 拐点[[7]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-fleet-allocation-strategy.html)[[17]](https://karpenter.sh/docs/concepts/nodepools/)。
 - **分层 ODCR 加批处理填槽兼得硬保障与经济性**：3 AZ 共 90 台 `m6i.4xlarge` 覆盖 30 台单 AZ 切流缺口的示意基线下，全量空置 ODCR 按需年耗 201,830.40 USD（约 20.18 万 USD；叠 1 年 SP 28% 示意折仍达 145,317.89 USD，约 14.5 万 USD）；改用「15 台 P0 ODCR 加 80% 批处理填槽 + 15 台 P1 走 4 族回退」后，年度综合成本（净预留 14,531.79 + 期望损失 1,864.50）降至 16,396.29 USD，较全量空置 ODCR+SP 年省 88.7%[[5]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html)。
@@ -22,27 +22,27 @@
 
 ![云弹性受配额、令牌桶与物理库存三堵硬墙分层约束](assets/15-cloud-quotas-capacity-exhaustion/fig-01.svg)
 
-| 章节 | 回答的线上问题 | 核心机制 | 首选工具 |
+| 章节 | 回答的问题 | 核心机制 | 首选工具 |
 |---|---|---|---|
-| 第 1 章 | 平时水位不到 40%，为何切流扩容瞬间撞配额与子网 IP 墙？ | 账号/区域逻辑配额、`/22` 保留地址、VPC CNI 预热与 30 s 冷却 | `aws service-quotas`、`calc/15.py` |
-| 第 2 章 | 监控轮询为何会把扩缩控制面一起打成 `RequestLimitExceeded`？ | EC2 请求/资源双令牌桶、整分钟惊群、指数退避与本地缓存代理 | `aws_sdk_go_request_total`、EventBridge |
-| 第 3 章 | 配了 4 种实例规格为何仍拿不到机？相关性天花板怎么破？ | `InsufficientInstanceCapacity` / `ZONE_RESOURCE_POOL_EXHAUSTED`、共同冲击 $`\rho`$ | Karpenter `NodePool`、EC2 Fleet |
-| 第 4 章 | 预留太贵、纯按需太险，P0 业务如何做分级容量保障？ | AWS ODCR / Fleet、GCP 自动与指定预留、批处理填槽算术 | `aws ec2 create-capacity-reservation` |
-| 第 5 章 | 真实线上子网 IP 耗尽、云控制面坍塌与控制器缺陷如何联动？ | Neon 冷却死锁、AWS DWFM 拥塞、Karpenter `#8936`/`#8686`/`#9616` | CloudTrail、Karpenter 日志 |
-| 第 6 章 | 值班遇扩容卡死、配额告警或库存不足时如何按序处置？ | 12 项量化巡检阈值、错误码分流、子网释放与预留核查 | `aws` CLI、`gcloud`、`kubectl` |
+| 第 1 章 | 水位低为何撞配额与子网 IP 墙？ | 逻辑配额、`/22` 保留地址、CNI 预热与 30 s 冷却 | `aws service-quotas`、`calc/15.py` |
+| 第 2 章 | 轮询为何打成 `RequestLimitExceeded`？ | EC2 双令牌桶、整分钟惊群、退避与缓存代理 | `aws_sdk_go_request_total`、EventBridge |
+| 第 3 章 | 多规格为何仍缺机？怎么破相关性？ | 库存枯竭错误码、共同冲击 $`\rho`$ | Karpenter `NodePool`、EC2 Fleet |
+| 第 4 章 | 如何给 P0 做分级容量保障？ | AWS ODCR/Fleet、GCP 预留、批处理填槽 | `aws ec2 create-capacity-reservation` |
+| 第 5 章 | 真实 IP 耗尽、控制面坍塌如何联动？ | Neon 死锁、AWS DWFM、Karpenter 缺陷 | CloudTrail、Karpenter 日志 |
+| 第 6 章 | 值班扩容卡死如何按序处置？ | 12 项巡检阈值、错误码分流与预留核查 | `aws` CLI、`gcloud`、`kubectl` |
 
 ---
 
 ## 第 1 章 · 第一堵墙：账号/区域硬配额、子网 IP 枯竭与隐性占位
 
-公有云上的第一堵硬墙并非机房缺机，而是云厂商为隔离单租户爆炸半径、防止误操作账单失控而设定的逻辑配额（Service Quotas）与网络地址空间边界[[1]](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html)[[12]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/manage-service-quotas-and-constraints.html)。线上最常见的误判，是把监控大盘上日常 30%–40% 的平均使用率当作「余量充足」，却忽略了未用预留占位、VPC CNI 预热锁定、IP 冷却期、滚动发布 Surge 与审批滞后五重叠加。
+云上第一堵硬墙是云厂商隔离爆炸半径的逻辑配额与网络地址边界[[1]](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html)[[12]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/manage-service-quotas-and-constraints.html)。日常 30%–40% 平均水位常掩盖未用预留占位、CNI 预热、IP 冷却、滚动 Surge 与审批滞后五重叠加。
 
 ### 1.1 账户/区域配额体系：软配额、硬上限与双云隐性扣减陷阱
 
 AWS 与 GCP 均按「账户/项目 × 区域（Account/Project × Region）」隔离计量资源上限，并区分为可申请调高的分配配额（Adjustable / Allocation Quotas）与不可突破的系统硬上限（Non-Adjustable / System Limits）[[1]](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html)[[14]](https://docs.cloud.google.com/compute/resource-usage)。三项隐蔽规则直接决定扩容能否迈出第一步：
 
-- **AWS EC2 vCPU 分桶计量与 ODCR 占位**：AWS 按单账户单区域内运行中 On-Demand 实例消耗的 vCPU 总量划分配额，按族分桶管理——Standard 桶覆盖 `A、C、D、H、I、M、R、T、Z` 通用族，新账户默认仅 5 vCPU；`G/VT`、`P`、`X`、`Inf`、`Trn`、`HPC`、`F`、`DL` 等专用桶默认均为 0 vCPU[[2]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html)。处于 `pending`、`stopping`、`stopped`、`hibernated` 状态的实例不计入 On-Demand 配额，但已创建的 On-Demand Capacity Reservations（ODCR）即便完全闲置也会持续占用 On-Demand vCPU 配额[[2]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html)。越限时 EC2 拒绝启动并返回 `VcpuLimitExceeded` 或 `InstanceLimitExceeded`[[3]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-resource-limits.html)[[8]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/troubleshooting-launch.html)；独立的 Spot vCPU 桶越限则报 `MaxSpotInstanceCountExceeded`。
-- **外围控制面对象的木桶短板**：即便 vCPU 配额留足 3 倍余量，单区域 Elastic IP、ENI 总数、VPC 安全组数量及单组规则条数、ALB/NLB 与目标组注册上限，以及账户级 EC2 Launch Template 总数都可能成为短板[[3]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-resource-limits.html)。其中 Launch Template 上限在常态几乎无人关注，但控制器异常重试期会在数小时内将其打穿并抛出 `MaxTemplateLimitExceeded`（见第 5 章 `#8686`）[[25]](https://github.com/aws/karpenter-provider-aws/issues/8686)。
+- **AWS EC2 vCPU 分桶计量与 ODCR 占位**：AWS 按单账户单区域内运行中 On-Demand 实例消耗的 vCPU 总量划分配额，按族分桶管理——Standard 桶覆盖 `A、C、D、H、I、M、R、T、Z` 通用族，新账户默认仅 5 vCPU；`G/VT`、`P`、`X`、`Inf`、`Trn`、`HPC`、`F`、`DL` 等专用桶默认均为 0 vCPU[[2]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html)。处于 `pending`、`stopping`、`stopped`、`hibernated` 状态的实例不计入 On-Demand 配额，但已创建的 On-Demand Capacity Reservations（ODCR）即便完全闲置也会持续占用 On-Demand vCPU 配额[[2]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html)。越限时 EC2 拒绝启动并返回 `VcpuLimitExceeded` 或 `InstanceLimitExceeded`[[28]](https://docs.aws.amazon.com/ec2/latest/devguide/errors-overview.html)[[8]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/troubleshooting-launch.html)；独立的 Spot 实例/vCPU 桶越限则报 `MaxSpotInstanceCountExceeded`[[28]](https://docs.aws.amazon.com/ec2/latest/devguide/errors-overview.html)。
+- **外围控制面对象的木桶短板**：即便 vCPU 配额留足 3 倍余量，单区域 Elastic IP、ENI 总数、VPC 安全组数量及单组规则条数、ALB/NLB 与目标组注册上限，以及账户级 EC2 Launch Template 总数都可能成为短板[[3]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-resource-limits.html)[[29]](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html)。其中 Launch Template 上限在常态几乎无人关注，但控制器异常重试期会在数小时内将其打穿并抛出 `MaxTemplateLimitExceeded`（见第 5 章 `#8686`）[[25]](https://github.com/aws/karpenter-provider-aws/issues/8686)。
 - **GCP 分配配额与共享预留双阶段扣减**：GCP Compute Engine 的区域 CPU 配额同时计入运行中 VM 与 VM Reservations，常规 VM 实例数配额默认自动设为区域 CPU 配额的 10 倍且同时计入关机 VM[[14]](https://docs.cloud.google.com/compute/resource-usage)。共享预留（Shared Reservations）则实行两阶段扣减：创建时先在属主项目按预留总量扣 CPU 配额，消费项目建 VM 使用该预留时再扣一次；若属主项目自身消费自己的共享预留，则会在属主项目二次扣减，全量自用需备足 2 倍 CPU 配额[[15]](https://docs.cloud.google.com/compute/docs/instances/reservations-overview)。任意配额越限时返回 HTTP 429 与 `QUOTA_EXCEEDED`[[16]](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-vm-creation)。
 
 | 配额维度 | AWS 计量口径与默认约束 | GCP 计量口径与默认约束 | 典型越限错误码 | 隐性占用来源 |
@@ -69,7 +69,7 @@ $$\text{maxPods} = E_{\max} \times (I_{\text{eni}} - 1) + 2$$
 1. **理想无预热理论上限**：每节点占 1 主 IP + 30 Pod IP = 31 IP/节点，极限 32 台（960 Pod，Pod 占 94.2%）；留 1.5× 切流余量常态 21 台（61.8%）。
 2. **默认 `WARM_ENI_TARGET=1`（按整块 ENI 预热）**：30 个 Pod 需 3 块活跃 ENI（2 块仅 28 次 IP 不够），整块分配领走 45 IP，再加 1 块预热 ENI（15 IP），每节点锁死 60 IP。极限直接减半至 16 台（480 Pod，已分配 960 IP 占 94.2%，真实 Pod 仅 47.1%）；留 1.5× 切流余量常态仅 10 台（Pod 仅占 29.4%）。
 3. **精调 `WARM_IP_TARGET=5` + `MINIMUM_IP_TARGET=35`**：按 IP 粒度预热，3 块 ENI 仅占 3 主 IP + 35 次 IP = 38 IP/节点，极限回升至 26 台（780 Pod，+62.5%），1.5× 常态上限 17 台（50.0%）。
-4. **前缀委派（Prefix Delegation，`/28` = 16 IP，`WARM_PREFIX_TARGET=1`）**：Nitro 机型配合 VPC CNI v1.9.0+ 为主 ENI 委派 `/28` 前缀（IPv6 为 v1.10.1+ `/80`）[[10]](https://docs.aws.amazon.com/eks/latest/userguide/cni-increase-ip-addresses.html)，单节点占 1 主 IP + 2 活跃 `/28` + 1 预热 `/28` = 49 IP/节点，极限 20 台（600 Pod），常态安全线 13 台（38.3%）。单次 API 批领 16 地址使网络 API 压力降 16 倍，Managed Node Group 将 `maxPods` 提至 110（<30 vCPU）或 250（≥30 vCPU）[[10]](https://docs.aws.amazon.com/eks/latest/userguide/cni-increase-ip-addresses.html)；但碎片化会诱发 [PLT-09](./09-multi-cluster-fleet-architecture.md) 剖析的 IPAMD 重试风暴，需配合 Subnet CIDR Reservations 锁定连续 `/28` 块。
+4. **前缀委派（Prefix Delegation，`/28` = 16 IP，`WARM_PREFIX_TARGET=1`）**：Nitro 机型配合 VPC CNI v1.9.0+ 为主 ENI 委派 `/28` 前缀（IPv6 为 v1.10.1+ `/80`）[[10]](https://docs.aws.amazon.com/eks/latest/userguide/cni-increase-ip-addresses.html)[[30]](https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-linux.html)，单节点占 1 主 IP + 2 活跃 `/28` + 1 预热 `/28` = 49 IP/节点，极限 20 台（600 Pod），常态安全线 13 台（38.3%）。单次 API 批领 16 地址使网络 API 压力降 16 倍，Managed Node Group 将 `maxPods` 上限设为 110（<30 vCPU）或 250（≥30 vCPU）[[31]](https://docs.aws.amazon.com/eks/latest/userguide/choosing-instance-type.html)；但碎片化会诱发 [PLT-09](./09-multi-cluster-fleet-architecture.md) 剖析的 IPAMD 重试风暴，需配合 Subnet CIDR Reservations 锁定连续 `/28` 块。
 5. **精调叠加高周转 30 秒冷却期**：Pod 退出后 IP 进入 30 s 冷却队列[[23]](https://neon.com/blog/aws-cni-lessons-from-a-production-outage)；单节点销毁重建 $`0.2\text{ Pod/s}`$ 时冷却池平均锁定 6 IP，每节点升至 44 IP，极限跌回 23 台（690 Pod），常态安全线 15 台（44.2%）。
 
 运行 `python3 calc/15.py` 汇总五种配置在 `/22` 子网（1,019 可用 IP）下的精确对账表：
@@ -84,11 +84,11 @@ $$\text{maxPods} = E_{\max} \times (I_{\text{eni}} - 1) + 2$$
 
 ![默认按 ENI 预热让 /22 子网节点上限从 32 台跌至 16 台](assets/15-cloud-quotas-capacity-exhaustion/fig-02.svg)
 
-GCP GKE 的 VPC-native 集群同样存在地址放大效应：每个节点从 Pod 辅助段划走不小于 `2 × maxPods` 的 2 次幂 Alias IP 块——默认 `maxPods = 110` 固定切走一个 `/24`（256 IP），看似宽裕的 `/20`（4,096 IP）仅容 16 台节点，第 17 台即报 `IP_SPACE_EXHAUSTED`。因此集群建网初期将工作子网划至 `/19`（AWS 8,187 可用 IP）以上，或挂载 RFC 6598 共享段 `100.64.0.0/10` 做 CNI 自定义网络（乃至直接采用 IPv6 集群），才能彻底消除子网地址瓶颈[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html)。
+GCP GKE 的 VPC-native 集群同样存在地址放大效应：每个节点从 Pod 辅助段划走不小于 `2 × maxPods` 的 2 次幂 Alias IP 块——默认 `maxPods = 110` 固定切走一个 `/24`（256 IP），看似宽裕的 `/20`（4,096 IP）仅容 16 台节点，第 17 台即报 `IP_SPACE_EXHAUSTED`。因此集群建网初期将工作子网划至 `/19`（AWS 8,187 可用 IP）以上，或挂载 RFC 6598 共享段 `100.64.0.0/10` 做 CNI 自定义网络（乃至直接采用 IPv6 集群），才能大幅缓解乃至从根源规避子网地址瓶颈[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html)。
 
 ### 1.3 为何平时不到 40% 水位、切流瞬间却卡死在审批流里
 
-逻辑配额触顶破坏力巨大的根源，在于瞬时扩容脉冲与异步人工审批之间相差数个数量级。AWS Service Quotas 对老账户小额增幅可分钟级自动放行，但面对 5×–10× 大幅跳级或热门区域大额计算申请，工单会转入人工复核队列，常规耗时 1–5 个工作日[[1]](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html)。
+逻辑配额触顶破坏力巨大的根源，在于瞬时扩容脉冲与异步人工审批之间相差数个数量级。AWS Service Quotas 官方说明提额申请需要审核、处理与批准时间，AWS Support 可能批准、部分批准或拒绝[[1]](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html)；小额增幅通常可自动审批，但大幅跳级（如 5×–10×）或热门区域大额计算申请会转入人工复核且不享加急支持，工程经验常需 1–5 个工作日。
 
 ![常态低水位叠加预热锁定与审批延迟在故障瞬间触顶](assets/15-cloud-quotas-capacity-exhaustion/fig-03.svg)
 
@@ -111,11 +111,11 @@ $$Q_{\text{limit}} \ge \frac{U_{\text{steady}} \times M_{\text{failover}} \times
 Amazon EC2 对同账户同区域的所有 API 调用（SDK、Kubernetes 控制器、Terraform、CLI 与控制台）统一实施令牌桶限流，越限返回 HTTP 503 `RequestLimitExceeded`[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。限流拆分为两个独立维度：
 
 1. **请求速率限制（Request Rate Limiting）**：按单个 API 动作分别维护突发桶容量 $`B`$ 与每秒补充速率 $`R`$，每次调用扣 1 令牌且各动作独立隔离。非变更读动作（`Describe*`、`List*`、`Search*`、`Get*`）上限最高——文档基准 `DescribeHosts` 桶容量 100 tokens、稳态补充 20 tokens/s，打空后需 5.0 s 静默才能回满；变更动作（Mutating）与高资源开销动作（Resource-intensive）限流依次收紧[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。`Describe*` 单次最多支持 1,000 个精确 ID 或过滤值（不含通配符 `*`/`?`），配合 `MaxResults` 分页可有效压缩调用次数[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。
-2. **资源速率限制（Resource Rate Limiting）**：`RunInstances`、`StartInstances`、`StopInstances`、`TerminateInstances` 另设按「受影响实例个数」扣减的资源令牌桶[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。官方文档基准为：`RunInstances` 资源桶容量 1,000 tokens，补充速率 2 tokens/s[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。即便合并为 1 次调用启动 1,000 台（或 4 次各 250 台），桶空之后稳态速率也被硬锁在 2 台/s（120 台/min）。AWS 不通过 API 暴露具体实时桶值；通过工单申提限流上限时，官方建议单次申请不超过当前值 3 倍并优先提高稳态补充速率 $`R`$[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。
+2. **资源速率限制（Resource Rate Limiting）**：`RunInstances`、`StartInstances`、`StopInstances`、`TerminateInstances` 另设按「受影响实例个数」扣减的资源令牌桶[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。官方文档基准为：`RunInstances` 资源桶容量 1,000 tokens，补充速率 2 tokens/s[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。即便合并为 1 次调用启动 1,000 台（或 4 次各 250 台），桶空之后稳态速率也被硬锁在 2 台/s（120 台/min）。AWS 可通过 Service Quotas 查看各 EC2 动作的桶容量与补充速率静态上限，但不暴露桶内实时剩余令牌数（亦不显示动态限流临时提额）；通过工单申提限流上限时，官方建议单次申请不超过当前值 3 倍并优先提高稳态补充速率 $`R`$[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。
 
 ### 2.2 监控轮询间隔算术：从 15 s 改为 60 s 加本地缓存释放多少令牌余量
 
-设同一 AWS 账户与区域内托管 6 套 EKS 集群，共 $`M = 12`$ 个独立读客户端（6 套 Prometheus `ec2_sd_configs` + 3 个 FinOps/CMDB 采集器 + 3 个巡检脚本），账户存量约 1,500 台实例，每端每轮分页消耗 $`q = 15`$ 次 `DescribeInstances`（全员每轮 180 次）；另有 4 个自动扩缩控制器稳态共耗 $`r_{\text{ctrl}} = 0.40\text{ req/s}`$。在 `calc/15.py` 中锚定非变更读桶基准（$`B = 100`$、$`R = 20.0\text{ req/s}`$），设轮询间隔为 $`T`$ 秒、本地共享缓存命中率为 $`h`$，监控消耗与扩容可用余量为：
+设同一 AWS 账户与区域内托管 6 套 EKS 集群，共 $`M = 12`$ 个独立读客户端（6 套 Prometheus `ec2_sd_configs` + 3 个 FinOps/CMDB 采集器 + 3 个巡检脚本），账户存量约 1,500 台实例，每端每轮分页消耗 $`q = 15`$ 次 `DescribeInstances`（全员每轮 180 次）；另有 4 个自动扩缩控制器稳态共耗 $`r_{\text{ctrl}} = 0.40\text{ req/s}`$。在 `calc/15.py` 中以标准非变更读桶（$`B = 100`$、$`R = 20.0\text{ req/s}`$，如仅按标签过滤或通用 `Describe*`）作示意基线（注：对 `DescribeInstances` 显式携带 `MaxResults` 分页可进入独立的 100/100 过滤读桶，而未过滤且未分页则会跌入 50/10 桶），设轮询间隔为 $`T`$ 秒、本地共享缓存命中率为 $`h`$，监控消耗与扩容可用余量为：
 
 $$r_{\text{poll}} = \frac{M \cdot q}{T} \cdot (1 - h), \qquad r_{\text{headroom}} = R - \left(r_{\text{poll}} + r_{\text{ctrl}}\right)$$
 
@@ -146,15 +146,15 @@ $$r_{\text{poll}} = \frac{M \cdot q}{T} \cdot (1 - h), \qquad r_{\text{headroom}
 
 ### 2.3 重试风暴放大、退避抖动与云 API 隔离架构
 
-比高频轮询更致命的是同步重试放大。AWS Builders' Library 指出：下游趋近饱和时，同步固定重试会把合法流量成倍放大并锁死为持久拥塞；稳健客户端需同时具备指数退避（Exponential Backoff）、全抖动（Full Jitter，将重试均匀打散在 $`[0, \text{cap}]`$）以及重试配额上限（Retry Budget）[[13]](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)。
+比高频轮询更致命的是同步重试放大。AWS Builders' Library 指出：下游趋近饱和时，同步固定重试会把合法流量成倍放大并锁死为持久拥塞；稳健客户端需同时具备指数退避（Exponential Backoff）、全抖动（Full Jitter，将第 $`n`$ 次重试均匀打散在 $`[0, \min(\text{cap}, \text{base}\cdot 2^n)]`$）以及本地令牌桶重试配额上限（Retry Budget）[[13]](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)。
 
 ![监控轮询与扩缩控制面共享令牌桶会引发同步重试风暴](assets/15-cloud-quotas-capacity-exhaustion/fig-05.svg)
 
 平台侧切断限流互杀的四项架构措施：
-- **读路径改事件驱动加共享缓存**：资产盘点、FinOps 标签与服务发现订阅 AWS EventBridge `EC2 Instance State-change Notification` 增量更新本地缓存，配合单个后台协程每 5–10 分钟做低频全量对账；对 Karpenter 等控制器监测 `aws_sdk_go_request_total{code="503"}` 与重试计数，按官方文档合理放宽元信息刷新周期[[19]](https://karpenter.sh/docs/troubleshooting/)。
+- **读路径改事件驱动加共享缓存**：资产盘点、FinOps 标签与服务发现订阅 AWS EventBridge `EC2 Instance State-change Notification` 增量更新本地缓存，配合单个后台协程每 5–10 分钟做低频全量对账；对 Karpenter 等控制器监测 `aws_sdk_go_request_attempt_total{service="EC2",code="503"}`、`aws_sdk_go_request_total` 与重试计数；放宽 `SUBNET_REFRESH_INTERVAL` 等元信息刷新周期仅作限流期临时止血（官方明示其以牺牲可用 IP 等数据新鲜度为代价，不宜作常态配置）[[27]](https://karpenter.sh/docs/tasks/monitoring-ec2-api-usage/)。
 - **批处理防连坐与隔离错误语义**：Karpenter 将多个 `NodeClaim` 打包为单次 `CreateFleet` 虽节约了常态调用，但遇 `RequestLimitExceeded` 时若缺批处理层退避会把单次限流放大为全批失败；同时控制器需将瞬态限流与物理缺货严格剥离，防止污染 ODCR 缓存（第 5 章 PR `#8936`）[[24]](https://github.com/aws/karpenter-provider-aws/pull/8936)。
 - **按业务域与 Cell 切分独立云账户**：既然令牌桶按「账户 × 区域」独立授予，将核心生产集群拆分到独立云账户（Account Isolation），即可让每套核心集群独享一套 100/20 req/s 读桶与 1,000/2 台/s 资源桶。
-- **精简分页与精确过滤**：所有 `Describe*` 调用强制携带精确标签过滤（禁用前导通配符）与 `MaxResults=1000`，将分页次数压至 1–2 页[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。
+- **精简分页与精确过滤**：对 `DescribeInstances` 等读接口启用 `MaxResults` 分页（如 `MaxResults=1000` 将 1,500 台实例压至 2 页）或精确资源 ID 过滤（单次最多 1,000 个 ID 且不含 `*`/`?` 通配符），既减少调用次数，又可避开 50/10 未过滤桶并切入独立的高配过滤读桶（仅按标签过滤仍走标准桶）[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。
 
 ---
 
@@ -253,15 +253,15 @@ spec:
 
 ## 第 4 章 · 关键容量预留策略：ODCR、GCP Reservations 与分级成本权衡
 
-对于交易下单、支付鉴权与单 AZ 撤离 P0 底座，96.27% 四族概率回退意味着平均每 27 次危机仍有 1 次扩不出机。将物理供给转化为确定性保障的唯一手段是在危机前购买按需容量预留，而能否长期维持这套防线取决于成本工程。
+对于交易下单、支付鉴权与单 AZ 撤离 P0 底座，96.27% 四族概率回退意味着平均每 27 次危机仍有 1 次扩不出机。在单区域内将物理供给转化为确定性保障的核心手段，是在危机前锁定按需容量预留（辅以常驻热节点或跨区容灾兜底），而能否长期维持这套防线取决于成本工程。
 
 ### 4.1 AWS ODCR / Capacity Reservation Fleets 与 GCP 预留机制对照
 
 比对两大云平台容量预留的计费、匹配与降级边界，可避开「付费预留却在事故中用不上」的常见失误：
 
 - **AWS On-Demand Capacity Reservations（ODCR）与容量预留车队**：ODCR 在指定 AZ 为特定实例类型与平台锁定物理容量，无 1/3 年锁定期，支持即时启停与面向未来的定期预约（Future-dated）[[5]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html)。生效即按按需价计费（无论是否运行实例），可叠加 Regional RI 或 Savings Plans 折扣，从而把「省钱承诺」与「物理留槽」解耦；匹配分 `open`（默认，同 AZ 同属性自动匹配）与 `targeted`（仅显式指定预留 ID 或资源组 ARN 的请求可用）。多规格按总权重预留可采用 Capacity Reservation Fleets——即使创建瞬间库存不足，Fleet 也会异步持续补齐目标容量[[6]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/cr-fleets.html)；已有 ODCR 还支持 Split、Move 与跨账户共享。
-- **Karpenter 编排 ODCR 的关键边界**：在 `EC2NodeClass` 中通过 `spec.capacityReservationSelectorTerms` 选中 ODCR，并在 `NodePool` 允许 `karpenter.sh/capacity-type: reserved` 后，Karpenter 按 `reserved` → `spot` → `on-demand` 次序调度，并在 Consolidation 阶段将已付费 ODCR 视作零边际成本主动迁入负载[[18]](https://karpenter.sh/docs/concepts/nodeclasses/)。满载 ODCR 下需留出 1–2 个滚动替换余量槽位或开启先删后建策略，否则默认先启后删的 Drift 与节点修复会被满载预留卡死。
-- **GCP Compute Engine Zonal Reservations**：单条预留上限 1,000 台 VM，同样划分自动消费（`automatically consumed`）与指定消费（`specifically targeted`）[[15]](https://docs.cloud.google.com/compute/docs/instances/reservations-overview)。除共享预留属主自用双扣 CPU 配额外，需关注属性精确对齐（差一个字段即无法命中指定预留）与降级状态 `DEGRADED`——底层硬件异常时受保障槽位缩至 `assuredCount`（计费同步折算），需及时补建替代预留[[16]](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-vm-creation)。
+- **Karpenter 编排 ODCR 的关键边界**：在 `EC2NodeClass` 中通过 `spec.capacityReservationSelectorTerms` 选中 ODCR，并在 `NodePool` 允许 `karpenter.sh/capacity-type: reserved` 后，Karpenter 优先消耗 `reserved` 再回退 `spot` 或 `on-demand`，并在 Consolidation 阶段将已付费 ODCR 视作零边际成本主动迁入负载[[18]](https://karpenter.sh/docs/concepts/nodeclasses/)[[32]](https://karpenter.sh/docs/tasks/odcrs/)。满载 ODCR 下需留出 1–2 个滚动替换余量槽位或开启先删后建策略（`TerminateFirstDrift` / `TerminateFirstRepair`），否则默认先启后删的 Drift 与节点修复会被满载预留卡死[[32]](https://karpenter.sh/docs/tasks/odcrs/)。
+- **GCP Compute Engine Zonal Reservations**：单条预留上限 1,000 台 VM，同样划分自动消费（`automatically consumed`）与指定消费（`specifically targeted`）[[15]](https://docs.cloud.google.com/compute/docs/instances/reservations-overview)。除共享预留属主自用双扣 CPU 配额外，需关注属性精确对齐（差一个字段即无法命中指定预留）与降级状态 `DEGRADED`——底层硬件异常时受保障槽位缩至 `assuredCount`（计费同步折算），需及时核查并补建替代预留[[33]](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-reservation-consumption)。
 
 | 对比项 | AWS ODCR / CR Fleet | GCP Compute Engine Reservations | 生产运维要点 |
 |---|---|---|---|
@@ -281,7 +281,7 @@ spec:
 |---|---:|---:|---:|---|
 | 1. 纯按需单族（无预留） | 0.00 USD/yr | 30,000.00 USD/yr | 30,000.00 USD/yr | 无硬保障，每次危机 30.0% 概率卡死 |
 | 2. 全量空置 ODCR（30 台按需价） | 201,830.40 USD/yr | 0.00 USD/yr | 201,830.40 USD/yr | 100% 确定性，但 24×7 空置年耗约 20.18 万 USD |
-| 3. 全量空置 ODCR + 1 年 SP（28% 折） | 145,317.89 USD/yr | 0.00 USD/yr | 145,317.89 USD/yr | 仍为纯空置，年耗约 14.5 万 USD，为最优解 8.9 倍 |
+| 3. 全量空置 ODCR + 1 年 SP（28% 折） | 145,317.89 USD/yr | 0.00 USD/yr | 145,317.89 USD/yr | 仍为纯空置，年耗约 14.5 万 USD，为分层填槽方案的 8.9 倍 |
 | 4. 大促窗口按期 ODCR（6 次×96 h = 576 h/年） | 13,271.04 USD/yr | 932.25 USD/yr | 14,203.29 USD/yr | 仅覆可预测大促（提前 ≥72 h 锁槽）；突发靠 4 族回退 |
 | 5. 分层 ODCR（15 台 80% 填槽复用）+ 15 台 4 族回退 | 14,531.79 USD/yr | 1,864.50 USD/yr | 16,396.29 USD/yr | P0 24×7 物理锁死 + P1 享 96.27% 回退，较方案 3 省 88.7% |
 
@@ -305,8 +305,8 @@ spec:
 
 2025 年 5 月 16 日与 5 月 19 日，Serverless Postgres 厂商 Neon 在 AWS `us-east-1` 连续发生两起 Kubernetes Pod IP 分配故障，导致客户无法新建或唤醒休眠数据库，累计影响约 5.5 小时（已运行数据库不受影响）[[22]](https://neon.com/blog/postmortem-delayed-start-compute-operations)[[23]](https://neon.com/blog/aws-cni-lessons-from-a-production-outage)。Neon 在 5 月 21 日顶层复盘与 6 月 6 日 AWS CNI 深度剖析中完整公开了根因链：
 
-- **5 月 16 日子网地址耗尽（14:13 UTC 触发，约 2 小时缓解，16:50 UTC 起多数客户恢复，约 3.5 小时全量恢复）**：控制面底层 Postgres 因一条昂贵查询执行计划退化而过载（耗时放大 10×–100×），令平时以约 10 个/s 速率休眠闲置计算节点的任务停摆，活跃 Pod 冲至约 8,000 个（超过 6,000 规划容量；团队虽测过 10,000 静态规模却未覆盖同级高频动态周转）。该区 3 个子网总计仅 12k IPv4（其他区域为 24k）；事故前沿用默认 VPC CNI（`WARM_ENI_TARGET=1`、`WARM_IP_TARGET` 未设），单节点每 ENI 最多挂 49 IPv4 并额外预占 1–2 块 ENI。脉冲期间约 4k 已分配 IP 滞留在 CPU/内存已满的节点上，导致真实 Pod 仅占总地址约 72%（8k/12k）时，3 个子网已有 2 个耗尽空闲地址。
-- **5 月 19 日 `WARM_IP_TARGET=1` 触发 30 秒冷却死锁（13:17 UTC 触发，15:30 UTC 缓解，17:10 UTC 解决）**：5 月 16 日应急时团队先后把 `WARM_IP_TARGET` 改为 `1`（短期推高至约 10k 上限）再将 `WARM_IP_TARGET` 与 `WARM_ENI_TARGET` 同置为 `0` 才恢复。5 月 19 日团队担心 `0` 属未定义行为而回退至 `WARM_IP_TARGET=1`，却在子网明明存在大量空闲 IP 的情况下重演全线分配失败。审计 `aws/amazon-vpc-cni-k8s` v1.18.6 源码发现：Pod 退出释放的 IP 进入 30 秒不可复用冷却期（Cooldown），而 `ipamd` 却把冷却中 IP 计入 `WARM_IP_TARGET` 可用计数——于是只要最近 30 秒内有任意 1 个 Pod 退出，`ipamd` 就误判已满足目标=1 而拒绝向 EC2 申请新 IP，把节点上全部新 Pod 启动阻塞整整 30 秒。事后 Neon 将 `us-east-1` 子网翻倍并分流至他区，提交的上游改进 PR（`aws/amazon-vpc-cni-k8s#3300`）经核实后续以未合入状态关闭，提醒平台侧务必通过大子网加压测自证 CNI 参数安全下界。
+- **5 月 16 日子网地址耗尽（14:13 UTC 触发，约 2 小时缓解，16:50 UTC 起多数客户恢复，约 3.5 小时全量恢复）**：控制面底层 Postgres 因一条昂贵查询执行计划退化而过载（耗时放大 10×–100×），令平时以约 10 个/s 速率休眠闲置计算节点的任务停摆，活跃 Pod 冲至约 8,000 个（超过 6,000 规划容量；团队虽测过 10,000 静态规模却未覆盖同级高频动态周转）。该区 3 个子网总计仅 12k IPv4（其他区域为 24k）；事故前沿用默认 VPC CNI（`WARM_ENI_TARGET=1`、`WARM_IP_TARGET` 未设），单节点每 ENI 最多挂 49 IPv4 并额外预占 1–2 块 ENI。脉冲期间约 3.4k–4k 已分配 IP 滞留在 CPU/内存已满的节点上，导致实际分配给全部 Pod 的地址仅占可用总量约 71%–72%（约 8.8k/12,273；其中业务计算 Pod 约 8k）时，3 个子网已有 2 个耗尽空闲地址。
+- **5 月 19 日 `WARM_IP_TARGET=1` 触发 30 秒冷却死锁（13:17 UTC 触发，15:30 UTC 缓解，17:10 UTC 解决）**：5 月 16 日应急时团队先后把 `WARM_IP_TARGET` 改为 `1`（短期推高至约 10k 上限）再将 `WARM_IP_TARGET` 与 `WARM_ENI_TARGET` 同置为 `0` 才恢复。5 月 19 日团队担心 `0` 属未定义行为而回退至 `WARM_IP_TARGET=1`，却在子网明明存在大量空闲 IP 的情况下重演全线分配失败。审计 `aws/amazon-vpc-cni-k8s` v1.18.6 源码发现：Pod 退出释放的 IP 进入 30 秒不可复用冷却期（Cooldown），而 `ipamd` 却把冷却中 IP 计入 `WARM_IP_TARGET` 可用计数——于是只要最近 30 秒内有任意 1 个 Pod 退出，`ipamd` 就误判已满足目标=1 而拒绝向 EC2 申请新 IP，把节点上全部新 Pod 启动阻塞整整 30 秒。事后 Neon 将 `us-east-1` 子网翻倍并分流至他区，其针对默认 `WARM_ENI_TARGET` 下随机 ENI 分配难释放问题提交的上游改进 PR（`aws/amazon-vpc-cni-k8s#3300`）经核实后续以未合入状态关闭，提醒平台侧务必通过大子网加压测自证 CNI 参数安全下界。
 
 ![WARM_IP_TARGET=1 叠加 30 秒冷却在 Neon 引发分配死锁](assets/15-cloud-quotas-capacity-exhaustion/fig-09.svg)
 
@@ -314,16 +314,16 @@ spec:
 
 2025 年 10 月 19 日 23:48 PDT 至 10 月 20 日 14:20 PDT，AWS `us-east-1` 区域发生约 14.5 小时多服务中断（[PLT-06](./06-artifact-registry-image-distribution.md) 5.1 节已复盘下游 Docker Hub 镜像拉取受灾；本节依据 AWS 官方事后总结 `aws.amazon.com/message/101925/`[[21]](https://aws.amazon.com/message/101925/) 剖析其对云弹性供给层的底层启示）。
 
-事件起于 DynamoDB 自动化 DNS 系统（Planner 与多 DNS Enactor）的竞态缺陷，导致区域端点 `dynamodb.us-east-1.amazonaws.com` 成为空 DNS 记录（23:48 PDT–02:40 PDT）。DynamoDB 恢复后，负责维护 EC2 物理宿主机（Droplet）状态租约的 DropletWorkflow Manager（DWFM）集中重连海量超时租约，排队积压把 DWFM 拖入亚稳态拥塞坍塌（Congestive Collapse，02:25 PDT–10:36 PDT，EC2 完全恢复于 13:50 PDT）。外部客户看到的新 EC2 实例启动失败，返回的正是 `"request limit exceeded"` 与 `"insufficient capacity"` 两类错误——即便物理宿主机硬件完好、既有运行实例完全健康。随后 AWS 通过入口限流与分批重启打破拥塞，而 Network Manager 积压令新启实例短时失联并诱发 NLB 健康检查抖动与自动 AZ 切流（05:30 PDT–14:09 PDT）。
+事件起于 DynamoDB 自动化 DNS 系统（Planner 与多 DNS Enactor）的竞态缺陷，导致区域端点 `dynamodb.us-east-1.amazonaws.com` 成为空 DNS 记录（23:48 PDT–02:40 PDT）。DynamoDB 恢复后，负责维护 EC2 物理宿主机（Droplet）状态租约的 DropletWorkflow Manager（DWFM）集中重连海量超时租约，排队积压把 DWFM 拖入拥塞坍塌（Congestive Collapse，02:25 PDT–05:28 PDT；叠加后续 Network Manager 积压与限流，EC2 新实例启动持续受损至 10:36 PDT，完全恢复于 13:50 PDT）。外部客户看到的新 EC2 实例启动失败，返回的正是 `"request limit exceeded"` 与 `"insufficient capacity"` 两类错误——即便物理宿主机硬件完好、既有运行实例完全健康。随后 AWS 通过入口限流与分批重启打破拥塞，而 Network Manager 积压令新启实例短时失联并诱发 NLB 健康检查抖动与自动 AZ 切流（05:30 PDT–14:09 PDT）。
 
-这起事故给出两条硬结论：第一，「物理硬件空闲」不等于「云控制面此刻发得出机」，完全依赖故障时临时调 `RunInstances` 扩容的架构在控制面坍塌期间束手无策，唯有第 4 章中常驻运行、网络已就绪的可驱逐热节点才能借本地优先级抢占免疫发机失效；第二，在外部返回混合限流与缺货错误期间，缺少配额护栏的扩缩器会把外部故障反向放大为自账户配额耗尽（见下节 `#8686`）。
+这起事故给出两条硬结论：第一，「物理硬件空闲」不等于「云控制面此刻发得出机」，完全依赖故障时临时调 `RunInstances` 扩容的架构在控制面坍塌期间束手无策，单区域内需依靠第 4 章中常驻运行、网络已就绪的可驱逐热节点借本地优先级抢占绕开发机失效（或跨区域切流逃生）；第二，在外部返回混合限流与缺货错误期间，缺少配额护栏的扩缩器会把外部故障反向放大为自账户配额耗尽（见下节 `#8686`）。
 
 ### 5.3 【公开事件·审计报告】Karpenter `CreateFleet` 限流误伤 ODCR 缓存与 API 级故障绕过回退链（`#8936`、`#8686` 与 `#9616`）
 
 经 `gh api` 逐条核实 `aws/karpenter-provider-aws` 三起真实记录（严格区分已合入、未计划关闭与开放状态），可见控制器对云错误码语义处理的一处偏差就会瓦解替代矩阵与预留防线：
 
 1. **已合入修复：PR `#8936`（`merged: true`，`2026-03-02` 合入）——限流误将付费 ODCR 标为零可用**[[24]](https://github.com/aws/karpenter-provider-aws/pull/8936)：此前 `updateUnavailableOfferingsCache()` 遍历 `CreateFleet` 局部错误时未把瞬态 `RequestLimitExceeded` 与物理缺货分开，一次短暂限流即可把已付费 ODCR 的本地可用计数清零，迫使调度器放弃预留转抢按需。PR `#8936` 修改 `pkg/providers/instance/instance.go` 并补齐单测，防止限流误伤 ODCR 可用性。
-2. **故障期配额自毁：Issue `#8686`（`2025-10-27` 提交，`2026-02-05` 以 `not_planned` 关闭）——循环建模板打穿账户配额**[[25]](https://github.com/aws/karpenter-provider-aws/issues/8686)：用户在 2025-10-20 AWS `us-east-1` 中断窗口内（Karpenter 1.5.0 升级至 1.5.5 与 1.8.0 均复现）遭遇 `nodeclaim.lifecycle` 循环调用 `CreateLaunchTemplate`，最终报 HTTP 400 `MaxTemplateLimitExceeded` 打满账户模板上限，致使 AWS 恢复后集群仍无法发机，直至人工清理泄漏模板。
+2. **故障期配额自毁：Issue `#8686`（`2025-10-27` 提交，`2026-02-05` 以 `not_planned` 关闭）——循环建模板打穿账户配额**[[25]](https://github.com/aws/karpenter-provider-aws/issues/8686)：用户在 2025-10-20 AWS `us-east-1` 中断窗口内（Karpenter 1.5.0 升级至 1.5.5 与 1.8.0 均复现）遭遇 `nodeclaim.lifecycle` 循环调用 `CreateLaunchTemplate`，最终报 HTTP 400 `MaxTemplateLimitExceeded` 打满账户模板上限，致使中断期间即便是偶发可用的发机尝试也被阻断，运维不得不在故障窗口内运行脚本边删边与控制器争抢配额（报告者后续复现确认，仅当底层异常或缺货条件解除后，Karpenter 才会在约刻钟内自行清理残留模板）。
 3. **当前开放敞口：Issue `#9616`（`state: open`，`2026-09-22` 提交；关联 PR `#9829` 关闭且 `merged: false`）——API 级错误阻断 Spot→On-Demand 回退**[[26]](https://github.com/aws/karpenter-provider-aws/issues/9616)：当 EC2 `CreateFleet` 在 SDK 层直接返回非空 API 级错误（如 `InternalError`）而非在成功响应体的 `createFleetOutput.Errors` 携带单机型失败时，`instance.go` 提前返回、完全绕过 `updateUnavailableOfferingsCache()`，导致 `["spot", "on-demand"]` 的 `NodePool` 死循环重试 Spot 而不切向按需。在最终修复合入前，P0 业务宜隔离至纯 `["reserved", "on-demand"]` 独立 `NodePool`。
 
 ### 5.4 【示意】区域单 AZ 故障叠加默认 `WARM_ENI` 与 15 s 同步轮询的三重撞墙推演
@@ -347,7 +347,7 @@ spec:
 - [ ] **3. 核验 VPC 子网空闲 IP 与 VPC CNI 真实承载上限**：执行 `aws ec2 describe-subnets --subnet-ids <SUBNET_ID> --query 'Subnets[].[SubnetId,AvailabilityZone,CidrBlock,AvailableIpAddressCount]'` 与 `kubectl -n kube-system get ds aws-node -o jsonpath='{.spec.template.spec.containers[0].env}'`，对照 `python3 calc/15.py`；子网空闲 IP 低于 35% 或默认 `WARM_ENI_TARGET=1` 致分配率超 75% 时，结合周转率精调 `WARM_IP_TARGET`/`MINIMUM_IP_TARGET`（避免直接设 `WARM_IP_TARGET=1` 撞 30 s 冷却死锁），并规划挂载 `100.64.0.0/10` 辅助段或 `/19` 子网。
 - [ ] **4. 巡检前缀委派（Prefix Delegation）连续 `/28` 碎片化率**：对开启 `ENABLE_PREFIX_DELEGATION=true` 的子网运行 `aws ec2 get-subnet-cidr-reservations --subnet-id <SUBNET_ID>`；空闲单 IP 高于 20% 却出现 `InsufficientFreeAddressesInSubnet` 时，立即预留连续 `/28` 前缀段或切换独立干净子网阻断 IPAMD 重试风暴。
 - [ ] **5. 校验 GCP 区域 CPU/实例配额与共享预留双扣余量**：执行 `gcloud compute regions describe <REGION> --format='table(quotas.metric,quotas.usage,quotas.limit)'` 与 `gcloud compute reservations list --format='table(name,zone,status,specificReservation.count,specificReservation.inUseCount)'`；CPU 超 70% 即申额，共享预留属主自用按 2.0× 核验，任何 `DEGRADED` 状态立即核查 `assuredCount` 并跨 Zone 补建。
-- [ ] **6. 监控云控制面 API 503 限流率与 SDK 重试放大**：查询 PromQL `sum(rate(aws_sdk_go_request_total{code="503"}[5m])) by (operation)` 与 `sum(rate(aws_sdk_go_request_retry_count[5m]))`（辅以 CloudTrail `errorCode=RequestLimitExceeded`）；非变更读 5 分钟限流率超 1% 或重试占比超 10% 时，立即转第 7 项定位轮询源与整分钟惊群。
+- [ ] **6. 监控云控制面 API 503 限流率与 SDK 重试放大**：查询 PromQL `sum(rate(aws_sdk_go_request_attempt_total{service="EC2",code="503"}[5m])) by (action)`（或终态 `aws_sdk_go_request_total{service="EC2",code="503"}`）与 `sum(rate(aws_sdk_go_request_retry_count_sum[5m]))`（辅以 CloudTrail `errorCode=RequestLimitExceeded`）；非变更读 5 分钟限流率超 1% 或重试占比超 10% 时，立即转第 7 项定位轮询源与整分钟惊群。
 - [ ] **7. 收敛监控轮询间隔并部署本地共享缓存代理**：清点同账户同区域全部 `Describe*` 客户端（Prometheus `ec2_sd_configs`、Exporter、CMDB 巡检），轮询周期放宽至 ≥60 s 并加 0–20% 随机抖动，前置本地共享缓存代理（命中率 ≥85%）或切 EventBridge 增量事件；验收常态读消耗低于 20 req/s 基准桶的 15%（释放 ≥17 req/s 余量）。
 - [ ] **8. 核验 `RunInstances` 突发台数上限与大规格折算**：用 `python3 calc/15.py` 测算单 AZ 切流补齐台数；单账户单次发机超 1,000 台（落入 2 台/s 资源桶排队）时，通过提升基准规格（如 `2xlarge` 升 `8xlarge` 将台数缩至 1/4）或拆独立账户隔离桶，将发机 API 排队压在 ≤60 s。
 - [ ] **9. 审计 Karpenter `NodePool` 多样性与相关性防退化**：运行 `kubectl get nodepool -o yaml` 核验 `instance-family`、`minValues`、`topology.kubernetes.io/zone` 与 `spec.limits`；非 P0 弹性池覆 ≥4 个跨代跨芯片族且 `minValues >= 4`、覆 ≥3 个 AZ；P0 池仅配 `["reserved", "on-demand"]` 规避 `#9616` 敞口；EC2 Fleet 分配策略设为 `price-capacity-optimized` 或 `capacity-optimized`。
@@ -426,6 +426,20 @@ spec:
 [25] aws/karpenter-provider-aws. Issue #8686: Karpenter repeatedly creating launch templates, exhausting quota, during AWS outage scenario (2025–2026) [https://github.com/aws/karpenter-provider-aws/issues/8686](https://github.com/aws/karpenter-provider-aws/issues/8686)
 
 [26] aws/karpenter-provider-aws. Issue #9616: CreateFleet API-level failures bypass updateUnavailableOfferingsCache, so spot→on-demand fallback never engages (2026) [https://github.com/aws/karpenter-provider-aws/issues/9616](https://github.com/aws/karpenter-provider-aws/issues/9616)
+
+[27] Karpenter Authors. Monitoring Amazon EC2 API Usage — Karpenter Documentation (2026) [https://karpenter.sh/docs/tasks/monitoring-ec2-api-usage/](https://karpenter.sh/docs/tasks/monitoring-ec2-api-usage/)
+
+[28] Amazon Web Services. Error codes for the Amazon EC2 API — Amazon EC2 API Developer Guide (2026) [https://docs.aws.amazon.com/ec2/latest/devguide/errors-overview.html](https://docs.aws.amazon.com/ec2/latest/devguide/errors-overview.html)
+
+[29] Amazon Web Services. Amazon VPC quotas — Amazon VPC User Guide (2026) [https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html)
+
+[30] Amazon Web Services. Prefix Mode for Linux — Amazon EKS Best Practices Guides (2026) [https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-linux.html](https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-linux.html)
+
+[31] Amazon Web Services. Choose an optimal Amazon EC2 node instance type — Amazon EKS User Guide (2026) [https://docs.aws.amazon.com/eks/latest/userguide/choosing-instance-type.html](https://docs.aws.amazon.com/eks/latest/userguide/choosing-instance-type.html)
+
+[32] Karpenter Authors. Utilizing On-Demand Capacity Reservations and Capacity Blocks — Karpenter Documentation (2026) [https://karpenter.sh/docs/tasks/odcrs/](https://karpenter.sh/docs/tasks/odcrs/)
+
+[33] Google Cloud. Troubleshoot reservation consumption — Google Cloud Documentation (2026) [https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-reservation-consumption](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-reservation-consumption)
 
 ---
 

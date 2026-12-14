@@ -14,7 +14,7 @@
 
 - **Webhook 加 1 小时兜底轮询与路径注解是声明源层的第一道减压阀**：2,000 应用按应用独立 180 s 轮询产生 11.11 req/s（40,000 req/h），按 Argo CD 默认 120 s 加 60 s 抖动（均值 150 s）达 13.33 req/s（48,000 req/h），远超 GitHub 标准 5,000 req/h 与企业云 15,000 req/h 限额[[8]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)[[20]](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)；切为 Webhook（300 push/h）加 200 仓 3,600 s 兜底后降至 0.14 req/s（500 req/h），压降 98.75%[[5]](https://argo-cd.readthedocs.io/en/stable/operator-manual/webhook/)。单仓叠加 `manifest-generate-paths` 后，单次提交渲染量从 2,000 次降至 5 次（降幅 99.75%），清空耗时从 106.7 s 缩至 1.6 s[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)。
 - **先过滤缓存噪声再做控制器分片，收益远高于纯堆副本**：120 集群、6,000 应用场景下，未过滤噪声会把 Watch 缓存撑至 450,000 对象、单分片有效内存 14.63 GiB、全舰队同步 12.80 min。配置 `resource.exclusions` 过滤 80% 噪声后对象降至 210,000（降幅 53.3%），配 6 分片与 `consistent-hashing` 后最重分片内存压到 1.98 GiB，断链重拉载荷从 6.01 GiB 降至 0.54 GiB，全舰队同步缩至 2.45 min[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)[[7]](https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/)。Flux 控制器额外副本仅作选主热备，横向扩容需显式启用 `--watch-label-selector=sharding.fluxcd.io/key=<shard>`[[14]](https://fluxcd.io/flux/installation/configuration/sharding/)。
-- **OCI 制品分发与多 Hub Cell 化决定百集群舰队上限**：200 集群同步 350 MiB 单仓时，全量克隆总传输 68.36 GiB（10 Gbps 线速 58.72 s），`depth=1` 浅克隆降至 8.79 GiB（省 87.14%），Flux `OCIRepository` 按集群打包 1.8 MiB `.tar.gz` 制品仅需 0.35 GiB（省 99.49%，线速 0.30 s）并解耦 Git 可用性[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)[[16]](https://fluxcd.io/flux/components/source/ocirepositories/)。超过单 Hub 维护拐点后，大规模平台转向多 Hub 单元或集群内 Agent 架构[[21]](https://www.cncf.io/case-studies/adobe/)。
+- **OCI 制品分发与多 Hub Cell 化决定百集群舰队上限**：200 集群同步 350 MiB 单仓时，全量克隆总传输 68.36 GiB（10 Gbps 线速 58.72 s），`depth=1` 浅克隆降至 8.79 GiB（省 87.14%），Flux `OCIRepository` 按集群打包 1.8 MiB `.tar.gz` 制品仅需 0.35 GiB（省 99.49%，线速 0.30 s）并解耦 Git 可用性[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)[[16]](https://fluxcd.io/flux/components/source/ocirepositories/)。超过单 Hub 维护拐点后，大规模平台通常转向多 Hub 单元或集群内 Agent 架构以切分故障域。
 - **波次间强 SLO 门禁才是压低爆炸半径的核心杠杆**：200 集群、错配概率 $`p=2.0\%`$、年均 500 次发布下，全量同步坏变更影响 200 集群、年度全局故障概率达 99.996%；1 → 20 → 200 三波次若仅靠 Pod Ready 弱门禁（$`d_1=0.40, d_2=0.30`$）仍有 42.00% 穿透全局（年概率 98.53%）；配齐 SLO 与观察窗强门禁（$`d_1=0.85, d_2=0.80`$）后，坏变更期望受损面降至 9.25 集群（4.62%，缩小 21.6 倍），年概率降至 25.92%，叠合入前门禁与四波次可压至 3.68%[[11]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。
 - **Fail-Closed 防误删护栏需覆盖 CI 写入端与控制器同步端**：Argo CD v2.11 回归（`#18212`/`#18780`/PR `#18781`）证明生成器遇到部分错误即需中止协调[[22]](https://github.com/argoproj/argo-cd/pull/18781)；Argo CD `#3473`/`#3484` 与 Flux `#3148` 证明上游脚本或 `kustomize | envsubst` 吐空会把自动 Prune 变成跨集群清空器[[24]](https://github.com/argoproj/argo-cd/issues/3484)[[25]](https://github.com/fluxcd/flux/issues/3148)。生产环境保持 `allowEmpty: false`、`Prune=false`、`preserveResourcesOnDeletion: true` 与 CI `set -o pipefail`[[8]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)[[9]](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/)[[10]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Controlling-Resource-Modification/)。
 
@@ -99,7 +99,7 @@ $$Q_{\text{hour}} = U \cdot \frac{3600}{T_{\text{poll}}} + \lambda_{\text{push}}
 | Git 浅克隆（`depth=1`） | 45.0 MiB | 8.79 GiB | 7.55 s | 87.14% |
 | Flux `OCIRepository`（`.tar.gz` 制品） | 1.8 MiB | 0.35 GiB | 0.30 s | 99.49% |
 
-流量缩减 194.4 倍的同时，OCI Registry 直接走静态 Blob 分层与边缘缓存，把运行时集群收敛与 Git 平台停服彻底解耦。在 Flux 垂直调优侧，官方文档推荐四项配套措施[[13]](https://fluxcd.io/flux/installation/configuration/vertical-scaling/)：调高 `--concurrent=10` 与 `--requeue-dependency=5s`（基准测试提示 `helm-controller` 超过 10 可能压垮非 HA 控制面 OpenAPI 端点）；将 `kustomize-controller` 的 `temp` 卷改为 `emptyDir.medium: Memory` 启用内存内构建并同步上调内存限额；为 `helm-controller` 开启 `--helm-cache-max-size=10` 与 `--helm-cache-ttl=60m` 并观察 `gotk_cache_events_total` 命中率[[19]](https://fluxcd.io/flux/monitoring/metrics/)；给 `source-controller` 挂载 PVC 替代默认 `EmptyDir`，避免 Pod 重建后全量冷拉。
+流量缩减 194.4 倍的同时，OCI Registry 直接走静态 Blob 分层与边缘缓存，把运行时集群收敛与 Git 平台停服彻底解耦。在 Flux 垂直调优侧，官方文档推荐四项配套措施[[13]](https://fluxcd.io/flux/installation/configuration/vertical-scaling/)：调高 `--concurrent=10` 与 `--requeue-dependency=5s`（基准测试提示 `helm-controller` 超过 10 可能压垮非 HA 控制面 OpenAPI 端点）；将 `kustomize-controller` 的 `temp` 卷改为 `emptyDir.medium: Memory` 启用内存内构建并同步上调内存限额；为 `source-controller` 开启 `--helm-cache-max-size=10` 与 `--helm-cache-ttl=60m` 并观察 `gotk_cache_events_total` 命中率[[19]](https://fluxcd.io/flux/monitoring/metrics/)；给 `source-controller` 挂载 PVC 替代默认 `EmptyDir`，避免 Pod 重建后全量冷拉。
 
 ---
 
@@ -140,7 +140,7 @@ $$M_{\text{max}}(S) = M_{\text{base}} + \gamma \cdot \frac{C}{S} \cdot m_{\text{
 
 ![资源过滤加 6 分片把控制器内存从 14.63 压到 1.98 GiB](assets/07-gitops-at-scale/fig-04.svg)
 
-曲线明确标出了两个拐点：第一，单靠 `resource.exclusions` 在 $`S=1`$ 就省下 6.41 GiB（14.63 → 8.22 GiB）；叠 6 分片与一致哈希后最重分片落到 1.98 GiB，全舰队同步从 12.80 min 缩至 2.45 min（提速 5.2×）、协调仅 10.3 s。第二，超过 6–8 分片后边际收益明显收敛（6 → 12 分片内存只再降 0.74 GiB），而 Redis 连接、重平衡风险与运维复杂度翻倍。当规模突破单 Hub 8–10 分片时，合理路径是按区域/业务域拆分为多 Hub 单元（Cell-based Hubs）——CNCF 2026 年 4 月的 Adobe 案例展示了同一演进逻辑：Adobe 的 Flex 平台依托 Argo 生态承载 3,000+ 开发者与 10,400 条流水线迁移，正是先做单 Hub 资源排除与并发调优，再以多套独立 Hub 水平切分故障域[[21]](https://www.cncf.io/case-studies/adobe/)。
+曲线明确标出了两个拐点：第一，单靠 `resource.exclusions` 在 $`S=1`$ 就省下 6.41 GiB（14.63 → 8.22 GiB）；叠 6 分片与一致哈希后最重分片落到 1.98 GiB，全舰队同步从 12.80 min 缩至 2.45 min（提速 5.2×）、协调仅 10.3 s。第二，超过 6–8 分片后边际收益明显收敛（6 → 12 分片内存只再降 0.74 GiB），而 Redis 连接、重平衡风险与运维复杂度翻倍。当规模突破单 Hub 8–10 分片时，合理路径是按区域/业务域拆分为多 Hub 单元（Cell-based Hubs）以切分故障域；在企业级落地维度，CNCF 2026 年 4 月发布的 Adobe 案例显示，其基于 Kubernetes 与 Argo 生态构建的 Flex 平台承载 3,000+ 开发者、10,400 条流水线迁移与近 50,000 个环境（6,000+ 服务），落地重点正是把 Argo CD 与工作流编排、治理控制及冗余服务清理整合成统一交付平台[[21]](https://www.cncf.io/case-studies/adobe/)。
 
 ### 2.3 Watch 断链重连风暴与 Flux 的无状态分片对比
 
@@ -289,7 +289,7 @@ Flux CD 在单集群内靠 `Kustomization.spec.dependsOn` 叠加健康检查控�
 ### 5.1 【公开事件·审计报告】Argo CD v2.11 ApplicationSet 多生成器部分报错引发的批量误删回归（`#18212` / `#18780` / PR `#18781`，2024-05～06）
 
 - **时间与核实状态**：2024 年 5 月 14 日与 6 月 23 日先后由社区用户在 Argo CD v2.11 报告（Issue `#18212`、`#18780`）；核心维护者 `crenshaw-dev` 提交修复 PR `#18781`，于 2024 年 6 月 25 日合入主干（`merged: true`）[[22]](https://github.com/argoproj/argo-cd/pull/18781)。
-- **触发链与根因**：v2.11 曾合入 PR `#17062`，试图在某生成器报 params error 时继续协调其余生成器以避免局部故障阻塞全局。结果引发严重回归：`#18212` 中用户使用双 `git` 生成器，每当 Gitea 短暂失联，控制器便把剩余生成器产出的残缺列表当成权威全集，将失联生成器名下的存量应用直接卸载；`#18780` 中 `applicationset-controller` 与本地 `kube-api` 断连不到 1 秒产生生成报错，尽管连接立刻恢复，受管生产 Application 仍在数秒内被成批删除后再重建，线上服务已被打断。
+- **触发链与根因**：v2.11 曾合入 PR `#17062`，试图在某生成器报 params error 时继续协调其余生成器以避免局部故障阻塞全局。结果引发严重回归：`#18212` 中用户使用指向同一 Gitea 仓的双 `git` 生成器，每当 Gitea 短暂失联，控制器忽略生成报错仍以空/残缺目标列表继续协调，将存量应用直接卸载（该 Issue 后续评论亦出现 3 生成器因 `repo-server` 短暂不可达而仅保留其余生成器输出的案例）；`#18780` 中 `applicationset-controller` 与本地 `kube-api` 断连不到 1 秒产生生成报错，尽管连接立刻恢复，受管 Application（所附生成器日志为 `staging` 环境集群）仍在数秒内被成批删除后再重建，造成实际服务损伤。
 - **修复与历史对照**：PR `#18781` 彻底回退 `#17062`，确立 Fail-Closed 原则——只要生成器报错，就应拒绝信任该轮输出并中止协调[[22]](https://github.com/argoproj/argo-cd/pull/18781)。可一并对照 2023 年的 `#12172` 与 PR `#15903`（2023 年 11 月 10 日合入，`merged: true`）：此前即使控制器配了 `--policy create-only`，删除 ApplicationSet 仍会通过 Kubernetes `ownerReferences` 触发垃圾回收级联删光所有子 Application[[23]](https://github.com/argoproj/argo-cd/pull/15903)。两案共同说明，自动化控制面宁可遇错暂停，也不可拿残缺列表或隐式级联关系执行删除。
 
 ### 5.2 【公开事件·审计报告】空输出驱动的跨集群全量 Prune：Argo CD `#3473`/`#3484`（2020-04）与 Flux `#3148`（2020-06）双案对照
@@ -371,9 +371,12 @@ kustomize build . | envsubst '${CLUSTER} ${STAGE} ${LINE}'
   kubectl -n argocd get secrets -l argocd.argoproj.io/secret-type=cluster --no-headers | wc -l
   ```
   ```promql
-  count by (server) (argocd_cluster_info) != 1
+  # 1) 检测重复接管（>1 个分片同时上报同一集群）
+  count by (server) (argocd_cluster_info) > 1
+  # 2) 检测孤儿集群：对比活跃上报集群数与上一步 Secret 总数（若含 in-cluster 需计入）
+  count(count by (server) (argocd_cluster_info))
   ```
-  判定阈值：任一已注册集群上报分片数等于 0（孤儿集群）或 > 1（重复接管）；处置为紧急重启受影响分片，长期在集群 Secret 中用 `shard` 字段人工固定绑定。
+  判定阈值：任一集群上报分片数 > 1（重复接管），或活跃上报的 `server` 总数低于已注册集群 Secret 数（存在 0 分片认领的孤儿集群；单靠 `count by (server) (...) != 1` 在 0 上报时无时间序列输出，无法告警）；处置为紧急重启受影响分片，长期在集群 Secret 中用 `shard` 字段人工固定绑定。
 
 - [ ] **6. 评估控制器协调队列积压与分片拐点**：监控协调 P95 与待执行 `kubectl` 深度：
   ```promql
@@ -405,9 +408,9 @@ kustomize build . | envsubst '${CLUSTER} ${STAGE} ${LINE}'
 - [ ] **9. 核验 ApplicationSet 生成器报错与 CI 写入脚本防空输出**：
   ```bash
   kubectl -n argocd logs deploy/argocd-applicationset-controller --since=15m \
-    | grep -iE "error generating|generated 0 applications|deleting application"
+    | grep -iE "error generating|deleted application|deleting application"
   ```
-  判定阈值：日志同时出现生成器报错与 `deleting application` 或意外 `generated 0 applications` 立即冻结并确认控制器版本包含 PR `#18781` 与 `#15903` 修复；审计所有 CI 回写脚本启用 `set -Eeuo pipefail`、渲染非空校验与单次删减 < 10% 门禁。
+  判定阈值：日志同时出现生成器报错（`error generating`）与 `Deleted application` 删除记录时立即冻结并确认控制器版本包含 PR `#18781` 与 `#15903` 修复；审计所有 CI 回写脚本启用 `set -Eeuo pipefail`、渲染非空校验与单次删减 < 10% 门禁。
 
 - [ ] **10. 核对多集群三波次晋级配置与 SLO 门禁实效性**：
   ```bash

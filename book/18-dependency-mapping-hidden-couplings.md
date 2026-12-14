@@ -16,7 +16,7 @@
 - **静态架构图与单一 Trace 无法暴露冷路径与未插桩依赖**：在 200 条运行时依赖边（含 60 条隐蔽边）的审计模型中，静态 CMDB 仅覆盖 70.0%（140/200），10% 头采样的 OpenTelemetry `service_graph` 提升至 79.0%（158/200），叠加 Cilium Hubble 内核 eBPF 流图谱跃升至 95.0%（190/200），配合 Envoy/Istio 灰度黑洞故障注入证伪降级开关，综合覆盖率可达 99.0%（198/200）[[10]](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/connector/servicegraphconnector/README.md)[[11]](https://docs.cilium.io/en/stable/observability/hubble/)[[14]](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)。
 - **本地长 TTL 快照叠加 `serve_stale` 才是完整静态稳定**：控制面宕机 2 h（120 min）期间，实时查控制面（`TTL = 0`）的数据面可用率为 0.00%（30 天跌至 99.7222%）；硬过期缓存即便 `TTL = 24 h`，受刷新相位均匀分布影响仍损失 4.17%（窗口可用率 95.83%，等效停机 5.00 min）；采用本地持久化 LKG 快照并启用 RFC 8767 `serve_stale` 或 xDS 断联续服，现存流量维持 100.00%（计入 0.05% 新变更冻结仍达 99.95%）[[1]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)[[13]](https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol)[[18]](https://www.rfc-editor.org/rfc/rfc8767)。
 - **三可用区预置余量最划算，但容不下单一共享单点**：承接 120 单位峰值负载并满足单 AZ 失联零控制面调用，2 AZ 需预置 100.0% 冗余（240 单位），3 AZ 降至 50.0%（180 单位），4 AZ 为 33.3%（160 单位）；在各区 99.9% 可用率下，纯 3 AZ 年停机仅 1.58 min（99.99970%），背后若藏 1 个 99.9% 共享单点，年停机立刻反弹至 527.17 min（放大 334.6 倍）[[2]](https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-redundancy.html)。
-- **未经整站断连与常态化演练的隔离设计在事故中普遍失效**：Google Cloud 2025 年 6 月 12 日 Service Control 全球中断暴露了全局同步策略强耦合、无特性开关与状态页自依赖导致通告延迟约 1 h[[20]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)；Cloudflare 2023 年 11 月 2 日 PDX-04 断电则呈现双向对照——边缘数据面凭静态稳定实现客户流量零中断，而从未整站断电演练的三活控制面因日志与新产品单机房依赖陷入逾 6 小时主力恢复[[21]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)。
+- **未经整站断连与常态化演练的隔离设计容易在事故中失效**：Google Cloud 2025 年 6 月 12 日 Service Control 全球中断暴露了全局同步策略强耦合、无特性开关与状态页自依赖导致通告延迟约 1 h[[20]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)；Cloudflare 2023 年 11 月 2 日 PDX-04 断电则呈现双向对照——边缘数据面凭静态稳定实现客户流量零中断，而从未整站断电演练的三活控制面因日志与新产品单机房依赖陷入逾 6 小时主力恢复[[21]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)。
 
 本篇落在全书「验证与冷启动」维度的关键节点。前篇 `PLT-17` 建立了混沌实验的稳态假说与中止护栏，本篇将实验刀口对准平台最难察觉的失效根因——架构图之外的隐蔽强依赖与控制面运行时耦合；只有先在本篇完成依赖分层、断联续服与单点清零，后续 `PLT-19` 的云区域逃生撤离与 `PLT-20` 的区域级零依赖冷启动 DAG 才不会在切流或冷启时陷入循环死锁。
 
@@ -198,7 +198,7 @@ spec:
         - destination: { host: reco-svc }
 ```
 
-对绕过网格的公网 Webhook 或单区日志端，可在单个金丝雀 Pod 上施加 Kubernetes `NetworkPolicy` 出口黑洞检验零阻塞。将这套验证制度化的工业界标杆是 Meta 在 USENIX OSDI '23 发表的 Defcon 系统[[9]](https://www.usenix.org/conference/osdi23/presentation/meza)：Defcon 在 Facebook、Messenger、Instagram 与 WhatsApp 中按业务关键度定义特性降级旋钮，并定期将流量导入受控过载的数据中心，逐级关闭低关键度旋钮以实测其在 Memcache 与 TAO 等共享下游上释放的真实资源量及对主链路的影响[[9]](https://www.usenix.org/conference/osdi23/presentation/meza)。凡关闭旋钮后主路径报错越限的边，一律重标为强依赖并限期重构。
+对绕过网格的公网 Webhook 或单区日志端，可在单个金丝雀 Pod 上施加 Kubernetes `NetworkPolicy` 出口黑洞检验零阻塞。将这套验证制度化的工业界标杆是 Meta 在 USENIX OSDI '23 发表的 Defcon 系统[[9]](https://www.usenix.org/conference/osdi23/presentation/meza)：Defcon 在 Facebook、Instagram 与 Messenger 三个产品中按业务关键度定义特性降级旋钮，并定期将流量导入受控过载的数据中心，逐级关闭低关键度旋钮以实测其在 Memcache 与 TAO 等共享下游上释放的真实资源量及对主链路的影响[[9]](https://www.usenix.org/conference/osdi23/presentation/meza)。凡关闭旋钮后主路径报错越限的边，一律重标为强依赖并限期重构。
 
 ---
 
@@ -284,7 +284,7 @@ Envoy 通过 xDS（LDS/RDS/CDS/EDS）订阅控制面配置，协议层采用版�
 
 ### 4.2 解析层静态稳定：NodeLocal DNSCache 与 CoreDNS RFC 8767 `serve_stale` 四计时器协同
 
-DNS 是破坏面最广的底层隐蔽单点。上游权威失联时，5–30 s 的短 TTL 会在数十秒内引发全集群解析雪崩。Kubernetes 解析层静态稳定由两级本地化构成：一是每节点 DaemonSet 运行 **NodeLocal DNSCache**，将查询拦截在节点本地环回地址，消除跨节点 UDP conntrack 竞争并以 TCP 上连 CoreDNS[[19]](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/)；二是在 CoreDNS `cache` 插件（默认 256 分片 × 39 条 = 9,984 条，最低 `MINTTL` 5 s）中配置符合 **IETF RFC 8767** 的 `serve_stale`[[17]](https://coredns.io/plugins/cache/)[[18]](https://www.rfc-editor.org/rfc/rfc8767)。
+DNS 是破坏面最广的底层隐蔽单点。上游权威失联时，5–30 s 的短 TTL 会在数十秒内引发全集群解析雪崩。Kubernetes 解析层静态稳定由两级本地化构成：一是每节点 DaemonSet 运行 **NodeLocal DNSCache**，将查询拦截在节点本地链路地址（如 IPv4 link-local `169.254.0.0/16` 或 IPv6 ULA `fd00::/8`），跳过 iptables DNAT 并消除 UDP conntrack 竞争，同时将上连 CoreDNS 的查询升级为 TCP[[19]](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/)；二是在 CoreDNS `cache` 插件（默认 256 分片 × 39 条 = 9,984 条，最低 `MINTTL` 5 s）中配置符合 **IETF RFC 8767** 的 `serve_stale`[[17]](https://coredns.io/plugins/cache/)[[18]](https://www.rfc-editor.org/rfc/rfc8767)。
 
 结合 CoreDNS PR `#5131`、`#8070`、`#8411` 补齐的参数[[23]](https://github.com/coredns/coredns/pull/5131)[[24]](https://github.com/coredns/coredns/pull/8070)[[25]](https://github.com/coredns/coredns/pull/8411)，推荐配置如下：
 
@@ -351,7 +351,7 @@ DNS 是破坏面最广的底层隐蔽单点。上游权威失联时，5–30 s �
 - **40 分钟完成旁路，大区撞上无退避惊群**：SRE 2 分钟介入、10 分钟定位根因，约 25 分钟准备好内置「red-button」旁路并在 40 分钟内完成全网推送，除 `us-central1` 外全部区域于 12:48 PDT 缓解。但 `us-central1` 任务集中重启缺乏随机指数退避，对底层 Spanner 表形成惊群（herd effect），团队限流任务创建并切往多区域数据库，历时约 2 小时 40 分钟才彻底恢复[[20]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)。
 - **状态页与监控平面同船自锁**：Cloud Service Health 自身受本次中断波及，导致首条公开故障报告延迟约 1 小时才发出，部分托管在 GCP 上的客户监控也同步失明[[20]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)。
 
-Google 事后提出的五项整改——将 `Service Control` 模块化并支持 Fail-Open、对全局复制数据改为渐进式分批传播校验、关键二进制强制默认关闭特性开关、补齐随机指数退避、以及把状态通告与监控解耦到独立故障域——逐条印证了控制面隔离的核心红线[[20]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)。
+Google 事后提出的七项整改中，五项核心架构措施——将 `Service Control` 模块化并支持 Fail-Open、对全局复制数据改为渐进式分批传播校验、关键二进制强制默认关闭特性开关、补齐随机指数退避、以及把状态通告与监控解耦到独立故障域——逐条印证了控制面隔离的核心红线[[20]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)。
 
 ### 5.2 【公开事故】Cloudflare 2023-11-02 PDX-04 断电中断：边缘数据面静态稳定与三活控制面隐蔽单点
 
@@ -365,7 +365,7 @@ Google 事后提出的五项整改——将 `Service Control` 模块化并支持
 
 以下社区缺陷均经 GitHub API 核实真实 `state`、`merged` 状态与合入日期，说明静态缓存并非打开开关即可高枕无忧。
 
-- **CoreDNS `serve_stale` 六年补全（`#4309` / `#5131` / `#8070` / `#8411`）**：2020 年 11 月 24 日 Issue `#4309`（`irlevesque`，`closed`）提出按 RFC 8767 完善 `serve_stale`，指出默认 `immediate` 模式在上游健康时也会对高频变动域名返回陈旧记录[[22]](https://github.com/coredns/coredns/issues/4309)。2022 年 5 月 2 日 PR `#5131`（`atollena`，`merged`）新增 `REFRESH_MODE` 与 `verify` 模式[[23]](https://github.com/coredns/coredns/pull/5131)。由于 `verify` 在上游真失联时会卡住客户端直至 `forward` 的 1–2 s 超时，2026 年 5 月 6 日 PR `#8070`（`syedazeez337`，`merged`）新增 `VERIFY_TIMEOUT`（`serve_stale 1h verify 100ms`），超时即返旧值并在后台以 `prefetch=true` 续查[[24]](https://github.com/coredns/coredns/pull/8070)。2026 年 8 月 14 日 PR `#8411`（`houyuwushang`，`merged`）补齐最后两项控制：把硬编码的 `TTL = 0` 改为可配正数 TTL（RFC 8767 建议 30 s）并引入按条目冷却的 `FAILURE_RECHECK`（`serve_stale 1h verify 100ms 30s 30s`），彻底阻断陈旧查询与后台失败重试放大[[25]](https://github.com/coredns/coredns/pull/8411)。
+- **CoreDNS `serve_stale` 六年补全（`#4309` / `#5131` / `#8070` / `#8411`）**：2020 年 11 月 24 日 Issue `#4309`（`irlevesque`，`closed`）提出按 RFC 8767 完善 `serve_stale`，指出当时的 `serve_stale`（后在 `#5131` 命名为默认 `immediate` 模式）会在向上游请求更新之前直接返回陈旧缓存，而非先向权威源查询最新记录[[22]](https://github.com/coredns/coredns/issues/4309)。2022 年 5 月 2 日 PR `#5131`（`atollena`，`merged`）新增 `REFRESH_MODE` 与 `verify` 模式[[23]](https://github.com/coredns/coredns/pull/5131)。由于 `verify` 在上游真失联时会卡住客户端直至 `forward` 的 1–2 s 超时，2026 年 5 月 6 日 PR `#8070`（`syedazeez337`，`merged`）新增 `VERIFY_TIMEOUT`（`serve_stale 1h verify 100ms`），超时即返旧值并在后台以 `prefetch=true` 续查[[24]](https://github.com/coredns/coredns/pull/8070)。2026 年 8 月 14 日 PR `#8411`（`houyuwushang`，`merged`）补齐最后两项控制：把硬编码的 `TTL = 0` 改为可配正数 TTL（RFC 8767 建议 30 s）并引入按条目冷却的 `FAILURE_RECHECK`（`serve_stale 1h verify 100ms 30s 30s`），显著压制陈旧查询与后台失败重试放大[[25]](https://github.com/coredns/coredns/pull/8411)。
 - **Envoy ADS 指标过滤触发的静默更新死锁（`envoyproxy/envoy#9856`）**：2020 年 1 月 28 日提交的 Issue `#9856`（`dfjones`，截至 2026 年 12 月仍处于 `open` 状态）报告，在使用 ADS 协议配合 `envoyproxy/go-control-plane` 且配置 `stats_matcher` `inclusion_list` 时，Envoy 收到初始 Cluster 列表后停止接收后续 Cluster 更新，导致新增集群的 EDS 端点停滞[[26]](https://github.com/envoyproxy/envoy/issues/9856)。该缺陷凸显了静态稳定特有的观测风险：Envoy 不崩溃、存量流量继续 200，若无 `/config_dump` 版本戳对账监控，静默冻结会在紧要切流时刻才暴露。
 
 ### 5.4 【示意】双活电商结算链路的隐蔽依赖审计、灰度黑洞验证与静态稳定改造推演
@@ -421,7 +421,7 @@ Google 事后提出的五项整改——将 `Service Control` 模块化并支持
 
 ## 参考文献
 
-[1] Becky Weiss, Mike Furr (Amazon Builders' Library). Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
+[1] Mike Furr (Amazon Builders' Library). Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
 
 [2] Amazon Web Services. Availability with redundancy — Availability and Beyond: Understanding and Improving the Resilience of Distributed Systems on AWS (2021) [https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-redundancy.html](https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-redundancy.html)
 
@@ -429,7 +429,7 @@ Google 事后提出的五项整改——将 `Service Control` 模块化并支持
 
 [4] Jacob Gabrielson (Amazon Builders' Library). Avoiding fallback in distributed systems (2019) [https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/](https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/)
 
-[5] Colm MacCárthaigh (Amazon Builders' Library). Reliability, constant work, and a good cup of coffee (2019) [https://aws.amazon.com/builders-library/reliability-and-constant-work/](https://aws.amazon.com/builders-library/reliability-and-constant-work/)
+[5] Colm MacCárthaigh (Amazon Builders' Library). Reliability, constant work, and a good cup of coffee (2021) [https://aws.amazon.com/builders-library/reliability-and-constant-work/](https://aws.amazon.com/builders-library/reliability-and-constant-work/)
 
 [6] David Yanacek (Amazon Builders' Library). Implementing health checks (2019) [https://aws.amazon.com/builders-library/implementing-health-checks/](https://aws.amazon.com/builders-library/implementing-health-checks/)
 
@@ -459,7 +459,7 @@ Google 事后提出的五项整改——将 `Service Control` 模块化并支持
 
 [19] Kubernetes Documentation. Using NodeLocal DNSCache in Kubernetes Clusters (2026) [https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/)
 
-[20] Google Cloud Service Health. Incident Report `ow5i3PPK96RduMcb1SsW`: Multiple GCP products experiencing Service Control issues (2025) [https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)
+[20] Google Cloud Service Health. Incident Report `ow5i3PPK96RduMcb1SsW`: Multiple GCP products are experiencing Service issues (2025) [https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)
 
 [21] Cloudflare Blog. Post mortem on the Cloudflare Control Plane and Analytics Outage (2023) [https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)
 

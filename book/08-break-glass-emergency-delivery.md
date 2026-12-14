@@ -78,7 +78,7 @@ $$T_{\text{mitigate}} = T_{\text{detect}} + T_{\text{approve}} + T_{\text{auth}}
 
 ### 1.3 凌晨双人审批的顺序统计陷阱：2-of-2 为何带来 27.75% 锁定风险
 
-合规审计常为高危操作要求双人审批，但凌晨三点的审批等待服从顺序统计规律。设审批池有 $`n`$ 名独立审批人，单人响应服从均值 $`m = 12.0\text{ min}`$ 的指数分布，单人因失联、静音或通道受阻无法响应的概率为 $`q = 15.0\%`$（`calc/08.py` 模型 1）。凑齐前 $`k`$ 个审批的期望等待时间与审批锁死概率为：
+合规审计常为高危操作要求双人审批，但凌晨三点的审批等待服从顺序统计规律。设审批池有 $`n`$ 名独立审批人，单人响应服从均值 $`m = 12.0\text{ min}`$ 的指数分布，单人因失联、静音或通道受阻无法响应的概率为 $`q = 15.0\%`$（`calc/08.py` 模型 1）。在全员在线基线下凑齐前 $`k`$ 个审批的期望等待时间，以及引入单人失联率 $`q`$ 后的审批锁死概率分别为：
 
 $$E[T_{(k)}] = \sum_{i=0}^{k-1} \frac{m}{n - i}, \qquad P_{\text{lockout}}(k, n, q) = \sum_{r=0}^{k-1} \binom{n}{r} (1 - q)^r q^{n - r}$$
 
@@ -129,7 +129,7 @@ $$P_{\text{leak,year}} = 1 - (1 - p_{\text{miss}})^{N_{\text{bg}}}$$
 当主 IdP 或云端 JIT 审批系统自身故障时，需要脱离联邦认证的 Tier-0 离线凭据，核心模式包括三类：
 
 1. **专用应急 AWS 账户 + 预置跨账户角色 + 多台物理 MFA**：AWS `SEC03-BP03` 与 `AG.SAD.5` 建议在 AWS Organizations 内预建独立应急账户，提前借 CloudFormation StackSets 在业务账户部署受信任应急 IAM Role[[1]](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_emergency_process.html)[[4]](https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/ag.sad.5-implement-break-glass-procedures.html)。AWS IAM 允许同一根用户或本地 IAM 用户注册最多 8 台任意类型 MFA 设备（含 FIDO2 硬件密钥）[[5]](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html)。把长密码与硬件 MFA 物理分持在不同地点的离网保险柜，既绕开 SSO，又防止单人掌握全套钥匙（单次取用与登录合计约 7.0 min，相比 Tier-1 的 1.5 min 更重但完全抗 IdP 全断）。
-2. **Kubernetes 离线短期客户端证书与 `system:masters` 约束**：Kubernetes RBAC 文档明确，`cluster-admin` 默认绑定 `system:masters` 组，集群 CA 签发、含 `O=system:masters` 的客户端证书会直接绕过 RBAC 鉴权[[11]](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)。由于该组无法通过删改 RBAC 吊销，日常不发放此类证书，仅留作离线 HSM/签发机按需签发的 1 小时短期终极凭证，并在 `CN` 写入具体操作人标识以便审计溯源。
+2. **Kubernetes 离线短期客户端证书与 `system:masters` 约束**：Kubernetes RBAC 文档列出 `cluster-admin` 默认绑定 `system:masters` 组[[11]](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)；在 `kube-apiserver` 中，集群 CA 签发、含 `O=system:masters` 的客户端证书会硬编码绕过 RBAC 鉴权检查。由于该组无法通过删改 RBAC 吊销，日常不发放此类证书，仅留作离线 HSM/签发机按需签发的 1 小时短期终极凭证，并在 `CN` 写入具体操作人标识以便审计溯源。
 3. **HashiCorp Vault `operator generate-root` 门限聚合**：面对 KMS、密钥库或内部 CA 失活，不留常驻明文根令牌，而是在故障现场用 `vault operator generate-root`（或 `-dr-token` / `-recovery-token`）由达到门限的持有人线下输入分片、结合一次性密码本（OTP）或 PGP 公钥动态合成临时根令牌，用完即刻 `vault token revoke`[[10]](https://developer.hashicorp.com/vault/docs/commands/operator/generate-root)。
 
 设单台硬件 MFA 或单份 Shamir 分片损坏/失联概率为 $`p_{\text{loss}} = 5.0\%`$，`calc/08.py`（模型 2）给出六种物理门限的可用率与防单人越权能力：
@@ -170,7 +170,7 @@ rules:
     userGroups: ["system:masters", "sre:breakglass"]
 ```
 
-云账号侧需把 CloudTrail 汇入独立日志账户，特别留意 AWS 根用户登录事件产生在 `us-east-1`，告警规则需部署在 `us-east-1` 并经不依赖主 SSO/IM 的带外通道（短信、外呼或独立值班路由）直达指挥官与安全团队[[1]](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_emergency_process.html)。Tier-0 凭据启用后 24 小时内完成密码轮换或令牌吊销。
+云账号侧需按 `SEC03-BP03` 把 CloudTrail 汇入独立日志账户并配 EventBridge 告警[[1]](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_emergency_process.html)，同时留意 AWS 根用户控制台登录事件可能记录在 `us-east-1`、`us-east-2` 或 `us-west-2` 中任一区域，告警规则需覆盖上述区域（或经多区域 Trail 集中聚合）并经不依赖主 SSO/IM 的带外通道（短信、外呼或独立值班路由）直达指挥官与安全团队。Tier-0 凭据启用后 24 小时内完成密码轮换或令牌吊销。
 
 ---
 
@@ -230,8 +230,8 @@ kubectl delete validatingwebhookconfiguration policy-guard
 
 最高等级的逃生不依赖向业务集群推送新版本，而是拨动独立数据面上的静态应急杠杆[[2]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_emergency_levers.html)：
 
-- **数据面可用区切流（Zonal Shift）**：Amazon Application Recovery Controller（ARC）Zonal Shift 把切流入口下沉到独立高可用数据面控制集群；单 AZ 发生电力、硬件或丢包故障时，运维人员通过一条带过期窗的指令即可将 ALB/NLB/EKS 流量迁离受损 AZ，前提是健康 AZ 按 `REL11-BP05` 平时已预留承接容量，无需故障瞬间触发 Auto Scaling 扩容[[3]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_static_stability.html)[[6]](https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html)。
-- **客户端 Fail-Stale（沿用 LKG）与边界校验**：Google SRE Workbook《Configuration Design and Best Practices》要求动态配置下发遇到格式损坏、体积超限或配置源失联时，客户端停留在本地签名 LKG 快照继续服务，并在丧失运维控制权时自动止步回退[[8]](https://sre.google/workbook/configuration-design/)（详见 [CTL-13](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/) 与 [CTL-16](https://zyaochen.github.io/sre-control/16-feature-flags-kill-switch/)）。
+- **数据面可用区切流（Zonal Shift）**：Amazon Application Recovery Controller（ARC）Zonal Shift 提供低依赖的区域数据面 API（与 ARC 多区域 Routing Control 的五区独立数据面集群分属单区与跨区恢复能力）；单 AZ 发生电力、硬件或丢包故障时，运维人员通过一条带临时过期窗（最长 72 小时）的指令即可经 DNS 健康状态更新将 ALB/NLB/EKS 流量迁离受损 AZ，前提是健康 AZ 按 `REL11-BP05` 平时已预留承接容量，无需故障瞬间触发 Auto Scaling 扩容[[3]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_static_stability.html)[[6]](https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html)。
+- **客户端 Fail-Stale（沿用 LKG）与安全下发三原则**：动态配置下发遇到格式损坏、体积超限或配置源失联时，客户端应优先停留在本地签名 LKG 快照继续服务（fail stale）[[22]](https://blog.cloudflare.com/code-orange-fail-small-complete/)；Google SRE Workbook《Configuration Design and Best Practices》则从配置变更安全角度要求具备渐进灰度、可回滚（配置自包含）以及丧失运维控制权时自动回滚或止步的能力[[8]](https://sre.google/workbook/configuration-design/)（详见 [CTL-13](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/) 与 [CTL-16](https://zyaochen.github.io/sre-control/16-feature-flags-kill-switch/)）。
 - **应急开关自身极简化与灰度化**：熔断开关仅保留布尔位或固定权重表，不夹带复杂规则解析，高危全局开关默认分细胞灰度生效并在季度演练中做开/关双向实测。
 
 ---
@@ -244,7 +244,7 @@ kubectl delete validatingwebhookconfiguration policy-guard
 
 Argo CD 与 Flux CD 在应急暂停上存在三处易错语义：
 
-1. **未暂停手改会被秒级打回故障态**：Argo CD 开启 `selfHeal: true` 后监听集群 Watch 事件，约 5.0 s 内（配合指数退避基础间隔 `backoff.duration: 5s`）即用 Git 旧清单覆写应急改动；纯轮询模式（默认 120 s 加 60 s 抖动，上限 180 s）期望覆写时间亦仅 90.0 s[[15]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)。且 Argo CD 明确拒绝在自动同步开启时执行 `argocd app rollback`，需先停用自动同步[[15]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)[[17]](https://argo-cd.readthedocs.io/en/stable/user-guide/commands/argocd_app_rollback/)。
+1. **未暂停手改会被秒级打回故障态**：Argo CD 开启 `selfHeal: true` 后监听集群 Watch 事件，默认在 5.0 s 的自愈超时（由 `argocd-application-controller` 的 `--self-heal-timeout-seconds` 控制，默认 5 s）后即用 Git 旧清单覆写应急改动；纯轮询模式（默认 120 s 加 60 s 抖动，上限 180 s）期望覆写时间亦仅 90.0 s[[15]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)。且 Argo CD 明确拒绝在自动同步开启时执行 `argocd app rollback`，需先停用自动同步[[15]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)[[17]](https://argo-cd.readthedocs.io/en/stable/user-guide/commands/argocd_app_rollback/)。
 2. **用 `automated.enabled: false` 与 Deny Sync Window 精准暂停**：删除整个 `spec.syncPolicy.automated` 块会清空 `prune`/`selfHeal` 字段并在 App-of-Apps 中触发父应用覆盖[[15]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)[[24]](https://github.com/argoproj/argo-cd/pull/25719)。推荐精准修改 `automated.enabled: false`（`ApplicationSet` 托管场景配 `ignoreApplicationDifferences` 豁免该字段），或为 `AppProject` 挂载定时 `kind: deny` Sync Window（配 `manualSync: true` 允许值班员人工指定版本同步，同时封堵自动同步与 `selfHeal`）[[16]](https://argo-cd.readthedocs.io/en/stable/user-guide/sync_windows/)。
 3. **Flux `spec.suspend` 的父级声明禁忌**：`flux suspend` 在集群写入 `.spec.suspend: true` 以暂停新版本应用与漂移纠偏[[18]](https://fluxcd.io/flux/components/kustomize/kustomizations/)[[19]](https://fluxcd.io/flux/components/helm/helmreleases/)。父级 Git 清单中切勿显式写 `spec.suspend: false`，否则父 Kustomization 下次协调会把线上的 `true` 覆盖回 `false`；省略该字段即可让 Server-Side Apply 保留应急暂停态[[18]](https://fluxcd.io/flux/components/kustomize/kustomizations/)。
 
@@ -321,8 +321,8 @@ max by (name, project) (
   argocd_app_info{sync_status="OutOfSync", dest_namespace=~"prod-.*"}
 ) == 1
 
-# Flux CD：Kustomization 持续处于 spec.suspend=true
-kube_customresource_flux_kustomization_spec_suspend{namespace="flux-system"} == 1
+# Flux CD：Kustomization 持续处于 spec.suspend=true（需配合官方 kube-state-metrics 自定义资源配置）
+gotk_resource_info{customresource_kind="Kustomization", exported_namespace="flux-system", suspended="true"} == 1
 ```
 
 在 Argo CD 中优先使用带固定 `duration`（如 4 h 或 24 h）的 Deny Sync Window 替代永久关闭 `automated.enabled`，并设结束前 2 小时自动群提醒，从机制上压缩僵尸暂停存活期[[16]](https://argo-cd.readthedocs.io/en/stable/user-guide/sync_windows/)。
@@ -337,15 +337,15 @@ kube_customresource_flux_kustomization_spec_suspend{namespace="flux-system"} == 
 
 2025 年底三周内，Cloudflare 接连发生两起全球配置事故，并在「Code Orange: Fail Small」专项中公开披露了从循环依赖自锁、killswitch 反噬到重建 18 个核心服务破窗路径的全过程[[20]](https://blog.cloudflare.com/18-november-2025-outage/)[[21]](https://blog.cloudflare.com/5-december-2025-outage/)[[22]](https://blog.cloudflare.com/code-orange-fail-small-complete/)。
 
-- **2025-11-18 中断（特征文件超 200 上限与 Zero Trust 循环自锁）**：11:20 UTC 起核心网络大面积返回 5xx。ClickHouse 权限变更致每 5 分钟生成的 Bot Management 特征文件出现重复行、体积翻倍，超过边缘代理 200 特征预分配上限（日常约 60 个）触发未处理错误[[20]](https://blog.cloudflare.com/18-november-2025-outage/)。13:05 UTC 启动回滚缓解认证，14:24 UTC 停止新文件生成与下发并恢复旧版文件，14:30 UTC 核心流量恢复，17:06 UTC 全面正常[[20]](https://blog.cloudflare.com/18-november-2025-outage/)。事故暴露深层访问自依赖：控制台登录依赖 Turnstile，内部设施依赖自家 Zero Trust（「Cloudflare runs on Cloudflare」）；全网故障时无活跃会话者被锁在门外，而原有破窗通路仅限极少数人员且可操作工具极为有限[[22]](https://blog.cloudflare.com/code-orange-fail-small-complete/)。
+- **2025-11-18 中断（特征文件超 200 上限与 Zero Trust 循环自锁）**：11:20 UTC 起核心网络大面积返回 5xx。ClickHouse 权限变更致每 5 分钟生成的 Bot Management 特征文件出现重复行、体积翻倍，超过边缘代理 200 特征预分配上限（日常约 60 个）触发未处理错误[[20]](https://blog.cloudflare.com/18-november-2025-outage/)。13:05 UTC 启动回滚缓解认证，14:24 UTC 停止新文件生成与下发并恢复旧版文件，14:30 UTC 核心流量恢复，17:06 UTC 全面正常[[20]](https://blog.cloudflare.com/18-november-2025-outage/)。事故暴露深层访问自依赖：控制台登录因 Turnstile 失效受阻、无活跃 Access 会话者认证失败被锁在门外[[20]](https://blog.cloudflare.com/18-november-2025-outage/)，内部设施又依赖自家 Zero Trust（「Cloudflare runs on Cloudflare」），而原有破窗通路仅限极少数人员且可操作工具极为有限[[22]](https://blog.cloudflare.com/code-orange-fail-small-complete/)。
 - **2025-12-05 中断（全局 killswitch 反致 25 分钟故障）**：08:47 UTC 至 09:12 UTC（约 25 分钟），约 28% 的 Cloudflare HTTP 流量返回 500[[21]](https://blog.cloudflare.com/5-december-2025-outage/)。为缓解 React Server Components 漏洞（CVE-2025-55182）灰度调大 WAF 缓冲后，团队调用 rulesets 的 killswitch 子系统关停内部测试规则；但该 killswitch 走无灰度全局配置秒级分发，触发旧版 FL1 代理潜伏缺陷，应急开关本身沦为故障放大器[[21]](https://blog.cloudflare.com/5-december-2025-outage/)。
 - **架构落地（2025-12 启动，2026-05-01 完工）**：推出 Snapstone 为配置数据与全局开关统一引入健康驱动灰度与自动回滚；梳理全链路失败模式，优先落实 fail stale（保留 LKG 配置），必要时明确 fail open/close；全面审计排障、观测与变更所需工具，为 18 个核心服务建成独立备用破窗授权通路、脚本与代理，并于 2026 年 4 月 7 日组织逾 200 名工程师开展全工程破窗实战演练[[22]](https://blog.cloudflare.com/code-orange-fail-small-complete/)。
 
 ![Cloudflare 两次配置事故倒逼 18 个服务重建破窗](assets/08-break-glass-emergency-delivery/fig-09.svg)
 
-### 5.2 【公开事故】Google Cloud 2019-06-02 美国东部网络控制面退服（Incident #19009）：工具自依赖与离线应急室的代价
+### 5.2 【公开事故】Google Cloud 2019-06-02 美洲多区域网络控制面退服（Incident #19009）：工具自依赖与离线应急室的代价
 
-2019 年 6 月 2 日 11:47–11:49 US/Pacific，Google Cloud 美国东部多区域出现持续 3 小时 19 分钟至 4 小时 25 分钟的网络拥塞与区域不可达，波及 Compute Engine、Cloud Console、BigQuery、Cloud Spanner 等多项服务[[23]](https://status.cloud.google.com/incident/cloud-networking/19009)。根因是单物理机房维护自动化生成驱逐列表时，误将横跨多个物理机房的逻辑网络控制面集群全部摘除。
+2019 年 6 月 2 日 11:47–11:49 US/Pacific，Google Cloud 多个美国区域及部分北美/南美区域（以美中至美东链路拥塞最重）出现持续 3 小时 19 分钟至 4 小时 25 分钟的网络拥塞与区域不可达，波及 Compute Engine、Cloud Console、BigQuery、Cloud Spanner 等多项服务[[23]](https://status.cloud.google.com/incident/cloud-networking/19009)。根因是单物理机房维护自动化生成驱逐列表时，误将横跨多个物理机房的逻辑网络控制面集群全部摘除。
 
 工程师 2 分钟内即收到告警并启动最高级响应，但官方复盘指出：排查因运维工具与受影响拥塞网络争抢链路而严重受阻；尽管团队备有纵深兜底方案——包括工程师驱车前往专为极端灾难设计的物理安全设施，并降低低优流量以腾出通道——但启用重型离线破窗方案本身明显拉长了调试时间，至 13:01 US/Pacific 才定位根因并叫停自动化[[23]](https://status.cloud.google.com/incident/cloud-networking/19009)。更棘手的是，多地控制面全量下线导致配置数据丢失，新配置直至 14:03 才开始重建下发，15:19 容量回升，16:10 全面恢复。该事故印证：离线 LKG 配置快照与轻量带外通道缺一不可，否则单靠物理应急室与现场重算配置会吃掉数小时 RTO。
 
@@ -399,7 +399,7 @@ kube_customresource_flux_kustomization_spec_suspend{namespace="flux-system"} == 
     | select((.spec.revisionHistoryLimit // 10) < 3)
     | "\(.metadata.namespace)/\(.metadata.name)\tlimit=\(.spec.revisionHistoryLimit)"'
   ```
-- [ ] **检查项 5 · 核验带外告警时延与 `RequestResponse` 审计落盘**：每季度在受控窗口实测一次破窗登录，核对 K8s 审计流与 CloudTrail（含 `us-east-1`）经不依赖主 SSO/IM 的带外通道在 `60 s` 内送达；超 `60 s` 或缺失请求体 payload 则判定演练未过[[4]](https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/ag.sad.5-implement-break-glass-procedures.html)[[14]](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/)。
+- [ ] **检查项 5 · 核验带外告警时延与 `RequestResponse` 审计落盘**：每季度在受控窗口实测一次破窗登录，核对 K8s 审计流与 CloudTrail（含 `us-east-1`/`us-east-2`/`us-west-2` 根登录区域）经不依赖主 SSO/IM 的带外通道在 `60 s` 内送达；超 `60 s` 或缺失请求体 payload 则判定演练未过[[4]](https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/ag.sad.5-implement-break-glass-procedures.html)[[14]](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/)。
 
 ### 阶段二：Sev-1 破窗执行（先停自动协调，再施应急止损）
 

@@ -27,7 +27,7 @@
     {
       "title": "变更评审前门禁检查",
       "items": [
-        "OPA Plan 评分 < 30 拦截",
+        "OPA Plan 评分 ≥ 30 拦截",
         "Pluto 扫描旧 API 零残留",
         "浮动模板与 Lockfile 审计"
       ],
@@ -46,7 +46,7 @@
       "title": "季度容量与 FinOps 复盘",
       "items": [
         "3 AZ 静态稳定 ≤ 66.67%",
-        "跨 AZ 费用占比 ≤ 10% 排查",
+        "跨 AZ 费用占比 > 10% 排查",
         "报童模型校验 SP/RI 水位"
       ],
       "tone": "good"

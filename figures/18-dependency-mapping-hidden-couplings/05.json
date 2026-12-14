@@ -38,7 +38,7 @@
       "subtitle": "Trace + eBPF + 故障注入",
       "tone": "main",
       "primary": true,
-      "verdict": "唯一可验证降级真效度",
+      "verdict": "可主动验证降级真效度",
       "rows": [
         ["协议层", "L3–L7 全栈与业务指标"],
         ["漏检率", "0.00% 捕获+定向触发"],

@@ -14,7 +14,7 @@
 
 ## 导读 · 先给结论
 
-- **全书 22 篇合计 264 项 Runbook 与 200 张矢量图**：正文 20 篇（`PLT-01..20`）共 846,158 字符（单篇 39,812–45,454）、180 张图、240 项 Runbook（五阶段各 48 项）与 518 条引用；加 `PLT-00` 概览 2 图及 `PLT-21`/`PLT-22` 各 9 图与各 12 项清单，全书共 264 项与 200 张 SVG。
+- **全书 22 篇合计 264 项 Runbook 与 200 张矢量图**：正文 20 篇（`PLT-01..20`）共 855,087 字符（单篇 39,966–47,877）、180 张图、240 项 Runbook（五阶段各 48 项）与 533 条引用；加 `PLT-00` 概览 2 图及 `PLT-21`/`PLT-22` 各 9 图与各 12 项清单，全书共 264 项与 200 张 SVG。
 - **80 个案例含 60 起公开一手来源，双口径对账**：正文每篇第 5 章含 3 起公开案例加 1 组 `calc/NN.py` 示意，合计 31 起【公开事故】、1 起【公开事故·媒体报道】、7 起【厂商公告】、21 起【公开事件·审计报告】与 20 组【示意】；公开事故与审计报告合占 65.0%（52/80）。Google Cloud 2025-06-12 Service Control 全球中断跨 `PLT-18`（5.1）与 `PLT-19`（5.3）错位切入[[23]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)，按篇节计 60 篇次、按独立事件计 59 组。
 - **六大根因分布清晰**：爆炸半径失控 13 起（21.7%）、漂移与状态损毁 11 起（18.3%）、控制面自依赖 10 起（16.7%）、多租户与 API 饱和 10 起（16.7%）、容量与配额枯竭 9 起（15.0%）、冷启动与级联雪崩 7 起（11.7%）。
 - **真正放大平台故障的是自依赖与未演练的冷启动**：单次误删只在发布与身份工具同处故障域时锁死全局[[1]](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)[[6]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)[[7]](https://aws.amazon.com/message/12721/)；多年未冷启子系统加空缓存直开则会锁入亚稳态雪崩[[25]](https://aws.amazon.com/message/41926/)。纸面清单守不住 MTTR，必须落成 `check_book.py`、`arith.py`（28 公式）与季度实测演练。
@@ -41,16 +41,16 @@
 
 | 阶段 | 篇目 | 篇数 | 正文字符数 | 图 | Runbook | 引用 | 公开(篇次) | 示意 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| 声明式底座 | `PLT-01..04` | 4 | 171,937 | 36 | 48 | 104 | 12 | 4 |
-| 交付与自依赖 | `PLT-05..08` | 4 | 171,236 | 36 | 48 | 103 | 12 | 4 |
-| 多集群平台 | `PLT-09..12` | 4 | 167,823 | 36 | 48 | 104 | 12 | 4 |
-| 容量与经济性 | `PLT-13..16` | 4 | 171,393 | 36 | 48 | 103 | 12 | 4 |
-| 混沌与冷启动 | `PLT-17..20` | 4 | 163,769 | 36 | 48 | 104 | 12 | 4 |
-| 正文小计 | `PLT-01..20` | 20 | 846,158 | 180 | 240 | 518 | 60(59独立) | 20 |
+| 声明式底座 | `PLT-01..04` | 4 | 173,346 | 36 | 48 | 105 | 12 | 4 |
+| 交付与自依赖 | `PLT-05..08` | 4 | 172,484 | 36 | 48 | 103 | 12 | 4 |
+| 多集群平台 | `PLT-09..12` | 4 | 169,993 | 36 | 48 | 109 | 12 | 4 |
+| 容量与经济性 | `PLT-13..16` | 4 | 174,963 | 36 | 48 | 112 | 12 | 4 |
+| 混沌与冷启动 | `PLT-17..20` | 4 | 164,301 | 36 | 48 | 104 | 12 | 4 |
+| 正文小计 | `PLT-01..20` | 20 | 855,087 | 180 | 240 | 533 | 60(59独立) | 20 |
 | 索引与总览 | `PLT-00,21,22` | 3 | 见脚本 | 20 | 24 | 见末章 | — | — |
 | 全书合计 | `PLT-00..22` | 23 | 见脚本 | 200 | 264 | 见脚本 | 60(59独立) | 20 |
 
-单篇正文字符数 39,812（`PLT-05`）至 45,454（`PLT-15`）；`PLT-05`/`13` 各 25 条引用，其余 18 篇各 26 条，正文合计 518 条 HTTP 200 一手来源。
+单篇正文字符数 39,966（`PLT-18`）至 47,877（`PLT-15`）；正文各篇 25–33 条引用，合计 533 条 HTTP 200 一手来源。
 
 ### 1.2 仓库根目录实时复算验证命令
 
@@ -79,7 +79,7 @@ EOF
 
 ```text
 Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48, '容量与经济性': 48, '混沌与冷启动': 48, '索引': 24} 总计: 264
-正文20篇: 846,158字|180图|240项|518引|80案 {'【公开事故】': 31, '【厂商公告】': 7, '【示意】': 20, '【公开事件·审计报告】': 21, '【公开事故·媒体报道】': 1}
+正文20篇: 855,087字|180图|240项|533引|80案 {'【公开事故】': 31, '【厂商公告】': 7, '【示意】': 20, '【公开事件·审计报告】': 21, '【公开事故·媒体报道】': 1}
 ```
 
 ---
@@ -463,7 +463,7 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |---|---|---|
 |[01·5.3](01-iac-state-blast-radius.md)|公告|Terraform v1.1.0/1.1.1(`#30199`)与 `#17599`：写空状态及删块绕过删保|
 |[02·5.1](02-config-drift-reconciliation.md)|事故|CircleCI(2025-04)：IAM 越权改 WAF 致 1h33m 中断，靠漂移检测 79m 定位|
-|[02·5.2](02-config-drift-reconciliation.md)|事故|GitLab.com(2023-07，`#15999`)：过期 Plan 撞三周漂移删 617 资源(231m)|
+|[02·5.2](02-config-drift-reconciliation.md)|事故|GitLab.com(2023-07，`#15999`)：过期 Plan 撞三周漂移拟删 617 资源(201m)|
 |[02·5.3](02-config-drift-reconciliation.md)|审计|OpenTofu `#3107` 与 Terraform `#33505`/`#34439`：退出码返 0 与纳管边界|
 |[03·5.3](03-kubernetes-operators-crossplane.md)|审计|Crossplane v2 `#7943`：自引用 Usage 叠 Foreground 删除形成双向死锁|
 |[04·5.2](04-immutable-infra-image-factory.md)|审计|Bottlerocket `#4135`/`#2589` 与 Brupop `#705`：序列化、迁盘满与范式冲突|
@@ -478,7 +478,7 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |篇节|类|案例与核心失效机制|
 |---|---|---|
 |[05·5.1](05-cicd-pipeline-resilience.md)|事故|AWS US-EAST-1(2021-12-07)：内部网络拥塞致盲监控并反锁内部部署修复系统|
-|[05·5.2](05-cicd-pipeline-resilience.md)|事故|Meta(2021-10-04)：骨干网撤销 BGP/DNS，锁死主用、带外工具与门禁|
+|[05·5.2](05-cicd-pipeline-resilience.md)|事故|Meta(2021-10-04)：骨干网撤销 BGP/DNS，锁死主用、带外与内部工具|
 |[05·5.3](05-cicd-pipeline-resilience.md)|事故|GitHub Actions(2026-08/11)：外部 SaaS CI 中断阻塞全线发布与回滚|
 |[06·5.1](06-artifact-registry-image-distribution.md)|事故|Docker Hub(2025-10-20，12h)：单区云中断拖垮公网镜像库，直连扩容停摆|
 |[08·5.2](08-break-glass-emergency-delivery.md)|事故|Google Cloud(2019-06-02，`#19009`)：美东网络控制面退服令常规工具失灵|
@@ -564,7 +564,7 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 ### 5.1 因果链 A：IaC 误删 → 漂移碰撞 → 交付自依赖卡死 → 离线破窗重建
 
-起点常是未回填的带外急救或状态错配：三周漂移撞上重跑的过期流水线（GitLab `#15999` 触发 617 资源销毁[[4]](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)）、本地旧状态叠 `-auto-approve` 清空 VPC 与 RDS（DataTalks.Club[[1]](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)），或缺乏监测令 WAF 手改耗时 79 min 定位（CircleCI[[3]](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)）。一旦 CI、Git 或 SSO 混部在同一故障域，即陷入控制面自依赖（Meta 2021 同步锁死主用、带外与门禁[[6]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)；AWS 2021-12 阻塞内部部署[[7]](https://aws.amazon.com/message/12721/)）。唯一解是物理正交的 Tier-0 离线破窗、S3 版本化秒级回滚与跨账号独立备份（`PLT-01/05/08`）。
+起点常是未回填的带外急救或状态错配：三周漂移撞上重跑的过期流水线（GitLab `#15999` 计划列出 617 资源待销毁[[4]](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)）、本地旧状态叠 `-auto-approve` 清空 VPC 与 RDS（DataTalks.Club[[1]](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)），或缺乏监测令 WAF 手改耗时 79 min 定位（CircleCI[[3]](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)）。一旦 CI、Git 或 SSO 混部在同一故障域，即陷入控制面自依赖（Meta 2021 同步锁死主用、带外与内部工具[[6]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)；AWS 2021-12 阻塞内部部署[[7]](https://aws.amazon.com/message/12721/)）。核心解法是物理正交的 Tier-0 离线破窗、S3 版本化秒级回滚与跨账号独立备份（`PLT-01/05/08`）。
 
 ### 5.2 因果链 B：镜像拉取风暴 → 子网 IP 耗尽 → 共享控制面坍塌 → 单区撤离
 
@@ -580,7 +580,7 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 ![冷启动反向依赖与空缓存直开会形成亚稳态恢复死锁](assets/21-platform-runbook-index/fig-08.svg)
 
-稳态热缓存与存量令牌会掩盖反向依赖边。全区失电或多年未冷启子系统重启时（AWS S3 2017 大重启反锁健康面板[[25]](https://aws.amazon.com/message/41926/)），Tier-1 密钥库/Webhook 反向互锁会卡死引导链。即便拉起应用，全冷直开入口令 95% 命中率瞬间归 0%，源库负载立即放大 20x 远超 85% 红线；叠加超时重试与异步积压，系统被迫反复重启陷入亚稳态死循环。破环唯一路径是 CI 固化 Kahn/Tarjan 无环校验、按 Tier 0→3 无环 DAG 拉起、冻结异步消费做热键预热，并以 5 步放量（`10% → 20% → 40% → 70% → 100%`）绑定自动门禁平稳收口（`PLT-20`）。
+稳态热缓存与存量令牌会掩盖反向依赖边。全区失电或多年未冷启子系统重启时（AWS S3 2017 大重启反锁健康面板[[25]](https://aws.amazon.com/message/41926/)），Tier-1 密钥库/Webhook 反向互锁会卡死引导链。即便拉起应用，全冷直开入口令 95% 命中率瞬间归 0%，源库负载立即放大 20x 远超 85% 红线；叠加超时重试与异步积压，系统被迫反复重启陷入亚稳态死循环。破环核心路径是 CI 固化 Kahn/Tarjan 无环校验、按 Tier 0→3 无环 DAG 拉起、冻结异步消费做热键预热，并以 5 步放量（`10% → 20% → 40% → 70% → 100%`）绑定自动门禁平稳收口（`PLT-20`）。
 
 ---
 
@@ -624,17 +624,17 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 ## 参考文献
 
-以下精选全书五阶段代表性一手公开复盘与修复记录 25 条（均经 2026 年 12 月 HTTP 200 复验；完整 518 条正文引用见 `PLT-01..20` 末章）。
+以下精选全书五阶段代表性一手公开复盘与修复记录 25 条（均经 2026 年 12 月 HTTP 200 复验；完整 533 条正文引用见 `PLT-01..20` 末章）。
 
 [1] Alexey Grigorev (DataTalks.Club). How I Dropped Our Production Database and Now Pay 10% More for AWS (2026) [原文](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)
 
 [2] Google Cloud. Sharing details on a recent incident impacting one of our customers (2024) [原文](https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident)
 
-[3] CircleCI. Post Incident Report: April 4, 2025 — WAF Drift & UI Loading Issues (2025) [原文](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)
+[3] CircleCI. Post Incident Report: April 4, 2025 — CircleCI UI Loading & Build Triggering Issues (2025) [原文](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)
 
 [4] GitLab Infrastructure. Incident Review #15999: Site-Wide Outage — Stale Terraform Pipeline (2023) [原文](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)
 
-[5] Kubernetes Community. Issue #105932: High CPU Utilization in kube-apiserver with 700+ CRDs (2021) [原文](https://github.com/kubernetes/kubernetes/issues/105932)
+[5] Kubernetes Community. Issue #105932: High CPU Utilization in kube-apiserver when a large number of CRDs are created (2021) [原文](https://github.com/kubernetes/kubernetes/issues/105932)
 
 [6] Santosh Janardhan (Meta). More details about the October 4 outage (2021) [原文](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
 
@@ -644,7 +644,7 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 [9] Spegel Contributors. PR #1227: Race dials when making mirror requests (2026) [原文](https://github.com/spegel-org/spegel/pull/1227)
 
-[10] Argo Project. PR #18781: Revert ApplicationSet reconciliation on params error (2024) [原文](https://github.com/argoproj/argo-cd/pull/18781)
+[10] Argo Project. PR #18781: fix(appset): revert "keep reconciling even when params error occurred" (#18212) (2024) [原文](https://github.com/argoproj/argo-cd/pull/18781)
 
 [11] Cloudflare. Cloudflare outage on November 18, 2025 (2025) [原文](https://blog.cloudflare.com/18-november-2025-outage/)
 
@@ -660,7 +660,7 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 [17] AWS. Summary of the Amazon Kinesis Event in US-EAST-1 (2020-11-25) [原文](https://aws.amazon.com/message/11201/)
 
-[18] Discord Engineering. Behind the Scenes of the 3/25/26 Voice Outage (2026) [原文](https://discord.com/blog/behind-the-scenes-of-the-3-25-26-voice-outage)
+[18] Discord Engineering. You've Got (Too Much) Mail: Behind the Scenes of the 3/25/26 Voice Outage (2026) [原文](https://discord.com/blog/behind-the-scenes-of-the-3-25-26-voice-outage)
 
 [19] Neon. Post-Mortem: Delayed Start Compute Operations in AWS us-east-1 (2025) [原文](https://neon.com/blog/postmortem-delayed-start-compute-operations)
 
