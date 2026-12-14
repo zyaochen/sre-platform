@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
+<rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">500 节点升级并发从 1 提至 20 让耗时降 20 倍且额外核时恒定</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">单节点排空重建 8 分钟；提高并发 k 压缩总时长，额外 Surge 总计恒为 66.67 节点小时</text>
+<text x="40" y="140" font-size="12" fill="#646A73">数据面升级总时长（小时）（h）</text>
+<line x1="72.4" y1="452" x2="1024.8" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="62.4" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="72.4" y1="377" x2="1024.8" y2="377" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="381" font-size="12" fill="#646A73" text-anchor="end">20</text>
+<line x1="72.4" y1="302" x2="1024.8" y2="302" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="306" font-size="12" fill="#646A73" text-anchor="end">40</text>
+<line x1="72.4" y1="227" x2="1024.8" y2="227" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="231" font-size="12" fill="#646A73" text-anchor="end">60</text>
+<line x1="72.4" y1="152" x2="1024.8" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="156" font-size="12" fill="#646A73" text-anchor="end">80</text>
+<text x="72.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=1</text>
+<text x="231.1" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=2</text>
+<text x="389.9" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=5</text>
+<text x="548.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=10</text>
+<text x="707.3" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=20</text>
+<text x="866.1" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=25</text>
+<text x="1024.8" y="474" font-size="12" fill="#646A73" text-anchor="middle">k=50</text>
+<text x="548.6" y="498" font-size="12" fill="#646A73" text-anchor="middle">并发排空节点数 k（500 节点集群）</text>
+<polygon points="72.4,202 231.1,327 389.9,402 548.6,427 707.3,439.5 866.1,442 1024.8,447 1024.8,452 72.4,452" fill="#E1EAFF" fill-opacity="0.6"/>
+<polyline points="72.4,202 231.1,327 389.9,402 548.6,427 707.3,439.5 866.1,442 1024.8,447" fill="none" stroke="#3370FF" stroke-width="2.5"/>
+<circle cx="72.4" cy="202" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="80.4" y="192" font-size="12" fill="#245BDB" font-weight="bold">66.67h</text>
+<circle cx="231.1" cy="327" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="239.1" y="317" font-size="12" fill="#245BDB" font-weight="bold">33.33h</text>
+<circle cx="389.9" cy="402" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="389.9" y="424" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">13.33h</text>
+<circle cx="548.6" cy="427" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="548.6" y="415" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">6.67h</text>
+<circle cx="707.3" cy="439.5" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="707.3" y="427.5" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">3.33h</text>
+<circle cx="866.1" cy="442" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="866.1" y="430" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">2.67h</text>
+<circle cx="1024.8" cy="447" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="1036.8" y="448" font-size="13" fill="#245BDB" font-weight="bold">数据面滚动耗时</text>
+<text x="1036.8" y="464" font-size="12" fill="#245BDB">1.33h</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：calc/10.py 500 节点滚动排空与 Surge 缓冲模型</text>
+</svg>

@@ -1,0 +1,160 @@
+{
+  "type": "timeline",
+  "title": "10 集群四波次需控在 45 天内，超 115 天即陷入永动升级泥潭",
+  "subtitle": "上游每 120 天发布 1 个次版本；对比四种波次节奏相对 90 天季度目标与 120 天周期的时间余量",
+  "axis": {
+    "min": 0,
+    "max": 125,
+    "ticks": [
+      0,
+      26,
+      45,
+      80,
+      90,
+      115,
+      120
+    ],
+    "unit": "天"
+  },
+  "markers": [
+    {
+      "at": 90,
+      "label": "90 天季度红线",
+      "tone": "contrast"
+    },
+    {
+      "at": 120,
+      "label": "120 天上游新版本",
+      "tone": "risk"
+    }
+  ],
+  "legend": [
+    {
+      "label": "预检与烘焙",
+      "tone": "base"
+    },
+    {
+      "label": "波次执行",
+      "tone": "main"
+    },
+    {
+      "label": "冻结或返工",
+      "tone": "risk"
+    }
+  ],
+  "lanes": [
+    {
+      "label": "敏捷自动（26 天）",
+      "spans": [
+        {
+          "start": 0,
+          "end": 5,
+          "text": "预检 5d",
+          "tone": "base"
+        },
+        {
+          "start": 5,
+          "end": 11,
+          "text": "执行 6d",
+          "tone": "main"
+        },
+        {
+          "start": 11,
+          "end": 26,
+          "text": "烘焙 15d",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "label": "稳健生产（45 天）",
+      "spans": [
+        {
+          "start": 0,
+          "end": 7,
+          "text": "预检 7d",
+          "tone": "base"
+        },
+        {
+          "start": 7,
+          "end": 15,
+          "text": "执行 8d",
+          "tone": "main"
+        },
+        {
+          "start": 15,
+          "end": 39,
+          "text": "烘焙 24d",
+          "tone": "base"
+        },
+        {
+          "start": 39,
+          "end": 45,
+          "text": "周末 6d",
+          "tone": "base",
+          "dashed": true
+        }
+      ]
+    },
+    {
+      "label": "保守返工（80 天）",
+      "spans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "预检 14d",
+          "tone": "base"
+        },
+        {
+          "start": 14,
+          "end": 28,
+          "text": "执行 14d",
+          "tone": "main"
+        },
+        {
+          "start": 28,
+          "end": 66,
+          "text": "烘焙 38d",
+          "tone": "base"
+        },
+        {
+          "start": 66,
+          "end": 80,
+          "text": "返工 14d",
+          "tone": "risk"
+        }
+      ]
+    },
+    {
+      "label": "拖延雪崩（115 天）",
+      "spans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "预检 14d",
+          "tone": "base"
+        },
+        {
+          "start": 14,
+          "end": 28,
+          "text": "执行 14d",
+          "tone": "main"
+        },
+        {
+          "start": 28,
+          "end": 66,
+          "text": "烘焙 38d",
+          "tone": "base"
+        },
+        {
+          "start": 66,
+          "end": 115,
+          "text": "返工+冻结 49d",
+          "tone": "risk",
+          "emph": true
+        }
+      ]
+    }
+  ],
+  "source": "来源：Kubernetes 发布周期（3 版/年）与 calc/10.py 四波次算例"
+}

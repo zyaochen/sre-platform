@@ -1,0 +1,62 @@
+{
+  "type": "tree",
+  "title": "升级卡死按 API 报错、429 排空拒绝与 CNI 失配三条分支处置",
+  "subtitle": "值班排障分流树：先判定卡在控制面、Eviction API 还是网络/存储数据面，再选最小损伤止血",
+  "root": {
+    "label": "K8s 升级异常",
+    "sub": "先查事件与状态",
+    "tone": "main",
+    "children": [
+      {
+        "label": "API / Helm 报错",
+        "sub": "no matches for kind",
+        "tone": "contrast",
+        "children": [
+          {
+            "label": "清单仍写旧版",
+            "sub": "升级 Chart 迁 v1"
+          },
+          {
+            "label": "Helm 存储卡死",
+            "sub": "mapkubeapis 改写"
+          }
+        ]
+      },
+      {
+        "label": "节点排空卡死",
+        "sub": "Eviction 返回 429",
+        "tone": "risk",
+        "children": [
+          {
+            "label": "PDB 允许中断=0",
+            "sub": "扩容或临时调松"
+          },
+          {
+            "label": "坏 Pod 劫持",
+            "sub": "设 AlwaysAllow 驱逐"
+          },
+          {
+            "label": "长优雅停机/本地盘",
+            "sub": "核查 600s 与 emptyDir"
+          }
+        ]
+      },
+      {
+        "label": "数据面/插件失配",
+        "sub": "Pod 失联或挂卷失败",
+        "tone": "base",
+        "children": [
+          {
+            "label": "CNI/CSI 偏斜",
+            "sub": "按兼容表逐版补升"
+          },
+          {
+            "label": "Webhook 自锁",
+            "sub": "临时摘除 Fail 规则"
+          }
+        ]
+      }
+    ]
+  },
+  "source": "来源：Kubernetes Disruptions、EKS 托管节点组排障指南与公开故障复盘"
+}

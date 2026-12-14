@@ -1,0 +1,57 @@
+{
+  "type": "flow",
+  "title": "四层 API 弃用治理漏斗在升级前拦截旧版清单与残留 Helm 元数据",
+  "subtitle": "Beta API 弃用后仅保留 9 个月或 3 个次版本；单靠任意一层工具都会遗漏外部调用或 CRD",
+  "direction": "right",
+  "per_row": 3,
+  "numbered": true,
+  "steps": [
+    {
+      "title": "CI 静态扫描",
+      "lines": [
+        "Pluto 查 Git 清单",
+        "拦截旧 apiVersion"
+      ],
+      "metric": "PR 阻断",
+      "tone": "main"
+    },
+    {
+      "title": "集群存量扫描",
+      "lines": [
+        "pluto / kubent",
+        "查 Helm Secret 元数据"
+      ],
+      "metric": "揪出旧版",
+      "tone": "main"
+    },
+    {
+      "title": "控制面实测",
+      "lines": [
+        "Deprecated APIs 指标",
+        "审计外部控制器"
+      ],
+      "metric": "全量捕获",
+      "tone": "contrast"
+    },
+    {
+      "title": "云端预检补盲",
+      "lines": [
+        "EKS Insights 30 天窗",
+        "人工补查 CRD 版本"
+      ],
+      "metric": "消除盲区",
+      "tone": "contrast"
+    },
+    {
+      "title": "升级 Chart 与改写",
+      "lines": [
+        "更新模板迁至 v1",
+        "mapkubeapis 改写旧库"
+      ],
+      "metric": "安全放行",
+      "tone": "good",
+      "emph": true
+    }
+  ],
+  "source": "来源：Kubernetes 弃用策略、Pluto、helm-mapkubeapis 与 EKS Cluster Insights 文档"
+}

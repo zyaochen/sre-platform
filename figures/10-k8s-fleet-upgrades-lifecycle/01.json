@@ -1,0 +1,90 @@
+{
+  "type": "layers",
+  "title": "舰队升级由版本生命周期、API 弃用、排空预算与插件偏斜四层构成",
+  "subtitle": "四层约束缺一不可：任一层失守都会在跨版本推进中演变为中断或死锁",
+  "layers": [
+    {
+      "name": "舰队波次层",
+      "tone": "main",
+      "items": [
+        {
+          "label": "发布节奏",
+          "sub": "每年 3 次、14 月标准支持"
+        },
+        {
+          "label": "四波次推进",
+          "sub": "金丝雀→预发→分区生产"
+        },
+        {
+          "label": "扩展支持账单",
+          "sub": "0.10→0.60 美元/时（6 倍）"
+        }
+      ]
+    },
+    {
+      "name": "API 弃用层",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "CI 静态扫描",
+          "sub": "Pluto 拦截旧 apiVersion"
+        },
+        {
+          "label": "控制面指标",
+          "sub": "apiserver_requested_deprecated_apis"
+        },
+        {
+          "label": "Helm 元数据",
+          "sub": "mapkubeapis 改写存量 Release"
+        }
+      ]
+    },
+    {
+      "name": "节点排空层",
+      "tone": "base",
+      "items": [
+        {
+          "label": "Surge 并发",
+          "sub": "k 并发缩短时长、总核时恒定"
+        },
+        {
+          "label": "PDB 防死锁",
+          "sub": "AlwaysAllow 破除坏 Pod 劫持"
+        },
+        {
+          "label": "排空超时",
+          "sub": "EKS 15 分钟 / GKE 60 分钟"
+        }
+      ]
+    },
+    {
+      "name": "底座插件层",
+      "tone": "base",
+      "items": [
+        {
+          "label": "版本偏斜",
+          "sub": "apiserver ±1 / kubelet n-3"
+        },
+        {
+          "label": "CNI 与 CSI",
+          "sub": "VPC CNI 逐小版本升级"
+        },
+        {
+          "label": "准入 Webhook",
+          "sub": "防 failurePolicy: Fail 自锁"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "升级兜底",
+    "tone": "good",
+    "items": [
+      "etcd 快照",
+      "两步烘焙",
+      "蓝绿切流"
+    ]
+  },
+  "arrows": true,
+  "source": "来源：Kubernetes 官方文档、AWS EKS / Google GKE 文档与本文模型"
+}

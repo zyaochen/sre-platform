@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 522" width="1200" height="522">
+<rect x="0" y="0" width="1200" height="522" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">常规小版本选原地滚动，跨两版或架构换代选蓝绿集群重建</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">500 节点规模（单节点 0.192 美元/时示意基线）下三种升级范式的容量、回滚与成本对照</text>
+<rect x="40" y="128" width="357.3" height="330" rx="12" fill="#F0F4FF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<rect x="52" y="127" width="333.3" height="3" rx="1.5" fill="#3370FF" data-role="colorline"/>
+<rect x="261.7" y="148" width="115.6" height="24" rx="12" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1" data-role="pill"/>
+<text x="319.5" y="164.2" font-size="12" fill="#245BDB" text-anchor="middle" data-role="pill">常规 n→n+1 首选</text>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#245BDB" font-weight="bold" data-role="card-title">原地滚动升级</text>
+<text x="90" y="191.6" font-size="13" fill="#646A73">控制面逐版升 + Surge 节点排空</text>
+<line x1="60" y1="213" x2="377.3" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="247" font-size="14" fill="#646A73">峰值额外节点</text>
+<text x="377.3" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">20 台（k=20，+4%）</text>
+<line x1="60" y1="261" x2="377.3" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="285" font-size="14" fill="#646A73">额外计算核时</text>
+<text x="377.3" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">66.67 节点小时</text>
+<line x1="60" y1="299" x2="377.3" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="323" font-size="14" fill="#646A73">额外算力费用</text>
+<text x="377.3" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">12.80 美元（1×）</text>
+<line x1="60" y1="337" x2="377.3" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="361" font-size="14" fill="#646A73">控制面回滚</text>
+<text x="377.3" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">不可原地降级</text>
+<line x1="60" y1="375" x2="377.3" y2="375" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="399" font-size="14" fill="#646A73">有状态迁移</text>
+<text x="377.3" y="399" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">无需跨集群搬迁</text>
+<text x="60" y="436.7" font-size="12" fill="#646A73">受单步 n→n+1 与 PDB 排空约束</text>
+<rect x="421.3" y="128" width="357.3" height="330" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<rect x="647.6" y="148" width="111" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="703.1" y="164.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">数据面高敏折中</text>
+<circle cx="452.3" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="452.3" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">②</text>
+<text x="471.3" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">蓝绿节点池</text>
+<text x="471.3" y="191.6" font-size="13" fill="#646A73">控制面原地升 + 整池新建切换</text>
+<line x1="441.3" y1="213" x2="758.7" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="247" font-size="14" fill="#646A73">峰值额外节点</text>
+<text x="758.7" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">500 台（双倍节点池）</text>
+<line x1="441.3" y1="261" x2="758.7" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="285" font-size="14" fill="#646A73">额外计算核时</text>
+<text x="758.7" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">2,000 节点小时（4h）</text>
+<line x1="441.3" y1="299" x2="758.7" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="323" font-size="14" fill="#646A73">额外算力费用</text>
+<text x="758.7" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">384.00 美元（30×）</text>
+<line x1="441.3" y1="337" x2="758.7" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="361" font-size="14" fill="#646A73">控制面回滚</text>
+<text x="758.7" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">仅节点池可回滚</text>
+<line x1="441.3" y1="375" x2="758.7" y2="375" stroke="#EFF0F1" stroke-width="1"/>
+<text x="441.3" y="399" font-size="14" fill="#646A73">有状态迁移</text>
+<text x="758.7" y="399" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">同集群跨池重调度</text>
+<text x="441.3" y="436.7" font-size="12" fill="#646A73">GKE Standard 原生支持烘焙回切</text>
+<rect x="802.7" y="128" width="357.3" height="330" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<rect x="1029" y="148" width="111" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="1084.5" y="164.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">跨版与大改兜底</text>
+<circle cx="833.7" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
+<text x="833.7" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">③</text>
+<text x="852.7" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">蓝绿集群重建</text>
+<text x="852.7" y="191.6" font-size="13" fill="#646A73">新建目标版集群 + 渐进切流销毁</text>
+<line x1="822.7" y1="213" x2="1140" y2="213" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="247" font-size="14" fill="#646A73">峰值额外节点</text>
+<text x="1140" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">500 台（双倍全集群）</text>
+<line x1="822.7" y1="261" x2="1140" y2="261" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="285" font-size="14" fill="#646A73">额外计算核时</text>
+<text x="1140" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">24,000 节点小时（48h）</text>
+<line x1="822.7" y1="299" x2="1140" y2="299" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="323" font-size="14" fill="#646A73">额外算力费用</text>
+<text x="1140" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">4,608.00 美元（360×）</text>
+<line x1="822.7" y1="337" x2="1140" y2="337" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="361" font-size="14" fill="#646A73">控制面回滚</text>
+<text x="1140" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">秒级切回旧集群</text>
+<line x1="822.7" y1="375" x2="1140" y2="375" stroke="#EFF0F1" stroke-width="1"/>
+<text x="822.7" y="399" font-size="14" fill="#646A73">有状态迁移</text>
+<text x="1140" y="399" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">需跨集群主从复制</text>
+<text x="822.7" y="436.7" font-size="12" fill="#646A73">天然清除雪花配置与孤儿 CRD</text>
+<text x="40" y="498" font-size="12" fill="#646A73" data-role="source">来源：AWS EKS 升级最佳实践、Google GKE 节点升级文档与 calc/10.py</text>
+</svg>
