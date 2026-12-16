@@ -90,6 +90,7 @@
 | 物理机房供电、制冷与底层物理故障域划分 | PLT-09、PLT-19、PLT-20 聚焦云账户/VPC/区域逻辑故障域、云控制面逃生与软件栈冷启动 | [SRE-Facility](https://zyaochen.github.io/sre-facility/) FAC-11 |
 | etcd / ZooKeeper 分布式共识存储引擎与数据库内核一致性 | PLT-09、PLT-10 聚焦多集群控制面切分、CRD 膨胀与舰队升级编排 | [SRE-Data](https://zyaochen.github.io/sre-data/) DATA-08 |
 | 单服务语言运行时（JVM/Go/Python/Node.js）与 GPU/LLM 专属 AI 基础设施 | 本书聚焦通用云与 Kubernetes 平台工程、交付供应链与容量经济性 | [SRE-Runtime](https://zyaochen.github.io/sre-runtime/)、[SRE-AI Infra](https://zyaochen.github.io/sre-ai-infra/) |
+| 全球边缘接入、Anycast/DNS/多 CDN 编排、多级缓存护源、移动端弱网韧性与 95 计费 FinOps | 本书聚焦云内 IaC/CI-CD/多集群平台与区域冷启动，全球边缘分发与端侧韧性外链 | [SRE-Edge](https://zyaochen.github.io/sre-edge/) |
 
 ## 限制
 
