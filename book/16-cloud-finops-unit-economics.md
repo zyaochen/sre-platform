@@ -1,21 +1,13 @@
 # PLT-16｜容量与经济性｜云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本
 
-> **一句话**：SRE 若不把云成本纳入工程模型，财务就会在缺乏容灾上下文的情况下直接削减冗余容量；可行的解法是把跨 AZ 流量税、报童分位计算承诺、存储生命周期与孤儿回收，以及 3-AZ N+1 容灾余量统一折算为每万单基础设施成本，用单位业务经济学同时守住 SLO 与毛利空间。
->
-> 🎯 **这篇文档解决什么问题**：
-> - 为何 100 Gbps 内部微服务按默认 3-AZ 随机路由每月产生 432,000 USD 跨区网费（双跳 LB 达 864,000 USD），启用 `PreferSameZone` 将 90% 流量留在本区可压至 64,800 USD，却会放大单 AZ 流量偏斜过载风险？
-> - 为何追求「100% 预留承诺利用率」反而多花钱，按报童分位数 $`P(D > C^*) = 1 - d`$ 刻意允许 8.5% 谷底空转，有效节省率（ESR）反从 15.68% 升至 28.77%？
-> - 为何给 1 PB 数据湖盲目开启 S3 Intelligent-Tiering 后，对象均值 150 KB 时月费反比 S3 Standard 贵 17.5%，而小于 128 KB 的小对象则既不被监控也不会自动降冷？
-> - 为何订单翻倍时月总账单涨 65.0% 并不代表效率劣化，而砍掉每月 480,000 USD 的 3-AZ N+1 容灾余量后，一次 4 小时单 AZ 高峰故障就会造成 3,200,000 USD 利润损失？
->
-> 使用方式：第 1 章拆解跨 AZ 双向计费、同区优先路由与 Kafka 就近消费；第 2 章推导并验证报童最优承诺与三层计算组合；第 3 章量化 EBS 切换、孤儿回收与 S3 小对象盈亏线；第 4 章建立多 AZ 边际可用性与单位业务成本模型；第 5 章复盘 Grab、Grafana Loki/S3、Cilium 与 Calico 真实案例及机制推演；值班排障可直接翻到第 6 章。文中公开资料核对于 2026 年 12 月。
+> SRE 若不把云成本纳入工程模型，财务就会在缺乏容灾上下文的情况下直接削减冗余容量。把跨 AZ 流量税、报童分位计算承诺、存储生命周期与孤儿回收，以及 3-AZ N+1 容灾余量统一折算为每万单基础设施成本，才能用单位业务经济学同时守住 SLO 与毛利空间。
 
-## 导读 · 先给结论
+## 核心结论
 
 - **跨 AZ 流量费是云平台最隐蔽的可靠性税**：AWS 对同区域跨可用区传输按双向各 0.01 USD/GB 计费，有效单价 0.02 USD/GB[[4]](https://aws.amazon.com/ec2/pricing/on-demand/)[[6]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)。100 Gbps 持续流量（30 天 32.4 PB）在 3-AZ 随机路由（2/3 跨区）下月费 432,000 USD（年费 5,184,000 USD），双跳跨区 LB 达 864,000 USD/month。改用 `trafficDistribution: PreferSameZone`（90% 本区）可降至 64,800 USD/month（-85.0%，年省 4,406,400 USD），但单 AZ 流量偏斜至 45% 时本地利用率会从 65% 跳至 87.75%（延迟 2.86×）[[8]](https://kubernetes.io/docs/reference/networking/virtual-ips/)[[11]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)。
-- **最优预留承诺由报童分位数 $`P(D > C^*) = 1 - d`$ 确定**：在 8,760 小时年度负荷曲线（纯按需 614,583 USD/year）与 1 年期 40% 折扣下，最优承诺落在 $`C^* = 1{,}282.9\text{ vCPU}`$（约 1,283 vCPU），覆盖率 83.6%、利用率 91.5%、ESR 达 28.77%（年费 437,794 USD），较 100% 利用率谷底策略（550.0 vCPU、518,223 USD、ESR 15.68%）多省 80,429 USD/year[[2]](https://www.finops.org/framework/capabilities/rate-optimization/)[[14]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)。叠加 35% 峰值容错流量切往 Spot（65% 折扣+3% 重算损耗），总年费降至 415,266 USD，ESR 达 32.43%[[15]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html)。
-- **存储分层与孤儿回收是最先落地的零风险红利，但 S3 智能分层存在 198 KB 反转线**：500 TB EBS 从 `gp2`（0.10 USD/GB）迁至 `gp3`（0.08 USD/GB，含 3,000 IOPS/125 MB/s）月省 10,000 USD（-20.0%）[[16]](https://aws.amazon.com/ebs/pricing/)；清理孤儿卷、超 90 天快照、僵尸 LB 与空闲 EIP 可释放 36,988 USD/month（443,856 USD/year）。1 PB 数据湖启用 S3 Intelligent-Tiering 的监控费盈亏线为 197.63 KB（约 198 KB）：均值 2,000 KB 省 49.6%（11,600 USD/month），均值 150 KB 反贵 17.5%（27,017 USD/month），均值 64 KB 则低于 128 KB 门槛不监控不分层[[17]](https://aws.amazon.com/s3/pricing/)[[18]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html)。
-- **3-AZ N+1 是多区容灾的性价比拐点**：400 节点峰值基线（单 AZ 99.90%、区域共因 $`\beta = 5\%`$）下，2-AZ 无余量伪多活年停机恶化至 1,024.45 min（99.8051%）；3-AZ N+1（600 节点、2.04M USD/year）将可用性提至 99.9947%（停机 27.70 min，1,687 USD/min），比 2-AZ N+1（2.58M USD）年省 540,000 USD；4-AZ N+2 受限于 26.28 min 共因底线，增量单价达 464,671 USD/min；双区域双活（4.56M USD，停机 2.63 min）增量单价 100,508 USD/min。
+- **最优预留承诺由报童分位数 $`P(D > C^*) = 1 - d`$ 确定**：在 8,760 小时年度负荷曲线（纯按需 614,583 USD/year）与 1 年期 40% 折扣下，最优承诺落在 $`C^* = 1{,}282.9\text{ vCPU}`$（约 1,283 vCPU），覆盖率 83.6%、利用率 91.5%、ESR 达 28.77%（年费 437,794 USD），较 100% 利用率谷底策略（550.0 vCPU、518,223 USD、ESR 15.68%）多省 80,429 USD/year[[2]](https://www.finops.org/framework/capabilities/rate-optimization/)[[14]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)。叠加 35% 峰值容错流量切往 Spot（65% 折扣加 3% 重算损耗）后，总年费降至 415,266 USD，ESR 达 32.43%[[15]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html)。
+- **存储分层与孤儿回收是最先落地的零风险红利，但 S3 智能分层存在 198 KB 反转线**：500 TB EBS 从 `gp2`（0.10 USD/GB）迁至 `gp3`（0.08 USD/GB，含 3,000 IOPS/125 MB/s）月省 10,000 USD（-20.0%）[[16]](https://aws.amazon.com/ebs/pricing/)。清理孤儿卷、超 90 天快照、僵尸 LB 与空闲 EIP 可释放 36,988 USD/month（443,856 USD/year）。1 PB 数据湖启用 S3 Intelligent-Tiering 的监控费盈亏线为 197.63 KB（约 198 KB）：均值 2,000 KB 省 49.6%（11,600 USD/month），均值 150 KB 反贵 17.5%（27,017 USD/month），均值 64 KB 则低于 128 KB 门槛，既不监控也不分层[[17]](https://aws.amazon.com/s3/pricing/)[[18]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html)。
+- **3-AZ N+1 是多区容灾的性价比拐点**：400 节点峰值基线（单 AZ 99.90%、区域共因 $`\beta = 5\%`$）下，2-AZ 无余量伪多活年停机恶化至 1,024.45 min（99.8051%）。3-AZ N+1（600 节点、2.04M USD/year）将可用性提至 99.9947%（停机 27.70 min，1,687 USD/min），比 2-AZ N+1（2.58M USD）年省 540,000 USD。4-AZ N+2 受限于 26.28 min 共因底线，增量单价达 464,671 USD/min；双区域双活（4.56M USD，停机 2.63 min）增量单价 100,508 USD/min。
 - **单位业务成本才是 SRE 与财务的共同语言**：遵循 FinOps Foundation 单位经济学与 FOCUS 规范[[1]](https://www.finops.org/framework/capabilities/unit-economics/)[[3]](https://focus.finops.org/)，月订单从 Q1 的 1.2 亿单涨至 Q4 的 2.4 亿单、总账单从 1.20M 升至 1.98M USD（+65.0%）时，每万单成本从 100.00 USD 降至 82.50 USD（-17.5%）。若砍掉 480,000 USD/month 的 N+1 余量，单次 4 小时高峰 AZ 故障损失 200 万单（3,200,000 USD），抹平 6.67 个月节约。
 
 本篇落在全书「容量与经济性」维度的收口位置。前序 [PLT-13](./13-capacity-modeling-demand-forecast.md)、[PLT-14](./14-production-load-testing-shadowing.md) 与 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 解决了需求预测、压测拐点与云库存限流；本篇聚焦通用云平台网络、计算、存储的 FinOps 与容灾权衡。GPU 与每百万 Token 成本见 [AI-19](https://zyaochen.github.io/sre-ai-infra/19-ai-finops-unit-economics/)，可观测性遥测降本见 [OBS-20](https://zyaochen.github.io/sre-observability/20-observability-finops/)。
@@ -35,11 +27,11 @@
 
 ## 第 1 章 · 云账单最隐蔽的可靠性税：跨 AZ 流量费与同区优先路由的过载权衡
 
-多可用区部署为无状态微服务、消息队列与数据库提供了单区容灾底座，但也把每一次随机跨区 RPC、每一次跨区消费拉取和每一次绕道 NAT Gateway 的对象存储访问变成了持续计费的流量税。
+多可用区部署为无状态微服务、消息队列与数据库提供了单区容灾基础，但也把每一次随机跨区 RPC、每一次跨区消费拉取和每一次绕道 NAT Gateway 的对象存储访问变成了持续计费的流量税。
 
 ### 1.1 双向计费与双跳陷阱：100 Gbps 持续流量为何每月吃掉 43.2 万至 86.4 万美元
 
-依据 AWS 公开定价与 2026 年 5 月发布的 Amazon EKS 容器网络可观测性文档（核对于 2026 年 12 月），同一 AWS Region 内不同可用区之间的 EC2、RDS、ElastiCache 及弹性网卡私网传输，在发送端（`InterZone-Out`）与接收端（`InterZone-In`）各收 0.01 USD/GB，单次跨区交换有效单价为 0.02 USD/GB[[4]](https://aws.amazon.com/ec2/pricing/on-demand/)[[5]](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)[[6]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)。此外存在两条常见陷阱：即使源与目标位于同一 AZ，若误经公网 IP 或 Elastic IPv4 互通，仍按双向 0.01 USD/GB 收费[[4]](https://aws.amazon.com/ec2/pricing/on-demand/)；若内部调用穿过开启跨区均衡的 NLB 或 `NodePort`（Instance 模式目标组），请求从 AZ-A 跳至 AZ-B 节点再转发回 AZ-A 后端，会触发两跳计费，单次交换达到 0.04 USD/GB（同 VPC 内经私网 IP 在 ALB 与 EC2 间跨区传输免费，但经 `NodePort` 转发至异区 Pod 仍触发 EC2 间跨区计费）。
+依据 AWS 公开定价与 2026 年 5 月发布的 Amazon EKS 容器网络可观测性文档（核对于 2026 年 12 月），同一 AWS Region 内不同可用区之间的 EC2、RDS、ElastiCache 及弹性网卡私网传输，在发送端（`InterZone-Out`）与接收端（`InterZone-In`）各收 0.01 USD/GB，单次跨区交换有效单价为 0.02 USD/GB[[4]](https://aws.amazon.com/ec2/pricing/on-demand/)[[5]](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)[[6]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)。此外存在两条常见陷阱：即使源与目标位于同一 AZ，若误经公网 IP 或 Elastic IPv4 互通，仍按双向 0.01 USD/GB 收费[[4]](https://aws.amazon.com/ec2/pricing/on-demand/)。若内部调用穿过开启跨区均衡的 NLB 或 `NodePort`（Instance 模式目标组），请求从 AZ-A 跳至 AZ-B 节点再转发回 AZ-A 后端，会触发两跳计费，单次交换达 0.04 USD/GB。同 VPC 内经私网 IP 在 ALB 与 EC2 间跨区传输免费，但经 `NodePort` 转发至异区 Pod 仍触发 EC2 间跨区计费。
 
 按十进制网络口径（$`1\text{ GB} = 10^9\text{ B}`$），100 Gbps 持续流量（12.5 GB/s）在 30 天（2,592,000 s）内的总传输量为：
 
@@ -57,15 +49,15 @@ $$V_{\text{total}} = \frac{100\text{ Gbps}}{8} \times 30 \times 86{,}400\text{ s
 
 ![同区优先路由把 100 Gbps 月跨区网费从 43.2 万压到 6.48 万美元](assets/16-cloud-finops-unit-economics/fig-02.svg)
 
-按单台通用节点月均 250 USD 换算，默认随机路由每年 5,184,000 USD（约 5.18M USD，月 432.0k USD）的跨区网费等价于 1,728 台计算节点的全年租金，确会出现网费高于算力账单的倒挂；双跳跨区 LB 更达月 864.0k USD（年约 10.37M USD），TAR 启发式半退化仍需月 226.8k USD（年约 2.72M USD）。切换为 `PreferSameZone`（留 10% 跨区余量承接滚动发布与局部溢出）后，月费降至 64,800 USD（64.8k USD），单月省 367,200 USD（367.2k USD）、年省 4,406,400 USD（-85.0%）。继续压至 98% 同区虽可降至 12,960 USD（12.96k USD），但边际多省仅 51,840 USD/month，却会显著放大单区过载风险。
+按单台通用节点月均 250 USD 换算，默认随机路由每年 5,184,000 USD（约 5.18M USD，月 432.0k USD）的跨区网费等价于 1,728 台计算节点的全年租金，确会出现网费高于算力账单的倒挂。双跳跨区 LB 更达月 864.0k USD（年约 10.37M USD），TAR 启发式半退化仍需月 226.8k USD（年约 2.72M USD）。切换为 `PreferSameZone`（留 10% 跨区余量承接滚动发布与局部溢出）后，月费降至 64,800 USD（64.8k USD），单月省 367,200 USD（367.2k USD）、年省 4,406,400 USD（-85.0%）。继续压至 98% 同区虽可降至 12,960 USD（12.96k USD），但边际多省仅 51,840 USD/month，却会成倍放大单区过载风险。
 
-另一隐蔽出血点是 NAT Gateway。按 AWS VPC 公开定价（US-East-1，2026-12），单个 NAT Gateway 小时费 0.045 USD/h、数据处理费 0.045 USD/GB[[19]](https://aws.amazon.com/vpc/pricing/)。私有子网节点若未配置免费 VPC Gateway Endpoint，而是经 3 个 AZ 的 NAT Gateway 访问同区域 S3 拉取 100 TB/month（100,000 GB），月费为 97.20 USD 小时费加 4,500.00 USD 处理费，合计 4,597.20 USD/month；若路由表还跨 AZ 指向异区 NAT Gateway，单价再叠加 0.02 USD/GB 至 0.065 USD/GB。改走 S3 Gateway Endpoint 的月度处理费为 0.00 USD/month[[5]](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)[[19]](https://aws.amazon.com/vpc/pricing/)。
+另一隐蔽出血点是 NAT Gateway。按 AWS VPC 公开定价（US-East-1，2026-12），单个 NAT Gateway 小时费 0.045 USD/h、数据处理费 0.045 USD/GB[[19]](https://aws.amazon.com/vpc/pricing/)。私有子网节点若未配置免费 VPC Gateway Endpoint，而是经 3 个 AZ 的 NAT Gateway 访问同区域 S3 拉取 100 TB/month（100,000 GB），月费为 97.20 USD 小时费加 4,500.00 USD 处理费，合计 4,597.20 USD/month。若路由表还跨 AZ 指向异区 NAT Gateway，单价再叠加 0.02 USD/GB 至 0.065 USD/GB；改走 S3 Gateway Endpoint 的月度处理费为 0.00 USD/month[[5]](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)[[19]](https://aws.amazon.com/vpc/pricing/)。
 
 ### 1.2 从 Topology Aware Routing 到 `trafficDistribution: PreferSameZone`：启发式退化与单 AZ 偏斜过载
 
-Kubernetes 社区迭代了两代拓扑路由原语。第一代 Topology Aware Routing（TAR）通过注解 `service.kubernetes.io/topology-mode: Auto` 启用，EndpointSlice 控制器按各 AZ 可分配 CPU（allocatable CPU）占比写入 `hints.forZones`[[7]](https://kubernetes.io/docs/concepts/services-networking/topology-aware-routing/)。但其内置保守护栏：只要端点数少于可用区数、副本分布无法在过载阈值内对齐各区 CPU 占比，或任一端点缺少 hint，控制面或 `kube-proxy` 就会静默退回全集群随机转发，且无显式告警[[7]](https://kubernetes.io/docs/concepts/services-networking/topology-aware-routing/)。
+Kubernetes 社区迭代了两代拓扑路由原语。第一代 Topology Aware Routing（TAR）通过注解 `service.kubernetes.io/topology-mode: Auto` 启用，EndpointSlice 控制器按各 AZ 可分配 CPU（allocatable CPU）占比写入 `hints.forZones`[[7]](https://kubernetes.io/docs/concepts/services-networking/topology-aware-routing/)。但其内置保守回退机制：只要端点数少于可用区数、副本分布无法在过载阈值内对齐各区 CPU 占比，或任一端点缺少 hint，控制面或 `kube-proxy` 就会静默退回全集群随机转发，且无显式告警[[7]](https://kubernetes.io/docs/concepts/services-networking/topology-aware-routing/)。
 
-第二代原语是 Service 字段 `spec.trafficDistribution`。KEP-4444 在 Kubernetes v1.30 引入 Alpha、v1.31 晋升 Beta、v1.33 达到 Stable（GA），提供初始值 `PreferClose`[[9]](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/4444-service-traffic-distribution/README.md)；随后 KEP-3015（v1.33 Alpha、v1.34 Beta、v1.35 Stable）将其重命名/明确为 `PreferSameZone`，将 `PreferClose` 标记为已弃用别名，并新增可安全回退的 `PreferSameNode`[[8]](https://kubernetes.io/docs/reference/networking/virtual-ips/)[[10]](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/3015-prefer-same-node/README.md)。`PreferSameZone` 语义简单确定：本 AZ 有健康端点则全部发往本 AZ，无健康端点则回退其他 AZ；但若同一 Service 同时残留旧注解 `service.kubernetes.io/topology-mode: Auto`，旧注解优先生效并屏蔽 `trafficDistribution`[[8]](https://kubernetes.io/docs/reference/networking/virtual-ips/)。上线时需删除旧注解并配合 `topologySpreadConstraints`（`maxSkew: 1`）约束三区均衡调度：
+第二代原语是 Service 字段 `spec.trafficDistribution`。KEP-4444 在 Kubernetes v1.30 引入 Alpha、v1.31 晋升 Beta、v1.33 达到 Stable（GA），提供初始值 `PreferClose`[[9]](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/4444-service-traffic-distribution/README.md)。随后 KEP-3015（v1.33 Alpha、v1.34 Beta、v1.35 Stable）将其重命名为 `PreferSameZone`，将 `PreferClose` 标记为已弃用别名，并新增可安全回退的 `PreferSameNode`[[8]](https://kubernetes.io/docs/reference/networking/virtual-ips/)[[10]](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/3015-prefer-same-node/README.md)。`PreferSameZone` 语义简单确定：本 AZ 有健康端点则全部发往本 AZ，无健康端点则回退其他 AZ；但若同一 Service 同时残留旧注解 `service.kubernetes.io/topology-mode: Auto`，旧注解优先生效并屏蔽 `trafficDistribution`[[8]](https://kubernetes.io/docs/reference/networking/virtual-ips/)。上线时需删除旧注解并配合 `topologySpreadConstraints`（`maxSkew: 1`）约束三区均衡调度：
 
 ```yaml
 apiVersion: v1
@@ -93,7 +85,7 @@ topologySpreadConstraints:
 | 33.3%（均衡） | 65.00% | 1.00× | 正常稳态 |
 | 38.0%（轻度偏斜） | 74.10% | 1.35× | p99 抬头，观察 HPA |
 | 42.0%（中度偏斜） | 81.90% | 1.93× | 延迟近翻倍，逼近饱和 |
-| 45.0%（显著偏斜） | 87.75% | 2.86× | 重试放大与超时级联 |
+| 45.0%（明显偏斜） | 87.75% | 2.86× | 重试放大与超时级联 |
 | 48.0%（重度偏斜） | 93.60% | 5.47× | 排队积压，SLO 违约 |
 | 50.0%（半数入单区） | 97.50% | 14.00× | 本地崩溃，另两 AZ 仅 48.75% |
 
@@ -186,9 +178,9 @@ $$\text{ESR} = \frac{\text{All-On-Demand Cost} - \text{Actual Blended Cost}}{\te
 
 曲线不对称性说明两点：第一，$`C \in [1{,}150, 1{,}400]`$ 区间 ESR 稳定在 28.21%–28.77%，工程采购取 $`0.95\,C^*`$ 即可兼顾收益与安全边际；但盲目追 99.9% 覆盖率超买至 2,400 vCPU 时，利用率跌到 58.4%、年费 631,236 USD，ESR 反亏 -2.71%（多花 16,653 USD）。第二，为防 3 年锁定阻碍 x86 向 ARM Graviton 迁移，成熟团队采用阶梯滚动采购（Laddering）：半数底盘买 3 年 Compute SP 保架构自由度，中段买按季度到期的 1 年 EC2 Instance SP 随需求回调。
 
-### 2.3 基线预留 + 按需缓冲 + 容错 Spot 三层组合与中断护栏
+### 2.3 基线预留 + 按需缓冲 + 容错 Spot 三层组合与中断防护
 
-在 $`C^*`$ 之上的突发波峰，可将延迟敏感的在线核心交由按需（或 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 的 ODCR）兜底，把无状态弹性副本、离线批处理与 CI 切往 Spot。AWS EC2 在回收前通过 IMDS 与 EventBridge 提供 2 分钟中断通知[[15]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html)。在 `calc/16.py` 中，将高于 $`C^* = 1{,}282.9\text{ vCPU}`$ 突发算力的 35% 交由 Spot（示意 65% 折扣+3% 检查点重算与摘流损耗）：承诺层 337,144 USD + Spot 层 12,700 USD + 按需层 65,422 USD = 415,266 USD/year，较纯按需年省 199,317 USD，综合 ESR 达 32.43%。
+在 $`C^*`$ 之上的突发波峰，可将延迟敏感的在线核心交由按需（或 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 的 ODCR）兜底，把无状态弹性副本、离线批处理与 CI 切往 Spot。AWS EC2 在回收前通过 IMDS 与 EventBridge 提供 2 分钟中断通知[[15]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html)。在 `calc/16.py` 中，将高于 $`C^* = 1{,}282.9\text{ vCPU}`$ 突发算力的 35% 交由 Spot（示意 65% 折扣加 3% 检查点重算与摘流损耗）：承诺层 337,144 USD + Spot 层 12,700 USD + 按需层 65,422 USD = 415,266 USD/year，较纯按需年省 199,317 USD，综合 ESR 达 32.43%。
 
 ![基线预留、稳态按需与容错 Spot 分层把 ESR 推升至 32.43%](assets/16-cloud-finops-unit-economics/fig-05.svg)
 
@@ -207,7 +199,7 @@ spec:
   disruption: { consolidationPolicy: WhenEmptyOrUnderutilized, consolidateAfter: 3m, budgets: [{ nodes: "10%" }] }
 ```
 
-落地护栏包含三条：Spot 池跨 ≥6 个实例族防同批回收（并校验 Spot→OD 回退链路，避开 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 所述限流缺陷）；监听 2 分钟通知后 5 秒内 `cordon`、90 秒内排空连接；数据库主从、etcd 与单副本有状态组件不入 Spot 池。扩缩容控制环时延与缓冲模型见 [CTL-09](https://zyaochen.github.io/sre-control/09-autoscaling-loops/) 与 [CTL-10](https://zyaochen.github.io/sre-control/10-predictive-scaling-headroom/)。
+落地约束包含三条：Spot 池跨 ≥6 个实例族防同批回收，并校验 Spot→OD 回退链路，避开 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 所述限流缺陷；监听 2 分钟通知后 5 秒内 `cordon`、90 秒内排空连接；数据库主从、etcd 与单副本有状态组件不入 Spot 池。扩缩容控制环时延与缓冲模型见 [CTL-09](https://zyaochen.github.io/sre-control/09-autoscaling-loops/) 与 [CTL-10](https://zyaochen.github.io/sre-control/10-predictive-scaling-headroom/)。
 
 ---
 
@@ -280,7 +272,7 @@ $$s_{\text{breakeven}} = \frac{2.5}{0.01265} \approx 197.63\text{ KB}$$
 
 ### 3.3 防误删的自动回收状态机：标记、冷静期、快照归档与 IaC 状态同步
 
-孤儿清理不可直接硬删，否则会误伤冷备卷或引发 IaC 重建漂移（见 [PLT-02](./02-config-drift-reconciliation.md)）。生产回收器采用四阶段状态机：1）白名单过滤，跳过 `finops/keep=true`、`dr/role=cold-standby` 及近 7 天有卸载记录的卷；2）软标记与通知，写入 `finops/scheduled-gc=<date+14d>` 进入 14 天冷静期并通知 `owner`；3）归档再销毁，EBS 卷先创建 30 天自动过期最终快照确认 `completed` 后再删卷，LB 核验 14 天零流量再释放；4）对 `managed-by=terraform/opentofu` 资源自动提移除或 `removed` 块 PR，防下次 `apply` 复原。
+孤儿清理不可直接硬删，否则会误伤冷备卷或引发 IaC 重建漂移（见 [PLT-02](./02-config-drift-reconciliation.md)）。生产回收器采用四阶段状态机。阶段 1 为白名单过滤，跳过 `finops/keep=true`、`dr/role=cold-standby` 及近 7 天有卸载记录的卷。阶段 2 为软标记与通知，写入 `finops/scheduled-gc=<date+14d>` 进入 14 天冷静期并通知 `owner`。阶段 3 先归档再销毁：EBS 卷先创建 30 天自动过期最终快照确认 `completed` 后再删卷，LB 核验 14 天零流量再释放。阶段 4 对 `managed-by=terraform/opentofu` 资源自动提移除或 `removed` 块 PR，防下次 `apply` 复原。
 
 ---
 
@@ -290,7 +282,7 @@ $$s_{\text{breakeven}} = \frac{2.5}{0.01265} \approx 197.63\text{ KB}$$
 
 ### 4.1 N+1 与 N+2 冗余的边际可用性收益：为何 3-AZ N+1 是甜点而 2-AZ 满载是伪多活
 
-沿用 `calc/16.py` 示意基线：峰值需 $`N = 400`$ 台节点（3,000 USD/node-year，纯算力 1.20M USD/year）；单 AZ 年不可用率 $`u_{\text{AZ}} = 10^{-3}`$（99.90%，525.60 min/year）；区域级共因占比 $`\beta_{\text{reg}} = 5\%`$，给出区域共因底线 $`u_{\text{reg,cc}} = 5 \times 10^{-5}`$（26.28 min/year）与单区独立失效率 $`u_{\text{ind}} = 9.5 \times 10^{-4}`$；跨区域全球共因底线取 $`u_{\text{glob,cc}} = 5 \times 10^{-6}`$（2.63 min/year）。六种拓扑的满载可用性与成本对账如下：
+沿用 `calc/16.py` 示意基线：峰值需 $`N = 400`$ 台节点（3,000 USD/node-year，纯算力 1.20M USD/year），单 AZ 年不可用率 $`u_{\text{AZ}} = 10^{-3}`$（99.90%，525.60 min/year）。取区域级共因占比 $`\beta_{\text{reg}} = 5\%`$，给出区域共因底线 $`u_{\text{reg,cc}} = 5 \times 10^{-5}`$（26.28 min/year）与单区独立失效率 $`u_{\text{ind}} = 9.5 \times 10^{-4}`$；跨区域全球共因底线取 $`u_{\text{glob,cc}} = 5 \times 10^{-6}`$（2.63 min/year）。六种拓扑的满载可用性与成本对账如下：
 
 | 容灾拓扑 | 总节点数 | 年网络/复制费（USD） | 年总成本（USD） | 满载可用性 | 年停机（min） | 较 1-AZ 省停机（min） | 相对 1-AZ 单价（USD/min） |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -303,11 +295,11 @@ $$s_{\text{breakeven}} = \frac{2.5}{0.01265} \approx 197.63\text{ KB}$$
 
 ![3-AZ N+1 性价比最优，跨区双活每省 1 分钟停机需 10 万美元](assets/16-cloud-finops-unit-economics/fig-07.svg)
 
-四条定量判断清晰浮现：1）2-AZ 满载无余量任一区宕机即 200% 过载，串联不可用率把停机拉长至 1,024.45 min（99.8051%），属于花钱买劣化；2）3-AZ N+1 仅用 50% 冗余（600 节点）就把年停机压到 27.70 min（1,687 USD/min），比 2-AZ N+1（800 节点、2.58M USD）年省 540,000 USD；3）4-AZ N+2 撞上 26.28 min 区域共因天花板，多花 660,000 USD/year 只省 1.42 min（增量 464,671 USD/min，约 464.7k USD/min）；4）双区域双活多花 2,520,000 USD/year 省下 25.07 min（增量 100,508 USD/min，约 100.5k USD/min），仅当每分钟全站停机损失高于约 100,000 USD/min 时才具备正向 ROI。物理设施可用性见 [FAC-04](https://zyaochen.github.io/sre-facility/04-tier-availability-math/)，单区撤离 RTO 算术见 [PLT-19](./19-cloud-provider-outage-evacuation.md)。
+四条定量判断清晰浮现。第一，2-AZ 满载无余量任一区宕机即 200% 过载，串联不可用率把停机拉长至 1,024.45 min（99.8051%），属于花钱买劣化。第二，3-AZ N+1 仅用 50% 冗余（600 节点）就把年停机压到 27.70 min（1,687 USD/min），比 2-AZ N+1（800 节点、2.58M USD）年省 540,000 USD。第三，4-AZ N+2 撞上 26.28 min 区域共因天花板，多花 660,000 USD/year 只省 1.42 min（增量 464,671 USD/min，约 464.7k USD/min）。第四，双区域双活多花 2,520,000 USD/year 省下 25.07 min（增量 100,508 USD/min，约 100.5k USD/min），仅当每分钟全站停机损失高于约 100,000 USD/min 时才具备正向 ROI。物理设施可用性见 [FAC-04](https://zyaochen.github.io/sre-facility/04-tier-availability-math/)，单区撤离 RTO 算术见 [PLT-19](./19-cloud-provider-outage-evacuation.md)。
 
-### 4.2 单位业务成本（Unit Economics）与 FOCUS/OpenCost 分摊闭环
+### 4.2 单位业务成本（Unit Economics）与 FOCUS/OpenCost 分摊体系
 
-FinOps Foundation Unit Economics 规范主张用「每万单 / 每百万活跃用户基础设施成本」替代裸总账单评估效率[[1]](https://www.finops.org/framework/capabilities/unit-economics/)。数据闭环依赖两个开源底座：一是 FinOps Foundation 的 **FOCUS** 规范，将多云账单统一到 `EffectiveCost`（含预留摊销）与 `CommitmentDiscountStatus` 等标准列，消除财务现金流与工程标价的口径打架[[3]](https://focus.finops.org/)；二是 CNCF **OpenCost**，在多租户 Kubernetes 集群（[PLT-11](./11-multi-tenancy-noisy-neighbors.md)）中按 `namespace`/`app`/`cost-center` 将节点、存储、负载均衡与空闲成本分摊回业务线[[20]](https://www.opencost.io/docs/)。
+FinOps Foundation Unit Economics 规范主张用「每万单 / 每百万活跃用户基础设施成本」替代裸总账单评估效率[[1]](https://www.finops.org/framework/capabilities/unit-economics/)。数据采集与分摊依赖两个开源标准。其一是 FinOps Foundation 的 FOCUS 规范，将多云账单统一到 `EffectiveCost`（含预留摊销）与 `CommitmentDiscountStatus` 等标准列，消除财务现金流与工程标价的口径冲突[[3]](https://focus.finops.org/)。其二是 CNCF OpenCost，在多租户 Kubernetes 集群（[PLT-11](./11-multi-tenancy-noisy-neighbors.md)）中按 `namespace`/`app`/`cost-center` 将节点、存储、负载均衡与空闲成本分摊回业务线[[20]](https://www.opencost.io/docs/)。
 
 ```sql
 -- 基于 FOCUS EffectiveCost 关联订单表输出月度分项每万单成本
@@ -370,9 +362,9 @@ $$\text{单次故障直接毛利损失} = 500{,}000\text{ 单/h} \times 4\text{ 
 
 通过 GitHub API 核验实时状态与合入日期（2026 年 12 月），下游 CNI / eBPF 代理对 `trafficDistribution` 的实现偏差暴露出两类典型故障：
 
-1. **Cilium v1.18 缺失跨区回退致断流（`cilium/cilium#41022`，已修复）**：2025 年 8 月 8 日报告在 Cilium `v1.18.x` 启用 `trafficDistribution: PreferClose` 后，当本 AZ 无健康端点时连接直接失败而非回退全区[[23]](https://github.com/cilium/cilium/issues/41022)。维护者 `joamaki` 定位其遗漏了无匹配后端回退与缺失 hint 回退两条护栏，提交 `PR #41024` 于 2025 年 8 月 11 日合入（`merged`）并回移 `v1.18`[[24]](https://github.com/cilium/cilium/pull/41024)。
-2. **Cilium 滚动发布期新 Pod 击穿全服务同区路由（`cilium/cilium#47960`，仍为 `open`）**：2026 年 8 月 14 日社区报告开启 `PreferClose/PreferSameZone` + `serviceTopology: true` 后，只要滚动发布中任意新 Pod 处于 `BackendStateMaintenance` 且无 zone hint，就会触发整条 Service 的 missing-hints 护栏，使全集群所有 AZ 瞬间退回跨区随机转发[[25]](https://github.com/cilium/cilium/issues/47960)。截至 2026 年 12 月该 Issue 仍处 `open` 未合入状态。
-3. **Calico eBPF 代理因 Kubernetes 1.33 移除旧注解导致降本静默归零（`projectcalico/calico#10430`，已修复）**：2025 年 5 月 19 日报告 Kubernetes v1.33 移除 `ServicePort.HintsAnnotation()` 后，Calico `felix/bpf/proxy/topology.go::ShouldAppendTopologyAwareEndpoint()` 仍校验旧注解，导致新字段 `spec.trafficDistribution` 被完全忽略，直到 `PR #11751` 于 2026 年 2 月 13 日合入并回移 `release-v3.31` 才修复[[26]](https://github.com/projectcalico/calico/issues/10430)。
+1. **Cilium v1.18 缺失跨区回退致断流（`cilium/cilium#41022`，已修复）**：2025 年 8 月 8 日报告在 Cilium `v1.18.x` 启用 `trafficDistribution: PreferClose` 后，当本 AZ 无健康端点时连接直接失败而非回退全区[[23]](https://github.com/cilium/cilium/issues/41022)。维护者 `joamaki` 定位其遗漏了无匹配后端回退与缺失 hint 回退两条分支，提交 `PR #41024` 于 2025 年 8 月 11 日合入（`merged`）并回移 `v1.18`[[24]](https://github.com/cilium/cilium/pull/41024)。
+2. **Cilium 滚动发布期新 Pod 破坏全服务同区路由（`cilium/cilium#47960`，仍为 `open`）**：2026 年 8 月 14 日社区报告开启 `PreferClose/PreferSameZone` + `serviceTopology: true` 后的异常行为。只要滚动发布中任意新 Pod 处于 `BackendStateMaintenance` 且无 zone hint，就会触发整条 Service 的 missing-hints 回退逻辑，使全集群所有 AZ 退回跨区随机转发[[25]](https://github.com/cilium/cilium/issues/47960)。截至 2026 年 12 月该 Issue 仍处 `open` 未合入状态。
+3. **Calico eBPF 代理因 Kubernetes 1.33 移除旧注解导致降本静默归零（`projectcalico/calico#10430`，已修复）**：2025 年 5 月 19 日社区报告，Kubernetes v1.33 移除 `ServicePort.HintsAnnotation()` 后，Calico `felix/bpf/proxy/topology.go::ShouldAppendTopologyAwareEndpoint()` 仍校验旧注解。这导致新字段 `spec.trafficDistribution` 被完全忽略，直到 `PR #11751` 于 2026 年 2 月 13 日合入并回移 `release-v3.31` 才修复[[26]](https://github.com/projectcalico/calico/issues/10430)。
 
 上线 `PreferSameZone` 前需做两项实测：排空单 AZ 后端验证零 `ECONNREFUSED` 回退，以及触发滚动发布观察跨区字节计数器不异常反弹。
 
@@ -380,7 +372,7 @@ $$\text{单次故障直接毛利损失} = 500{,}000\text{ 单/h} \times 4\text{ 
 
 以下为按机制构造的示意场景，数字为算例（与 `calc/16.py` 模型 3、模型 5 一致）。
 
-某在线交易平台因订单翻倍致月总账单上涨 65.0%（1.20M → 1.98M USD），管理层在无单位成本看板情况下要求两周直降 25% 账单。平台团队匆忙执行两项动作：一是将 1 PB 日志快照桶（均值 150 KB、6,666.7M 对象）全量开启 S3 Intelligent-Tiering，次月存储费虽降至 10,350 USD，监控费却高达 16,667 USD，总费反升至 27,017 USD（+17.5%）；二是砍掉每月 480,000 USD 的 3-AZ N+1 容灾余量，把 600 节点缩为 2-AZ 满载 400 节点。两周后促销晚高峰（500,000 单/h），单 AZ 发生 4 小时网络抖动，幸存区瞬间承受 200% 流量全面过载，流失 200 万单（按 1.60 USD/单净毛利计直接损失 3,200,000 USD），一次事故抹平 6.67 个月节约。事后团队按图 9 矩阵重构治理次序：先清孤儿与跨区税、再按报童分位买 SP、小对象合块后分层，并将每万单成本（82.50 USD）与独立 N+1 容灾科目（20.00 USD/万单）纳入联合预算评审。
+某在线交易平台因订单翻倍致月总账单上涨 65.0%（1.20M → 1.98M USD），管理层在无单位成本看板情况下要求两周直降 25% 账单。平台团队匆忙执行两项动作：一是将 1 PB 日志快照桶（均值 150 KB、6,666.7M 对象）全量开启 S3 Intelligent-Tiering，次月存储费虽降至 10,350 USD，监控费却高达 16,667 USD，总费反升至 27,017 USD（+17.5%）；二是砍掉每月 480,000 USD 的 3-AZ N+1 容灾余量，把 600 节点缩为 2-AZ 满载 400 节点。两周后促销晚高峰（500,000 单/h），单 AZ 发生 4 小时网络抖动，幸存区随即承受 200% 流量全面过载，流失 200 万单（按 1.60 USD/单净毛利计直接损失 3,200,000 USD），一次事故抹平 6.67 个月节约。事后团队按图 9 优先级重构治理次序：先清孤儿与跨区税、再按报童分位买 SP、小对象合块后分层，并将每万单成本（82.50 USD）与独立 N+1 容灾科目（20.00 USD/万单）纳入联合预算评审。
 
 ![先清孤儿与跨区税再调承诺分位，严守 N+1 容灾余量红线](assets/16-cloud-finops-unit-economics/fig-09.svg)
 

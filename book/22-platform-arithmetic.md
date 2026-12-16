@@ -2,23 +2,19 @@
 
 [上一篇：PLT-21｜索引｜平台工程 Runbook 总表与公开事故案例库](21-platform-runbook-index.md) ｜ [目录](README.md)
 
-> **一句话**：全书前 20 篇定量模型收束为五组、28 个子命令，封装在纯 Python 标准库脚本 `tools/arith.py` 中，并经 `run <NN|all>` 直调 `calc/01..20.py`；每式均给出数学表达、物理含义、失效边界、实跑输出与敏感性对照。
->
-> 🎯 **这篇文档解决什么问题**：评审平台方案时常踩六类非线性算术陷阱：3,000 资源单体锁在 2.4 次/h 排队 29.45 min、3.0 次/h 骤增至 105.74 min；500 节点直拉 2.0 GiB 镜像需 16.84 min，P2P 树仅 18.2 s；6 环节 99.9% 串行 CI/CD 年停 3,145.7 min，等受阻 CI 66 min 烧穿 99.99% 年度预算（125.57%）；3 AZ 静态稳定需 50.00% N+1 冗余，100 Gbps 流量 66.67% 跨区月耗 432,022 USD；1 条 99.5% 弱同步依赖年增 2,626.7 min 停机；95%–99.5% 冷缓存将源库放大 20.00–200.00 倍。
->
-> 使用方式：第 1 章讲工具与单位；第 2–5 章拆解 28 个公式的边界、实跑输出与敏感性表；第 6 章列 `calc/01..20.py` 对照表及 300 集群 3 区域组合推演；评审审批直接翻到第 7 章执行 12 项清单。公开资料与云定价核对于 2026 年 12 月。
+> 平台工程方案评审常在非线性瓶颈上失准：状态锁利用率过 72% 后排队陡升、中心镜像直拉呈线性恶化、跨 AZ 转发税与全冷缓存回源放大往往超出直觉一个数量级。本篇将前 20 篇定量模型收束为 5 组共 28 个可执行子命令，封装于纯 Python 标准库脚本 `tools/arith.py` 并可经 `run <NN|all>` 直调 `calc/01..20.py`，逐式给出数学表达、适用边界、实跑输出与敏感性对照。
 
-## 导读 · 先给结论
+## 核心结论
 
-- **声明式底座受限于服务端令牌桶与锁排队**：3,000 资源刷新在 20 req/s 桶下需 867.2 s（14.45 min），并发从 10 调至 50 仅省 1.0 s[[2]](https://developer.hashicorp.com/terraform/cli/commands/plan)[[3]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)；持锁 18.07 min 在 2.4 次/h 排队 29.45 min，切至 3.0 min 降至 0.26 min[[1]](https://developer.hashicorp.com/terraform/language/state/locking)；三层误删防线将共因 MTBF 从 5.0 年推至 2,222.2 年[[4]](https://www.openpolicyagent.org/docs/terraform)。
-- **交付自依赖与拉取风暴决定止损边界**：6 环节 99.9% 串行 CI/CD 年停 3,145.7 min[[8]](https://sre.google/sre-book/embracing-risk/)；99.99% 年度预算 52.56 min，Break-Glass 8 min 占 15.22%，受阻 CI 66 min 占 125.57%[[7]](https://sre.google/workbook/implementing-slos/)；500 节点拉 2.0 GiB 镜像中心需 16.84 min，P2P 9 跳仅 18.2 s（55.5 倍）[[9]](https://github.com/opencontainers/distribution-spec/blob/main/spec.md)[[10]](https://d7y.io/docs/next/)；三波同步把 200 集群坏变更波及降 93.9%[[12]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。
-- **多集群受五道硬边界约束**：80% 水位与 ≤10% 损失需 10 Cells[[13]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html)；`/16` 配 `/24` 硬顶 256 节点（254 IP/节点）[[14]](https://kubernetes.io/docs/setup/best-practices/cluster-large/)；500 节点并发 10 排空需 400.0 min（6.67 h）[[15]](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)；APF 600 席下 100 标称借 20% 封顶 120 席并保底 480 席[[16]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)；3.0x 内存超卖令 OOM 概率飙至 8.1688%[[17]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。
-- **多区冗余与 FinOps 有精确拐点**：N+1 开销 $`1/(M-1)`$ 由 2 AZ 的 100.00% 降至 3 AZ 50.00%、6 AZ 20.00%[[18]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)；AWS `/22` 子网余 1,019 IP，30 Pod/节点撑 32 节点[[20]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)；100 Gbps 66.67% 跨区月耗 432,022 USD，亲和压至 5% 仅 32,400 USD[[21]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)；40% 折扣报童最优覆盖 40.0%[[22]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)。
-- **混沌护栏与冷缓存守住底线**：99.95% 月预算下 5% 流量 60 s 中止仅耗 3.00 s（0.231%）[[23]](https://principlesofchaos.org/)；1 条 99.5% 弱同步依赖年增 2,626.7 min 停机；95%/98% 冷缓存放大源库 20.00x/50.00x[[24]](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)。
+- **声明式基础设施受限于服务端令牌桶与锁排队**：3,000 资源刷新在 20 req/s 桶下需 867.2 s（14.45 min），并发从 10 调至 50 仅省 1.0 s[[2]](https://developer.hashicorp.com/terraform/cli/commands/plan)[[3]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。持锁 18.07 min 在 2.4 次/h 排队 29.45 min，切至 3.0 min 降至 0.26 min[[1]](https://developer.hashicorp.com/terraform/language/state/locking)；三层误删防线将共因 MTBF 从 5.0 年推至 2,222.2 年[[4]](https://www.openpolicyagent.org/docs/terraform)。
+- **交付自依赖与拉取风暴决定止损边界**：6 环节 99.9% 串行 CI/CD 年停 3,145.7 min[[8]](https://sre.google/sre-book/embracing-risk/)；99.99% 年度预算 52.56 min，Break-Glass 8 min 占 15.22%，受阻 CI 66 min 占 125.57%[[7]](https://sre.google/workbook/implementing-slos/)。500 节点拉 2.0 GiB 镜像中心需 16.84 min，P2P 9 跳仅 18.2 s（55.5 倍）[[9]](https://github.com/opencontainers/distribution-spec/blob/main/spec.md)[[10]](https://d7y.io/docs/next/)；三波同步把 200 集群坏变更波及降 93.9%[[12]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。
+- **多集群受五道硬边界约束**：80% 水位与 ≤10% 损失需 10 Cells[[13]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html)；`/16` 配 `/24` 硬顶 256 节点（254 IP/节点）[[14]](https://kubernetes.io/docs/setup/best-practices/cluster-large/)；500 节点并发 10 排空需 400.0 min（6.67 h）[[15]](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)。APF 600 席下 100 标称借 20% 封顶 120 席并保底 480 席[[16]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)；3.0x 内存超卖令 OOM 概率飙至 8.1688%[[17]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。
+- **多区冗余与 FinOps 有精确拐点**：N+1 开销 $`1/(M-1)`$ 由 2 AZ 的 100.00% 降至 3 AZ 50.00%、6 AZ 20.00%[[18]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)；AWS `/22` 子网余 1,019 IP，30 Pod/节点撑 32 节点[[20]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)。100 Gbps 66.67% 跨区月耗 432,022 USD，亲和压至 5% 仅 32,400 USD[[21]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)；40% 折扣报童最优覆盖 40.0%[[22]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)。
+- **混沌门禁与冷缓存守住底线**：99.95% 月预算下 5% 流量 60 s 中止仅耗 3.00 s（0.231%）[[23]](https://principlesofchaos.org/)；1 条 99.5% 弱同步依赖年增 2,626.7 min 停机；95%/98% 冷缓存放大源库 20.00x/50.00x[[24]](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)。
 
 ## 第 1 章 · 平台工程算术体系与工具用法
 
-平台工程跨声明式底座、交付链路、多集群编排、容量经济与灾难冷启动五层。评审失准常源于用线性均值估算非线性瓶颈：令牌桶打穿后的重试退避、趋近 1 的锁排队、幂次衰减的串行可用性、跨 AZ 转发税与 $`1/(1-h)`$ 冷缓存冲击。全书将 20 篇正文核心模型收束在纯 Python 标准库脚本 `tools/arith.py` 中，提供单公式子命令（28 个）、章节完整仿真委托 `run <NN|all>`（执行 `calc/01..20.py`）与内置回归自检 `--selftest`。
+平台工程横跨声明式基础设施、交付链路、多集群编排、容量经济与灾难冷启动五层。评审失准常源于用线性均值估算非线性瓶颈：令牌桶耗尽后的重试退避、趋近 1 的锁排队、幂次衰减的串行可用性、跨 AZ 转发税与 $`1/(1-h)`$ 冷缓存冲击。全书将 20 篇正文核心模型收束在纯 Python 标准库脚本 `tools/arith.py` 中，提供单公式子命令（28 个）、章节完整仿真委托 `run <NN|all>`（执行 `calc/01..20.py`）与内置回归自检 `--selftest`。
 
 ![五组 28 个公式子命令覆盖平台工程全栈可靠性算术](assets/22-platform-arithmetic/fig-01.svg)
 
@@ -35,11 +31,11 @@ arith.py selftest OK (28 formulas + chapter runner)
 | 4 · 容量与经济性 | [PLT-13](./13-capacity-modeling-demand-forecast.md)–[PLT-16](./16-cloud-finops-unit-economics.md) | `az_redundancy` `cap_stock` `drain_stress` `subnet_pods` `fallback_avail` `cross_az_cost` `newsvendor_ri` |
 | 5 · 混沌与冷启动 | [PLT-17](./17-chaos-engineering-game-days.md)–[PLT-20](./20-regional-cold-start-bootstrap.md) | `chaos_budget` `static_stab` `cold_cache` |
 
-统一单位与记法：镜像容量用二进制 `GiB`（$`1024^3\text{ B}`$），链路带宽用十进制 `Gbps`，云账单流量用十进制 `GB`/`TB`（`pull_storm` 自动换算防 7.37% 口径差）；年度 SLO 按 365 天（$`525,600\text{ min}`$），月度 SLO 与跨区费用按 30 天（$`43,200\text{ min}`$）[[7]](https://sre.google/workbook/implementing-slos/)；行内数学严格用 `$`...`$`，块级公式用 `$$ ... $$`。
+统一单位与记法：镜像容量用二进制 `GiB`（$`1024^3\text{ B}`$），链路带宽用十进制 `Gbps`，云账单流量用十进制 `GB`/`TB`（`pull_storm` 自动换算防 7.37% 口径差）。年度 SLO 按 365 天（$`525,600\text{ min}`$），月度 SLO 与跨区费用按 30 天（$`43,200\text{ min}`$）[[7]](https://sre.google/workbook/implementing-slos/)；行内数学严格用 `$`...`$`，块级公式用 `$$ ... $$`。
 
 ## 第 2 章 · 阶段 1 公式速查：声明式底座（PLT-01..04）
 
-声明式底座由六个算术量锚定：刷新限流、锁排队、共因误删、漂移滞留、控制器轮询与基础镜像波次。
+本阶段由六个算术量锚定：刷新限流、锁排队、共因误删、漂移滞留、控制器轮询与基础镜像波次。
 
 ### 2.1 IaC 状态刷新耗时（`state_plan`）
 
@@ -93,9 +89,9 @@ $`\rho`$ 由 0.7228 升至 0.9035，排队从 29.45 min 陡升至 105.74 min；�
 
 $$\lambda_{\text{global}} = (N_{\text{chg}} p_{\text{def}})\,\beta\,(1-c_{\text{canary}})(1-c_{\text{opa}})(1-c_{\text{cloud}}), \qquad P_{\text{yr}} = 1 - e^{-\lambda_{\text{global}}}, \qquad \text{MTBF} = \frac{1}{\lambda_{\text{global}}}$$
 
-物理含义：用共因失效 $`\beta`$ 因子模型量化破坏性变更击穿区域隔离并穿透金丝雀、OPA 策略[[4]](https://www.openpolicyagent.org/docs/terraform)与云端删除保护三层防线的年度全局误删率（详见 [PLT-01](./01-iac-state-blast-radius.md)）。
+物理含义：用共因失效 $`\beta`$ 因子模型量化破坏性变更突破区域隔离并穿透金丝雀、OPA 策略[[4]](https://www.openpolicyagent.org/docs/terraform)与云端删除保护三层防线的年度全局误删率（详见 [PLT-01](./01-iac-state-blast-radius.md)）。
 
-适用边界与失效条件：要求三层防线权限与配置源严格独立；若同一自动化角色可绕过 OPA 覆盖并解除云端禁删，各层失效正相关，实际 MTBF 大幅缩水。
+适用边界与失效条件：要求三层防线权限与配置源严格独立；若同一自动化角色可绕过 OPA 覆盖并解除云端禁删，各层失效正相关，实际 MTBF 会明显缩水。
 
 ```text
 $ python3 tools/arith.py blast_ccf 500 0.002 0.20 0.85 0.85 0.90
@@ -247,7 +243,7 @@ $$\text{QPS}_{\text{git}} = \frac{A}{T_{\text{reconcile}}}, \qquad \text{Calls/h
 
 物理含义：Argo CD 对 $`A`$ 个 Application 按默认 180 s 轮询 Git 产生的稳态 QPS 与每小时调用量[[11]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)（详见 [PLT-07](./07-gitops-at-scale.md)）。
 
-适用边界与失效条件：同仓同分支命中 repo-server 缓存时远端 Git 压力更低；多仓分散或无 Webhook 时极易打穿 Git API 限流。
+适用边界与失效条件：同仓同分支命中 repo-server 缓存时远端 Git 压力更低；多仓分散或无 Webhook 时极易触发 Git API 限流。
 
 ```text
 $ python3 tools/arith.py gitops_poll 2000 180
@@ -430,7 +426,7 @@ floating_E=4.00 svcs, pinned_canary_E=0.62 svcs, reduction=84.6%
 
 ## 第 5 章 · 阶段 4 与阶段 5 公式速查：容量经济性与混沌冷启动（PLT-13..20）
 
-阶段 4（7 式）刻画冗余、库存、撤离、子网、替代池、跨区税与报童覆盖；阶段 5（3 式）收束混沌护栏、弱同步依赖与冷缓存放大。
+阶段 4（7 式）刻画冗余、库存、撤离、子网、替代池、跨区税与报童覆盖；阶段 5（3 式）收束混沌门禁、弱同步依赖与冷缓存放大。
 
 ### 5.1 多可用区 N+1 静态稳定冗余开销（`az_redundancy`）
 
@@ -574,7 +570,7 @@ $$B_{\text{mo,s}} = \left(1 - \frac{\text{SLO}_{\text{mo}}\%}{100}\right)\times 
 
 物理含义：混沌故障注入圈定 $`f_{\text{traffic}}`$ 流量且可在 $`T_{\text{abort}}`$ 秒内自动撤除时，最坏 100% 失败情形下的等效全站中断秒数及月度预算占比[[23]](https://principlesofchaos.org/)（详见 [PLT-17](./17-chaos-engineering-game-days.md)）。
 
-适用边界与失效条件：要求故障不跨共享依赖溢出，且 $`T_{\text{abort}}`$ 必须含采集、判定与撤销全链路延迟。
+适用边界与失效条件：要求故障不跨共享依赖溢出，且 $`T_{\text{abort}}`$ 必须含采集、判定与撤销端到端延迟。
 
 ```text
 $ python3 tools/arith.py chaos_budget 0.05 60 99.95
@@ -591,7 +587,7 @@ monthly_budget=21.60 min, worst_burn=3.00 s (0.231% of monthly budget)
 
 $$A_{\text{core}} = A_0^{\,k}, \qquad A_{\text{coupled}} = A_{\text{core}} \cdot A_{\text{weak}}, \qquad \Delta D_{\text{yr}} = (A_{\text{core}} - A_{\text{coupled}})\times 525,600$$
 
-物理含义：$`k`$ 个 99.99% 核心服务串联主路径中若混入 1 个无降级兜底的 $`A_{\text{weak}}`$ 同步弱依赖，整链可用性被短板击穿所多出的年度停机分钟数[[8]](https://sre.google/sre-book/embracing-risk/)[[18]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)（详见 [PLT-18](./18-dependency-mapping-hidden-couplings.md)）。
+物理含义：$`k`$ 个 99.99% 核心服务串联主路径中若混入 1 个无降级兜底的 $`A_{\text{weak}}`$ 同步弱依赖，整链可用性被短板拉低所多出的年度停机分钟数[[8]](https://sre.google/sre-book/embracing-risk/)[[18]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)（详见 [PLT-18](./18-dependency-mapping-hidden-couplings.md)）。
 
 适用边界与失效条件：仅算独立返回失败；若弱依赖慢挂起占满调用方线程池，级联停机会成倍扩大。
 
@@ -611,7 +607,7 @@ core_avail=99.9500%, coupled_avail=99.4503%, extra_downtime=2626.7 min/yr
 
 $$\text{Amp} = \frac{1}{1 - h} \qquad (0 \le h < 1)$$
 
-物理含义：稳态命中率为 $`h`$ 的前端缓存归零失温时，后端数据库瞬间承受的穿透 QPS 相对稳态 $`Q(1-h)`$ 的放大倍率[[24]](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)（详见 [PLT-19](./19-cloud-provider-outage-evacuation.md) 与 [PLT-20](./20-regional-cold-start-bootstrap.md)）。
+物理含义：稳态命中率为 $`h`$ 的前端缓存归零失温时，后端数据库立刻承受的穿透 QPS 相对稳态 $`Q(1-h)`$ 的放大倍率[[24]](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)（详见 [PLT-19](./19-cloud-provider-outage-evacuation.md) 与 [PLT-20](./20-regional-cold-start-bootstrap.md)）。
 
 适用边界与失效条件：未乘客户端超时重试倍率（2 次重试会再放大 3 倍）；命中率超过 90% 的业务严禁冷启直开 100% 入口。
 
@@ -651,9 +647,9 @@ origin_DB_amplification=20.00x
 | `run 14` | [PLT-14](./14-production-load-testing-shadowing.md) | 撤离迁移、影子开销、M/M/c 驻留与压测拐点 |
 | `run 15` | [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) | 子网 IP、令牌桶、多族共因替代、ODCR 经济 |
 | `run 16` | [PLT-16](./16-cloud-finops-unit-economics.md) | 跨 AZ 费、报童预留、孤儿清理、单位经济 |
-| `run 17` | [PLT-17](./17-chaos-engineering-game-days.md) | 预算护栏、多跳重试卷积、链路超时放大 |
+| `run 17` | [PLT-17](./17-chaos-engineering-game-days.md) | 预算门禁、多跳重试卷积、链路超时放大 |
 | `run 18` | [PLT-18](./18-dependency-mapping-hidden-couplings.md) | 弱依赖拖累、静态稳定 TTL、多 AZ 冗余 |
-| `run 19` | [PLT-19](./19-cloud-provider-outage-evacuation.md) | 撤离 RTO 关键路径、冷缓存、DR 矩阵与多云 |
+| `run 19` | [PLT-19](./19-cloud-provider-outage-evacuation.md) | 撤离 RTO 关键路径、冷缓存、DR 对照与多云 |
 | `run 20` | [PLT-20](./20-regional-cold-start-bootstrap.md) | Kahn/Tarjan 验环、四层 DAG、预热与队列排空 |
 
 ### 6.2 300 集群、3 区域平台工程端到端组合推演（【示意】）
@@ -699,7 +695,7 @@ $ python3 tools/arith.py cross_az_cost 150 0.10 0.02
 monthly_cross_AZ=4,860.0 TB, monthly_cost=$97,200
 ```
 
-五、六、混沌护栏与冷缓存：5% 流量配 90 s 自动中止最坏耗 4.50 s（0.347% 月预算）；95% 与 98% 缓存失温产生 20.00x 与 50.00x 源库放大，冷启必须分步放量预热。
+五、六、混沌门禁与冷缓存：5% 流量配 90 s 自动中止最坏耗 4.50 s（0.347% 月预算）；95% 与 98% 缓存失温产生 20.00x 与 50.00x 源库放大，冷启必须分步放量预热。
 
 ```text
 $ python3 tools/arith.py chaos_budget 0.05 90 99.95
@@ -727,16 +723,16 @@ origin_DB_amplification=50.00x
 
 ## 第 8 章 · 延伸阅读
 
-- 📎 [PLT-01｜声明式底座｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)
-- 📎 [PLT-06｜交付与自依赖｜制品库、镜像分发与大规模拉取风暴：OCI Registry 高可用、限流熔断与 P2P 加速](./06-artifact-registry-image-distribution.md)
-- 📎 [PLT-16｜容量与经济性｜云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md)
-- 📎 [PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md)
-- 📎 [PLT-21｜索引｜平台工程 Runbook 总表与公开事故案例库](./21-platform-runbook-index.md)
-- 📎 [SRE-28｜索引｜可靠性算术速查：七组公式、适用条件与复算脚本](https://zyaochen.github.io/sre-runbook/28-reliability-arithmetic/)
-- 📎 [CTL-22｜索引｜控制工程算术速查：七组公式、适用条件与复算脚本](https://zyaochen.github.io/sre-control/22-control-arithmetic/)
-- 📎 [AI-22｜索引｜AI 基础设施可靠性算术速查：池化、ETTR、KV 显存与成本公式](https://zyaochen.github.io/sre-ai-infra/22-ai-arithmetic/)
-- 📎 [DATA-22｜索引｜数据工程算术速查：七组公式、适用条件与复算脚本](https://zyaochen.github.io/sre-data/22-data-arithmetic/)
-- 📎 [FAC-22｜索引｜设施工程算术速查：七组公式、适用条件与复算脚本](https://zyaochen.github.io/sre-facility/22-facility-arithmetic/)
+- [PLT-01｜声明式底座｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)
+- [PLT-06｜交付与自依赖｜制品库、镜像分发与大规模拉取风暴：OCI Registry 高可用、限流熔断与 P2P 加速](./06-artifact-registry-image-distribution.md)
+- [PLT-16｜容量与经济性｜云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md)
+- [PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md)
+- [PLT-21｜索引｜平台工程 Runbook 总表与公开事故案例库](./21-platform-runbook-index.md)
+- [SRE-28｜索引｜可靠性算术速查：七组公式、适用条件与复算脚本](https://zyaochen.github.io/sre-runbook/28-reliability-arithmetic/)
+- [CTL-22｜索引｜控制工程算术速查：七组公式、适用条件与复算脚本](https://zyaochen.github.io/sre-control/22-control-arithmetic/)
+- [AI-22｜索引｜AI 基础设施可靠性算术速查：池化、ETTR、KV 显存与成本公式](https://zyaochen.github.io/sre-ai-infra/22-ai-arithmetic/)
+- [DATA-22｜索引｜数据工程算术速查：七组公式、适用条件与复算脚本](https://zyaochen.github.io/sre-data/22-data-arithmetic/)
+- [FAC-22｜索引｜设施工程算术速查：七组公式、适用条件与复算脚本](https://zyaochen.github.io/sre-facility/22-facility-arithmetic/)
 
 ## 参考文献
 

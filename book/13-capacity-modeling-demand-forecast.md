@@ -1,32 +1,24 @@
 # PLT-13｜容量与经济性｜容量建模与需求预测：业务指标映射、季节性高峰、提前期安全库存与瓶颈木桶
 
-> **一句话**：容量规划不能用「去年峰值乘 1.5」粗略估算——业务指标到硬件资源存在非线性映射与负扩展拐点，真实可落地的目标容量由基线需求、复合增长、季节高峰、提前期安全库存、扩缩缓冲与多可用区静态冗余共同决定，且全链路吞吐由扇出放大后最先触顶的隐蔽硬配额锁死。
->
-> 🎯 **这篇文档解决什么问题**：
-> - 为何给集群多加一倍节点，有效吞吐反而跨过拐点倒退，甚至把全舰队拖入线程耗尽？
-> - 为何日常峰值仅 20,000 req/s，按 3 个月硬件采购提前期与 3 AZ 单区容错拆解，目标容量却高达 82,302 req/s（330 实例）？
-> - 为何从 3 AZ 扩至 4 AZ 能把 N+1 静态冗余税从 50.00% 压至 33.33%，小规模业务扩至 5 AZ 却让月总账单反增 800 USD/month？
-> - 为何大促前前端应用已扩至 4.50× 承载力，流量刚到 1.53× 就因 NAT 网关端口耗尽或 RDS 连接封顶而全站卡死？
->
-> 使用方式：第 1 章建立资源向量映射、USL 负扩展与排队论拐点模型；第 2 章拆解五项容量公式、季节分解、提前期安全库存与冷启动缓冲；第 3 章量化 2–6 AZ 静态冗余与成本拐点；第 4 章推导 1:3:5 调用链扇出与隐蔽硬配额木桶；第 5 章对照三起一手公开事件与示意推演；大促备战与值班排障可直接翻到第 6 章。文中公开资料核对于 2026 年 12 月。
+> 容量规划不能用「去年峰值乘 1.5」粗略估算：业务指标到硬件资源存在非线性映射与负扩展拐点，目标容量由基线需求、复合增长、季节高峰、提前期安全库存、扩缩缓冲与多可用区静态冗余共同决定。整条调用链的真实吞吐上限，最终取决于扇出放大后最先触顶的隐蔽硬配额。
 
-## 导读 · 先给结论
+## 核心结论
 
 - **横向扩容存在负扩展拐点**：按 Neil Gunther 通用扩展定律（USL）[[19]](https://arxiv.org/abs/0808.1431)，当串行竞争系数 $`\sigma = 0.02`$、节点间一致性惩罚 $`\kappa = 0.0005`$ 时，集群在 44 节点（理论拐点 $`N^* = 44.27`$）达到 15.68× 峰值吞吐；扩至 100 节点反跌至 12.61×（单节点效率仅 12.6%）。2020 年 11 月 Amazon Kinesis 前端小规模扩容即因节点间全互联线程耗尽引发逾 17 小时中断（05:15–22:23 PST）[[24]](https://aws.amazon.com/message/11201/)。
-- **交付提前期同时放大增长项与安全库存**：在基线 20,000 req/s、月增 6%、大促 1.80×、单月误差 $`\sigma_m = 1{,}200\text{ req/s}`$、99% 服务水平（$`z = 2.326`$）、15% 缓冲与 3 AZ N+1 条件下，提前期由 0.25 月（约 1 周）拉长至 6.0 月，安全库存从 1,395.6 增至 6,837.0 req/s，3-AZ 目标容量从 65.42k（264 实例）升至 99.88k req/s（402 实例），增幅达 52.7%。缩短提前期 $`L`$ 的成本杠杆远大于单纯微调预测参数。
-- **多可用区静态稳定的经济拐点受固定底座摊薄支配**：按静态稳定原则预置容错算力[[7]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)[[11]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-your-workload-to-withstand-component-failures.html)，N+1 额外冗余从 3 AZ 的 50.00%（单区常态 66.67%）降至 4 AZ 的 33.33% 与 5 AZ 的 25.00%。计入每 AZ 1,800 USD/month 固定底座（示意）后，基线算力 12,000 USD/month 的小规模业务由 4 AZ 扩至 5 AZ 月增 800 USD/month，而 60,000 USD/month 的中规模业务由 3 AZ 升至 4 AZ 可净省 8,200 USD/month。
-- **全链路容量被扇出后的最窄隐蔽配额锁死**：在 1:3:5 三级调用链（累计扇出 1× / 3× / 15×）应对 3.00×（30,000 req/s）大促时，即便前端扩至 90 副本（4.50×），单 EIP AWS NAT 网关 55,000 并发连接上限[[14]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)会在 1.53×（15,278 req/s）处率先触顶，32 GiB RDS PostgreSQL 默认 3,599 可用连接上限[[16]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)会在 1.79×（17,900 req/s）处打满，超时后 2 次重试更将底层扇出由 15× 放大至 45×。
-- **被动扩缩在突发与网络阻塞期可能反向拆台**：开场爬坡 1,500 req/s/min 下，240 s（4.00 min）冷态扩容要求至少 30.0% 静态缓冲（+6,000 req/s），预热池压至 75 s（1.25 min）才可降至 9.4%。若缩容路径受裸 CPU 信号驱动而缺乏保护，下游丢包令线程阻塞反而拉低 CPU 触发误缩容——Slack 2021 年 1 月 4 日假期回归高峰中断（其 Web 层虽同时监控 CPU 与 Apache 线程，仍因低 CPU 信号先触发误缩容）即为典型实证[[23]](https://slack.engineering/slacks-outage-on-january-4th-2021/)。
+- **交付提前期同时放大增长项与安全库存**：在基线 20,000 req/s、月增 6%、大促 1.80×、单月误差 $`\sigma_m = 1{,}200\text{ req/s}`$、99% 服务水平（$`z = 2.326`$）、15% 缓冲与 3 AZ N+1 条件下，提前期由 0.25 月（约 1 周）拉长至 6.0 月，安全库存从 1,395.6 增至 6,837.0 req/s。对应 3-AZ 目标容量从 65.42k（264 实例）升至 99.88k req/s（402 实例），增幅达 52.7%。缩短提前期 $`L`$ 的成本杠杆远大于单纯微调预测参数。
+- **多可用区静态稳定的经济拐点受单区固定开销摊薄支配**：按静态稳定原则预置容错算力[[7]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)[[11]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-your-workload-to-withstand-component-failures.html)，N+1 额外冗余从 3 AZ 的 50.00%（单区常态 66.67%）降至 4 AZ 的 33.33% 与 5 AZ 的 25.00%。计入每 AZ 1,800 USD/month 固定平台开销（示意）后，基线算力 12,000 USD/month 的小规模业务由 4 AZ 扩至 5 AZ 月增 800 USD/month；而 60,000 USD/month 的中规模业务由 3 AZ 升至 4 AZ 可净省 8,200 USD/month。
+- **端到端容量被扇出后的最窄隐蔽配额锁死**：在 1:3:5 三级调用链（累计扇出 1× / 3× / 15×）应对 3.00×（30,000 req/s）大促时，即便前端扩至 90 副本（4.50×），单 EIP AWS NAT 网关 55,000 并发连接上限[[14]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)也会在 1.53×（15,278 req/s）处率先触顶。32 GiB RDS PostgreSQL 默认 3,599 可用连接上限[[16]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)会在 1.79×（17,900 req/s）处打满，超时后 2 次重试更将底层扇出由 15× 放大至 45×。
+- **被动扩缩在突发与网络阻塞期可能反向拆台**：开场爬坡 1,500 req/s/min 下，240 s（4.00 min）冷态扩容要求至少 30.0% 静态缓冲（+6,000 req/s），预热池压至 75 s（1.25 min）才可降至 9.4%。若缩容路径受裸 CPU 信号驱动而缺乏保护，下游丢包令线程阻塞反而拉低 CPU 触发误缩容。Slack 2021 年 1 月 4 日假期回归高峰中断即为实证：其 Web 层虽同时监控 CPU 与 Apache 线程，仍因低 CPU 信号先触发误缩容[[23]](https://slack.engineering/slacks-outage-on-january-4th-2021/)。
 
-本篇是全书「容量与经济性」维度的起点。平台工程在前三阶段解决声明式底座边界、交付自依赖与多集群隔离之后，随之面对的核心命题是在物理资源约束与云账单压力之间建立可复算的容量模型。后续的生产全链路压测（`PLT-14`）、云配额枯竭治理（`PLT-15`）与 FinOps 单位成本优化（`PLT-16`），均以此处的映射矩阵、安全库存公式与木桶模型为底座。
+本篇是全书「容量与经济性」维度的起点。平台工程在前三阶段解决声明式基础层边界、交付自依赖与多集群隔离之后，随之面对的核心命题是在物理资源约束与云账单压力之间建立可复算的容量模型。后续的生产压测（`PLT-14`）、云配额枯竭治理（`PLT-15`）与 FinOps 单位成本优化（`PLT-16`），均以此处的资源映射、安全库存公式与瓶颈木桶模型为基础。
 
 ![容量规划分五层闭环，任一硬配额都是全链路木桶](assets/13-capacity-modeling-demand-forecast/fig-01.svg)
 
 | 章节 | 回答的线上问题 | 核心机制 | 首选工具 |
 |---|---|---|---|
-| 第 1 章 | 业务指标到资源为何非线性？加节点为何变慢？ | 资源向量矩阵、USL 负扩展、M/G/1 拐点与 USE 方法 | `calc/13.py`、USE 清单 |
+| 第 1 章 | 业务指标到资源为何非线性？加节点为何变慢？ | 资源向量映射、USL 负扩展、M/G/1 拐点与 USE 方法 | `calc/13.py`、USE 清单 |
 | 第 2 章 | 面对增长、大促与采购周期，目标容量如何算出？ | 五项容量公式、Prophet 分解、$`z \sigma \sqrt{L}`$、冷启动缓冲 | `calc/13.py`、PromQL、Prophet |
-| 第 3 章 | 3 AZ、4 AZ、5 AZ 的静态冗余税与成本拐点在哪？ | N+1 / N+2 算术、固定底座摊薄、有状态非对称冗余 | AWS Static Stability、`calc/13.py` |
+| 第 3 章 | 3 AZ、4 AZ、5 AZ 的静态冗余税与成本拐点在哪？ | N+1 / N+2 算术、固定开销摊薄、有状态非对称冗余 | AWS Static Stability、`calc/13.py` |
 | 第 4 章 | 扩足前端为何大促照样卡死？隐蔽配额如何挖出？ | 1:3:5 扇出放大、RDS/NAT/ALB 配额、重试放大、Auxon | `aws` CLI、NALSD |
 | 第 5 章 | 冷缓存、全互联扩容与 50 倍误差在现场如何演化？ | TGW 瓶颈与误缩容、$`O(N^2)`$ 线程耗尽、50× 动态重构 | 一手公开事件与算例对照 |
 | 第 6 章 | 大促前与季度评审如何按阈值逐项排查容量？ | 12 项覆盖预测、USE 拐点、安全库存与硬配额的 Runbook | `calc/13.py`、PromQL、`aws`、`kubectl` |
@@ -35,17 +27,17 @@
 
 ## 第 1 章 · 从业务指标到硬件资源：为何「去年峰值 × 1.5」在非线性系统里必败
 
-给去年峰值机器数乘以 1.5 当作今年预算，暗含三条在分布式系统里经常失效的线性假设：单位请求消耗的硬件资源恒定、节点数翻倍则吞吐翻倍、单节点利用率逼近 100% 前延迟维持平稳。本章逐一拆解这三条假设的失效机理，建立单节点与集群有效容量的定量标定方法。
+给去年峰值机器数乘以 1.5 当作今年预算，暗含三条在分布式系统里经常失效的线性假设：单位请求消耗的硬件资源恒定、节点数翻倍则吞吐翻倍、单节点利用率逼近 100% 前延迟维持平稳。逐一拆解这三条假设的失效机理，才能建立单节点与集群有效容量的定量标定方法。
 
 ### 1.1 业务指标到资源向量的多维映射与混合负载漂移
 
 业务侧提出的往往是业务指标（DAU、订单峰值、大促并发、开售点击率），平台侧交付的则是多维硬件与配额向量（接入层 vCPU、缓存内存、数据库 IOPS、存储与网络带宽、连接槽位）。Google SRE Book《Handling Overload》指出，单用全局 QPS 衡量容量容易失真，因为不同请求（如不同客户端或时段）对资源的消耗可能相差悬殊且会随软件版本漂移[[3]](https://sre.google/sre-book/handling-overload/)。
 
-更贴近生产的做法是建立资源消耗矩阵 $`\mathbf{A}`$。设系统包含 $`m`$ 类核心请求，峰值到达率组成业务需求向量 $`\mathbf{b} = [b_1, \dots, b_m]^T`$；底层包含 $`r`$ 维资源，第 $`j`$ 类请求对第 $`i`$ 维资源的边际消耗为 $`a_{ij}`$，常驻基线开销（内核、Sidecar、监控代理、连接池保活）为 $`\mathbf{u}_{\text{fixed}}`$，则净资源需求向量为：
+更贴近生产的做法是建立资源消耗映射矩阵 $`\mathbf{A}`$。设系统包含 $`m`$ 类核心请求，峰值到达率组成业务需求向量 $`\mathbf{b} = [b_1, \dots, b_m]^T`$；底层包含 $`r`$ 维资源，第 $`j`$ 类请求对第 $`i`$ 维资源的边际消耗为 $`a_{ij}`$，常驻基线开销（内核、Sidecar、监控代理、连接池保活）为 $`\mathbf{u}_{\text{fixed}}`$，则净资源需求向量为：
 
 $$\mathbf{u} = \mathbf{A} \cdot \mathbf{b} + \mathbf{u}_{\text{fixed}}$$
 
-Google《Site Reliability Workbook》中的 Non-Abstract Large System Design（NALSD）要求从架构草图起就逐维算出具体吞吐与 I/O——例如原文核算 ClickMap 与 QueryMap 在 $`1.02 \times 10^6\text{ queries/sec}`$、每条 2 KB 下直接对应 2.04 GB/sec（约 16 Gbps）网络带宽，提前暴露网络瓶颈[[6]](https://sre.google/workbook/non-abstract-design/)。
+Google《Site Reliability Workbook》中的 Non-Abstract Large System Design（NALSD）要求从架构草图起就逐维算出具体吞吐与 I/O。例如原文核算 ClickMap 与 QueryMap 在 $`1.02 \times 10^6\text{ queries/sec}`$、每条 2 KB 下直接对应 2.04 GB/sec（约 16 Gbps）网络带宽，从而提前暴露网络瓶颈[[6]](https://sre.google/workbook/non-abstract-design/)。
 
 大促与极端活动期间，混合负载漂移（Workload Mix Shift）还会令系数矩阵 $`\mathbf{A}`$ 自身跳变：
 
@@ -108,7 +100,7 @@ $$\frac{E[T]}{E[S]} = 1 + \frac{\rho}{1 - \rho} \cdot \frac{1 + c_s^2}{2}$$
 
 对含慢查询或 GC 抖动的在线服务（$`c_s \approx 1 \text{–} 2`$），利用率由 0.50 推至 0.85 时平均响应倍数由 3.50× 跃升至 15.17×，进入 0.95 则达 48.50×。AWS Builders' Library《Using load shedding to avoid overload》指出，极端过载时大量请求积压在 TCP 接收缓冲区中，待服务端读出时客户端早已超时，算力全部消耗在无效重试上[[8]](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/)。
 
-标定单实例安全有效容量 $`C_{\text{unit}}`$ 需采用 Brendan Gregg 的 USE 方法（Utilization, Saturation, Errors）——对每一项资源检查利用率、饱和度与错误数[[18]](https://www.brendangregg.com/usemethod.html)：
+标定单实例安全有效容量 $`C_{\text{unit}}`$ 需采用 Brendan Gregg 的 USE 方法（Utilization, Saturation, Errors），对每一项资源检查利用率、饱和度与错误数[[18]](https://www.brendangregg.com/usemethod.html)：
 
 - **Utilization（利用率）**：资源处于繁忙状态的时间或空间占比。时延敏感型无状态服务的稳态目标利用率通常锚定在 50%–65%，有状态存储层压低至 40%–55%（排队论控制约束详见兄弟书 `CTL-02`）。
 - **Saturation（饱和度）**：资源无法立即消化而排队的额外工作量（如 CPU run-queue、Linux PSI `some avg10`、磁盘 I/O 队列、连接池等待队列）。平均 CPU 仅 55% 时，单核软中断打满或磁盘排队陡增同样标志拐点已至。
@@ -120,7 +112,7 @@ $$\frac{E[T]}{E[S]} = 1 + \frac{\rho}{1 - \rho} \cdot \frac{1 + c_s^2}{2}$$
 
 ## 第 2 章 · 完整容量公式与季节性需求预测：趋势、周期、提前期与安全库存
 
-标定单实例有效容量后，下一步是面向数周至数个月的供给周期算出准确的目标采购与预留容量。本章给出可逐项拆解与回测校准的五项容量公式，揭示交付提前期 $`L`$ 与预测误差 $`\sigma`$ 对安全库存的决定作用，并量化分钟级自动扩缩反应窗口所需的最小缓冲下限。
+标定单实例有效容量后，下一步是面向数周至数个月的供给周期算出准确的目标采购与预留容量。用可逐项拆解与回测校准的五项容量公式，可以量化交付提前期 $`L`$ 与预测误差 $`\sigma`$ 对安全库存的影响，并算出分钟级自动扩缩反应窗口所需的最小缓冲下限。
 
 ### 2.1 五项容量拆解公式与时间序列季节性分解
 
@@ -141,7 +133,7 @@ $$SS(L, z) = z \cdot \sigma_m \cdot \sqrt{L}$$
 
 $$C_{\text{target}} = \left[ D_0 (1 + g)^L \cdot M_{\text{season}} + z \cdot \sigma_m \sqrt{L} \right] \cdot (1 + h) \cdot \frac{K}{K - k}$$
 
-日常短期监测可辅以 Prometheus 原生函数[[22]](https://prometheus.io/docs/prometheus/latest/querying/functions/)：用 `quantile_over_time` 抽去噪峰值、用 `predict_linear` 做简单线性趋势告警，或在启用 `--enable-feature=promql-experimental-functions` 后使用 `double_exponential_smoothing`（Prometheus v2 曾称 `holt_winters`，v3 文档更正为不含三重季节项的 Holt 双指数平滑[[22]](https://prometheus.io/docs/prometheus/latest/querying/functions/)）。中长期采购订单仍需以带多季节分解的完整五项公式为准。
+日常短期监测可辅以 Prometheus 原生函数[[22]](https://prometheus.io/docs/prometheus/latest/querying/functions/)：用 `quantile_over_time` 抽去噪峰值、用 `predict_linear` 做简单线性趋势告警，或在启用 `--enable-feature=promql-experimental-functions` 后使用 `double_exponential_smoothing`。该函数在 Prometheus v2 曾称 `holt_winters`，v3 文档更正为不含三重季节项的 Holt 双指数平滑[[22]](https://prometheus.io/docs/prometheus/latest/querying/functions/)。中长期采购订单仍需以带多季节分解的完整五项公式为准。
 
 ### 2.2 完整容量公式算例：交付提前期与服务水平如何推高预留规模
 
@@ -161,7 +153,7 @@ $$C_{\text{target}} = \left[ D_0 (1 + g)^L \cdot M_{\text{season}} + z \cdot \si
 | 通用服务器采购（3.0 月） | 23,820.3 req/s | 42,876.6 req/s | 4,834.5 req/s | 54,867.7 req/s | 82,301.6 req/s | 330（110/AZ） |
 | 定制硬件/供电（6.0 月） | 28,370.4 req/s | 51,066.7 req/s | 6,837.0 req/s | 66,589.3 req/s | 99,883.9 req/s | 402（134/AZ） |
 
-以 3.0 个月服务器采购路径为例，五项逐级放大的算术如下：20,000 req/s 经 3 个月 6% 复利达 23,820.3 req/s（取整 23,820）；乘 1.80× 大促倍数达 42,876.6 req/s（取整 42,877）；加 99% 安全库存 4,834.5 req/s（取整 4,835）后为 47,711.1 req/s（取整 47,711）；乘 1.15 扩缩缓冲达 54,867.7 req/s（取整 54,868）；再乘 3 AZ N+1 系数 1.50，最终落定在 82,301.6 req/s（取整 82,302 req/s），需 330 台均衡实例（每 AZ 110 台）。
+以 3.0 个月服务器采购路径为例，五项逐级放大的算术如下：20,000 req/s 经 3 个月 6% 复利达 23,820.3 req/s（取整 23,820），乘 1.80× 大促倍数达 42,876.6 req/s（取整 42,877）。再加 99% 安全库存 4,834.5 req/s（取整 4,835）后为 47,711.1 req/s（取整 47,711），乘 1.15 扩缩缓冲达 54,867.7 req/s（取整 54,868）。最后乘 3 AZ N+1 系数 1.50，目标容量落定在 82,301.6 req/s（取整 82,302 req/s），需 330 台均衡实例（每 AZ 110 台）。
 
 ![五项叠加让 3 个月提前期目标容量涨至 82,302 req/s](assets/13-capacity-modeling-demand-forecast/fig-03.svg)
 
@@ -197,17 +189,17 @@ $$\text{desiredReplicas} = \left\lceil \text{currentReplicas} \times \frac{\text
 3. 容器镜像拉取解压（并发风暴见 `PLT-06`）：45 s；
 4. 应用冷启动、建连池与缓存预热：45 s。
 
-四段合计 $`T_{\text{scale}} = 240\text{ s}`$（4.00 min）。若开场流量在 20,000 req/s 基线上以 $`R_{\text{ramp}} = 1{,}500\text{ req/s/min}`$ 爬坡，在首批冷机就绪前的 4.00 分钟空白窗内，存量实例需独自吸收 $`\Delta Q = 6{,}000\text{ req/s}`$ 增量，所需静态缓冲 Headroom 下限高达 30.0%（远超常态 15%）。改用预测式预置加预热池（节点 15 s 激活、镜像预置 0 s 拉取、指标 30 s、暖机 30 s）可将总延迟压缩至 $`T_{\text{warm}} = 75\text{ s}`$（1.25 min），窗口增量降至 1,875 req/s，最小 Headroom 同步压低至 9.4%。预测式托底配动态式兜底的控制环动力学详见兄弟书 `CTL-09` 与 `CTL-10`。
+四段合计 $`T_{\text{scale}} = 240\text{ s}`$（4.00 min）。若开场流量在 20,000 req/s 基线上以 $`R_{\text{ramp}} = 1{,}500\text{ req/s/min}`$ 爬坡，在首批冷机就绪前的 4.00 分钟空白窗内，存量实例需独自吸收 $`\Delta Q = 6{,}000\text{ req/s}`$ 增量，所需静态缓冲 Headroom 下限高达 30.0%（远超常态 15%）。改用预测式预置加预热池（节点 15 s 激活、镜像预置 0 s 拉取、指标 30 s、暖机 30 s）后，总延迟压至 $`T_{\text{warm}} = 75\text{ s}`$（1.25 min），窗口增量降至 1,875 req/s，最小 Headroom 同步压低至 9.4%。预测式托底配动态式兜底的控制环动力学详见兄弟书 `CTL-09` 与 `CTL-10`。
 
 ---
 
 ## 第 3 章 · 故障域冗余与静态稳定算术：3 AZ、4 AZ 与 5 AZ 的成本拐点
 
-五项容量公式中对云账单影响最大的单因子往往是末端的故障域冗余系数 $`K/(K - k)`$。在 3 AZ 架构中它直接带来 50% 的额外算力支出，诱使不少团队平时只按 100% 峰值配资源，寄望单区故障时再靠 Auto Scaling 在健康区临时补机。本章结合静态稳定原则与多区固定底座成本，给出 2–6 AZ 的精确冗余曲线与规模拐点。
+五项容量公式中对云账单影响最大的单因子往往是末端的故障域冗余系数 $`K/(K - k)`$。在 3 AZ 架构中它直接带来 50% 的额外算力支出，诱使不少团队平时只按 100% 峰值配资源，寄望单区故障时再靠 Auto Scaling 在健康区临时补机。结合静态稳定原则与多区单 AZ 固定平台开销，可以算出 2–6 AZ 的精确冗余曲线与规模拐点。
 
 ### 3.1 静态稳定与双模态失稳：为何故障时不能指望控制面救火
 
-AWS Builders' Library《Static stability using Availability Zones》与 Well-Architected `REL11-BP05` 将「故障时依赖控制面动态扩容恢复」界定为双模态行为（Bimodal Behavior）——正常态与故障态走两条完全不同的运行路径[[7]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)[[11]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-your-workload-to-withstand-component-failures.html)。单 AZ 故障期间指望事后扩容会连续遭遇三重阻断：
+AWS Builders' Library《Static stability using Availability Zones》与 Well-Architected `REL11-BP05` 将「故障时依赖控制面动态扩容恢复」界定为双模态行为（Bimodal Behavior），即正常态与故障态走两条完全不同的运行路径[[7]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)[[11]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-your-workload-to-withstand-component-failures.html)。单 AZ 故障期间指望事后扩容会连续遭遇三重阻断：
 
 - **控制面共因降级**：云厂商尽量将数据面与控制面解耦，使已有实例靠本地状态持续运转，但区域级故障期间创建/修改实例的控制面 API 极易限流或失灵[[7]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)（控制面自依赖详见 `PLT-05`）。
 - **同区租户挤兑库存**：受损 AZ 的大量租户会在同一分钟向健康 AZ 发起 Auto Scaling 请求，触发云端库存枯竭或配额撞顶（详见 `PLT-15`）。
@@ -233,13 +225,13 @@ $$\text{Extra}(K, k) = \frac{k}{K - k}, \qquad \text{NormalLoad}(K, k) = \frac{K
 
 ![N+1 静态冗余由 3 AZ 扩至 5 AZ，额外算力降至 25%](assets/13-capacity-modeling-demand-forecast/fig-05.svg)
 
-数字解释了两条通行架构基准：N+1 下从 2 AZ 到 3 AZ 额外算力减半（100.00% → 50.00%），3 AZ 到 4 AZ 再降 16.67 个百分点（50.00% → 33.33%），4 AZ 到 5 AZ 仅降 8.33 个百分点（33.33% → 25.00%）；而 Google SRE Book《Addressing Cascading Failures》举例，当单集群拐点为 5,000 QPS、业务峰值 19,000 QPS 时，按 N+2 规划需部署约 6 个集群[[4]](https://sre.google/sre-book/addressing-cascading-failures/)；从冗余几何看，3 AZ 跑 N+2 需 200.00% 冗余税，铺至 6 个故障域才可将 N+2 冗余税压回 50.00%。
+数字解释了两条通行架构基准：N+1 下从 2 AZ 到 3 AZ 额外算力减半（100.00% → 50.00%），3 AZ 到 4 AZ 再降 16.67 个百分点（50.00% → 33.33%），4 AZ 到 5 AZ 仅降 8.33 个百分点（33.33% → 25.00%）。Google SRE Book《Addressing Cascading Failures》举例，当单集群拐点为 5,000 QPS、业务峰值 19,000 QPS 时，按 N+2 规划需部署约 6 个集群[[4]](https://sre.google/sre-book/addressing-cascading-failures/)。从冗余几何看，3 AZ 跑 N+2 需 200.00% 冗余税，铺至 6 个故障域才可将 N+2 冗余税压回 50.00%。
 
-但单看算力比例会误以为 AZ 越多越省钱。每增开一个 AZ 都附带固定平台底座开销 $`F_{\text{az}}`$（每区独立 NAT 网关、LB 节点、VPC Endpoint、监控基座与最小守护副本），N+1 月总成本为：
+但单看算力比例会误以为 AZ 越多越省钱。每增开一个 AZ 都附带固定平台开销 $`F_{\text{az}}`$（每区独立 NAT 网关、LB 节点、VPC Endpoint、监控基座与最小守护副本），N+1 月总成本为：
 
 $$\text{Cost}(K) = B_{\text{base}} \cdot \frac{K}{K - 1} + K \cdot F_{\text{az}}$$
 
-取示意底座单价 $`F_{\text{az}} = 1{,}800\text{ USD/month}`$（核对于 2026 年 12 月，未含跨 AZ 流量费），`calc/13.py` 给出小、中、大三档规模在 2 至 6 AZ 下的月总成本与净省额：
+取示意固定单价 $`F_{\text{az}} = 1{,}800\text{ USD/month}`$（核对于 2026 年 12 月，未含跨 AZ 流量费），`calc/13.py` 给出小、中、大三档规模在 2 至 6 AZ 下的月总成本与净省额：
 
 | 基线算力规模 $`B_{\text{base}}`$ | 2 AZ 总成本 | 3 AZ 总成本 | 4 AZ 总成本 | 5 AZ 总成本 | 6 AZ 总成本 | 3→4 净省 | 4→5 净省 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -257,7 +249,7 @@ $$B_{\text{base}} > K(K - 1) \cdot F_{\text{az}}$$
 
 ### 3.3 有状态层与无状态层的非对称冗余策略
 
-$`K/(K-1)`$ 公式适用于无状态池与均匀分片层（例如 Google Workbook 中靠 ECMP 均匀分包、直接按 N+1 建模的 Maglev[[5]](https://sre.google/workbook/managing-load/)），但有状态底座呈现不同几何特性：
+$`K/(K-1)`$ 公式适用于无状态池与均匀分片层（例如 Google Workbook 中靠 ECMP 均匀分包、直接按 N+1 建模的 Maglev[[5]](https://sre.google/workbook/managing-load/)），但有状态层呈现不同几何特性：
 
 - **主从关系型数据库（Active-Standby）**：写流量汇聚在单主实例，异区热备待命[[7]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)，写容量静态冗余恒为 100%（2×），增加第 3 个 AZ 仅能扩展只读副本，无法把主库写冗余压至 50%。
 - **Raft / Paxos 法定人数集群**：多数派提交需存活 $`\lfloor M/2 \rfloor + 1`$ 节点。3 节点跨 3 AZ 容忍 1 区失联，5 节点跨 5 AZ 才容忍 2 区失联；4 节点跨 4 AZ 多数派门槛升至 3，容错数仍是 1，白耗 33% 副本与同步开销（详参兄弟书 `DATA-06`、`DATA-10` 与 `FAC-11`）。
@@ -268,15 +260,15 @@ $`K/(K-1)`$ 公式适用于无状态池与均匀分片层（例如 Google Workbo
 
 ## 第 4 章 · 多级调用链的瓶颈木桶：扇出放大、隐蔽硬配额与意图规划
 
-单层算准容量并留足多 AZ 静态冗余，若忽略微服务调用链的扇出放大与云端硬配额，大促零点照样失守。全链路系统的真实承载上限等于各应用层与底层网络、存储硬配额折算回入口流量后的最小值——最窄的那块短板锁死整条链路。
+单层算准容量并留足多 AZ 静态冗余，若忽略微服务调用链的扇出放大与云端硬配额，大促零点照样失守。整条调用链的真实承载上限，等于各应用层与底层网络、存储硬配额折算回入口流量后的最小值，最窄的那块短板会直接锁死整条链路。
 
-### 4.1 三级 1:3:5 调用链算例：前端扩足 4.50× 为何在 1.53× 处彻底卡死
+### 4.1 三级 1:3:5 调用链算例：前端扩足 4.50× 为何在 1.53× 处触顶阻塞
 
 设核心交易链路为三级微服务，扇出比例严格为 1 : 3 : 5：入口每 1 次请求，L1 前端/BFF 调用 L2 订单/风控层 3 次；每次 L2 调用再向 L3 鉴权/库存/数据库 API 发起 5 次调用，使 L3 相对入口累计扇出达 $`1 \times 3 \times 5 = 15\times`$。
 
 设日常入口基线 $`Q_0 = 10{,}000\text{ req/s}`$，大促目标为 3.00×（30,000 req/s）。大促前各团队分散扩容：L1 按 3× 加 N+1 扩到 90 副本；L2 扩到 150 副本（仅达 3×、零 N+1）；L3 受预算制约只扩到 200 副本。同时链路隐含两道未核验的云端硬上限：
 
-1. **隐蔽木桶 A — Amazon RDS PostgreSQL 默认连接上限**：L3 共用一台 32 GiB 内存主库。AWS RDS 官方文档规定 PostgreSQL 默认 `max_connections` 为 `LEAST({DBInstanceClassMemory/9531392}, 5000)`[[16]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)（实际实例中 `DBInstanceClassMemory` 会先扣除 OS 与 RDS 管理进程预留内存，略小于标称规格）。按 32 GiB（$`34{,}359{,}738{,}368\text{ bytes}`$）标称上限折算为 `3,604` 连接（实际默认值略低）；以 PostgreSQL 15 及以下默认扣除 5 个保留槽位（3 个 `superuser_reserved_connections` + 2 个 `rds.rds_superuser_reserved_connections`；PostgreSQL 16+ 改由原生 `reserved_connections` 管理）计，业务可用至多 3,599 连接。按每 L3 副本连接池 20 条计算，最多挂载 $`\lfloor 3{,}599 / 20 \rfloor = 179`$ 个 L3 副本，超出即拒连。即使紧急升配至 128 GiB（除法原始值 14,419），仍被 5,000 默认硬帽封顶（可用 4,995），依旧低于 300 副本 × 20 所需的 6,000 连接。
+1. **隐蔽木桶 A — Amazon RDS PostgreSQL 默认连接上限**：L3 共用一台 32 GiB 内存主库。AWS RDS 官方文档规定 PostgreSQL 默认 `max_connections` 为 `LEAST({DBInstanceClassMemory/9531392}, 5000)`[[16]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)，实际实例中 `DBInstanceClassMemory` 会先扣除 OS 与 RDS 管理进程预留内存，略小于标称规格。按 32 GiB（$`34{,}359{,}738{,}368\text{ bytes}`$）标称上限折算为 `3,604` 连接（实际默认值略低）。以 PostgreSQL 15 及以下默认扣除 5 个保留槽位计（3 个 `superuser_reserved_connections` 加 2 个 `rds.rds_superuser_reserved_connections`，PostgreSQL 16+ 改由原生 `reserved_connections` 管理），业务可用至多 3,599 连接。按每 L3 副本连接池 20 条计算，最多挂载 $`\lfloor 3{,}599 / 20 \rfloor = 179`$ 个 L3 副本，超出即拒连。即使紧急升配至 128 GiB（除法原始值 14,419），仍被 5,000 默认硬帽封顶（可用 4,995），依旧低于 300 副本 × 20 所需的 6,000 连接。
 2. **隐蔽木桶 B — AWS VPC NAT 网关端口分配上限**：L2 折合每次入口请求向单一外部支付/反欺诈端点（固定 `IP:443/TCP`）发起 1.5 次出口调用，全部经由绑定 1 个主 EIP 的公有 NAT 网关出网。AWS VPC 文档说明，NAT 网关每个 IPv4 地址对每个唯一目标（目标 IP + 端口 + 协议三元组）最多支持 55,000 并发连接[[14]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)[[15]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html)。若单次调用含握手、RTT 与端口回收的平均驻留时间 $`W = 2.4\text{ s}`$，由 Little 定律 $`L = \lambda W`$ 得最大外部吞吐：
 
 $$\lambda_{\text{ext,max}} = \frac{55{,}000}{2.4} = 22{,}916.7\text{ req/s}$$
@@ -297,9 +289,9 @@ $$\lambda_{\text{ext,max}} = \frac{55{,}000}{2.4} = 22{,}916.7\text{ req/s}$$
 
 ![前端扩至 4.50× 仍无用，NAT 1.53× 先锁死全链路](assets/13-capacity-modeling-demand-forecast/fig-08.svg)
 
-若未设重试预算，过载还会触发二次放大：NAT 端口耗尽引发超时后，L2 默认重试 2 次（共 3 次尝试）会让 L3 有效扇出从 15× 跳至 45×。即使入口被挡在 15,278 req/s，L3 瞬间需求也冲到 687,500 req/s（现有 200 副本上限的 2.29×），将应用层与数据库一并拖垮。Google SRE Book《Handling Overload》为此要求把重试比例严格纳入客户端重试预算与自适应限流[[3]](https://sre.google/sre-book/handling-overload/)。
+若未设重试预算，过载还会触发二次放大：NAT 端口耗尽引发超时后，L2 默认重试 2 次（共 3 次尝试）会让 L3 有效扇出从 15× 跳至 45×。即使入口被挡在 15,278 req/s，L3 实时需求也冲到 687,500 req/s（现有 200 副本上限的 2.29×），将应用层与数据库一并拖垮。Google SRE Book《Handling Overload》为此要求把重试比例严格纳入客户端重试预算与自适应限流[[3]](https://sre.google/sre-book/handling-overload/)。
 
-对症治理的代价极低：给公有 NAT 网关关联第 2 个 Elastic IP（AWS 默认配额即支持 2 个 EIP，调配额上限 8 个 IPv4 共 440,000 连接[[14]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)）并启用 Keep-Alive/HTTP2 复用，仅 2 EIP 就可将出口上限提至 30,556 req/s（3.06×）；在 L3 前加装 PgBouncer 或 Amazon RDS Proxy 做事务级连接复用（详见兄弟书 `DATA-04`），即可斩断副本数与数据库物理连接的线性绑定。
+对症治理的代价极低：给公有 NAT 网关关联第 2 个 Elastic IP（AWS 默认配额即支持 2 个 EIP，调配额上限 8 个 IPv4 共 440,000 连接[[14]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)）并启用 Keep-Alive/HTTP2 复用，仅 2 EIP 就可将出口上限提至 30,556 req/s（3.06×）。在 L3 前加装 PgBouncer 或 Amazon RDS Proxy 做事务级连接复用（详见兄弟书 `DATA-04`），即可斩断副本数与数据库物理连接的线性绑定。
 
 ### 4.2 五类最容易漏扩的隐蔽资源与云配额清单
 
@@ -309,17 +301,17 @@ AWS Well-Architected `REL01` 强调，服务配额旨在防止误开通与接口
 2. **数据库连接公式与静态重启约束**：除 PostgreSQL 的 `LEAST({DBInstanceClassMemory/9531392}, 5000)` 外，RDS MariaDB 10.5+ 采用 `LEAST({DBInstanceClassMemory/25165760}, 12000)`[[16]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)；且 RDS PostgreSQL 的 `max_connections` 属静态参数，调整需重启主库，临阵无法热改。
 3. **负载均衡器 Target 与规则配额**：AWS ALB 官方配额为单 ALB 默认 1,000 Targets（可申请调高）与 100 Target Groups（不可调高）[[17]](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html)。Kubernetes 采用 `ip` 模式将海量细粒度 Pod 直接注册到 ALB 时，大促扩容容易撞穿 1,000 Targets 软上限。
 4. **操作系统内核句柄、线程与端口表**：含 `nofile`、`kernel.threads-max`、`pids.max`、`net.ipv4.ip_local_port_range` 与 `nf_conntrack_max`。第 5.1 节 Slack `provision-service` 撞穿 Linux open files[[23]](https://slack.engineering/slacks-outage-on-january-4th-2021/) 与第 5.2 节 Kinesis 撞穿 OS 线程上限[[24]](https://aws.amazon.com/message/11201/) 均落在此类。
-5. **共享底座地址与解析配额**：VPC 子网剩余 IPv4 决定 Pod 扩容硬上限（前缀碎片化见 `PLT-09`）；此外 CoreDNS/VPC Resolver 吞吐、KMS 加解密 QPS 与遥测上报管线均会在翻倍扩容时同步承压。
+5. **共享网络地址与解析配额**：VPC 子网剩余 IPv4 决定 Pod 扩容硬上限（前缀碎片化见 `PLT-09`）；此外 CoreDNS/VPC Resolver 吞吐、KMS 加解密 QPS 与遥测上报管线均会在翻倍扩容时同步承压。
 
 ### 4.3 从电子表格到意图驱动容量规划（Auxon 与 NALSD）
 
-微服务跨过百级规模后，手工电子表格维护扇出矩阵注定落后于架构演进。Google SRE Book 第 18 章介绍的 Auxon 系统提出了意图驱动容量规划（Intent-Based Capacity Planning）范式[[1]](https://sre.google/sre-book/software-engineering-in-sre/)：
+微服务跨过百级规模后，手工电子表格维护扇出关系注定落后于架构演进。Google SRE Book 第 18 章介绍的 Auxon 系统提出了意图驱动容量规划（Intent-Based Capacity Planning）方法[[1]](https://sre.google/sre-book/software-engineering-in-sre/)：
 
 - **声明服务意图**：各团队以配置语言或 API 声明性能基准、上下游依赖扇出、故障域冗余目标与业务优先级，而不再手工拼凑机房装箱清单。
 - **线性规划自动装箱**：Auxon 将全站服务意图、需求预测、供给与单价编译为混合整数规划或线性规划问题（MILP/LP），由求解器自动产出全局资源分配计划[[1]](https://sre.google/sre-book/software-engineering-in-sre/)。
 - **依赖图自动传播**：任一上游调整增长预期或新增调用边，系统自动沿依赖图重算所有下游副本与配额缺口。
 
-中小平台可将这一思想落地为版本化的 `capacity.yaml` 契约：每个服务登记单实例压测容量、依赖扇出与绑定的 RDS/NAT/ALB 配额引用，CI 定期运行 DAG 传播脚本自动暴露最短木桶，再交由 `PLT-14` 全链路生产压测做实证核验。
+中小平台可将这一思想落地为版本化的 `capacity.yaml` 契约：每个服务登记单实例压测容量、依赖扇出与绑定的 RDS/NAT/ALB 配额引用，CI 定期运行 DAG 传播脚本自动暴露最短木桶，再交由 `PLT-14` 生产压测做实证核验。
 
 ---
 
@@ -340,7 +332,7 @@ AWS Well-Architected `REL01` 强调，服务配额旨在防止误开通与接口
 
 ![Slack 2021 事故因 TGW 过载与误缩容持续近 4 小时](assets/13-capacity-modeling-demand-forecast/fig-09.svg)
 
-这起事故印证了三条设计准则：假期与重启首日的模型需计入冷缓存系数；自动缩容绝不能单绑 CPU 利用率，需以饱和度与并发连接护栏锁定最小副本下限；实例引导服务自身的句柄与云配额本身就是关键瓶颈。
+这起事故印证了三条设计准则：假期与重启首日的模型需计入冷缓存系数；自动缩容绝不能单绑 CPU 利用率，需以饱和度与并发连接阈值锁定最小副本下限；实例引导服务自身的句柄与云配额本身就是关键瓶颈。
 
 ### 5.2 【公开事故】Amazon Kinesis 2020 年 11 月 25 日 US-EAST-1 中断：一次小规模扩容触发 O(N²) 线程耗尽
 
@@ -357,21 +349,21 @@ AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用�
 
 ### 5.3 【厂商公告】Google Cloud 与 Niantic Pokémon GO 上线扩容（2016 年）：实际峰值超初始预估 50 倍时的动态架构应对
 
-2016 年 9 月 Google Cloud 官方工程博客与 Google《Site Reliability Workbook》第 11 章共同披露了 Pokémon GO 上线期的极端扩容过程[[5]](https://sre.google/workbook/managing-load/)[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。上线前，团队以核心状态库 Cloud Datastore 作为全局流量代理，设定了 1× 初始目标与约 5× 的最坏情况预估（worst-case estimate）；上线后全球流量迅速冲至初始目标的 50×——达到最坏预估的 10×[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。《Site Reliability Workbook》进一步指出，随着流量逼近峰值，由于前端代理过载掩盖，真实客户端需求甚至比此前已观测到的流量高出 200%[[5]](https://sre.google/workbook/managing-load/)。
+2016 年 9 月 Google Cloud 官方工程博客与 Google《Site Reliability Workbook》第 11 章共同披露了 Pokémon GO 上线期的极端扩容过程[[5]](https://sre.google/workbook/managing-load/)[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。上线前，团队以核心状态库 Cloud Datastore 作为全局流量代理，设定了 1× 初始目标与约 5× 的最坏情况预估（worst-case estimate）。上线后全球流量迅速冲至初始目标的 50×，达到最坏预估的 10×[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。《Site Reliability Workbook》进一步指出，随着流量逼近峰值，由于前端代理过载掩盖，真实客户端需求甚至比此前已观测到的流量高出 200%[[5]](https://sre.google/workbook/managing-load/)。
 
-面对 50× 级别的黑天鹅预测误差，单纯靠拉高安全系数 $`z`$ 并不经济。团队接住峰值靠的是把提前期 $`L`$ 与架构天花板同步推向极限：一方面由 Google CRE 依托云端弹性为 GKE 集群快速供给数万核计算资源并借助托管 Cloud Datastore 消化底层压力；另一方面在不停服状态下在线升级 GKE 集群迎战日本区上线，并将入口从 Network Load Balancer 切换至吞吐更高、连接更快且更适配 HTTPS 的全球 HTTP/S Load Balancer[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。这明确划出了静态容量建模的适用边界：公式负责以最优成本覆盖 99% 置信区间内的趋势与周期高峰，而面对 10× 以上的外生病毒式爆发，防线在于短提前期云弹性、无单点架构与入口过载保护（见 `SRE-10`）。
+面对 50× 级别的黑天鹅预测误差，单纯靠拉高安全系数 $`z`$ 并不经济。团队接住峰值靠的是把提前期 $`L`$ 与架构天花板同步推向极限：一方面由 Google CRE 依托云端弹性为 GKE 集群快速供给数万核计算资源，并借助托管 Cloud Datastore 消化底层压力；另一方面在不停服状态下在线升级 GKE 集群迎战日本区上线，并将入口从 Network Load Balancer 切换至吞吐更高、连接更快且更适配 HTTPS 的全球 HTTP/S Load Balancer[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。这明确划出了静态容量建模的适用边界：公式负责以最优成本覆盖 99% 置信区间内的趋势与周期高峰，而面对 10× 以上的外生爆发，防线在于短提前期云弹性、无单点架构与入口过载保护（见 `SRE-10`）。
 
 ### 5.4 【示意】大促前漏算 1:3:5 扇出与 NAT/RDS 硬配额的零点过载推演
 
 以下为按机制构造的示意场景，数字为算例（与第 4.1 节 `calc/13.py` 完全一致）。
 
-某在线零售平台备战 3.00× 大促（日常 10,000 req/s → 目标 30,000 req/s）。各团队各自扩容：L1 前端扩至 90 副本（4.50×），L2 中层扩至 150 副本（3.00×、零 N+1），L3 底层仅扩至 200 副本（2.00×），且仅对 L1 做了 Mock 下游的单层压测。零点开售第 40 秒，入口流量刚达 15,278 req/s（1.53×），L1 CPU 利用率仅 34%，外部支付成功率即大幅下滑：L2 折合 1.5× 外部出口调用在 2.4 s 平均驻留时间下瞬间占满单 EIP NAT 网关 55,000 端口上限，CloudWatch `ErrorPortAllocation` 陡增。
+某在线零售平台备战 3.00× 大促（日常 10,000 req/s → 目标 30,000 req/s）。各团队各自扩容：L1 前端扩至 90 副本（4.50×），L2 中层扩至 150 副本（3.00×、零 N+1），L3 底层仅扩至 200 副本（2.00×），且仅对 L1 做了 Mock 下游的单层压测。零点开售第 40 秒，入口流量刚达 15,278 req/s（1.53×），L1 CPU 利用率仅 34%，外部支付成功率便骤降：L2 折合 1.5× 外部出口调用在 2.4 s 平均驻留时间下很快占满单 EIP NAT 网关 55,000 端口上限，CloudWatch `ErrorPortAllocation` 陡增。
 
-随后 L2 未设预算的 2 次超时重试（共 3 次尝试）把 L3 有效扇出从 15× 拉高至 45×，底层瞬间涌入 687,500 req/s（超出 200 副本容量 2.29×）；自动伸缩急拉新 L3 副本，但第 180 个副本启动即撞穿 32 GiB RDS PostgreSQL 默认 3,599 可用连接上限（1.79× 入口等价天花板），下单链路停摆 35 分钟。若提前执行第 6 章清单：为 NAT 网关增绑第 2 个 EIP 并启用连接复用（出口天花板升至 3.06×）、在 L3 前部署 PgBouncer 池化连接、按 1:3:5 扇出配齐 L2/L3 的 N+1 副本（225 与 450 副本）并锁定重试预算 ≤10%，系统即可平稳渡过 30,000 req/s 叠加单 AZ 故障的双重考验。
+随后 L2 未设预算的 2 次超时重试（共 3 次尝试）把 L3 有效扇出从 15× 拉高至 45×，底层随即涌入 687,500 req/s（超出 200 副本容量 2.29×）。自动伸缩急拉新 L3 副本，但第 180 个副本启动即撞穿 32 GiB RDS PostgreSQL 默认 3,599 可用连接上限（1.79× 入口等价天花板），下单链路停摆 35 分钟。若提前执行第 6 章清单，为 NAT 网关增绑第 2 个 EIP 并启用连接复用（出口天花板升至 3.06×），在 L3 前部署 PgBouncer 池化连接，按 1:3:5 扇出配齐 L2/L3 的 N+1 副本（225 与 450 副本）并锁定重试预算 ≤10%，系统即可平稳渡过 30,000 req/s 叠加单 AZ 故障的双重考验。
 
 ---
 
-## 第 6 章 · Runbook：容量建模、提前期复核与全链路木桶排查清单
+## 第 6 章 · Runbook：容量建模、提前期复核与端到端瓶颈排查清单
 
 季度容量规划评审、大促 T-14 天备战或值班容量告急时，按以下 12 项逐条核查；全部公式算例复算运行 `python3 calc/13.py`。
 
@@ -385,8 +377,8 @@ AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用�
 - [ ] **按 USE 方法复核单实例有效容量拐点**：并行核查每维资源的 Utilization、Saturation（如 `node_pressure_cpu_waiting_seconds_total`、`node_vmstat_pgmajfault`、连接池等待长度）与 Errors。阈值：常态高峰 CPU 超 65%、PSI CPU 等待占比超 5% 或 P99/P50 超过 4× 时，重新压测下调单实例标称容量 $`C_{\text{unit}}`$。
 - [ ] **审计全互联集群与有状态组件的 USL 负扩展风险**：查询 `sum by (instance) (node_processes_threads)` 并对照 `sysctl kernel.threads-max` 与 `pids.max`。阈值：单节点线程数超过 OS 上限 60%，或扩容 20% 节点后单位节点有效吞吐下降超过 10% 时，停止扩大单集群，改做 Subsetting 或 Cell 化拆分。
 - [ ] **核验多可用区静态稳定副本分布**：运行 `kubectl get pods -n <NS> -l app=<APP> -o wide` 按 `topology.kubernetes.io/zone` 汇总各 AZ 副本，对照 `python3 calc/13.py` 校验单区最大稳态负载（3 AZ ≤ 66.67%、4 AZ ≤ 75.00%、5 AZ ≤ 80.00%）。阈值：任意单 AZ 失联会使存活区负载超单实例安全容量 100% 时，补足静态预置副本并配置 `topologySpreadConstraints`（`maxSkew: 1`）。
-- [ ] **评估多 AZ 扩展的固定底座经济拐点**：盘点单 AZ 固定底座月成本 $`F_{\text{az}}`$ 与基线计算月成本 $`B_{\text{base}}`$，校验 $`B_{\text{base}} > K(K - 1) F_{\text{az}}`$ 及同 AZ 拓扑路由（`trafficDistribution: PreferSameZone`，Kubernetes v1.34 起取代已废弃的 `PreferClose`）。阈值：不满足门槛的小规模业务保持 3 AZ，避免扩至 5 AZ 倒贴账单；中大规模扩 4 AZ 前先验收跨区流量收敛。
-- [ ] **校验微服务调用链扇出矩阵与各层副本缺口**：从分布式 Tracing 导出 L1 → L2 → L3 实测 P95 扇出比，输入 `python3 calc/13.py` 核对每层大促 3× 及 N+1 副本数。阈值：任一中下游层级的实际承载倍数低于入口目标倍数（或低于入口倍数 × 1.5 的 N+1 要求）即暂缓大促放行。
+- [ ] **评估多 AZ 扩展的单区固定开销经济拐点**：盘点单 AZ 固定平台月成本 $`F_{\text{az}}`$ 与基线计算月成本 $`B_{\text{base}}`$，校验 $`B_{\text{base}} > K(K - 1) F_{\text{az}}`$ 及同 AZ 拓扑路由（`trafficDistribution: PreferSameZone`，Kubernetes v1.34 起取代 `PreferClose`）。阈值：不满足门槛的小规模业务保持 3 AZ，避免扩至 5 AZ 倒贴账单；中大规模扩 4 AZ 前先验收跨区流量收敛。
+- [ ] **校验微服务调用链扇出关系与各层副本缺口**：从分布式 Tracing 导出 L1 → L2 → L3 实测 P95 扇出比，输入 `python3 calc/13.py` 核对每层大促 3× 及 N+1 副本数。阈值：任一中下游层级的实际承载倍数低于入口目标倍数（或低于入口倍数 × 1.5 的 N+1 要求）即暂缓大促放行。
 - [ ] **核查 Amazon RDS 连接数公式上限与连接池复用**：执行 AWS CLI 查询实例规格与静态参数：
   ```bash
   aws rds describe-db-instances --db-instance-identifier <DB_ID> \
@@ -407,8 +399,8 @@ AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用�
   ```
   阈值：`ErrorPortAllocation` 任意周期大于 0，或按 Little 定律测算对单一外部目标并发连接超 `55,000 × IP数 × 70%` 时，增绑辅助 EIP（默认上限 2 个，超限提前申请配额至最多 8 个）并启用客户端连接复用。
 - [ ] **核查 ALB Targets 配额与生产子网剩余 IPv4**：执行 `aws elbv2 describe-target-health --target-group-arn <TG_ARN> --query 'length(TargetHealthDescriptions)'` 与 `aws ec2 describe-subnets --subnet-ids <SUBNET_IDS> --query 'Subnets[*].[SubnetId,AvailabilityZone,AvailableIpAddressCount]'`。阈值：单 ALB 总 Targets 超 700（默认上限 1,000）或任一子网可用 IP 低于大促新增 Pod/节点数 2 倍时，提前提配额、拆 ALB 或扩次级 CIDR。
-- [ ] **审计 HPA 指标选型与防误缩容护栏**：执行 `kubectl get hpa -A -o yaml` 核查 `metrics`、`minReplicas` 与 `behavior.scaleDown.stabilizationWindowSeconds`。阈值：核心服务仅绑裸 CPU 且无覆盖静稳下限的 `minReplicas` 或稳定窗口小于 300 s 时，补齐并发请求/队列深度复合指标；大促前 30 分钟按计划预热并临时冻结缩容。
-- [ ] **压测冷启动反应窗口并校准 Headroom 与重试预算**：实测指标触发至新 Pod 完成预热的端到端耗时 $`T_{\text{scale}}`$，核验 `T_scale * R_ramp <= Headroom`。阈值：冷扩容超 180 s 或所需 Headroom 超 25% 时，引入节点预热池、本地镜像缓存（见 `PLT-06`）及预测式扩缩（如 AWS Predictive Scaling 先以 `ForecastOnly` 模式回测校准），同时在全部下游客户端实施 ≤10% 的全局重试预算与自适应限流。
+- [ ] **审计 HPA 指标选型与防误缩容约束**：执行 `kubectl get hpa -A -o yaml` 核查 `metrics`、`minReplicas` 与 `behavior.scaleDown.stabilizationWindowSeconds`。阈值：核心服务仅绑裸 CPU 且无覆盖静稳下限的 `minReplicas` 或稳定窗口小于 300 s 时，补齐并发请求/队列深度复合指标；大促前 30 分钟按计划预热并临时冻结缩容。
+- [ ] **压测冷启动反应窗口并校准 Headroom 与重试预算**：实测指标触发至新 Pod 完成预热的端到端耗时 $`T_{\text{scale}}`$，核验 `T_scale * R_ramp <= Headroom`。阈值：冷扩容超 180 s 或所需 Headroom 超 25% 时，引入节点预热池、本地镜像缓存（见 `PLT-06`）及预测式扩缩（AWS Predictive Scaling 先以 `ForecastOnly` 模式回测）。同时在全部下游客户端实施 ≤10% 的全局重试预算与自适应限流。
 
 ---
 
@@ -416,9 +408,9 @@ AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用�
 
 本书相邻与进阶篇目：
 
-- 上一篇内部开发者平台的抽象与护栏边界：[PLT-12｜多集群平台｜内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助护栏](./12-internal-developer-platform-golden-paths.md)
+- 上一篇内部开发者平台的抽象与准入边界：[PLT-12｜多集群平台｜内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助护栏](./12-internal-developer-platform-golden-paths.md)
 - 下一篇用生产流量校验本文单机容量与瓶颈木桶：[PLT-14｜容量与经济性｜全链路生产压测与流量回放：影子流量隔离、写操作染色防污染与真实拐点探测](./14-production-load-testing-shadowing.md)
-- 云配额枯竭、API 限流与实例族替代矩阵：[PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md)
+- 云配额枯竭、API 限流与实例族替代策略：[PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md)
 - 跨 AZ 流量费、预留承诺与单位业务成本优化：[PLT-16｜容量与经济性｜云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md)
 - 区域级撤离的跨区预置容量与 RTO 算术：[PLT-19｜混沌与冷启动｜云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md)
 
