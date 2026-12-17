@@ -5,7 +5,7 @@
   "source": "来源：SRE-Platform 阅读路径与 PLT-21 清单总表",
   "root": {
     "label": "平台层出异常",
-    "sub": "22 篇 · 264 项检查",
+    "sub": "23 篇 · 276 项检查",
     "tone": "main",
     "children": [
       {
@@ -41,7 +41,7 @@
         "tone": "risk",
         "children": [
           { "label": "混沌失控与隐蔽单点", "sub": "PLT-17 / PLT-18" },
-          { "label": "单区撤离与循环死锁", "sub": "PLT-19 / PLT-20" }
+          { "label": "撤离冷启与退服", "sub": "PLT-19 / PLT-20 / PLT-23" }
         ]
       }
     ]

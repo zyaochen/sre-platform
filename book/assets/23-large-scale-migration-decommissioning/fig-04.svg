@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 460" width="1300" height="460">
+<rect x="0" y="0" width="1300" height="460" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">五态在线迁移状态机须保留双向同步回切窗口，验完对账再跨不归点</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">综合 Expand-Contract、Stripe 四步双写与 DocDB 版本门控协议，区分可回滚态与不可逆契约收口</text>
+<rect x="40" y="162" width="173.9" height="234" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<circle cx="189.9" cy="188" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
+<text x="189.9" y="192.5" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">1</text>
+<text x="60" y="202.3" font-size="18" fill="#1F2329" font-weight="bold">Expand</text>
+<text x="60" y="230.3" font-size="18" fill="#1F2329" font-weight="bold">扩展目标</text>
+<text x="60" y="259.9" font-size="14" fill="#646A73">目标库建表并预建</text>
+<text x="60" y="281.9" font-size="14" fill="#646A73">索引</text>
+<text x="60" y="303.9" font-size="14" fill="#646A73">注册 Chunk 路由元</text>
+<text x="60" y="325.9" font-size="14" fill="#646A73">数据</text>
+<text x="60" y="347.9" font-size="14" fill="#646A73">零生产读写影响</text>
+<rect x="301.5" y="162" width="173.9" height="234" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<circle cx="451.4" cy="188" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
+<text x="451.4" y="192.5" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">2</text>
+<text x="321.5" y="202.3" font-size="18" fill="#1F2329" font-weight="bold">双写与离</text>
+<text x="321.5" y="230.3" font-size="18" fill="#1F2329" font-weight="bold">线回填</text>
+<text x="321.5" y="259.9" font-size="14" fill="#646A73">新写同步落新旧</text>
+<text x="321.5" y="281.9" font-size="14" fill="#646A73">双库</text>
+<text x="321.5" y="303.9" font-size="14" fill="#646A73">快照排序批量灌入</text>
+<text x="321.5" y="325.9" font-size="14" fill="#646A73">目标</text>
+<text x="321.5" y="347.9" font-size="14" fill="#646A73">B-tree 顺序写提</text>
+<text x="321.5" y="369.9" font-size="14" fill="#646A73">速10×</text>
+<rect x="563" y="162" width="173.9" height="234" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<circle cx="713" cy="188" r="13" fill="#FFF1E0" stroke="#FF8800" stroke-width="2"/>
+<text x="713" y="192.5" font-size="13" fill="#D46B08" font-weight="bold" text-anchor="middle">3</text>
+<text x="583" y="202.3" font-size="18" fill="#1F2329" font-weight="bold">影子读与</text>
+<text x="583" y="230.3" font-size="18" fill="#1F2329" font-weight="bold">对账</text>
+<text x="583" y="259.9" font-size="14" fill="#646A73">Scientist 双读实时</text>
+<text x="583" y="281.9" font-size="14" fill="#646A73">比对</text>
+<text x="583" y="303.9" font-size="14" fill="#646A73">点时间快照全量</text>
+<text x="583" y="325.9" font-size="14" fill="#646A73">核验</text>
+<text x="583" y="347.9" font-size="14" fill="#646A73">静默漏写与误报</text>
+<text x="583" y="369.9" font-size="14" fill="#646A73">压至 0</text>
+<rect x="824.6" y="162" width="173.9" height="234" rx="12" fill="#E4FAE1" stroke="#34C724" stroke-width="2" data-role="step"/>
+<circle cx="974.5" cy="188" r="13" fill="#E4FAE1" stroke="#34C724" stroke-width="2"/>
+<text x="974.5" y="192.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">4</text>
+<text x="844.6" y="202.3" font-size="18" fill="#1F2329" font-weight="bold">切流与反</text>
+<text x="844.6" y="230.3" font-size="18" fill="#1F2329" font-weight="bold">向同步</text>
+<text x="844.6" y="259.9" font-size="14" fill="#646A73">版本门控 ＜ 2 s 原</text>
+<text x="844.6" y="281.9" font-size="14" fill="#646A73">子切主</text>
+<text x="844.6" y="303.9" font-size="14" fill="#646A73">带标签防环反向</text>
+<text x="844.6" y="325.9" font-size="14" fill="#646A73">同步</text>
+<text x="844.6" y="347.9" font-size="14" fill="#646A73">保留可秒级回切</text>
+<text x="844.6" y="369.9" font-size="14" fill="#646A73">窗口</text>
+<rect x="1086.1" y="162" width="173.9" height="234" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="step"/>
+<circle cx="1236" cy="188" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="1236" y="192.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">5</text>
+<text x="1106.1" y="200.1" font-size="16" fill="#1F2329" font-weight="bold">Contract</text>
+<text x="1106.1" y="225.1" font-size="16" fill="#1F2329" font-weight="bold">过不归点</text>
+<text x="1106.1" y="253.9" font-size="14" fill="#646A73">关反向同步禁读</text>
+<text x="1106.1" y="275.9" font-size="14" fill="#646A73">老表</text>
+<text x="1106.1" y="297.9" font-size="14" fill="#646A73">下线旧写入代码</text>
+<text x="1106.1" y="319.9" font-size="14" fill="#646A73">路径</text>
+<text x="1106.1" y="341.9" font-size="14" fill="#646A73">归档清理旧库不</text>
+<text x="1106.1" y="363.9" font-size="14" fill="#646A73">可逆</text>
+<polyline points="219.9,279 285.5,279" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="285.5,273 295.5,279 285.5,285" fill="#8F959E"/>
+<text x="257.7" y="270" font-size="12" fill="#646A73" text-anchor="middle">开启双写</text>
+<polyline points="481.4,279 547,279" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="547,273 557,279 547,285" fill="#8F959E"/>
+<text x="519.2" y="270" font-size="12" fill="#646A73" text-anchor="middle">滞后达标</text>
+<polyline points="743,279 808.6,279" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="808.6,273 818.6,279 808.6,285" fill="#8F959E"/>
+<text x="780.8" y="270" font-size="12" fill="#646A73" text-anchor="middle">差异归零</text>
+<polyline points="1004.5,279 1070.1,279" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1070.1,273 1080.1,279 1070.1,285" fill="#8F959E"/>
+<text x="1042.3" y="270" font-size="12" fill="#646A73" text-anchor="middle">回切窗到期</text>
+<polyline points="40,156 40,148 998.5,148 998.5,156" fill="none" stroke="#8EE085" stroke-width="1.5"/>
+<rect x="392.2" y="138" width="254" height="20" fill="#FAFBFD"/>
+<text x="519.2" y="152.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">可安全回退区间（保留双向一致）</text>
+<polyline points="1086.1,156 1086.1,148 1260,148 1260,156" fill="none" stroke="#F98E8B" stroke-width="1.5"/>
+<rect x="1101.6" y="138" width="142.9" height="20" fill="#FAFBFD"/>
+<text x="1173" y="152.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">不归点（PONR）</text>
+<text x="40" y="436" font-size="12" fill="#646A73" data-role="source">来源：Stripe Online Migrations (2017)、DocDB DMP (2024) 与 Parallel Change 模式整理</text>
+</svg>

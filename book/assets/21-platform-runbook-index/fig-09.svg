@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 455" width="1200" height="455">
 <rect x="0" y="0" width="1200" height="455" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">将264项清单落为机械门禁与季度真演练才能守住MTTR</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">将276项清单落为机械门禁与季度真演练才能守住MTTR</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对照「纸面清单」与「机械化验证+真演练」在漂移发现、容量对账与应急切换上的真实差距</text>
 <rect x="40" y="128" width="548" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
 <rect x="457" y="148" width="111" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
@@ -34,7 +34,7 @@
 <text x="1140" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">日检 + CloudTrail 事件触发</text>
 <line x1="632" y1="261" x2="1140" y2="261" stroke="#EFF0F1" stroke-width="1"/>
 <text x="632" y="285" font-size="14" fill="#646A73">容量校验</text>
-<text x="1140" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">arith.py 28 公式自动复算</text>
+<text x="1140" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">arith.py 30 公式自动复算</text>
 <line x1="632" y1="299" x2="1140" y2="299" stroke="#EFF0F1" stroke-width="1"/>
 <text x="632" y="323" font-size="14" fill="#646A73">破窗通道</text>
 <text x="1140" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">每季实测 ≤ 2 min 不可变回滚</text>

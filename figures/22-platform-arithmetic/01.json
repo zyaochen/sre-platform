@@ -1,7 +1,7 @@
 {
   "type": "layers",
-  "title": "五组 28 个公式子命令覆盖平台工程全栈可靠性算术",
-  "subtitle": "对应全书 PLT-01..20 正文与 tools/arith.py 28 个公式入口及 run NN 章节脚本",
+  "title": "五组 30 个公式子命令覆盖平台工程全栈可靠性算术",
+  "subtitle": "对应全书 PLT-01..20 与 PLT-23 正文、tools/arith.py 30 个公式入口及 run NN 章节脚本",
   "source": "来源：SRE-Platform tools/arith.py 与全书 1–5 阶段篇目",
   "arrows": true,
   "layers": [
@@ -47,12 +47,12 @@
     },
     {
       "name": "混沌与冷启动",
-      "note": "PLT-17..20（3 式）",
+      "note": "PLT-17..20, 23（5 式）",
       "tone": "base",
       "items": [
-        {"label": "chaos_budget", "sub": "混沌中止误差预算"},
-        {"label": "static_stab", "sub": "弱依赖串联降级"},
-        {"label": "cold_cache", "sub": "冷缓存源库放大"}
+        {"label": "chaos_budget / static_stab", "sub": "混沌误差预算与弱依赖降级"},
+        {"label": "cold_cache", "sub": "冷缓存源库放大"},
+        {"label": "mig_catchup / overlap_payback", "sub": "迁移追平窗口与双跑回本"}
       ]
     }
   ],

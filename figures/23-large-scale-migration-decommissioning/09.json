@@ -1,0 +1,63 @@
+{
+  "type": "milestones",
+  "title": "公开工程实践印证大规模迁移成败系于验证闭环与彻底下线",
+  "subtitle": "2015–2025 六起可核验一手工程与事故记录：从 500 PB 退服 S3 到物理机房终态拆机销毁",
+  "items": [
+    {
+      "when": "2015-10",
+      "title": "Dropbox Magic Pocket",
+      "lines": [
+        ">90% 用户数据（~500 PB）迁离 AWS S3",
+        "暗发射留备 6 月，峰值 >0.5 Tbps 无丢数"
+      ],
+      "tone": "good"
+    },
+    {
+      "when": "2017-02",
+      "title": "Stripe 四步在线迁移",
+      "lines": [
+        "数亿 Subscriptions 对象零停机换模型",
+        "Hadoop 离线回填 + Scientist 实时读比对"
+      ],
+      "tone": "good"
+    },
+    {
+      "when": "2018-10",
+      "title": "GitHub 跨区切主脑裂",
+      "lines": [
+        "43 s 断网致东西岸双向写分叉，降级 24h11m",
+        "警示无隔离切主后无法安全直接回切"
+      ],
+      "tone": "risk"
+    },
+    {
+      "when": "2023-08",
+      "title": "Slack 单元化大迁移",
+      "lines": [
+        "历时 1.5 年把核心服务迁入 AZ 细胞隔离",
+        "实现 5 min 内排空单 AZ 流量止血"
+      ],
+      "tone": "main"
+    },
+    {
+      "when": "2024-06",
+      "title": "Stripe DocDB DMP",
+      "lines": [
+        "2023 年搬迁 1.5 PB 装箱缩减约 3/4 分片",
+        "双向同步 + 版本门控切流 <2 s，99.999%"
+      ],
+      "tone": "good"
+    },
+    {
+      "when": "2025-07",
+      "title": "Stack Overflow 物理退服",
+      "lines": [
+        "继科罗拉多 DR 后关停最终新泽西机房",
+        "约 50 台服务器下架全数碎盘销毁护 PII"
+      ],
+      "tone": "contrast",
+      "now": true
+    }
+  ],
+  "source": "来源：Dropbox Tech (2016)、Stripe (2017/2024)、GitHub (2018)、Slack (2023)、Stack Overflow (2025)"
+}

@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 744" width="1200" height="744">
 <rect x="0" y="0" width="1200" height="744" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">240项正文Runbook构成从声明式底座到冷启动的五层防线</text>
-<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">每层 4 篇 × 12 项 = 48 项可执行检查，下层决定状态与交付边界，上层验证容量与灾难恢复能力</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">252项正文Runbook构成从声明式底座到迁移退服的五层防线</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">前四层各 4 篇 48 项、顶层 5 篇 60 项，下层决定状态与交付边界，上层验证容量、冷启动与退服闭环</text>
 <rect x="40" y="128" width="1120" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="168.8" font-size="18" fill="#D46B08" font-weight="bold">混沌与冷启动</text>
-<text x="60" y="190.2" font-size="12" fill="#646A73">PLT-17..20 · 48项</text>
+<text x="60" y="190.2" font-size="12" fill="#646A73">PLT-17..20, 23 · 60项</text>
 <rect x="217.6" y="144" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="368" y="167" font-size="14" fill="#1F2329" text-anchor="middle">混沌安全护栏</text>
-<text x="368" y="187" font-size="12" fill="#646A73" text-anchor="middle">错误预算 ≤ 0.5% / 零残留</text>
+<text x="368" y="167" font-size="14" fill="#1F2329" text-anchor="middle">混沌与静态稳定</text>
+<text x="368" y="187" font-size="12" fill="#646A73" text-anchor="middle">错误预算 ≤ 0.5% / 3 AZ 预置</text>
 <rect x="530.4" y="144" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="680.8" y="167" font-size="14" fill="#1F2329" text-anchor="middle">隐蔽耦合与静态稳定</text>
-<text x="680.8" y="187" font-size="12" fill="#646A73" text-anchor="middle">LKG 落盘 / 3 AZ 预置</text>
+<text x="680.8" y="167" font-size="14" fill="#1F2329" text-anchor="middle">跨区逃生与冷启动</text>
+<text x="680.8" y="187" font-size="12" fill="#646A73" text-anchor="middle">RTO ≤ 15 min / DAG 破环</text>
 <rect x="843.2" y="144" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="993.6" y="167" font-size="14" fill="#1F2329" text-anchor="middle">跨区逃生与冷启动</text>
-<text x="993.6" y="187" font-size="12" fill="#646A73" text-anchor="middle">RTO ≤ 15 min / DAG 破环</text>
+<text x="993.6" y="167" font-size="14" fill="#1F2329" text-anchor="middle">大规模迁移与退服</text>
+<text x="993.6" y="187" font-size="12" fill="#646A73" text-anchor="middle">双写对账 / 黑洞 / 800-88</text>
 <polyline points="600,219 600,231" fill="none" stroke="#8F959E" stroke-width="1.5"/>
 <polygon points="594,231 600,241 606,231" fill="#8F959E"/>
 <rect x="40" y="244" width="1120" height="88" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="layer"/>
@@ -70,5 +70,5 @@
 <rect x="843.2" y="608" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
 <text x="993.6" y="631" font-size="14" fill="#1F2329" text-anchor="middle">不可变镜像工厂</text>
 <text x="993.6" y="651" font-size="12" fill="#646A73" text-anchor="middle">离线烘焙 / 8.42h 应急重建</text>
-<text x="40" y="720" font-size="12" fill="#646A73" data-role="source">来源：本书 PLT-01..20 五阶段架构与 Runbook 分布</text>
+<text x="40" y="720" font-size="12" fill="#646A73" data-role="source">来源：本书 PLT-01..20 与 PLT-23 五阶段架构与 Runbook 分布</text>
 </svg>
