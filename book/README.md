@@ -85,10 +85,13 @@
 | 主题 | 在这里 | 在别处 |
 |---|---|---|
 | 变更管理、容量与过载、混沌演练、K8s SRE、Everything as Code 与云容灾方法论导论 | 引用 SRE-09、SRE-10、SRE-16、SRE-18、SRE-20、SRE-22 的原则，展开为平台机制、算术与 Runbook | [SRE-RunBook](https://zyaochen.github.io/sre-runbook/) |
-| 单闭环控制器动力学、HPA/VPA 振荡、K8s API 过载数学、配置毒丸与金丝雀序贯检验 | 本书聚焦集群之上的 IaC 状态架构、交付供应链、多集群舰队与区域冷启动 | [SRE-Control](https://zyaochen.github.io/sre-control/) CTL-09 至 CTL-16 |
-| IAM/RBAC 攻防、K8s 安全加固、Admission Webhook 策略与 SLSA/Sigstore 加密签名 | 本书聚焦交付可用性、构建/制品分发瓶颈、多租户资源隔离与离线应急逃生 | [SRE-Security](https://zyaochen.github.io/sre-security/) SEC-08、SEC-14 至 SEC-16 |
-| 物理机房供电、制冷与底层物理故障域划分 | PLT-09、PLT-19、PLT-20 聚焦云账户/VPC/区域逻辑故障域、云控制面逃生与软件栈冷启动 | [SRE-Facility](https://zyaochen.github.io/sre-facility/) FAC-11 |
+| 协议栈、Clos 机房、跨区骨干、CNI/eBPF 与万卡 RDMA 网络 | PLT-09、PLT-16、PLT-19 只关注多集群逻辑互联、跨 AZ 流量计费与区域撤离，底层传输协议与物理网络外链 | [SRE-Network](https://zyaochen.github.io/sre-network/) |
+| Linux 内核调度、虚拟内存、容器运行时与单机 GPU 节点硬件自愈 | PLT-04、PLT-10、PLT-11 聚焦镜像工厂、节点滚动升级与多租户控制面隔离，单机内核与容器运行时外链 | [SRE-System](https://zyaochen.github.io/sre-system/) |
 | etcd / ZooKeeper 分布式共识存储引擎与数据库内核一致性 | PLT-09、PLT-10 聚焦多集群控制面切分、CRD 膨胀与舰队升级编排 | [SRE-Data](https://zyaochen.github.io/sre-data/) DATA-08 |
+| IAM/RBAC 攻防、K8s 安全加固、Admission Webhook 策略与 SLSA/Sigstore 加密签名 | 本书聚焦交付可用性、构建/制品分发瓶颈、多租户资源隔离与离线应急逃生 | [SRE-Security](https://zyaochen.github.io/sre-security/) SEC-08、SEC-14 至 SEC-16 |
+| 遥测采集背压、高基数 TSDB、列式日志、尾部采样、持续剖析与可观测 FinOps | PLT-14、PLT-17 聚焦生产压测与混沌稳态校验，可观测数据管线与监控底座工程外链 | [SRE-Observability](https://zyaochen.github.io/sre-observability/) |
+| 单闭环控制器动力学、HPA/VPA 振荡、K8s API 过载数学、配置毒丸与金丝雀序贯检验 | 本书聚焦集群之上的 IaC 状态架构、交付供应链、多集群舰队与区域冷启动 | [SRE-Control](https://zyaochen.github.io/sre-control/) CTL-09 至 CTL-16 |
+| 物理机房供电、制冷与底层物理故障域划分 | PLT-09、PLT-19、PLT-20 聚焦云账户/VPC/区域逻辑故障域、云控制面逃生与软件栈冷启动 | [SRE-Facility](https://zyaochen.github.io/sre-facility/) FAC-11 |
 | 单服务语言运行时（JVM/Go/Python/Node.js）与 GPU/LLM 专属 AI 基础设施 | 本书聚焦通用云与 Kubernetes 平台工程、交付供应链与容量经济性 | [SRE-Runtime](https://zyaochen.github.io/sre-runtime/)、[SRE-AI Infra](https://zyaochen.github.io/sre-ai-infra/) |
 | 全球边缘接入、Anycast/DNS/多 CDN 编排、多级缓存护源、移动端弱网韧性与 95 计费 FinOps | 本书聚焦云内 IaC/CI-CD/多集群平台与区域冷启动，全球边缘分发与端侧韧性外链 | [SRE-Edge](https://zyaochen.github.io/sre-edge/) |
 
