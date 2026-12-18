@@ -1,0 +1,76 @@
+{
+  "type": "flow",
+  "aspect": "wide",
+  "title": "五态在线迁移状态机须保留双向同步回切窗口，验完对账再跨不归点",
+  "subtitle": "综合 Expand-Contract、Stripe 四步双写与 DocDB 版本门控协议，区分可回滚态与不可逆契约收口",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "Expand 扩展目标",
+      "lines": [
+        "目标库建表并预建索引",
+        "注册 Chunk 路由元数据",
+        "零生产读写影响"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "双写与离线回填",
+      "lines": [
+        "新写同步落新旧双库",
+        "快照排序批量灌入目标",
+        "B-tree 顺序写提速 10×"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "影子读与对账",
+      "lines": [
+        "Scientist 双读实时比对",
+        "点时间快照全量核验",
+        "静默漏写与误报压至 0"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "切流与反向同步",
+      "lines": [
+        "版本门控 < 2 s 原子切主",
+        "带标签防环反向同步",
+        "保留可秒级回切窗口"
+      ],
+      "tone": "good",
+      "emph": true
+    },
+    {
+      "title": "Contract 过不归点",
+      "lines": [
+        "关反向同步禁读老表",
+        "下线旧写入代码路径",
+        "归档清理旧库不可逆"
+      ],
+      "tone": "risk"
+    }
+  ],
+  "labels": [
+    "开启双写",
+    "滞后达标",
+    "差异归零",
+    "回切窗到期"
+  ],
+  "groups": [
+    {
+      "from": 0,
+      "to": 3,
+      "label": "可安全回退区间（保留双向一致）",
+      "tone": "good"
+    },
+    {
+      "from": 4,
+      "to": 4,
+      "label": "不归点（PONR）",
+      "tone": "risk"
+    }
+  ],
+  "source": "来源：Stripe Online Migrations (2017)、DocDB DMP (2024) 与 Parallel Change 模式整理"
+}

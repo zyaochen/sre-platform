@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 576" width="1200" height="576">
 <rect x="0" y="0" width="1200" height="576" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">按紧迫度与变更频率把240项清单映射到四类值班场景</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">按紧迫度与变更频率把252项清单映射到四类值班场景</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">不同值班角色与业务节拍调用不同组合的 Runbook，避免事故现场临时全书翻找</text>
 <rect x="128.9" y="152" width="509.5" height="150" rx="12" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="quadrant"/>
 <text x="148.9" y="192.3" font-size="18" fill="#D83931" font-weight="bold">P0 故障紧急止血</text>
@@ -44,5 +44,5 @@
 <text x="128.9" y="506" font-size="13" fill="#646A73">低频 / 突发</text>
 <text x="1160" y="506" font-size="13" fill="#646A73" text-anchor="end">高频 / 周期</text>
 <text x="644.4" y="506" font-size="13" fill="#1F2329" font-weight="bold" text-anchor="middle">执行频次与周期</text>
-<text x="40" y="552" font-size="12" fill="#646A73" data-role="source">来源：本书 PLT-01..20 共 240 项正文 Runbook 场景化反查设计</text>
+<text x="40" y="552" font-size="12" fill="#646A73" data-role="source">来源：本书 PLT-01..20 与 PLT-23 共 252 项正文 Runbook 场景化反查设计</text>
 </svg>

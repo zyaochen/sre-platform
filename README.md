@@ -1,8 +1,27 @@
 # SRE-Platform
 
-平台工程与云交付 SRE 专著：面向 IaC 状态与漂移、CI/CD 与控制面自依赖、多集群多租户平台、容量压测与 FinOps、混沌工程与区域冷启动的机制拆解、可复算算术、公开案例与值班 Runbook。全书 22 篇（20 篇正文 + 2 篇索引卷），约 94.4 万字符、200 张配图、264 项 Runbook 检查、60 篇次公开一手案例（31 起公开事故、1 起公开事故·媒体报道、7 则厂商公告、21 起公开事件·审计报告，按独立事件计 59 组）与 20 组机制示意推演。
+平台工程与云交付 SRE 专著：面向 IaC 状态与漂移、CI/CD 与控制面自依赖、多集群多租户平台、容量压测与 FinOps、混沌工程、区域冷启动与大规模迁移退服的机制拆解、可复算算术、公开案例与值班 Runbook。全书 23 篇（21 篇正文 + 2 篇索引卷），约 97.1 万字符、209 张配图、276 项 Runbook 检查、64 篇次公开一手案例（32 起公开事故、1 起公开事故·媒体报道、10 则厂商公告、21 起公开事件·审计报告，按独立事件计 63 组）与 21 组机制示意推演。
 
 正文在 [`book/`](book/README.md)，从总览 PLT-00 读起。在线阅读：<https://zyaochen.github.io/sre-platform/>，推送到 `main` 后自动发布；本地预览：`pip install -r docs-site/requirements.txt && mkdocs serve`。
+
+## SRE 系列十二书
+
+本书是十二卷 SRE 工程电子书系列的平台工程与云交付卷，各卷分工如下：
+
+- [SRE-RunBook](https://zyaochen.github.io/sre-runbook/)（可靠性目标、度量、事故、变更、大规模组织演进与 Agent 闭环）
+- [SRE-Network](https://zyaochen.github.io/sre-network/)（协议栈、Clos 机房、骨干多活、云原生 eBPF 与万卡 RDMA 网络）
+- [SRE-System](https://zyaochen.github.io/sre-system/)（Linux 内核、NUMA/KVM 虚拟化、容器运行时、K8s 混部与 AI 节点系统）
+- [SRE-Data](https://zyaochen.github.io/sre-data/)（B+Tree/LSM 引擎、Raft/无主复制与一致性谱系、数据库多活、缓存/流存储/派生数据与 AI 数据底座）
+- [SRE-Security](https://zyaochen.github.io/sre-security/)（PKI/mTLS 证书防雪崩、零信任与 KMS/Vault、内核 eBPF 安全、供应链与 GPU 机密计算）
+- [SRE-Observability](https://zyaochen.github.io/sre-observability/)（直方图与 OTel 采集背压、TSDB 高基数治理、列式日志/尾部采样、持续剖析与 FinOps）
+- [SRE-Control](https://zyaochen.github.io/sre-control/)（限流、弃载、重试、熔断、自动扩缩、配置推送、渐进发布、功率封顶与全局切流的运行时控制）
+- [SRE-Facility](https://zyaochen.github.io/sre-facility/)（供电链、UPS 与柴发、制冷与热余量、物理故障域、硬件故障率与维修闭环）
+- [SRE-AI Infra](https://zyaochen.github.io/sre-ai-infra/)（GPU 算力池化、万卡训练容错与检查点、在线推理显存与投机解码、模型网关与 Agent 运维治理）
+- [SRE-Runtime](https://zyaochen.github.io/sre-runtime/)（JVM/Go/Python/Node.js 内存与 GC、进程内并发舱壁、客户端 SDK、消息幂等与活体取证）
+- **[SRE-Platform](https://zyaochen.github.io/sre-platform/)**（本仓：IaC 状态与漂移、CI/CD 自依赖、GitOps 多集群、压测 FinOps、混沌工程与区域级冷启动）
+- [SRE-Edge](https://zyaochen.github.io/sre-edge/)（全球 Anycast/DNS/多 CDN 调度、多级缓存护源、边缘计算与抗 DDoS、移动端弱网/离线韧性与 95 计费 FinOps）
+
+延伸姊妹卷：[分布式算法演进录](https://zyaochen.github.io/distributed-algorithms/)（1978–2026 分布式共识、复制、事务与形式化验证算法的理论推演与仿真，与本系列工程排障互为表里）。
 
 ## 目录结构
 
@@ -12,8 +31,8 @@
 | `book/NN-slug.md` | 第 NN 篇正文，文件名编号与标题里的 `PLT-NN` 一致 |
 | `book/assets/NN-slug/fig-KK.svg` | 配图 SVG，提交在仓库中，直接可用 |
 | `figures/NN-slug/KK.json` | 配图 spec：一句判断标题、要素、数字与来源，版式由排版引擎生成 |
-| `calc/NN.py` | 各篇正文对应的纯标准库可复算脚本（20 篇正文各 1 份），改动正文算例同步改脚本 |
-| `tools/arith.py` | 汇总全书五组 28 个公式子命令与 `run NN` 章节脚本入口（对应 PLT-22） |
+| `calc/NN.py` | 各篇正文对应的纯标准库可复算脚本（21 篇正文各 1 份），改动正文算例同步改脚本 |
+| `tools/arith.py` | 汇总全书五组 30 个公式子命令与 `run NN` 章节脚本入口（对应 PLT-22） |
 | `book.json` | 篇号前缀、阶段名与门禁阈值 |
 | `tools/check_book.py` | 全书门禁：标题格式、引用与参考文献一一对应、配图标题对账、Runbook 清单、篇幅与禁用词 |
 | `tools/build_figures.py` | 从 spec 生成 SVG；`--check` 校验已提交的 SVG 是否与 spec 一致 |

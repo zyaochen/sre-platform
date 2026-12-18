@@ -1,0 +1,129 @@
+{
+  "type": "timeline",
+  "aspect": "wide",
+  "title": "主动黑洞预演把最后 10% 长尾清零周期从 25 周压缩到 8 周",
+  "subtitle": "1,000 服务整机房退服示意基线：前 90% 均耗时 18 周，被动催办总工期 43 周，主动治理压至 26 周（省 39.5%）",
+  "axis": {
+    "min": 0,
+    "max": 45,
+    "ticks": [
+      0,
+      10,
+      18,
+      26,
+      35,
+      43
+    ],
+    "unit": "周"
+  },
+  "lanes": [
+    {
+      "label": "被动催办（43 周）",
+      "spans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "700 无状态 (70%)",
+          "tone": "base"
+        },
+        {
+          "start": 10,
+          "end": 18,
+          "text": "200 有状态 (20%)",
+          "tone": "main"
+        },
+        {
+          "start": 18,
+          "end": 43,
+          "text": "最后 100 项长尾：25 周（占 58.1%）",
+          "tone": "risk",
+          "emph": true
+        }
+      ]
+    },
+    {
+      "label": "主动黑洞（26 周）",
+      "spans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "700 无状态 (70%)",
+          "tone": "base"
+        },
+        {
+          "start": 10,
+          "end": 18,
+          "text": "200 有状态 (20%)",
+          "tone": "main"
+        },
+        {
+          "start": 18,
+          "end": 26,
+          "text": "长尾清零：8 周",
+          "tone": "good",
+          "emph": true
+        }
+      ]
+    },
+    {
+      "label": "长尾治理分解",
+      "spans": [
+        {
+          "start": 16,
+          "end": 20,
+          "text": "eBPF 画像",
+          "tone": "base",
+          "dashed": true
+        },
+        {
+          "start": 20,
+          "end": 24,
+          "text": "分级黑洞预演",
+          "tone": "contrast"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "text": "租约强切",
+          "tone": "good"
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "at": 18,
+      "label": "90% 完成 (18w)",
+      "tone": "base"
+    },
+    {
+      "at": 26,
+      "label": "主动退服 (26w)",
+      "tone": "good"
+    },
+    {
+      "at": 43,
+      "label": "被动退服 (43w)",
+      "tone": "risk"
+    }
+  ],
+  "legend": [
+    {
+      "label": "无状态与前置画像",
+      "tone": "base"
+    },
+    {
+      "label": "有状态双写波次",
+      "tone": "main"
+    },
+    {
+      "label": "被动停滞长尾",
+      "tone": "risk"
+    },
+    {
+      "label": "主动清零收口",
+      "tone": "good"
+    }
+  ],
+  "source": "来源：本文 1,000 服务长尾退服模型（calc/23.py Model 4）"
+}

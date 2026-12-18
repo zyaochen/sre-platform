@@ -34,10 +34,12 @@
   python3 tools/arith.py cross_az_cost 100 0.6667 0.02          # Monthly cross-AZ transfer cost (Gbps, frac, $/GB)
   python3 tools/arith.py newsvendor_ri 0.40                     # Optimal RI/SP quantile coverage for discount d
 
-  # Stage 5: Chaos & Cold Start (PLT-17..20)
+  # Stage 5: Chaos & Cold Start (PLT-17..20, 23)
   python3 tools/arith.py chaos_budget 0.05 60 99.95             # Worst-case chaos abort monthly error budget %
   python3 tools/arith.py static_stab 0.995 5                    # 5-service chain w/ hidden weak dependency
   python3 tools/arith.py cold_cache 0.95                        # Cold-cache origin DB amplification 1/(1-h)
+  python3 tools/arith.py mig_catchup 500 40 0.80 2.0 3.0 0.40   # Bulk + CDC catch-up window & rho divergence
+  python3 tools/arith.py overlap_payback 400000 300000 4 0.75 150000 6  # Dual-run overlap & Day-0 break-even
 
   # Chapter scripts runner
   python3 tools/arith.py run 01                                 # Execute calc/01.py (or `run all`)
@@ -312,6 +314,42 @@ def cold_cache(hit_rate):
     return 1.0 / (1.0 - h)
 
 
+def mig_catchup(d0_tb, bw_net_gbps, eta_net, bw_src_gbs, bw_dst_gbs, lam_write_gbs):
+    """Petabyte-scale bulk copy + incremental CDC catch-up window under bottleneck BW_mig."""
+    d0_gb = float(d0_tb) * 1000.0
+    bw_net_eff = (float(bw_net_gbps) / 8.0) * float(eta_net)
+    bw_mig = min(bw_net_eff, float(bw_src_gbs), float(bw_dst_gbs))
+    if bw_mig <= 0.0:
+        raise ValueError("effective migration bandwidth must be > 0")
+    lam = float(lam_write_gbs)
+    if lam < 0.0:
+        raise ValueError("lam_write_gbs must be >= 0")
+    rho = lam / bw_mig
+    t_bulk_s = d0_gb / bw_mig
+    t_bulk_h = t_bulk_s / 3600.0
+    d_delta_tb = (lam * t_bulk_s) / 1000.0
+    if rho >= 1.0:
+        return bw_mig, rho, t_bulk_h, d_delta_tb, float("inf"), float("inf")
+    t_catchup_h = t_bulk_h * rho / (1.0 - rho)
+    t_total_h = t_bulk_h + t_catchup_h
+    return bw_mig, rho, t_bulk_h, d_delta_tb, t_catchup_h, t_total_h
+
+
+def overlap_payback(c_old, c_new, t_mig_mo, alpha_ramp, c_xfer, t_tail_mo):
+    """Dual-running overlap investment, post-exit payback, and Day-0 break-even horizon (mo)."""
+    delta_c = float(c_old) - float(c_new)
+    if delta_c <= 0.0:
+        raise ValueError("c_old must be > c_new for positive steady-state savings")
+    t_mig = float(t_mig_mo)
+    t_tail = float(t_tail_mo)
+    i_ov = (
+        float(alpha_ramp) * float(c_new) * t_mig + float(c_new) * t_tail + float(c_xfer)
+    )
+    t_payback = i_ov / delta_c
+    t_be = t_mig + t_tail + t_payback
+    return i_ov, t_payback, t_be
+
+
 def run_chapter_script(target):
     """Run one or all chapter calc/NN.py scripts under <repo>/calc/."""
     calc_dir = ROOT / "calc"
@@ -338,7 +376,10 @@ def selftest():
     assert subnet_pods(22, 30) == (1019, 32)
     assert abs(cold_cache(0.95) - 20.0) < 1e-9
     assert abs(newsvendor_ri(0.40)[0] - 0.40) < 1e-9
-    print("arith.py selftest OK (28 formulas + chapter runner)")
+    assert abs(mig_catchup(500, 40, 0.80, 2.0, 3.0, 0.40)[5] - 86.805556) < 1e-3
+    assert math.isinf(mig_catchup(500, 40, 0.80, 2.0, 3.0, 2.00)[5])
+    assert abs(overlap_payback(400000, 300000, 4, 0.75, 150000, 6)[2] - 38.5) < 1e-9
+    print("arith.py selftest OK (30 formulas + chapter runner)")
 
 
 def main(argv=None):
@@ -454,6 +495,21 @@ def main(argv=None):
         )
     elif cmd == "cold_cache":
         print(f"origin_DB_amplification={cold_cache(*f):.2f}x")
+    elif cmd == "mig_catchup":
+        bw, rho, tb, dd, tc, tt = mig_catchup(*f)
+        if math.isinf(tt):
+            print(
+                f"BW_mig={bw:.2f} GB/s, rho={rho:.3f}, bulk={tb:.2f} h, delta={dd:.1f} TB, catchup=inf h, total=inf h (diverges)"
+            )
+        else:
+            print(
+                f"BW_mig={bw:.2f} GB/s, rho={rho:.3f}, bulk={tb:.2f} h, delta={dd:.1f} TB, catchup={tc:.2f} h, total={tt:.2f} h ({tt / 24.0:.2f} d)"
+            )
+    elif cmd == "overlap_payback":
+        iov, tp, tbe = overlap_payback(*f)
+        print(
+            f"overlap_invest=${iov:,.0f}, payback_after_exit={tp:.1f} mo, breakeven_day0={tbe:.1f} mo"
+        )
     else:
         raise SystemExit(f"unknown subcommand: {cmd}")
     return 0

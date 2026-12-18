@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 460" width="1300" height="460">
+<rect x="0" y="0" width="1300" height="460" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">大规模迁移与退服是五阶段闭环，最后 10% 退服决定真实收益</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">连接 DATA-11 单库在线变更与 PLT-19/20 故障撤离，覆盖全量搬迁至物理合规下线</text>
+<rect x="40" y="162" width="181.8" height="234" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<circle cx="197.8" cy="188" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
+<text x="197.8" y="192.5" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">1</text>
+<text x="60" y="202.3" font-size="18" fill="#1F2329" font-weight="bold">容量与带</text>
+<text x="60" y="230.3" font-size="18" fill="#1F2329" font-weight="bold">宽建模</text>
+<text x="60" y="259.9" font-size="14" fill="#646A73">核定有效带宽与写</text>
+<text x="60" y="281.9" font-size="14" fill="#646A73">增速</text>
+<text x="60" y="303.9" font-size="14" fill="#646A73">校验 BW_mig ＞</text>
+<text x="60" y="325.9" font-size="14" fill="#646A73">λ_write</text>
+<text x="60" y="347.9" font-size="14" fill="#646A73">测算双跑重叠预算</text>
+<rect x="299.6" y="162" width="181.8" height="234" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<circle cx="457.3" cy="188" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
+<text x="457.3" y="192.5" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">2</text>
+<text x="319.6" y="202.3" font-size="18" fill="#1F2329" font-weight="bold">基线搬运</text>
+<text x="319.6" y="230.3" font-size="18" fill="#1F2329" font-weight="bold">与追平</text>
+<text x="319.6" y="259.9" font-size="14" fill="#646A73">离线快照 + 增</text>
+<text x="319.6" y="281.9" font-size="14" fill="#646A73">量 CDC</text>
+<text x="319.6" y="303.9" font-size="14" fill="#646A73">源库 IOPS 硬限流</text>
+<text x="319.6" y="325.9" font-size="14" fill="#646A73">保护</text>
+<text x="319.6" y="347.9" font-size="14" fill="#646A73">500 TB · 86.81 h</text>
+<text x="319.6" y="369.9" font-size="14" fill="#646A73">收敛</text>
+<rect x="559.1" y="162" width="181.8" height="234" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<circle cx="716.9" cy="188" r="13" fill="#FFF1E0" stroke="#FF8800" stroke-width="2"/>
+<text x="716.9" y="192.5" font-size="13" fill="#D46B08" font-weight="bold" text-anchor="middle">3</text>
+<text x="579.1" y="202.3" font-size="18" fill="#1F2329" font-weight="bold">双写对账</text>
+<text x="579.1" y="230.3" font-size="18" fill="#1F2329" font-weight="bold">与切流</text>
+<text x="579.1" y="259.9" font-size="14" fill="#646A73">影子读 + 快照全量</text>
+<text x="579.1" y="281.9" font-size="14" fill="#646A73">核验</text>
+<text x="579.1" y="303.9" font-size="14" fill="#646A73">版本门控切流 ＜ 2 s</text>
+<text x="579.1" y="325.9" font-size="14" fill="#646A73">保留双向同步回切窗</text>
+<rect x="818.7" y="162" width="181.8" height="234" rx="12" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="step"/>
+<circle cx="976.4" cy="188" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="976.4" y="192.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">4</text>
+<text x="838.7" y="202.3" font-size="18" fill="#1F2329" font-weight="bold">长尾清零</text>
+<text x="838.7" y="230.3" font-size="18" fill="#1F2329" font-weight="bold">与黑洞</text>
+<text x="838.7" y="259.9" font-size="14" fill="#646A73">eBPF / NetFlow</text>
+<text x="838.7" y="281.9" font-size="14" fill="#646A73">画像</text>
+<text x="838.7" y="303.9" font-size="14" fill="#646A73">三级黑洞逼出僵尸流</text>
+<text x="838.7" y="325.9" font-size="14" fill="#646A73">清零耗时 25 周 →</text>
+<text x="838.7" y="347.9" font-size="14" fill="#646A73">8 周</text>
+<rect x="1078.2" y="162" width="181.8" height="234" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<circle cx="1236" cy="188" r="13" fill="#E4FAE1" stroke="#34C724" stroke-width="2"/>
+<text x="1236" y="192.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">5</text>
+<text x="1098.2" y="202.3" font-size="18" fill="#1F2329" font-weight="bold">摘除与合</text>
+<text x="1098.2" y="230.3" font-size="18" fill="#1F2329" font-weight="bold">规销毁</text>
+<text x="1098.2" y="259.9" font-size="14" fill="#646A73">先解绑 IaC/监控</text>
+<text x="1098.2" y="281.9" font-size="14" fill="#646A73">/IAM</text>
+<text x="1098.2" y="303.9" font-size="14" fill="#646A73">NIST 800-88 加密</text>
+<text x="1098.2" y="325.9" font-size="14" fill="#646A73">擦除</text>
+<text x="1098.2" y="347.9" font-size="14" fill="#646A73">误告警 6,080 → 0 条</text>
+<polyline points="227.8,279 283.6,279" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="283.6,273 293.6,279 283.6,285" fill="#8F959E"/>
+<text x="260.7" y="270" font-size="12" fill="#646A73" text-anchor="middle">收敛校验</text>
+<polyline points="487.3,279 543.1,279" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="543.1,273 553.1,279 543.1,285" fill="#8F959E"/>
+<text x="520.2" y="270" font-size="12" fill="#646A73" text-anchor="middle">滞后归零</text>
+<polyline points="746.9,279 802.7,279" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="802.7,273 812.7,279 802.7,285" fill="#8F959E"/>
+<text x="779.8" y="270" font-size="12" fill="#646A73" text-anchor="middle">跨不归点</text>
+<polyline points="1006.4,279 1062.2,279" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1062.2,273 1072.2,279 1062.2,285" fill="#8F959E"/>
+<text x="1039.3" y="270" font-size="12" fill="#646A73" text-anchor="middle">72 h 零流</text>
+<polyline points="40,156 40,148 740.9,148 740.9,156" fill="none" stroke="#82A7FC" stroke-width="1.5"/>
+<rect x="282.6" y="138" width="215.6" height="20" fill="#FAFBFD"/>
+<text x="390.4" y="152.5" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">前 90% 迁移主干（18 周）</text>
+<polyline points="818.7,156 818.7,148 1260,148 1260,156" fill="none" stroke="#8EE085" stroke-width="1.5"/>
+<rect x="928.7" y="138" width="221.3" height="20" fill="#FAFBFD"/>
+<text x="1039.3" y="152.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">最后 10% 退服闭环（8 周）</text>
+<text x="40" y="436" font-size="12" fill="#646A73" data-role="source">来源：本文 PLT-23 五阶段模型与算例汇总（calc/23.py）</text>
+</svg>

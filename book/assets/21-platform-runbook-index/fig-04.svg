@@ -1,31 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
 <rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">80个案例含60起公开一手来源，公开事故与审计报告占65%</text>
-<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">60 篇次公开案例对应 59 组独立事件体系（Google Cloud 2025-06-12 在 PLT-18 与 PLT-19 双篇切入）；另有 20 组示意推演</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">85个案例含64起公开一手来源，公开事故与审计报告占62.4%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">64 篇次公开案例对应 63 组独立事件体系（Google Cloud 2025-06-12 在 PLT-18 与 PLT-19 双篇切入）；另有 21 组示意推演</text>
 <text x="296.1" y="159.7" font-size="14" fill="#1F2329" text-anchor="end">【公开事故】运营方一手复盘</text>
 <rect x="310.1" y="140.8" width="849.9" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="310.1" y="140.8" width="681.1" height="28" rx="4" fill="#F54A45" data-role="bar"/>
-<text x="999.3" y="159.3" font-size="13" fill="#D83931" font-weight="bold">31起</text>
-<text x="1040.7" y="159.3" font-size="13" fill="#646A73">· 占全书 38.75%</text>
+<text x="999.3" y="159.3" font-size="13" fill="#D83931" font-weight="bold">32起</text>
+<text x="1040.7" y="159.3" font-size="13" fill="#646A73">· 占全书 37.65%</text>
 <text x="296.1" y="201.7" font-size="14" fill="#1F2329" text-anchor="end">【公开事件·审计报告】社区缺陷调查</text>
 <rect x="310.1" y="182.8" width="849.9" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="310.1" y="182.8" width="461.4" height="28" rx="4" fill="#3370FF" data-role="bar"/>
-<text x="779.5" y="201.3" font-size="13" fill="#245BDB" font-weight="bold">21起</text>
-<text x="820.9" y="201.3" font-size="13" fill="#646A73">· 占全书 26.25%</text>
+<rect x="310.1" y="182.8" width="447" height="28" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="765.1" y="201.3" font-size="13" fill="#245BDB" font-weight="bold">21起</text>
+<text x="806.5" y="201.3" font-size="13" fill="#646A73">· 占全书 24.71%</text>
 <text x="296.1" y="243.7" font-size="14" fill="#1F2329" text-anchor="end">【示意】配套 calc/NN.py 定量推演</text>
 <rect x="310.1" y="224.8" width="849.9" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="310.1" y="224.8" width="439.4" height="28" rx="4" fill="#BBBFC4" data-role="bar"/>
-<text x="757.6" y="243.3" font-size="13" fill="#646A73">20起</text>
-<text x="792.9" y="243.3" font-size="13" fill="#646A73">· 占全书 25.00%</text>
+<rect x="310.1" y="224.8" width="447" height="28" rx="4" fill="#BBBFC4" data-role="bar"/>
+<text x="765.1" y="243.3" font-size="13" fill="#646A73">21起</text>
+<text x="800.5" y="243.3" font-size="13" fill="#646A73">· 占全书 24.71%</text>
 <text x="296.1" y="285.7" font-size="14" fill="#1F2329" text-anchor="end">【厂商公告】安全公告与工程实战</text>
 <rect x="310.1" y="266.8" width="849.9" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="310.1" y="266.8" width="153.8" height="28" rx="4" fill="#FF8800" data-role="bar"/>
-<text x="471.9" y="285.3" font-size="13" fill="#D46B08" font-weight="bold">7起</text>
-<text x="503.4" y="285.3" font-size="13" fill="#646A73">· 占全书 8.75%</text>
+<rect x="310.1" y="266.8" width="212.9" height="28" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="531" y="285.3" font-size="13" fill="#D46B08" font-weight="bold">10起</text>
+<text x="572.4" y="285.3" font-size="13" fill="#646A73">· 占全书 11.76%</text>
 <text x="296.1" y="327.7" font-size="14" fill="#1F2329" text-anchor="end">【公开事故·媒体报道】监管裁定档案</text>
 <rect x="310.1" y="308.8" width="849.9" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="310.1" y="308.8" width="22" height="28" rx="4" fill="#FF8800" data-role="bar"/>
-<text x="340.1" y="327.3" font-size="13" fill="#D46B08" font-weight="bold">1起</text>
-<text x="371.6" y="327.3" font-size="13" fill="#646A73">· 占全书 1.25%</text>
-<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：本书 PLT-01..20 第 5 章案例标签统计（核对于 2026 年 12 月）</text>
+<rect x="310.1" y="308.8" width="21.3" height="28" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="339.4" y="327.3" font-size="13" fill="#D46B08" font-weight="bold">1起</text>
+<text x="370.9" y="327.3" font-size="13" fill="#646A73">· 占全书 1.18%</text>
+<text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：本书 PLT-01..20 与 PLT-23 第 5 章案例标签统计（核对于 2026 年 12 月）</text>
 </svg>

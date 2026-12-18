@@ -1,8 +1,8 @@
 {
   "type": "table",
-  "title": "六大根因模式覆盖全部60起公开案例，爆炸半径与漂移居首",
-  "subtitle": "按平台工程核心失效机制对 PLT-01..20 的 60 起公开一手案例（篇次口径）重新归类",
-  "source": "来源：本书 PLT-01..20 公开案例库交叉归类统计",
+  "title": "六大根因模式覆盖全部64起公开案例，爆炸半径与漂移居首",
+  "subtitle": "按平台工程核心失效机制对 PLT-01..20 与 PLT-23 的 64 起公开一手案例（篇次口径）重新归类",
+  "source": "来源：本书 PLT-01..20 与 PLT-23 公开案例库交叉归类统计",
   "columns": [
     "根因模式",
     "公开案例数",
@@ -16,35 +16,35 @@
     [
       "爆炸半径失控",
       {
-        "text": "13 起",
+        "text": "14 起",
         "tone": "risk",
         "bold": true
       },
-      "21.7%",
-      "DataTalks.Club / UniSuper / Fastly / Datadog",
-      "PLT-01, 07, 09, 12"
+      "21.9%",
+      "DataTalks.Club / UniSuper / Fastly / Stack Overflow",
+      "PLT-01, 07, 12, 23"
     ],
     [
       "漂移与状态损毁",
       {
-        "text": "11 起",
+        "text": "12 起",
         "tone": "contrast",
         "bold": true
       },
-      "18.3%",
-      "CircleCI / GitLab #15999 / OpenTofu #3107",
-      "PLT-02, 04, 08, 10"
+      "18.8%",
+      "CircleCI / GitLab #15999 / Stripe DocDB DMP",
+      "PLT-02, 04, 10, 23"
     ],
     [
       "控制面自依赖",
       {
-        "text": "10 起",
+        "text": "11 起",
         "tone": "risk",
         "bold": true
       },
-      "16.7%",
-      "Meta 2021 / AWS 2021 / GCP Service Control",
-      "PLT-05, 08, 18, 19"
+      "17.2%",
+      "Meta 2021 / GCP Service Control / GitHub 2018",
+      "PLT-05, 18, 19, 23"
     ],
     [
       "多租户与 API 饱和",
@@ -53,19 +53,19 @@
         "tone": "main",
         "bold": true
       },
-      "16.7%",
+      "15.6%",
       "OpenAI 2024 / Zalando / Quay.io / APF",
       "PLT-03, 06, 09, 11"
     ],
     [
       "容量与配额枯竭",
       {
-        "text": "9 起",
+        "text": "10 起",
         "tone": "main"
       },
-      "15.0%",
-      "Neon IP / AWS 2025-10 / Kinesis / Grab",
-      "PLT-13, 15, 16"
+      "15.6%",
+      "Neon IP / AWS 2025-10 / Dropbox Magic Pocket",
+      "PLT-13, 15, 16, 23"
     ],
     [
       "冷启动与级联雪崩",
@@ -73,7 +73,7 @@
         "text": "7 起",
         "tone": "contrast"
       },
-      "11.7%",
+      "10.9%",
       "AWS S3 2017 / Slack 2022 / Discord 2026",
       "PLT-14, 17, 20"
     ]

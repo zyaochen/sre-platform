@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 422" width="1300" height="422">
+<rect x="0" y="0" width="1300" height="422" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">主动黑洞预演把最后 10% 长尾清零周期从 25 周压缩到 8 周</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">1,000 服务整机房退服示意基线：前 90% 均耗时 18 周，被动催办总工期 43 周，主动治理压至 26 周（省 39.5%）</text>
+<rect x="40" y="129" width="14" height="14" rx="3" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5"/>
+<text x="62" y="141" font-size="13" fill="#646A73">无状态与前置画像</text>
+<rect x="204.2" y="129" width="14" height="14" rx="3" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5"/>
+<text x="226.2" y="141" font-size="13" fill="#646A73">有状态双写波次</text>
+<rect x="354.7" y="129" width="14" height="14" rx="3" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5"/>
+<text x="376.7" y="141" font-size="13" fill="#646A73">被动停滞长尾</text>
+<rect x="491.4" y="129" width="14" height="14" rx="3" fill="#E4FAE1" stroke="#8EE085" stroke-width="1.5"/>
+<text x="513.4" y="141" font-size="13" fill="#646A73">主动清零收口</text>
+<line x1="593.8" y1="186" x2="593.8" y2="322" stroke="#BBBFC4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="593.8" y="180" font-size="12" fill="#646A73" font-weight="bold" text-anchor="middle">90% 完成 (18w)</text>
+<line x1="772" y1="186" x2="772" y2="322" stroke="#34C724" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="772" y="180" font-size="12" fill="#2EA121" font-weight="bold" text-anchor="middle">主动退服 (26w)</text>
+<line x1="1150.7" y1="186" x2="1150.7" y2="322" stroke="#F54A45" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1150.7" y="180" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">被动退服 (43w)</text>
+<text x="178.9" y="214" font-size="14" fill="#1F2329" text-anchor="end">被动催办（43 周）</text>
+<rect x="193.9" y="192" width="220.8" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="304.3" y="213.5" font-size="13" fill="#646A73" text-anchor="middle">700 无状态 (70%)</text>
+<rect x="416.6" y="192" width="176.2" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<text x="504.7" y="213.5" font-size="13" fill="#245BDB" text-anchor="middle">200 有状态 (20%)</text>
+<rect x="594.8" y="192" width="554.9" height="34" rx="6" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="span"/>
+<text x="872.3" y="213.5" font-size="13" fill="#D83931" text-anchor="middle">最后 100 项长尾：25 周（占 58.1%）</text>
+<text x="178.9" y="258" font-size="14" fill="#1F2329" text-anchor="end">主动黑洞（26 周）</text>
+<rect x="193.9" y="236" width="220.8" height="34" rx="6" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1.5" data-role="span"/>
+<text x="304.3" y="257.5" font-size="13" fill="#646A73" text-anchor="middle">700 无状态 (70%)</text>
+<rect x="416.6" y="236" width="176.2" height="34" rx="6" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1.5" data-role="span"/>
+<text x="504.7" y="257.5" font-size="13" fill="#245BDB" text-anchor="middle">200 有状态 (20%)</text>
+<rect x="594.8" y="236" width="176.2" height="34" rx="6" fill="#E4FAE1" stroke="#34C724" stroke-width="2" data-role="span"/>
+<text x="682.9" y="257.5" font-size="13" fill="#2EA121" text-anchor="middle">长尾清零：8 周</text>
+<text x="178.9" y="302" font-size="14" fill="#1F2329" text-anchor="end">长尾治理分解</text>
+<rect x="550.3" y="280" width="87.1" height="34" rx="6" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" stroke-dasharray="6 4" data-role="span"/>
+<text x="593.8" y="301.5" font-size="13" fill="#646A73" text-anchor="middle">eBPF 画像</text>
+<rect x="639.4" y="280" width="87.1" height="34" rx="6" fill="#FFF1E0" stroke="#FFBA6B" stroke-width="1.5" data-role="span"/>
+<text x="682.9" y="301.5" font-size="12" fill="#D46B08" text-anchor="middle">分级黑洞预演</text>
+<rect x="728.5" y="280" width="42.6" height="34" rx="6" fill="#E4FAE1" stroke="#8EE085" stroke-width="1.5" data-role="span"/>
+<polyline points="192.9,332 1213.3,332" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="1213.3,326 1223.3,332 1213.3,338" fill="#8F959E"/>
+<line x1="192.9" y1="328" x2="192.9" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="192.9" y="352" font-size="12" fill="#646A73" text-anchor="middle">0</text>
+<line x1="415.6" y1="328" x2="415.6" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="415.6" y="352" font-size="12" fill="#646A73" text-anchor="middle">10</text>
+<line x1="593.8" y1="328" x2="593.8" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="593.8" y="352" font-size="12" fill="#646A73" text-anchor="middle">18</text>
+<line x1="772" y1="328" x2="772" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="772" y="352" font-size="12" fill="#646A73" text-anchor="middle">26</text>
+<line x1="972.5" y1="328" x2="972.5" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="972.5" y="352" font-size="12" fill="#646A73" text-anchor="middle">35</text>
+<line x1="1150.7" y1="328" x2="1150.7" y2="332" stroke="#8F959E" stroke-width="1.5"/>
+<text x="1150.7" y="352" font-size="12" fill="#646A73" text-anchor="middle">43</text>
+<text x="1231.3" y="336.5" font-size="12" fill="#646A73">周</text>
+<text x="40" y="398" font-size="12" fill="#646A73" data-role="source">来源：本文 1,000 服务长尾退服模型（calc/23.py Model 4）</text>
+</svg>

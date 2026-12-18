@@ -444,4 +444,4 @@ histogram_quantile(0.99,
 
 ---
 
-上一篇：[PLT-19｜混沌与冷启动｜云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md) · [目录](./README.md) · 下一篇：[PLT-21｜索引｜平台工程 Runbook 总表与公开事故案例库](./21-platform-runbook-index.md)
+上一篇：[PLT-19｜混沌与冷启动｜云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md) · [目录](./README.md) · 下一篇：[PLT-23｜混沌与冷启动｜计划内大规模迁移与退服工程：整机房搬迁、双写对账、僵尸流量清理与下线验收](./23-large-scale-migration-decommissioning.md)

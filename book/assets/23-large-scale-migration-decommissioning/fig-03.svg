@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 488" width="1200" height="488">
+<rect x="0" y="0" width="1200" height="488" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">长尾退服拖延 6 个月，双跑重叠成本会把回收期拉长至 3 年以上</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">示意基线：老区 $400k/月、新区 $300k/月（稳态月省 $100k）、迁移期 4 个月、一次性费用 $150k</text>
+<rect x="338.5" y="130" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="356.5" y="141" font-size="13" fill="#646A73">从 Day 0 到回本总月数（月）</text>
+<rect x="567.2" y="130" width="12" height="12" rx="3" fill="#FF8800"/>
+<text x="585.2" y="141" font-size="13" fill="#646A73">退服后静默回本月数（月）</text>
+<text x="324.5" y="186.9" font-size="14" fill="#1F2329" text-anchor="end">零尾延按期关停（重叠投入 $1.05M）</text>
+<rect x="338.5" y="160" width="821.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="338.5" y="160" width="173.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="519.6" y="174.5" font-size="13" fill="#646A73">14.5 月</text>
+<rect x="338.5" y="184" width="821.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="338.5" y="184" width="125.3" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="471.9" y="198.5" font-size="13" fill="#646A73">10.5 月</text>
+<text x="324.5" y="250.9" font-size="14" fill="#1F2329" text-anchor="end">常规收尾拖延 2 月（重叠投入 $1.65M）</text>
+<rect x="338.5" y="224" width="821.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="338.5" y="224" width="268.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="615.1" y="238.5" font-size="13" fill="#646A73">22.5 月</text>
+<rect x="338.5" y="248" width="821.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="338.5" y="248" width="196.9" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="543.5" y="262.5" font-size="13" fill="#646A73">16.5 月</text>
+<text x="324.5" y="314.9" font-size="14" fill="#1F2329" text-anchor="end">长尾停滞拖延 6 月（重叠投入 $2.85M）</text>
+<rect x="338.5" y="288" width="821.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="338.5" y="288" width="459.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="806" y="302.5" font-size="13" fill="#646A73">38.5 月</text>
+<rect x="338.5" y="312" width="821.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="338.5" y="312" width="340.1" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="686.7" y="326.5" font-size="13" fill="#646A73">28.5 月</text>
+<text x="324.5" y="378.9" font-size="14" fill="#1F2329" text-anchor="end">放弃清理拖延 12 月（重叠投入 $4.65M）</text>
+<rect x="338.5" y="352" width="821.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="338.5" y="352" width="745.9" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1092.4" y="366.5" font-size="13" fill="#646A73">62.5 月</text>
+<rect x="338.5" y="376" width="821.5" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="338.5" y="376" width="555" height="20" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="901.5" y="390.5" font-size="13" fill="#646A73">46.5 月</text>
+<line x1="625" y1="154" x2="625" y2="222" stroke="#8F959E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="625" y1="246" x2="625" y2="402" stroke="#8F959E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="625" y="420" font-size="12" fill="#646A73" text-anchor="middle">24 个月财务核算红线</text>
+<text x="40" y="464" font-size="12" fill="#646A73" data-role="source">来源：本文双跑重叠成本模型（calc/23.py Model 2）</text>
+</svg>

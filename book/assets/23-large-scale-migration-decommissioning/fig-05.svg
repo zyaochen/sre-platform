@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 444" width="1200" height="444">
+<rect x="0" y="0" width="1200" height="444" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">百万分之一级漏写无法靠小样本抽查发现，须用全量快照比对兜底</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">1 亿条记录数据集（5 万写/秒）：抽样 1 万条对 1 ppm 缺陷漏检率高达 99.00%</text>
+<rect x="40" y="128" width="1120" height="252" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1118" height="12" fill="#F5F6F7"/>
+<rect x="41" y="338" width="1118" height="41" rx="11" fill="#FEF1F1"/>
+<rect x="41" y="338" width="11" height="11" fill="#FEF1F1"/>
+<rect x="1148" y="338" width="11" height="11" fill="#FEF1F1"/>
+<line x1="40" y1="172" x2="1160" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="234" x2="1159" y2="234" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="276" x2="1159" y2="276" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="338" x2="1159" y2="338" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="338" x2="1159" y2="338" stroke="#F98E8B" stroke-width="1"/>
+<rect x="40" y="128" width="1120" height="252" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">真实缺陷率 p_d</text>
+<text x="247.6" y="155" font-size="14" fill="#1F2329" font-weight="bold">1 亿行中缺损行数</text>
+<text x="490.9" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">抽样 1 万条漏报率</text>
+<text x="597.7" y="155" font-size="14" fill="#1F2329" font-weight="bold">99% 检出最小样本</text>
+<text x="781.5" y="155" font-size="14" fill="#1F2329" font-weight="bold">99.9% 检出最小样本</text>
+<text x="981.6" y="155" font-size="14" fill="#1F2329" font-weight="bold">推荐对账手段</text>
+<text x="58" y="196.9" font-size="14" fill="#1F2329">1,000 ppm</text>
+<text x="58" y="218.9" font-size="14" fill="#1F2329">(10⁻³)</text>
+<text x="247.6" y="207.9" font-size="14" fill="#1F2329">100,000 行</text>
+<text x="490.9" y="207.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">0.00%</text>
+<text x="597.7" y="207.9" font-size="14" fill="#1F2329">4,603 行</text>
+<text x="781.5" y="207.9" font-size="14" fill="#1F2329">6,905 行</text>
+<text x="981.6" y="207.9" font-size="14" fill="#1F2329">在线影子读抽样</text>
+<text x="58" y="259.9" font-size="14" fill="#1F2329">100 ppm (10⁻⁴)</text>
+<text x="247.6" y="259.9" font-size="14" fill="#1F2329">10,000 行</text>
+<text x="490.9" y="259.9" font-size="14" fill="#D46B08" font-weight="bold" text-anchor="middle">36.79%</text>
+<text x="597.7" y="259.9" font-size="14" fill="#1F2329">46,050 行</text>
+<text x="781.5" y="259.9" font-size="14" fill="#1F2329">69,075 行</text>
+<text x="981.6" y="259.9" font-size="14" fill="#1F2329">两阶段复核抽样</text>
+<text x="58" y="311.9" font-size="14" fill="#1F2329">10 ppm (10⁻⁵)</text>
+<text x="247.6" y="311.9" font-size="14" fill="#1F2329">1,000 行</text>
+<text x="490.9" y="311.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">90.48%</text>
+<text x="597.7" y="311.9" font-size="14" fill="#1F2329">460,515 行</text>
+<text x="781.5" y="311.9" font-size="14" fill="#1F2329">690,773 行</text>
+<text x="981.6" y="300.9" font-size="14" fill="#1F2329">分片 Merkle 树</text>
+<text x="981.6" y="322.9" font-size="14" fill="#1F2329">校验</text>
+<text x="58" y="363.9" font-size="14" fill="#D83931" font-weight="bold">1 ppm (10⁻⁶)</text>
+<text x="247.6" y="363.9" font-size="14" fill="#D83931" font-weight="bold">100 行</text>
+<text x="490.9" y="363.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">99.00%</text>
+<text x="597.7" y="363.9" font-size="14" fill="#D83931" font-weight="bold">4,605,168 行</text>
+<text x="781.5" y="363.9" font-size="14" fill="#D83931" font-weight="bold">6,907,752 行</text>
+<text x="981.6" y="363.9" font-size="14" fill="#2EA121" font-weight="bold">点时间全量快照比对</text>
+<text x="40" y="420" font-size="12" fill="#646A73" data-role="source">来源：本文双写对账抽样检出算术（calc/23.py Model 3）</text>
+</svg>

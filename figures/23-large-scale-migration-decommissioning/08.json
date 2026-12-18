@@ -1,0 +1,109 @@
+{
+  "type": "layers",
+  "title": "整机房退服须按五层逆向次序逐级摘除，先解绑控制面再物理下电",
+  "subtitle": "500 台服务器退服基线：按序先摘除监控/IaC/IAM 可把下电误告警从 6,080 条压至 0 条",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "L5 入口冻结",
+      "note": "72 h 零流量验收",
+      "tone": "main",
+      "items": [
+        {
+          "label": "GSLB / DNS 权重归零",
+          "sub": "L5-DNS · 清除旧解析",
+          "tone": "main"
+        },
+        {
+          "label": "四层/七层网关黑洞",
+          "sub": "L5-GW · 72 h 零入流观察",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "L4 控制面摘除",
+      "note": "抑制 6,080 误告警",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "IaC removed 声明解绑",
+          "sub": "L4-IAC · 防止自动重建",
+          "tone": "contrast"
+        },
+        {
+          "label": "监控目标下架与 CMDB 摘除",
+          "sub": "L4-OBS · 6,080 → 0 误报",
+          "tone": "contrast"
+        },
+        {
+          "label": "IAM 角色与证书吊销",
+          "sub": "L4-IAM · 清除幽灵权限",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "name": "L3 计算层排空",
+      "note": "优雅退服工作负载",
+      "tone": "base",
+      "items": [
+        {
+          "label": "K8s Cordon / Drain 排空",
+          "sub": "L3-K8S · 核验无孤儿 Job",
+          "tone": "main"
+        },
+        {
+          "label": "虚拟机与宿主机软关机",
+          "sub": "L3-VM · 留存 7 天冷停缓冲",
+          "tone": "base"
+        }
+      ]
+    },
+    {
+      "name": "L2 存储与密钥",
+      "note": "NIST SP 800-88 R2",
+      "tone": "risk",
+      "items": [
+        {
+          "label": "合规冷归档与校验留证",
+          "sub": "L2-ARC · 满足法定留存期",
+          "tone": "base"
+        },
+        {
+          "label": "加密擦除 CE（Purge）",
+          "sub": "L2-KMS · <0.05 h 毁密 + 等待期",
+          "tone": "risk"
+        }
+      ]
+    },
+    {
+      "name": "L1 网络与物理",
+      "note": "终态销毁凭证",
+      "tone": "good",
+      "items": [
+        {
+          "label": "边界 BGP 撤销与专线拆线",
+          "sub": "L1-NET · 确认无跨区过境路由",
+          "tone": "good"
+        },
+        {
+          "label": "PDU 断电、下架与物理碎盘",
+          "sub": "L1-PHY · 4,000 盘碎盘 26.67 h",
+          "tone": "good"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "全程防线",
+    "tone": "extra",
+    "items": [
+      "零流量冻结门禁",
+      "防误拔跨区依赖",
+      "KMS 7–30 天等待期",
+      "销毁证明闭环归档"
+    ]
+  },
+  "source": "来源：NIST SP 800-88 Rev. 2、Terraform removed 规范与本文算例（calc/23.py Model 5）"
+}

@@ -1,24 +1,24 @@
 # PLT-21｜索引｜平台工程 Runbook 总表与公开事故案例库
 
-[上一篇：PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](20-regional-cold-start-bootstrap.md) ｜ [目录](README.md) ｜ [下一篇：PLT-22｜索引｜平台工程可靠性算术速查：爆炸半径、镜像分发、容量冗余与冷启动公式](22-platform-arithmetic.md)
+[上一篇：PLT-23｜混沌与冷启动｜计划内大规模迁移与退服工程：整机房搬迁、双写对账、僵尸流量清理与下线验收](23-large-scale-migration-decommissioning.md) ｜ [目录](README.md) ｜ [下一篇：PLT-22｜索引｜平台工程可靠性算术速查：爆炸半径、镜像分发、容量冗余与冷启动公式](22-platform-arithmetic.md)
 
-> 本篇将《SRE-Platform》20 篇正文收束为两座可现场检索的索引库：覆盖五阶段、240 项正文检查（加索引卷 `PLT-21`/`PLT-22` 各 12 项，全书 264 项）的 Runbook 总表，以及按五类标签与六大根因归档的 80 个案例库（60 起公开一手案例与 20 组示意）。结合四类值班反查表与 4 条跨阶段平台故障链，可将纸面检查项转化为 CI 机械门禁与季度实测演练。
+> 本篇将《SRE-Platform》21 篇正文（`PLT-01..20` 与 `PLT-23`）收束为两座可现场检索的索引库：覆盖五阶段、252 项正文检查（加索引卷 `PLT-21`/`PLT-22` 各 12 项，全书 276 项）的 Runbook 总表，以及按五类标签与六大根因归档的 85 个案例库（64 起公开一手案例与 21 组示意）。结合四类值班反查表与 4 条跨阶段平台故障链，可将纸面检查项转化为 CI 机械门禁与季度实测演练。
 
 ## 核心结论
 
-- **全书 22 篇合计 264 项 Runbook 与 200 张矢量图**：正文 20 篇（`PLT-01..20`）共 855,087 字符（单篇 39,966–47,877）、180 张图、240 项 Runbook（五阶段各 48 项）与 533 条引用。计入 `PLT-00` 概览 2 图及 `PLT-21`/`PLT-22` 各 9 图与各 12 项清单，全书共 264 项与 200 张 SVG。
-- **80 个案例含 60 起公开一手来源，双口径对账**：正文每篇第 5 章含 3 起公开案例加 1 组 `calc/NN.py` 示意，合计 31 起【公开事故】、1 起【公开事故·媒体报道】、7 起【厂商公告】、21 起【公开事件·审计报告】与 20 组【示意】，其中公开事故与审计报告合占 65.0%（52/80）。Google Cloud 2025-06-12 Service Control 全球中断跨 `PLT-18`（5.1）与 `PLT-19`（5.3）错位切入[[23]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)，按篇节计 60 篇次、按独立事件计 59 组。
-- **六大根因分布清晰**：爆炸半径失控 13 起（21.7%）、漂移与状态损毁 11 起（18.3%）、控制面自依赖 10 起（16.7%）、多租户与 API 饱和 10 起（16.7%）、容量与配额枯竭 9 起（15.0%）、冷启动与级联雪崩 7 起（11.7%）。
-- **真正放大平台故障的是自依赖与未演练的冷启动**：单次误删只在发布与身份工具同处故障域时锁死全局[[1]](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)[[6]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)[[7]](https://aws.amazon.com/message/12721/)；多年未冷启子系统加空缓存直开则会锁入亚稳态雪崩[[25]](https://aws.amazon.com/message/41926/)。纸面清单守不住 MTTR，必须落成 `check_book.py`、`arith.py`（28 公式）与季度实测演练。
+- **全书 23 篇合计 276 项 Runbook 与 209 张矢量图**：正文 21 篇（`PLT-01..20, 23`）共 878,644 字符（单篇 36,680–47,272）、189 张图、252 项 Runbook（前四阶段各 48 项、混沌与冷启动阶段 60 项）与 558 条引用。计入 `PLT-00` 概览 2 图及 `PLT-21`/`PLT-22` 各 9 图与各 12 项清单，全书共 276 项与 209 张 SVG。
+- **85 个案例含 64 起公开一手来源，双口径对账**：正文第 5 章共收录 32 起【公开事故】、1 起【公开事故·媒体报道】、10 起【厂商公告】、21 起【公开事件·审计报告】与 21 组【示意】，其中公开事故与审计报告合占 62.4%（53/85）。Google Cloud 2025-06-12 Service Control 全球中断跨 `PLT-18`（5.1）与 `PLT-19`（5.3）错位切入[[23]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)，按篇节计 64 篇次、按独立事件计 63 组。
+- **六大根因分布清晰**：爆炸半径失控 14 起（21.9%）、漂移与状态损毁 12 起（18.8%）、控制面自依赖 11 起（17.2%）、多租户与 API 饱和 10 起（15.6%）、容量与配额枯竭 10 起（15.6%）、冷启动与级联雪崩 7 起（10.9%）。
+- **真正放大平台故障的是自依赖与未演练的冷启动**：单次误删只在发布与身份工具同处故障域时锁死全局[[1]](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)[[6]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)[[7]](https://aws.amazon.com/message/12721/)；多年未冷启子系统加空缓存直开则会锁入亚稳态雪崩[[25]](https://aws.amazon.com/message/41926/)。纸面清单守不住 MTTR，必须落成 `check_book.py`、`arith.py`（30 公式）与季度实测演练。
 
-![五大正文阶段各含48项Runbook，加两篇索引共264项](assets/21-platform-runbook-index/fig-01.svg)
+![五大正文阶段含252项Runbook，加两篇索引共276项](assets/21-platform-runbook-index/fig-01.svg)
 
 | 章节 | 核心产出 | 适用角色 |
 |---|---|---|
 | 第 1 章 · 统计对账 | 五阶段对账表 + 仓库实时复算脚本 | 全体读者 |
 | 第 2 章 · 场景反查 | P0 止血、评审、容量复盘、演练四张反查表 | 值班 SRE / 评审 / FinOps |
-| 第 3 章 · 240 项总表 | `PLT-01..20` 全量 240 项阈值与动作表 | 平台工程与值班团队 |
-| 第 4 章 · 案例库 | 60 起公开案例（双视角）+ 20 组示意表 | 架构师 / 复盘负责人 |
+| 第 3 章 · 252 项总表 | `PLT-01..20, 23` 全量 252 项阈值与动作表 | 平台工程与值班团队 |
+| 第 4 章 · 案例库 | 64 起公开案例（双视角）+ 21 组示意表 | 架构师 / 复盘负责人 |
 | 第 5 章 · 跨篇故障链 | 4 条端到端故障链与四道截断闸门 | 平台架构师 / 灾备总控 |
 | 第 6 章 · 治理 Runbook | 本篇 12 项机械化巡检与演练清单（`- [ ]`） | 平台负责人 / SRE |
 | 第 7 章 · 延伸与参考 | 兄弟书真实 H1 导航 + 25 条精选一手引用 | 深度学习与查源 |
@@ -27,22 +27,22 @@
 
 ## 第 1 章 · 索引设计原则与全书统计对账
 
-本索引坚持三条原则：统计口径可由仓库代码实时复算；全部 240 项正文 Runbook 忠实映射原篇不篡改（第 3 章以紧凑表格呈现，第 6 章用 `- [ ]` 保留本篇 12 项治理清单）；跨篇复用事故明示篇次与独立事件双口径。
+本索引坚持三条原则：统计口径可由仓库代码实时复算；全部 252 项正文 Runbook 忠实映射原篇不篡改（第 3 章以紧凑表格呈现，第 6 章用 `- [ ]` 保留本篇 12 项治理清单）；跨篇复用事故明示篇次与独立事件双口径。
 
 ### 1.1 全书五阶段与索引卷规模对账
 
 | 阶段 | 篇目 | 篇数 | 正文字符数 | 图 | Runbook | 引用 | 公开(篇次) | 示意 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| 声明式底座 | `PLT-01..04` | 4 | 173,346 | 36 | 48 | 105 | 12 | 4 |
-| 交付与自依赖 | `PLT-05..08` | 4 | 172,484 | 36 | 48 | 103 | 12 | 4 |
-| 多集群平台 | `PLT-09..12` | 4 | 169,993 | 36 | 48 | 109 | 12 | 4 |
-| 容量与经济性 | `PLT-13..16` | 4 | 174,963 | 36 | 48 | 112 | 12 | 4 |
-| 混沌与冷启动 | `PLT-17..20` | 4 | 164,301 | 36 | 48 | 104 | 12 | 4 |
-| 正文小计 | `PLT-01..20` | 20 | 855,087 | 180 | 240 | 533 | 60(59独立) | 20 |
+| 声明式底座 | `PLT-01..04` | 4 | 170,998 | 36 | 48 | 105 | 12 | 4 |
+| 交付与自依赖 | `PLT-05..08` | 4 | 169,503 | 36 | 48 | 103 | 12 | 4 |
+| 多集群平台 | `PLT-09..12` | 4 | 167,154 | 36 | 48 | 109 | 12 | 4 |
+| 容量与经济性 | `PLT-13..16` | 4 | 172,622 | 36 | 48 | 112 | 12 | 4 |
+| 混沌与冷启动 | `PLT-17..20, 23` | 5 | 198,367 | 45 | 60 | 129 | 16 | 5 |
+| 正文小计 | `PLT-01..20, 23` | 21 | 878,644 | 189 | 252 | 558 | 64(63独立) | 21 |
 | 索引与总览 | `PLT-00,21,22` | 3 | 见脚本 | 20 | 24 | 见末章 | — | — |
-| 全书合计 | `PLT-00..22` | 23 | 见脚本 | 200 | 264 | 见脚本 | 60(59独立) | 20 |
+| 全书合计 | `PLT-00..23` | 24 | 见脚本 | 209 | 276 | 见脚本 | 64(63独立) | 21 |
 
-单篇正文字符数 39,966（`PLT-18`）至 47,877（`PLT-15`）；正文各篇 25–33 条引用，合计 533 条 HTTP 200 一手来源。
+单篇正文字符数 36,680（`PLT-23`）至 47,272（`PLT-15`）；正文各篇 25–33 条引用，合计 558 条一手来源。
 
 ### 1.2 仓库根目录实时复算验证命令
 
@@ -51,36 +51,37 @@ python3 - <<'EOF'
 import collections, pathlib, re
 sr, tg, ch, fg, rb, rf = collections.Counter(), collections.Counter(), 0, 0, 0, 0
 for p in sorted(pathlib.Path("book").glob("[0-9][0-9]-*.md")):
-    nn, t = int(p.name[:2]), p.read_text(encoding="utf-8")
+    t = p.read_text(encoding="utf-8")
+    st = t.splitlines()[0].split("｜")[1]
     hs = list(re.finditer(r"^## [^\n]*Runbook[^\n]*$", t, re.M))
     sec = re.split(r"^## ", t[hs[-1].end():], 1, flags=re.M)[0] if hs else ""
     n = len(re.findall(r"^\s*- \[ \] ", sec, re.M))
-    sr[t.splitlines()[0].split("｜")[1]] += n
-    if nn <= 20:
+    sr[st] += n
+    if st != "索引":
         ch += len(t); rb += n; fg += len(re.findall(r"!\[[^\]]*\]\(assets/[^)]+\)", t))
         rp = re.split(r"^## 参考文献\s*$", t, 1, flags=re.M)
         rf += len(re.findall(r"^\[\d+\]\s+", rp[1], re.M)) if len(rp) > 1 else 0
         c5 = re.search(r"^## 第 5 章.*?(?=^## 第 6 章|\Z)", t, re.M | re.S)
         if c5: tg.update(re.findall(r"^### 5\.\d+\s+(【[^】]+】)", c5.group(0), re.M))
 print("Runbook:", dict(sr), "总计:", sum(sr.values()))
-print(f"正文20篇: {ch:,}字|{fg}图|{rb}项|{rf}引|{sum(tg.values())}案", dict(tg))
+print(f"正文21篇: {ch:,}字|{fg}图|{rb}项|{rf}引|{sum(tg.values())}案", dict(tg))
 EOF
 ```
 
 全书收口后的实测输出：
 
 ```text
-Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48, '容量与经济性': 48, '混沌与冷启动': 48, '索引': 24} 总计: 264
-正文20篇: 855,087字|180图|240项|533引|80案 {'【公开事故】': 31, '【厂商公告】': 7, '【示意】': 20, '【公开事件·审计报告】': 21, '【公开事故·媒体报道】': 1}
+Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48, '容量与经济性': 48, '混沌与冷启动': 60, '索引': 24} 总计: 276
+正文21篇: 878,644字|189图|252项|558引|85案 {'【公开事故】': 32, '【厂商公告】': 10, '【示意】': 21, '【公开事件·审计报告】': 21, '【公开事故·媒体报道】': 1}
 ```
 
 ---
 
 ## 第 2 章 · 按故障场景与值班角色反查表
 
-下图按操作紧迫度与执行频次将 240 项正文 Runbook 划入四类场景，随后四张反查表供值班 SRE、评审人、容量与 FinOps 团队以及灾备总控直接查表执行。
+下图按操作紧迫度与执行频次将 252 项正文 Runbook 划入四类场景，随后四张反查表供值班 SRE、评审人、容量与 FinOps 团队以及灾备总控直接查表执行。
 
-![按紧迫度与变更频率把240项清单映射到四类值班场景](assets/21-platform-runbook-index/fig-02.svg)
+![按紧迫度与变更频率把252项清单映射到四类值班场景](assets/21-platform-runbook-index/fig-02.svg)
 
 ### 2.1 P0 故障紧急止血反查表（值班 SRE / 事故指挥官）
 
@@ -108,6 +109,7 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 | K8s 舰队次版本升级 | `PLT-10 #2–4, #6, #8` | 跨 ≥2 版原地升级、`pluto` 命中 `REMOVED: true`、弃用 API 非零或非特批 `allowed==0` PDB 阻断 |
 | IDP 模板与脚手架发版 | `PLT-12 #1, #3, #5–7, #9` | 浮动引用 >0、外部 `$ref` >0、Renovate 冷静期 <72 h 或非产 DB >200 USD/m 阻断 |
 | 生产压测与镜像准入 | `PLT-14 #2–6, #8` | 验 `baggage` 剥离、主表 Fail-Closed、60 s 探针；主表写 >0 行、外呼 >0 或丢迭代 >0 停测 |
+| 整机房迁移与退服 | `PLT-23 #1, #5, #8–10, #12` | `calc/23.py` 验 $`\rho\le0.50`$、全量快照零差、三轮黑洞 72 h 零流、`removed`+800-88 留证 |
 
 ### 2.3 季度容量与 FinOps 复盘表（容量规划 / FinOps / 平台负责人）
 
@@ -134,11 +136,11 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 ---
 
-## 第 3 章 · 全书 240 项正文 Runbook 分阶段总表
+## 第 3 章 · 全书 252 项正文 Runbook 分阶段总表
 
-本章按五层防线完整收录 `PLT-01` 至 `PLT-20` 共 240 项正文 Runbook。每篇开头给出正文相对链接，表内按 `PLT-XX #N` 精准保留全部条目主题、核心触发阈值与处置要点。
+本章按五层防线完整收录 `PLT-01` 至 `PLT-20` 与 `PLT-23` 共 252 项正文 Runbook。每篇开头给出正文相对链接，表内按 `PLT-XX #N` 精准保留全部条目主题、核心触发阈值与处置要点。
 
-![240项正文Runbook构成从声明式底座到冷启动的五层防线](assets/21-platform-runbook-index/fig-03.svg)
+![252项正文Runbook构成从声明式底座到迁移退服的五层防线](assets/21-platform-runbook-index/fig-03.svg)
 
 ### 3.1 声明式底座（PLT-01..04，48 项）
 
@@ -360,9 +362,9 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |16#11|S3 对象防陷阱：均值 <512 KB 先合块防 128–198 KB 陷阱，禁默认桶名清分片|
 |16#12|单位成本与日告警：OpenCost+FOCUS 周出每万单(单列 N+1)，单日偏 >20% 告警|
 
-### 3.5 混沌与冷启动（PLT-17..20，48 项）
+### 3.5 混沌与冷启动（PLT-17..20, 23，60 项）
 
-原文：[PLT-17](17-chaos-engineering-game-days.md)｜[PLT-18](18-dependency-mapping-hidden-couplings.md)｜[PLT-19](19-cloud-provider-outage-evacuation.md)｜[PLT-20](20-regional-cold-start-bootstrap.md)
+原文：[PLT-17](17-chaos-engineering-game-days.md)｜[PLT-18](18-dependency-mapping-hidden-couplings.md)｜[PLT-19](19-cloud-provider-outage-evacuation.md)｜[PLT-20](20-regional-cold-start-bootstrap.md)｜[PLT-23](23-large-scale-migration-decommissioning.md)
 
 |项|检查主题与红线阈值|
 |---|---|
@@ -414,24 +416,36 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |20#10|冻结异步预热：缩异步消费至 0，命中 <85% 禁消费、预热连接 >70% 保在线读|
 |20#11|5 步放量门禁：10%→20%→40%→70%→100%，DB >85%(10,200)/P99 >150 ms 冻退|
 |20#12|积压旁路收口：命中 >93% 后 15m TTL 剪枝、独立池回放(≤60m)，72h 写 CI|
+|23#1|迁移带宽与回本：$`\rho>0.70`$ 或回本 >24 月卸载快照至从库并锁退服死线|
+|23#2|源库限流与 CDC：源 P99 升 >15% 或日志留存 <$`2T_{\text{total}}`$ 降速转储|
+|23#3|幂等防乱序写：旧快照覆盖新写或重放重复即阻断，补 LSN 条件写与死信|
+|23#4|防环双向同步：现循环复制或切主栅栏 >5 s 补来源标签并压代理延迟 ≤2 s|
+|23#5|全量快照对账：禁靠小样本跨不归点，快照/Merkle 差异 >0 冻结切流修复|
+|23#6|旧读硬护栏与窗：PONR 后 72h 旧读 >0 清理，反向同步严控 ≤14 天防双活|
+|23#7|DNS 粘性排查：提前 48h 调 TTL ≤60 s，6h 残流 >15% 滚动重启长连接池|
+|23#8|eBPF 30 天画像：`hubble observe --to-ip` 叠 Flow Logs 清查无主活跃源|
+|23#9|三轮黑洞预演：15m→1h→24h 快速拒绝(RST/503)，72h 零流验收不过中止|
+|23#10|L4 控制面先摘：TF `removed`+下架监控 CMDB+IAM 审计吊销，下电误告=0|
+|23#11|排空与 BGP 过境：排空节点并核跨区过境流量归零，软关机留 7 天冷停缓冲|
+|23#12|800-88 销毁留证：KMS 7–30 天等待期毁密或物理碎盘，收齐五项凭证销号|
 
 ---
 
-## 第 4 章 · 60 起公开一手案例与 20 组示意案例库
+## 第 4 章 · 64 起公开一手案例与 21 组示意案例库
 
-正文 `PLT-01..20` 第 5 章共收录 80 个案例：31 起【公开事故】（38.75%）、1 起【公开事故·媒体报道】（1.25%）、7 起【厂商公告】（8.75%）、21 起【公开事件·审计报告】（26.25%）以及 20 组配套 `calc/NN.py` 的【示意】推演（25.00%）。其中公开事故与社区审计报告合计 52 起，占全书 65.0%。
+正文 `PLT-01..20, 23` 第 5 章共收录 85 个案例：32 起【公开事故】（37.65%）、1 起【公开事故·媒体报道】（1.18%）、10 起【厂商公告】（11.76%）、21 起【公开事件·审计报告】（24.71%）以及 21 组配套 `calc/NN.py` 的【示意】推演（24.71%）。其中公开事故与社区审计报告合计 53 起，占全书 62.4%。
 
-需要明确双口径：Google Cloud 2025-06-12 Service Control 全球中断同时在 [PLT-18](./18-dependency-mapping-hidden-couplings.md)（5.1 隐蔽全局控制面依赖）与 [PLT-19](./19-cloud-provider-outage-evacuation.md)（5.3 同云跨区撤离失效）两篇错位引用[[23]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)，因此按篇节计 60 篇次、按独立事件体系计 59 组独立事件或缺陷族。
+需要明确双口径：Google Cloud 2025-06-12 Service Control 全球中断同时在 [PLT-18](./18-dependency-mapping-hidden-couplings.md)（5.1 隐蔽全局控制面依赖）与 [PLT-19](./19-cloud-provider-outage-evacuation.md)（5.3 同云跨区撤离失效）两篇错位引用[[23]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)，因此按篇节计 64 篇次、按独立事件体系计 63 组独立事件或缺陷族。
 
-![80个案例含60起公开一手来源，公开事故与审计报告占65%](assets/21-platform-runbook-index/fig-04.svg)
+![85个案例含64起公开一手来源，公开事故与审计报告占62.4%](assets/21-platform-runbook-index/fig-04.svg)
 
-![六大根因模式覆盖全部60起公开案例，爆炸半径与漂移居首](assets/21-platform-runbook-index/fig-05.svg)
+![六大根因模式覆盖全部64起公开案例，爆炸半径与漂移居首](assets/21-platform-runbook-index/fig-05.svg)
 
-### 4.1 60 起公开一手案例按六大根因模式归类
+### 4.1 64 起公开一手案例按六大根因模式归类
 
-下表类别简写对应：`事故`=【公开事故】（31）、`媒体`=【公开事故·媒体报道】（1）、`公告`=【厂商公告】（7）、`审计`=【公开事件·审计报告】（21）。
+下表类别简写对应：`事故`=【公开事故】（32）、`媒体`=【公开事故·媒体报道】（1）、`公告`=【厂商公告】（10）、`审计`=【公开事件·审计报告】（21）。
 
-#### 爆炸半径失控（13 起，21.7%）
+#### 爆炸半径失控（14 起，21.9%）
 
 |篇节|类|案例与核心失效机制|
 |---|---|---|
@@ -448,8 +462,9 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |[12·5.2](12-internal-developer-platform-golden-paths.md)|公告|Bitnami `#35164`、ingress-nginx `#12622` 与 Helm GHSA-93vf：目录退场断链|
 |[12·5.3](12-internal-developer-platform-golden-paths.md)|公告|Backstage Scaffolder(CVE-2026-106501/GHSA-pwpw)：凭据暴露与策略绕过|
 |[19·5.3](19-cloud-provider-outage-evacuation.md)|事故|Google Cloud Service Control(2025-06，复用)：空字段秒级复制波及同云多区|
+|[23·5.3](23-large-scale-migration-decommissioning.md)|公告|Stack Overflow(2025-07)：近 15 年机房下架约 50 台机并全量碎盘护 PII|
 
-#### 漂移与状态损毁（11 起，18.3%）
+#### 漂移与状态损毁（12 起，18.8%）
 
 |篇节|类|案例与核心失效机制|
 |---|---|---|
@@ -464,8 +479,9 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |[08·5.3](08-break-glass-emergency-delivery.md)|审计|Argo CD `#25719`/`#5351` 与 Flux `#6168`：回滚遭覆写与 40 s 旧源竞态|
 |[10·5.3](10-k8s-fleet-upgrades-lifecycle.md)|审计|K8s `#72320`/`#123428` 与 Helm `#7219`：坏 Pod 锁排空与旧 API 锁发布|
 |[17·5.2](17-chaos-engineering-game-days.md)|审计|Chaos Mesh `#4827`/`#4829` 与 `#5306`/`#5307`：规则残留死锁与中止失效|
+|[23·5.2](23-large-scale-migration-decommissioning.md)|公告|Stripe(2017/2024)：双写对账与 DocDB 1.5 PB 排序灌入+<2 s 版本门控切主|
 
-#### 控制面自依赖（10 起，16.7%）
+#### 控制面自依赖（11 起，17.2%）
 
 |篇节|类|案例与核心失效机制|
 |---|---|---|
@@ -479,8 +495,9 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |[18·5.3](18-dependency-mapping-hidden-couplings.md)|审计|CoreDNS `#4309/#5131/#8070/#8411` 与 Envoy `#9856`：过期回退与 xDS 死锁|
 |[19·5.1](19-cloud-provider-outage-evacuation.md)|事故|Google Cloud `europe-west9`(2023-04-25)：巴黎断电致 Spanner 失多数派与 IAM 中断|
 |[19·5.2](19-cloud-provider-outage-evacuation.md)|事故|AWS Lambda(2023-06-13)：单单元扩容缺陷级联波及 STS、SAML 与控制台[[24]](https://aws.amazon.com/message/061323/)|
+|[23·5.4](23-large-scale-migration-decommissioning.md)|事故|GitHub(2018-10)与 Slack(2021–2023)：43 s 断链切主双主分叉 vs 5m AZ 排空|
 
-#### 多租户与 API 饱和（10 起，16.7%）
+#### 多租户与 API 饱和（10 起，15.6%）
 
 |篇节|类|案例与核心失效机制|
 |---|---|---|
@@ -495,7 +512,7 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |[11·5.3](11-multi-tenancy-noisy-neighbors.md)|审计|K8s `#83107`(open)：`ephemeral-storage` 漏计已删打开句柄静默打满盘|
 |[14·5.3](14-production-load-testing-shadowing.md)|审计|Envoy 流量镜像 `#26342`/`#24365`/`#31930`/`#48470`：Redis 崩服与流式背压|
 
-#### 容量与配额枯竭（9 起，15.0%）
+#### 容量与配额枯竭（10 起，15.6%）
 
 |篇节|类|案例与核心失效机制|
 |---|---|---|
@@ -508,8 +525,9 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |[16·5.1](16-cloud-finops-unit-economics.md)|公告|Grab(2023-07)：Kafka 跨区费占半壁，KIP-392 降跨区 25%(延迟 ≤500ms)[[21]](https://engineering.grab.com/zero-traffic-cost)|
 |[16·5.2](16-cloud-finops-unit-economics.md)|事故|Grafana Loki(2024)：默认桶名碰撞致空 S3 桶 1,300 美元 403 账单|
 |[16·5.3](16-cloud-finops-unit-economics.md)|审计|Cilium `#41022`/`#47960` 与 Calico `#10430`：就近路由降本反致断流|
+|[23·5.1](23-large-scale-migration-decommissioning.md)|公告|Dropbox Magic Pocket(2013–2015)：逾 90% 约 500 PB 迁离 S3 叠 0.5 Tbps 双跑|
 
-#### 冷启动与级联雪崩（7 起，11.7%）
+#### 冷启动与级联雪崩（7 起，10.9%）
 
 |篇节|类|案例与核心失效机制|
 |---|---|---|
@@ -521,7 +539,7 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |[20·5.2](20-regional-cold-start-bootstrap.md)|事故|Slack(2022-02-22)：25% 空缓存触发 Vitess 放大与限流过早放宽二次过载|
 |[20·5.3](20-regional-cold-start-bootstrap.md)|审计|Cilium `#46392`、Vault `#258`/`#736`、etcd `#22326`：SPIRE/Webhook/日志死锁|
 
-### 4.2 全书 20 组定量示意推演速查表（`【示意】`）
+### 4.2 全书 21 组定量示意推演速查表（`【示意】`）
 
 |篇节|示意场景与 `calc/NN.py` 定量验证|
 |---|---|
@@ -545,12 +563,13 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |[18·5.4](18-dependency-mapping-hidden-couplings.md)|双活结算隐蔽依赖黑洞验证：串联可用性、慢悬挂与 3 AZ|
 |[19·5.4](19-cloud-provider-outage-evacuation.md)|支付单区撤离：临阵 104.0m vs 温备 14.0m 与 20–30 TB 专线|
 |[20·5.4](20-regional-cold-start-bootstrap.md)|全区失电反向边与全冷直开：Kahn 阻塞、54.0m CPM 与 5 步放量|
+|[23·5.5](23-large-scale-migration-decommissioning.md)|500 TB 搬迁与长尾退服：$`\rho=0.90`$ 放大、25w→8w 清零与 6,080→0 误告|
 
 ---
 
 ## 第 5 章 · 全书跨篇因果链与代表性故障解剖
 
-把全书 60 起公开案例连成线，破坏力最广的平台大事故都沿着四条跨阶段因果链逐级放大。
+把全书 64 起公开案例连成线，破坏力最广的平台大事故都沿着四条跨阶段因果链逐级放大。
 
 ![IaC误删与镜像拉取风暴沿控制面依赖链放大为全区瘫痪](assets/21-platform-runbook-index/fig-06.svg)
 
@@ -578,12 +597,12 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 ## 第 6 章 · 本篇 12 项平台治理与演练索引 Runbook
 
-以下 12 项治理检查用于将全书 264 项清单从纸面文档转化为机械门禁与季度真演练体系。
+以下 12 项治理检查用于将全书 276 项清单从纸面文档转化为机械门禁与季度真演练体系。
 
-![将264项清单落为机械门禁与季度真演练才能守住MTTR](assets/21-platform-runbook-index/fig-09.svg)
+![将276项清单落为机械门禁与季度真演练才能守住MTTR](assets/21-platform-runbook-index/fig-09.svg)
 
-- [ ] **1. 校验全书 264 项 Runbook、200 张图与链接**：运行 `python3 tools/check_book.py --all` 与 `LARK_FIGURE=~/.claude/skills/lark-figure/scripts/figure.py python3 tools/build_figures.py --check`；任一 ERROR、`STALE` 或死链即阻断。
-- [ ] **2. 运行全书 28 条算术公式自检并刷新参数**：执行 `python3 tools/arith.py --selftest` 与 `python3 tools/arith.py run all`；未返回 `arith.py selftest OK (28 formulas + chapter runner)` 或季度评审用旧参数即暂停。
+- [ ] **1. 校验全书 276 项 Runbook、209 张图与链接**：运行 `python3 tools/check_book.py --all` 与 `LARK_FIGURE=~/.claude/skills/lark-figure/scripts/figure.py python3 tools/build_figures.py --check`；任一 ERROR、`STALE` 或死链即阻断。
+- [ ] **2. 运行全书 30 条算术公式自检并刷新参数**：执行 `python3 tools/arith.py --selftest` 与 `python3 tools/arith.py run all`；未返回 `arith.py selftest OK (30 formulas + chapter runner)` 或季度评审用旧参数即暂停。
 - [ ] **3. 核查核心 IaC 粒度、S3 条件锁与零 `-auto-approve`**：对照 `PLT-01`/`02` 审计根模块；单状态 >500 资源、存生产 `-auto-approve` 或核心域仍用周检(168 h)定 P1 当月清零。
 - [ ] **4. 季度审计控制面自依赖，清零共享组件 $`m = 0`$**：对照 `PLT-05`/`18` 盘点 Git、CI、制品库、GitOps Hub、告警与状态页；任一组件与生产共群/共 VPC/共主区 IAM($`m\ge1`$)立项隔离。
 - [ ] **5. 核验不可变镜像、零公网直连与 Tier-0 双写**：对照 `PLT-06`/`12` 扫描运行 Pod；生产出现 `:latest`、直连公网 >0% 或 Tier-0 仅单区存储 48 h 内整改。
@@ -616,7 +635,7 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 ## 参考文献
 
-以下精选全书五阶段代表性一手公开复盘与修复记录 25 条（均经 2026 年 12 月 HTTP 200 复验；完整 533 条正文引用见 `PLT-01..20` 末章）。
+以下精选全书五阶段代表性一手公开复盘与修复记录 25 条（均经 2026 年 12 月 HTTP 200 复验；完整 558 条正文引用见 `PLT-01..20, 23` 末章）。
 
 [1] Alexey Grigorev (DataTalks.Club). How I Dropped Our Production Database and Now Pay 10% More for AWS (2026) [原文](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)
 
@@ -670,6 +689,6 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 ---
 
-上一篇：[PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md) · [目录](./README.md) · 下一篇：[PLT-22｜索引｜平台工程可靠性算术速查：爆炸半径、镜像分发、容量冗余与冷启动公式](./22-platform-arithmetic.md)
+上一篇：[PLT-23｜混沌与冷启动｜计划内大规模迁移与退服工程：整机房搬迁、双写对账、僵尸流量清理与下线验收](./23-large-scale-migration-decommissioning.md) · [目录](./README.md) · 下一篇：[PLT-22｜索引｜平台工程可靠性算术速查：爆炸半径、镜像分发、容量冗余与冷启动公式](./22-platform-arithmetic.md)
 
 

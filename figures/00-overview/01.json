@@ -2,26 +2,27 @@
   "type": "layers",
   "title": "从声明式底座到区域冷启动，平台故障多坏在跨层放大而非单点漏洞",
   "subtitle": "从下往上是全书六个阶段，覆盖声明式底座、交付与自依赖、多集群平台、容量经济性与混沌冷启动；右侧为四个贯穿维度",
-  "source": "来源：SRE-Platform 全书 22 篇结构整理",
+  "source": "来源：SRE-Platform 全书 23 篇结构整理",
   "layers": [
     {
       "name": "索引",
       "note": "21–22 · 2 篇",
       "tone": "base",
       "items": [
-        { "label": "清单与案例库", "sub": "264 项 / 60 篇次公开案例" },
-        { "label": "算术速查", "sub": "28 条公式 / arith.py" }
+        { "label": "清单与案例库", "sub": "276 项 / 64 篇次公开案例" },
+        { "label": "算术速查", "sub": "30 条公式 / arith.py" }
       ]
     },
     {
       "name": "混沌与冷启动",
-      "note": "17–20 · 4 篇",
+      "note": "17–20, 23 · 5 篇",
       "tone": "base",
       "items": [
         { "label": "混沌与护栏", "sub": "稳态假说 / 自动中止" },
         { "label": "隐蔽依赖", "sub": "静态稳定 / 控制面隔离" },
         { "label": "单区撤离", "sub": "RTO 算术 / 跨区容灾" },
-        { "label": "区域冷启动", "sub": "Bootstrap DAG / 破环" }
+        { "label": "区域冷启动", "sub": "Bootstrap DAG / 破环" },
+        { "label": "迁移与退服", "sub": "双写对账 / 僵尸流清理" }
       ]
     },
     {
