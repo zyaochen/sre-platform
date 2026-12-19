@@ -36,7 +36,7 @@
 <text x="825.3" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">逐条归属责任团队</text>
 <line x1="474.7" y1="331" x2="825.3" y2="331" stroke="#EFF0F1" stroke-width="1"/>
 <text x="474.7" y="355" font-size="14" fill="#646A73">长尾耗时</text>
-<text x="825.3" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">作前置底座配合强切</text>
+<text x="825.3" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">作前置基础设施配合强切</text>
 <line x1="474.7" y1="369" x2="825.3" y2="369" stroke="#EFF0F1" stroke-width="1"/>
 <text x="474.7" y="393" font-size="14" fill="#646A73">核心盲区</text>
 <text x="825.3" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">月度/季度低频批处理</text>
@@ -59,6 +59,6 @@
 <text x="1240" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">8.0 周（总省 39.5%）</text>
 <line x1="889.3" y1="369" x2="1240" y2="369" stroke="#EFF0F1" stroke-width="1"/>
 <text x="889.3" y="393" font-size="14" fill="#646A73">核心盲区</text>
-<text x="1240" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">低峰配一键回滚护栏</text>
+<text x="1240" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">低峰配一键回滚保护机制</text>
 <text x="40" y="463" font-size="12" fill="#646A73" data-role="source">来源：本文长尾治理与 DNS 衰减模型（calc/23.py Model 4）</text>
 </svg>

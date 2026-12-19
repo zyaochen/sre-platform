@@ -15,13 +15,13 @@
   },
   "quadrants": [
     {
-      "title": "P0 混合护航区（推荐底座）",
+      "title": "P0 混合护航区（推荐基础设施）",
       "tone": "good",
       "highlight": true,
       "items": [
         "核心逃生容量用 ODCR / GCP 预留锁定",
         "平时跑可驱逐批处理实现 80% 算力复用",
-        "超出底座部分回退 4 族跨代 NodePool"
+        "超出基础设施部分回退 4 族跨代 NodePool"
       ]
     },
     {

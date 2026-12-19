@@ -1,16 +1,16 @@
 # PLT-10｜多集群平台｜Kubernetes 舰队升级与 API 弃用治理：原地升级 vs 蓝绿重建、节点滚动排空与 PDB 死锁
 
-> Kubernetes 每年 3 个次版本与 14 个月标准支持窗口决定了舰队无法靠「稳定就不动」维持安全。拖延会让 10 集群控制面管理费放大 6 倍并触发强制跨版升级。本篇切分原地滚动、蓝绿节点池与蓝绿集群重建的适用边界，给出清零旧版 API 与 Helm 元数据的四层漏斗，并建立 Surge 并发与 PDB `AlwaysAllow` 的量化门禁（公开资料核对于 2026 年 12 月）。
+> Kubernetes 每年 3 个次版本与 14 个月标准支持窗口决定了舰队无法靠「稳定就不动」维持安全。拖延会让 10 集群控制面管理费放大 6 倍并触发强制跨版升级。本篇切分原地滚动、蓝绿节点池与蓝绿集群重建的适用边界，给出清零旧版 API 与 Helm 元数据的四层漏斗，并建立 Surge 并发与 PDB `AlwaysAllow` 的量化校验（公开资料核对于 2026 年 12 月）。
 
 ## 核心结论
 
 - **版本生命周期是硬时钟，拖延触发 6 倍管理费与强制跨版升级**：上游 Kubernetes 每年发布约 3 个次版本、维护最近 3 个活跃分支（1.37、1.36、1.35）并提供约 1 年补丁支持[[1]](https://kubernetes.io/releases/)。EKS 与 GKE 标准支持期均为 14 个月（0.10 USD/h），超期进入扩展支持（EKS +12 个月，GKE +约 10 个月）后均升至 0.60 USD/h[[9]](https://aws.amazon.com/blogs/containers/amazon-eks-extended-support-for-kubernetes-versions-pricing/)[[10]](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html)[[15]](https://cloud.google.com/kubernetes-engine/pricing)。10 集群年控制面费从 8,760 美元升至 52,560 美元（净增 43,800 美元/年），100 集群年增 438,000 美元。
 - **10 集群四波次宜控在 45 天内，超 115 天即陷入永动泥潭**：对照 120 天上游周期（季度目标 90 天），10 集群按四波次推进，稳健模式耗时 45 天（距 90 天余 45 天、距 120 天余 75 天）；叠加 2 次返工与 21 天封网即拉长至 115 天（周期占用率 95.8%）。
 - **原地 Surge 提速不增额外核时，蓝绿集群以 360 倍算力换可逆回滚**：500 节点按单节点 8 分钟算，并发 $`k=1 \to 20`$ 将数据面耗时从 66.67 小时压至 3.33 小时，额外 Surge 算力恒为 66.67 节点小时（示意 12.80 美元）。4 小时蓝绿节点池需 2,000 节点小时（384.00 美元，30.0 倍），48 小时蓝绿集群重建需 24,000 节点小时（4,608.00 美元，360.0 倍）[[13]](https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html)[[17]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)。
-- **毒丸 PDB 让整组升级拉长 2.30 倍，占满槽位即死锁**：500 节点 $`k=10`$（基线 400 分钟 / 6.67 小时）下，10 台毒丸 PDB 节点使 60 分钟超时栅栏升至 920 分钟（2.30 倍）、EKS 15 分钟中断重入升至 900 分钟（2.25 倍），无超时手工排空则有效并发归零停摆[[6]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[12]](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)[[24]](https://github.com/kubernetes/kubernetes/issues/72320)。
-- **API 弃用与插件偏斜无法靠单一工具兜底**：Beta API 弃用后仅保留 9 个月或 3 个次版本[[3]](https://kubernetes.io/docs/reference/deprecation-policy/)。存量 Helm Secret 残留旧 `apiVersion` 会锁死升级[[21]](https://github.com/helm/helm-mapkubeapis)[[26]](https://github.com/helm/helm/issues/7219)，而 EKS Upgrade Insights 不检测 CRD 弃用版本[[11]](https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html)，需由 Pluto、`apiserver_requested_deprecated_apis` Gauge 与 CRD 核验构成四层漏斗[[5]](https://kubernetes.io/docs/reference/instrumentation/metrics/)[[20]](https://pluto.docs.fairwinds.com/)。
+- **异常载荷 PDB 让整组升级拉长 2.30 倍，占满槽位即死锁**：500 节点 $`k=10`$（基线 400 分钟 / 6.67 小时）下，10 台异常载荷 PDB 节点使 60 分钟超时栅栏升至 920 分钟（2.30 倍）、EKS 15 分钟中断重入升至 900 分钟（2.25 倍），无超时手工排空则有效并发归零停摆[[6]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[12]](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)[[24]](https://github.com/kubernetes/kubernetes/issues/72320)。
+- **API 弃用与插件偏斜无法靠单一工具备用保障**：Beta API 弃用后仅保留 9 个月或 3 个次版本[[3]](https://kubernetes.io/docs/reference/deprecation-policy/)。存量 Helm Secret 残留旧 `apiVersion` 会锁死升级[[21]](https://github.com/helm/helm-mapkubeapis)[[26]](https://github.com/helm/helm/issues/7219)，而 EKS Upgrade Insights 不检测 CRD 弃用版本[[11]](https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html)，需由 Pluto、`apiserver_requested_deprecated_apis` Gauge 与 CRD 核验构成四层漏斗[[5]](https://kubernetes.io/docs/reference/instrumentation/metrics/)[[20]](https://pluto.docs.fairwinds.com/)。
 
-本篇横跨全书「状态与漂移」「交付与自依赖」与「容量与经济性」三个维度，紧承 [PLT-09](./09-multi-cluster-fleet-architecture.md) 拆出的 Cell 化舰队架构，将多集群版本升级转化为可复算、可门禁、可回退的季度流水线。
+本篇横跨全书「状态与漂移」「交付与自依赖」与「容量与经济性」三个维度，紧承 [PLT-09](./09-multi-cluster-fleet-architecture.md) 拆出的 Cell 化舰队架构，将多集群版本升级转化为可复算、可校验机制、可回退的季度流水线。
 
 ![舰队升级由版本生命周期、API 弃用、排空预算与插件偏斜四层构成](assets/10-k8s-fleet-upgrades-lifecycle/fig-01.svg)
 
@@ -102,9 +102,9 @@ $$T_{\text{fleet}} = T_{\text{prep}} + \sum_{w=0}^{3} \left( T_{\text{exec},w} +
 
 原地升级是在既有集群上按 Version Skew 顺序逐层推进：先将控制面升级 1 个次版本，再把核心 Add-on（CoreDNS、`kube-proxy`、CNI、CSI）升级至目标兼容版本，最后通过托管节点组滚动更新或 Karpenter Drift 逐批 Cordon、Drain 并以新 AMI/OS 替换工作节点[[13]](https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html)[[19]](https://karpenter.sh/docs/concepts/disruption/)。
 
-原地升级的核心红线是控制面不可原地降级。新版 `kube-apiserver` 启动并写入新版 etcd 存储格式后，直接回退旧二进制极易引发反序列化失败或控制器分裂；传统兜底只能恢复升级前的 etcd 快照，而快照回滚会丢失该时间点之后的全部调度、配置变更与 Helm 历史。
+原地升级的核心红线是控制面不可原地降级。新版 `kube-apiserver` 启动并写入新版 etcd 存储格式后，直接回退旧二进制极易引发反序列化失败或控制器分裂；传统备用保障只能恢复升级前的 etcd 快照，而快照回滚会丢失该时间点之后的全部调度、配置变更与 Helm 历史。
 
-云厂商与社区近年推出了有限窗口的缓解手段。GKE 升级至 1.33 及以上次版本时采用两步控制面升级流程，在最终固化前提供带回滚安全保护的烘焙期[[18]](https://cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades)；Amazon EKS 亦提供短期版本回滚与回滚就绪洞察（回滚到扩展支持版本会恢复 0.60 USD/h 计费）。社区则通过 KEP-4330 探索 Compatibility/Emulated Version，将二进制升级与新行为启用解耦。尽管如此，生产原地升级仍宜坚持「事前门禁 + 向前修复（Fix-Forward）」，不把控制面降级当成常规保险。
+云厂商与社区近年推出了有限窗口的缓解手段。GKE 升级至 1.33 及以上次版本时采用两步控制面升级流程，在最终固化前提供带回滚安全保护的烘焙期[[18]](https://cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades)；Amazon EKS 亦提供短期版本回滚与回滚就绪洞察（回滚到扩展支持版本会恢复 0.60 USD/h 计费）。社区则通过 KEP-4330 探索 Compatibility/Emulated Version，将二进制升级与新行为启用解耦。尽管如此，生产原地升级仍宜坚持「事前校验机制 + 向前修复（Fix-Forward）」，不把控制面降级当成常规保险。
 
 ### 2.2 蓝绿节点池与蓝绿集群重建：把「不可逆」转为「流量切回」
 
@@ -178,33 +178,33 @@ $$u_{\text{after}}(k) = u_{\text{avg}} \cdot \frac{N}{N - k}$$
 
 这组算术打破了「串行 `k=1` 更安全」的直觉：500 节点串行需 66.67 小时（近 3 天），横跨多个白天高峰；Surge 并发提至 $`k=20`$（4.0%），数据面压至 3.33 小时且额外算力恒为 66.67 节点小时（12.80 美元）。并发上限受高水位负载与平台硬规则约束：基线 78% 集群零 Surge 跑 `k=50` 会使负载冲至 86.67% 越过 85% 红线；各平台排空边界如下：
 
-- **AWS EKS Managed Node Group**：单轮扩容启动 `max(2 × AZ 数, maxUnavailable)` 台新节点（5 AZ 下 `maxUnavailable=1` 拉 10 台、`20` 拉 20 台）。节点引导与单节点排空超时均为 15 分钟，排空超时且无 Force 标志即抛 `PodEvictionFailure` 中止[[12]](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)。
+- **AWS EKS Managed Node Group**：单轮扩容启动 `max(2 × AZ 数, maxUnavailable)` 台新节点（5 AZ 下 `maxUnavailable=1` 拉 10 台、20 拉 20 台）。节点引导与单节点排空超时均为 15 分钟，排空超时且无 Force 标志即抛 `PodEvictionFailure` 中止[[12]](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)。
 - **Google GKE Surge Upgrades**：默认 `maxSurge=1, maxUnavailable=0`，并发上限为 Standard 100 台、Autopilot 20 台，多区按区推进；排空最长尊重 PDB 1 小时，超时强杀阻塞 Pod[[17]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)。
 - **Karpenter Drift**：AMI 漂移后按 NodePool Disruption Budgets 限速，依 Node Auto Repair → Drift → Consolidation 顺序优雅驱逐[[19]](https://karpenter.sh/docs/concepts/disruption/)。
 
 ### 3.2 PodDisruptionBudget（PDB）的 Eviction API 机制与四类死锁陷阱
 
-节点排空工具驱逐 Pod 时调用的是 Eviction 子资源 API（`POST .../pods/{name}/eviction`）而非裸删除[[6]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[8]](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)。当所有匹配 PDB 的 `.status.disruptionsAllowed >= 1` 时放行返回 `201`；任一 PDB 允许中断数为 0 则返回 `HTTP 429 Too Many Requests`（报违反 disruption budget）。若同一 Pod 被多个 PDB 重叠匹配，API Server 会直接返回 `HTTP 500`。
+节点排空工具驱逐 Pod 时调用的是 Eviction 子资源 API（`POST .../pods/{name}/eviction`）而非裸删除[[6]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[8]](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)。当所有匹配 PDB 的 `.status.disruptionsAllowed >= 1` 时放行返回 201；任一 PDB 允许中断数为 0 则返回 `HTTP 429 Too Many Requests`（报违反 disruption budget）。若同一 Pod 被多个 PDB 重叠匹配，API Server 会直接返回 `HTTP 500`。
 
 线上排空死锁集中源自四类配置陷阱：
 
 1. **零容忍配置**：含 `minAvailable: 100%`、`maxUnavailable: 0` 或单副本配 `minAvailable: 1`。官方文档仅将 `maxUnavailable: 0` 视作需线下人工确认的极少数单实例有状态特例[[7]](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)，它会把 `disruptionsAllowed` 永久锁死在 0，直接卡停自动化升级。
-2. **百分比向上取整陷阱**：Kubernetes 对 `minAvailable` 百分比采用向上取整（ceil）。2 副本配置 `minAvailable: 60%` 会算出 $`\lceil 2 \times 0.6 \rceil = 2`$（允许中断为 0），3 副本配置 `minAvailable: 70%` 向上取整为 3，同样等效于 `100%` 零容忍。
+2. **百分比向上取整陷阱**：Kubernetes 对 `minAvailable` 百分比采用向上取整（ceil）。2 副本配置 `minAvailable: 60%` 会算出 $`\lceil 2 \times 0.6 \rceil = 2`$（允许中断为 0），3 副本配置 `minAvailable: 70%` 向上取整为 3，同样等效于 100% 零容忍。
 3. **`CrashLoopBackOff` 坏 Pod 劫持健康节点**：在默认策略 `IfHealthyBudget` 下，只要健康副本低于 `desiredHealthy`，处于 `Running` 阶段但非 `Ready` 的崩溃 Pod 仍受 PDB 保护且连 `kubectl drain --force` 都无法驱逐[[24]](https://github.com/kubernetes/kubernetes/issues/72320)。Kubernetes 1.26 引入、1.31 正式 GA 的 `.spec.unhealthyPodEvictionPolicy: AlwaysAllow` 才允许直接驱逐不健康 Pod 同时继续保护健康副本，官方文档现明确建议将其设为常规 PDB 推荐配置[[6]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[8]](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)[[25]](https://github.com/kubernetes/kubernetes/pull/123428)。
 4. **`policy/v1beta1` 迁 `policy/v1` 的空选择器语义反转**：Kubernetes 1.25 移除 `policy/v1beta1` PDB。官方迁移指南强调，旧版中空选择器 `spec.selector: {}` 匹配 0 个 Pod，而 `policy/v1` 中空的 `spec.selector: {}` 改为匹配命名空间内全部 Pod[[4]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/)。机械替换 `apiVersion` 而不校验空选择器，会把历史失效 PDB 变成全命名空间排空黑洞，并因与其他 PDB 重叠触发 `HTTP 500`。
 
 另一面，Deployment 的 `strategy.rollingUpdate.maxUnavailable` 仅约束应用自身滚动发布，对节点排空完全无效。高并发排空下若核心多副本服务缺失 PDB 或缺少跨节点反亲和性，单批排空可能同时驱逐全部副本造成停服。
 
-### 3.3 毒丸 PDB 卡死单节点对 500 节点升级队列的耗时放大算术
+### 3.3 异常载荷 PDB 卡死单节点对 500 节点升级队列的耗时放大算术
 
-以 500 节点、$`k=10`$、单节点 8 分钟（无死锁基线 400.0 分钟 / 6.67 小时）为基准，在 `calc/10.py` 中对存在 $`m \in \{0, 1, 3, 5, 8, 9, 10\}`$ 台毒丸 PDB 节点的四种编排行为进行仿真与解析核算：
+以 500 节点、$`k=10`$、单节点 8 分钟（无死锁基线 400.0 分钟 / 6.67 小时）为基准，在 `calc/10.py` 中对存在 $`m \in \{0, 1, 3, 5, 8, 9, 10\}`$ 台异常载荷 PDB 节点的四种编排行为进行仿真与解析核算：
 
 - **滑动窗口 + 60 分钟超时强杀（对应 GKE Surge）**：10 个槽位独立推进，坏节点占满 1 槽 60 分钟后强杀放行；均匀分布时其余 9 槽继续消化队列，尾部集中时末尾统一等待 60 分钟（452.0 分钟）。
 - **批次同步栅栏 + 60 分钟超时（Batch Barrier）**：每批 10 台全完工才开下一批；每批只要混入 1 台坏节点，其余 9 台空等 52 分钟，耗时 $`T_{\text{barrier}}(m) = 400 + 52m`$ 分钟。
-- **EKS 15 分钟失败中断重入（Fail-Stop）**：单节点 15 分钟排空超时即抛 `PodEvictionFailure` 中止更新[[12]](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)；计入 30 分钟人工定位修 PDB 与 5 分钟重入冷却，每遇 1 台未预检坏节点付出 `+50 min` 中断代价，$`T_{\text{eks-fs}}(m) = 400 + 50m`$ 分钟。
+- **EKS 15 分钟失败中断重入（Fail-Stop）**：单节点 15 分钟排空超时即抛 `PodEvictionFailure` 中止更新[[12]](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)；计入 30 分钟人工定位修 PDB 与 5 分钟重入冷却，每遇 1 台未预检坏节点付出 +50 min 中断代价，$`T_{\text{eks-fs}}(m) = 400 + 50m`$ 分钟。
 - **无超时手工并发排空（Unbounded Deadlock）**：$`m`$ 台永久卡死节点把有效并发槽位永久压缩至 $`k - m`$，剩余节点耗时放大 $`\frac{k}{k - m}`$ 倍；$`m = 10`$ 时有效并发归零，队列完全停摆。
 
-| 毒丸节点 $`m`$ | 滑动窗口（均匀 60m） | 滑动窗口（尾部 60m） | 批次同步栅栏（60m） | 栅栏倍率 | EKS 15m 中断重入 | EKS 倍率 | 无超时有效并发 | 无超时放大 |
+| 故障节点 $`m`$ | 滑动窗口（均匀 60m） | 滑动窗口（尾部 60m） | 批次同步栅栏（60m） | 栅栏倍率 | EKS 15m 中断重入 | EKS 倍率 | 无超时有效并发 | 无超时放大 |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 0 | 400.0 min | 400.0 min | 400.0 min | 1.00× | 400.0 min | 1.00× | 10 | 1.00× |
 | 1 | 408.0 min | 452.0 min | 452.0 min | 1.13× | 450.0 min | 1.12× | 9 | 1.11× |
@@ -246,7 +246,7 @@ Kubernetes Deprecation Policy 的 Rule #4a 按稳定级别规定了 API 寿命[[
 
 ![四层 API 弃用治理漏斗在升级前拦截旧版清单与残留 Helm 元数据](assets/10-k8s-fleet-upgrades-lifecycle/fig-08.svg)
 
-1. **第 1 层 · CI 静态门禁（Fairwinds Pluto）**：在 PR 流水线运行 `pluto detect-files -d ./manifests --target-versions k8s=v1.36.0` 或 `helm template | pluto detect -`[[20]](https://pluto.docs.fairwinds.com/)。一旦命中目标版本弃用或移除的 `apiVersion` 即以非零码阻断合入，杜绝一边清理旧清单、一边合入旧模板。
+1. **第 1 层 · CI 静态校验机制（Fairwinds Pluto）**：在 PR 流水线运行 `pluto detect-files -d ./manifests --target-versions k8s=v1.36.0` 或 `helm template | pluto detect -`[[20]](https://pluto.docs.fairwinds.com/)。一旦命中目标版本弃用或移除的 `apiVersion` 即以非零码阻断合入，杜绝一边清理旧清单、一边合入旧模板。
 2. **第 2 层 · 集群存量扫描（Pluto + kubent）**：运行 `pluto detect-helm -o wide --target-versions k8s=v1.36.0` 扫描线上 Helm Secret 元数据[[20]](https://pluto.docs.fairwinds.com/)，辅以 `kubent` 排查非 Helm 资源的 `last-applied-configuration` 残留。
 3. **第 3 层 · 控制面实时指标与审计日志**：`kube-apiserver` 原生暴露 STABLE 级 Gauge 指标 `apiserver_requested_deprecated_apis`，携带 `group`、`version`、`resource`、`subresource`、`removed_release` 五个标签[[5]](https://kubernetes.io/docs/reference/instrumentation/metrics/)。因其类型为 Gauge 而非 Counter，PromQL 需直接筛值而非套 `rate()`：
 
@@ -289,7 +289,7 @@ sum by (group, version, resource, removed_release) (
 
 ### 5.2 【公开事故】Monzo Kubernetes/etcd 升级重配与 Linkerd API 失配全站中断（2017 年 10 月）
 
-2017 年 10 月 27 日，Monzo 发生约 81 分钟（14:10–15:31 英国当地时间，复盘描述约 1.5 小时）重大中断，最初仅影响活期支付，后升级为波及预付卡、活期支付与 App 刷新的全平台中断；工程负责人于 10 月 30 日发表一手复盘[[23]](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)。两周前平台将 etcd 升级并从 3 节点扩至 9 节点（3 AZ 各 3 台），当日无中断却埋下 Kubernetes/etcd 客户端请求超时缺陷；前一天业务将异常服务缩至 0 副本但保留了空 `Service`。14:10 支付发布后，超时缺陷导致 Linkerd 未收到新 Endpoint 更新（14:12 回滚无效）；14:26 全量重启数百个 Linkerd 实例（14:37 同步重启 3 个 `kube-apiserver`）后，15:13 全站流量归零。15:27 日志确认 Linkerd 解析 `kube-apiserver` 服务发现响应抛 `NullPointerException`：生产 Kubernetes 与 Linkerd 存在 API 兼容失配，无法解析 0 副本空 Service（修复版尚在预发测试）。15:31 删除该空 Service 后全站恢复[[23]](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)。基础设施升级引发的 API 失配常呈「冷启动毒丸」形态潜伏，直到数周后节点排空或重启迫使代理全量 List/Watch 才引爆，因此 Wave 0/1 烘焙宜包含核心代理重建验证。
+2017 年 10 月 27 日，Monzo 发生约 81 分钟（14:10–15:31 英国当地时间，复盘描述约 1.5 小时）重大中断，最初仅影响活期支付，后升级为波及预付卡、活期支付与 App 刷新的全平台中断；工程负责人于 10 月 30 日发表一手复盘[[23]](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)。两周前平台将 etcd 升级并从 3 节点扩至 9 节点（3 AZ 各 3 台），当日无中断却埋下 Kubernetes/etcd 客户端请求超时缺陷；前一天业务将异常服务缩至 0 副本但保留了空 `Service`。14:10 支付发布后，超时缺陷导致 Linkerd 未收到新 Endpoint 更新（14:12 回滚无效）；14:26 全量重启数百个 Linkerd 实例（14:37 同步重启 3 个 `kube-apiserver`）后，15:13 全站流量归零。15:27 日志确认 Linkerd 解析 `kube-apiserver` 服务发现响应抛 `NullPointerException`：生产 Kubernetes 与 Linkerd 存在 API 兼容失配，无法解析 0 副本空 Service（修复版尚在预发测试）。15:31 删除该空 Service 后全站恢复[[23]](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)。基础设施升级引发的 API 失配常呈「冷启动异常载荷」形态潜伏，直到数周后节点排空或重启迫使代理全量 List/Watch 才引爆，因此 Wave 0/1 烘焙宜包含核心代理重建验证。
 
 ### 5.3 【公开事件·审计报告】Kubernetes #72320 / PR #123428 与 Helm #7219：PDB 排空死锁与旧版 API 锁死发布
 
@@ -298,11 +298,11 @@ sum by (group, version, resource, removed_release) (
 - **PDB 排空死锁与 `AlwaysAllow` 演进（`kubernetes/kubernetes#72320` → `PR #123428`）**：2018 年 12 月 25 日 `tatsuhiro-t` 提交 `#72320`，复现 3 副本 StatefulSet 同节点陷入 `CrashLoopBackOff` 时 PDB 允许中断归零、连 `kubectl drain --force` 都无法驱逐的死锁[[24]](https://github.com/kubernetes/kubernetes/issues/72320)。社区经 KEP-3017 引入 `unhealthyPodEvictionPolicy`（`#72320` 于 2022 年 12 月 19 日关闭），再经 `PR #115363`（2023-02-16 合入，Beta）及 `atiratree` 的 `PR #123428`（2024-06-26 合入 `merged=true`）于 Kubernetes 1.31 推进至 GA[[25]](https://github.com/kubernetes/kubernetes/pull/123428)。
 - **旧版 API 移除后 Helm Release 锁死（`helm/helm#7219` → `helm-mapkubeapis`）**：2019 年 12 月 12 日 `curtisr7` 提交 `#7219`（58 条讨论，2020-10-14 关闭），揭示集群移除 `apps/v1beta1` 后既有 Helm Release 因存储元数据残留旧 API 而使 `helm upgrade` 持续报 `no matches for kind`[[26]](https://github.com/helm/helm/issues/7219)。该缺陷直接催生了官方 `helm-mapkubeapis` 元数据原地改写插件[[21]](https://github.com/helm/helm-mapkubeapis)。
 
-### 5.4 【示意】10 集群多区平台延迟 16 个月跨版升级与毒丸 PDB 级联推演
+### 5.4 【示意】10 集群多区平台延迟 16 个月跨版升级与异常载荷 PDB 级联推演
 
 以下为按机制构造的示意场景，数字为算例，不涉及任何具名组织。某平台运维 10 个集群（核心生产集群 500 节点，常规负载 70%，峰值节点池 78%）。因连续三次封网推迟 3 个次版本，10 个集群超期滑入扩展支持，控制面月费从 730.00 USD 升至 4,380.00 USD（年多付 43,800.00 USD）。在强制升级倒计时下，团队在凌晨 4 小时窗口内对 500 节点核心集群以 $`k=10`$（理论数据面即需 400.0 分钟 / 6.67 小时）启动原地滚动，连踩三雷。首先，控制面升完 20 分钟后核心网关因 14 个月未发布的旧 Helm Secret 报 `no matches for kind` 锁死紧急发布，事前漏跑 `pluto detect-helm` 且漏检 CRD 弃用。其次，6 个单副本 `minAvailable: 100%` 与 4 个未设 `AlwaysAllow` 的 `CrashLoopBackOff` 坏 Pod 分散在 10 台节点上，连续触发 10 次 EKS 15 分钟 `PodEvictionFailure` 中断与人工 50 分钟处置重入，把 400.0 分钟排空拉长至 900.0 分钟（15.00 小时，2.25 倍）并拖入白天高峰。最后，值班慌乱切零 Surge 并把并发拉到 `k=50`，使 78% 高密池负载跳至 86.67% 引发 `Pending` 与 OOMKill。
 
-止血与重构动作精准对应前文算术：冻结零 Surge 并切回 Surge `k=20`（20 台缓冲节点、总额外核时恒定 66.67 节点小时），批量为无状态 PDB 补齐 `AlwaysAllow` 并临时调松零容忍 PDB，用 `helm mapkubeapis` 改写卡死网关元数据。对其余 9 台落后 3 版的集群停用多跳原地路线，改走蓝绿集群重建直达最新标准支持版。单 500 节点群 48 小时双群算力为 4,608.00 USD，约相当于该单群 1 年扩展附加费（4,380.00 USD），或 10 集群全舰队 1.26 个月的扩展附加费（3,650.00 USD/月）。随后固化 45 天四波次与四层弃用门禁。
+止血与重构动作精准对应前文算术：冻结零 Surge 并切回 Surge `k=20`（20 台缓冲节点、总额外核时恒定 66.67 节点小时），批量为无状态 PDB 补齐 `AlwaysAllow` 并临时调松零容忍 PDB，用 `helm mapkubeapis` 改写卡死网关元数据。对其余 9 台落后 3 版的集群停用多跳原地路线，改走蓝绿集群重建直达最新标准支持版。单 500 节点群 48 小时双群算力为 4,608.00 USD，约相当于该单群 1 年扩展附加费（4,380.00 USD），或 10 集群全舰队 1.26 个月的扩展附加费（3,650.00 USD/月）。随后固化 45 天四波次与四层弃用校验机制。
 
 ![升级卡死按 API 报错、429 排空拒绝与 CNI 失配三条分支处置](assets/10-k8s-fleet-upgrades-lifecycle/fig-09.svg)
 
@@ -317,7 +317,7 @@ sum by (group, version, resource, removed_release) (
 - [ ] **检查项 3 · CI 静态与集群存量 Helm 旧版 API 扫描**：运行 `pluto detect-files -d ./manifests --target-versions k8s=v1.36.0` 与 `pluto detect-helm -o wide --target-versions k8s=v1.36.0`（辅以 `kubent`）。阈值：命中目标版任意 `REMOVED: true` 条目即为硬阻断（NO-GO），更新 Chart 并升级 Release 后再放行。
 - [ ] **检查项 4 · 控制面 Gauge 指标、云端洞察与 CRD 盲区补查**：在 Prometheus 查 `sum by (group, version, resource, removed_release) (apiserver_requested_deprecated_apis{removed_release="<target>"}) > 0`（Gauge 不套 `rate()`）。同步拉取 `aws eks list-insights --cluster-name <cluster> --filter categories=UPGRADE_READINESS`，并补跑 `kubectl get crd -o json | jq -r '.items[] | select(.spec.versions[]? | .deprecated==true) | .metadata.name'` 补齐 EKS 不检 CRD 弃用的盲区。阈值：近 30 天存在命中目标移除版本的内置或 CRD 活跃调用时，定位 `userAgent` 升级调用方并观测归零再升级。
 - [ ] **检查项 5 · 卡死 Helm Release 的 `mapkubeapis` 干跑与改写**：遇 `no matches for kind` 先跑 `helm mapkubeapis <release> --namespace <ns> --dry-run` 核对映射，再去掉 `--dry-run` 原地改写 Secret 元数据。随后用新版 `v1` Chart 执行 `helm upgrade` 固化新 revision，并标记改写前的旧 revision 禁止回滚。
-- [ ] **检查项 6 · 全集群毒丸 PDB 巡检与 `AlwaysAllow` 批量治理**：运行以下巡检命令揪出零允许中断、缺 `AlwaysAllow` 与空选择器 PDB：
+- [ ] **检查项 6 · 全集群异常载荷 PDB 巡检与 `AlwaysAllow` 批量治理**：运行以下巡检命令揪出零允许中断、缺 `AlwaysAllow` 与空选择器 PDB：
   ```bash
   kubectl get pdb -A -o json | jq -r '
     .items[] | {
@@ -334,15 +334,15 @@ sum by (group, version, resource, removed_release) (
 - [ ] **检查项 9 · 目标版本撤回核查与 CNI / CSI 逐版兼容验证**：升级前核对云厂商 Release Notes 确认目标补丁未被撤回；用 `aws eks describe-addon --cluster-name <c> --addon-name vpc-cni` 核对 CNI/CSI 版本兼容表。阈值：Amazon VPC CNI 单步升级 ≤ 1 个次版本；CSI 在 Wave 0 完成「建卷 → 写入 → 排空重挂 → 读校验」端到端验证。
 - [ ] **检查项 10 · 500 节点并发度、Surge 缓冲与子网 IP 核算**：运行 `python3 calc/10.py` 核算并发 $`k`$、耗时与缓冲节点数，核验子网空闲 IP ≥ $`k \times (\text{单节点最大 Pod 数} + 1)`$ 与云账号 vCPU 配额。阈值：核心节点组优先 `maxSurge=k, maxUnavailable=0`；若改用零 Surge，严格控制 $`u_{\text{avg}} \cdot N / (N - k) \le 85\%`$。
 - [ ] **检查项 11 · 排空卡死值班止血（429 与 `PodEvictionFailure`）**：查排空日志中的 `429 Too Many Requests`、`kubectl get pdb -A`（筛 `ALLOWED DISRUPTIONS=0`）与卡死节点上的 Pod；Karpenter 集群同步查 `kubectl get events --field-selector reason=DisruptionBlocked -A`。若属坏 Pod 劫持则补 `AlwaysAllow`，属错误零容忍 PDB 则经业务确认扩容至 2 副本或短暂下调 `minAvailable`。仅针对单阻塞 Pod 受控处置，不以整组全局 `--force` 盲目绕过全部 PDB。
-- [ ] **检查项 12 · 升级后烘焙验收与不可逆降级兜底**：每波次按 5–7 天稳健烘焙窗完成至少一轮常规发布、一次核心代理/网关 Pod 重建测试（防冷启动 API 失配潜伏），并配告警监控「单 Deployment 双活跃 ReplicaSet 持续 > 30 min」与「HPA 达 100% 上限」。自建集群升级前落盘并演练恢复 etcd 快照；托管集群出现控制面不可恢复退化时触发两步烘焙回滚（GKE 1.33+）或蓝绿全局切回。
+- [ ] **检查项 12 · 升级后烘焙验收与不可逆降级备用保障**：每波次按 5–7 天稳健烘焙窗完成至少一轮常规发布、一次核心代理/网关 Pod 重建测试（防冷启动 API 失配潜伏），并配告警监控「单 Deployment 双活跃 ReplicaSet 持续 > 30 min」与「HPA 达 100% 上限」。自建集群升级前落盘并演练恢复 etcd 快照；托管集群出现控制面不可恢复退化时触发两步烘焙回滚（GKE 1.33+）或蓝绿全局切回。
 
 ---
 
 ## 延伸阅读
 
 ### 本书相关篇目
-- [PLT-01｜声明式底座｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)
-- [PLT-04｜声明式底座｜不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡](./04-immutable-infra-image-factory.md)
+- [PLT-01｜声明式基础设施｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)
+- [PLT-04｜声明式基础设施｜不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡](./04-immutable-infra-image-factory.md)
 - [PLT-07｜交付与自依赖｜大规模 GitOps 协调运维：ArgoCD/Flux 同步瓶颈、仓库结构与防全局错配](./07-gitops-at-scale.md)
 - [PLT-09｜多集群平台｜多集群舰队架构与规模拐点：单大集群上限、Cell 化拆分与跨集群流量治理](./09-multi-cluster-fleet-architecture.md)
 - [PLT-11｜多集群平台｜多租户平台隔离与噪声邻居治理：APF 优先级公平、配额超卖、Namespace 边界与虚拟集群](./11-multi-tenancy-noisy-neighbors.md)
@@ -354,8 +354,8 @@ sum by (group, version, resource, removed_release) (
 - [SRE-09｜地基｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/)
 - [CTL-11｜伸缩与编排｜Kubernetes 控制面过载：Informer 重新 List 风暴、API 优先级与公平性、工作队列限速](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/)
 - [DATA-08｜共识与协调｜元数据控制面高可用：etcd BoltDB 配额锁死、碎片压缩、Watch 内存风暴与 ZooKeeper 会话闪断](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)
-- [SEC-15｜云原生与供应链｜准入控制护栏与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
-- [NET-14｜云原生｜容器网络底座：Netns、veth、IPVLAN 与 CNI 数据面选型](https://zyaochen.github.io/sre-network/14-container-cni/)
+- [SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
+- [NET-14｜云原生｜容器网络基础设施：Netns、veth、IPVLAN 与 CNI 数据面选型](https://zyaochen.github.io/sre-network/14-container-cni/)
 - [SYS-15｜集群与混部｜Kubelet 资源治理：QoS 分级、WorkingSet 口径、驱逐水线与容器 OOM 归因](https://zyaochen.github.io/sre-system/15-kubelet-qos-eviction/)
 
 ## 参考文献

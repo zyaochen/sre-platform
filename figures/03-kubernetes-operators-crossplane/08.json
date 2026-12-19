@@ -9,7 +9,7 @@
     "children": [
       {
         "label": "A. 默认 Delete",
-        "sub": "无护栏，直接级联删除",
+        "sub": "无保护机制，直接级联删除",
         "tone": "risk",
         "children": [
           {
@@ -34,7 +34,7 @@
       },
       {
         "label": "C. Orphan+Usage+VAP",
-        "sub": "准入拦截 + 策略兜底",
+        "sub": "准入拦截 + 策略备用保障",
         "tone": "good",
         "children": [
           {

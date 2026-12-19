@@ -172,7 +172,7 @@ rules:
 
 ### 3.1 七跳串联控制面的存活率算术：故障期常规路径为何 88.33% 受阻
 
-用 `calc/08.py`（模型 3）构建重大控制面故障期的串联存活模型，示意条件可用率基线如下：主 IdP/SSO `60%`、Git `75%`、CI 执行器 `65%`、外部镜像库 `70%`、GitOps Hub `75%`、准入 Webhook `80%`、目标 K8s API `95%`、本地只读回滚包与镜像缓存 `99%`、数据面静态逃生开关 `99.5%`。其中 Git + CI + 外部镜像库三跳串联存活率为 $`0.75 \times 0.65 \times 0.70 = 34.1\%`$，GitOps + Webhook 两跳串联为 $`0.75 \times 0.80 = 60.0\%`$。运行 `python3 calc/08.py` 得五条路径对比：
+用 `calc/08.py`（模型 3）构建重大控制面故障期的串联存活模型，示意条件可用率基线如下：主 IdP/SSO 60%、Git 75%、CI 执行器 65%、外部镜像库 70%、GitOps Hub 75%、准入 Webhook 80%、目标 K8s API 95%、本地只读回滚包与镜像缓存 99%、数据面静态逃生开关 99.5%。其中 Git + CI + 外部镜像库三跳串联存活率为 $`0.75 \times 0.65 \times 0.70 = 34.1\%`$，GitOps + Webhook 两跳串联为 $`0.75 \times 0.80 = 60.0\%`$。运行 `python3 calc/08.py` 得五条路径对比：
 
 | 恢复路径 | 跳数 | 串联依赖链路 | 故障期存活率 | 受阻概率 | 相对常规增益 |
 |---|---:|---|---:|---:|---:|
@@ -188,7 +188,7 @@ rules:
 
 ### 3.2 离线回滚包与本地历史：26.37 MiB 清单加 102.54 GiB 镜像的低成本保险
 
-免编译、免 GitOps 控制器的离线回滚分两级实施。第一级依靠 Kubernetes Deployment 原生历史：`.spec.revisionHistoryLimit` 默认保留 `10` 个旧 ReplicaSet（设为 `0` 会清空历史并丧失原地回滚能力）[[13]](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)。暂停 GitOps 后可直接切回旧版 ReplicaSet：
+免编译、免 GitOps 控制器的离线回滚分两级实施。第一级依靠 Kubernetes Deployment 原生历史：`.spec.revisionHistoryLimit` 默认保留 10 个旧 ReplicaSet（设为 0 会清空历史并丧失原地回滚能力）[[13]](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)。暂停 GitOps 后可直接切回旧版 ReplicaSet：
 
 ```bash
 kubectl rollout history deployment/payment-gateway -n prod-core
@@ -323,7 +323,7 @@ gotk_resource_info{customresource_kind="Kustomization", exported_namespace="flux
 
 ## 第 5 章 · 典型故障与公开事故：循环自锁、应急开关反噬与 GitOps 恢复竞态
 
-本章聚焦三起一手公开事件与一组构造推演。Meta 2021-10-04 骨干网自依赖锁死门禁工具与 AWS 2021-12-07 控制面拥塞反锁部署已在 [PLT-05](./05-cicd-pipeline-resilience.md) 第 5 章详述，CircleCI 2025-04-04 手改 WAF 漂移已在 [PLT-02](./02-config-drift-reconciliation.md) 第 5.1 节详述，本节不再重复。
+本章聚焦三起一手公开事件与一组构造推演。Meta 2021-10-04 骨干网自依赖锁死校验机制工具与 AWS 2021-12-07 控制面拥塞反锁部署已在 [PLT-05](./05-cicd-pipeline-resilience.md) 第 5 章详述，CircleCI 2025-04-04 手改 WAF 漂移已在 [PLT-02](./02-config-drift-reconciliation.md) 第 5.1 节详述，本节不再重复。
 
 ### 5.1 【公开事故】Cloudflare 2025-11-18 与 2025-12-05 两次全球配置中断与「Code Orange: Fail Small」破窗重构
 
@@ -339,7 +339,7 @@ gotk_resource_info{customresource_kind="Kustomization", exported_namespace="flux
 
 2019 年 6 月 2 日 11:47–11:49 US/Pacific，Google Cloud 多个美国区域及部分北美/南美区域（以美中至美东链路拥塞最重）出现持续 3 小时 19 分钟至 4 小时 25 分钟的网络拥塞与区域不可达，波及 Compute Engine、Cloud Console、BigQuery、Cloud Spanner 等多项服务[[23]](https://status.cloud.google.com/incident/cloud-networking/19009)。根因是单物理机房维护自动化生成驱逐列表时，误将横跨多个物理机房的逻辑网络控制面集群全部摘除。
 
-工程师 2 分钟内即收到告警并启动最高级响应，但官方复盘指出：排查因运维工具与受影响拥塞网络争抢链路而严重受阻。尽管团队备有纵深兜底方案（包括工程师驱车前往专为极端灾难设计的物理安全设施，并降低低优流量以腾出通道），但启用重型离线破窗方案本身明显拉长了调试时间，至 13:01 US/Pacific 才定位根因并叫停自动化[[23]](https://status.cloud.google.com/incident/cloud-networking/19009)。更棘手的是，多地控制面全量下线导致配置数据丢失，新配置直至 14:03 才开始重建下发，15:19 容量回升，16:10 全面恢复。该事故印证：离线 LKG 配置快照与轻量带外通道缺一不可，否则单靠物理应急室与现场重算配置会吃掉数小时 RTO。
+工程师 2 分钟内即收到告警并启动最高级响应，但官方复盘指出：排查因运维工具与受影响拥塞网络争抢链路而严重受阻。尽管团队备有纵深备用方案（包括工程师驱车前往专为极端灾难设计的物理安全设施，并降低低优流量以腾出通道），但启用重型离线破窗方案本身明显拉长了调试时间，至 13:01 US/Pacific 才定位根因并叫停自动化[[23]](https://status.cloud.google.com/incident/cloud-networking/19009)。更棘手的是，多地控制面全量下线导致配置数据丢失，新配置直至 14:03 才开始重建下发，15:19 容量回升，16:10 全面恢复。该事故印证：离线 LKG 配置快照与轻量带外通道缺一不可，否则单靠物理应急室与现场重算配置会吃掉数小时 RTO。
 
 ### 5.3 【公开事件·审计报告】Argo CD 与 Flux CD 应急暂停、回滚覆写与恢复竞态缺陷调查
 
@@ -366,12 +366,12 @@ gotk_resource_info{customresource_kind="Kustomization", exported_namespace="flux
 
 ### 阶段一：常态破窗就绪度巡检（每季度及大促前）
 
-- [ ] **检查项 1 · 核验 Tier-0 物理 MFA 与 Shamir 门限冗余**：查验专用应急云账号物理 MFA 数与 Vault 分片配置；物理 MFA 少于 `2` 台（锁定率 >0.25%）或门限低于 `2-of-5` / `3-of-5` 时，当周补齐异地硬件密钥并确认密码与 MFA 物理分持[[1]](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_emergency_process.html)[[5]](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html)。
+- [ ] **检查项 1 · 核验 Tier-0 物理 MFA 与 Shamir 门限冗余**：查验专用应急云账号物理 MFA 数与 Vault 分片配置；物理 MFA 少于 2 台（锁定率 >0.25%）或门限低于 `2-of-5` / `3-of-5` 时，当周补齐异地硬件密钥并确认密码与 MFA 物理分持[[1]](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_emergency_process.html)[[5]](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html)。
   ```bash
   aws iam list-mfa-devices --user-name breakglass-emergency-admin --profile emergency-audit
   vault status -format=json | jq '{sealed, t, n, recovery_seal}'
   ```
-- [ ] **检查项 2 · 核验 JIT 默认 TTL 与常驻超管清零**：扫描生产 K8s `ClusterRoleBinding` 与云 IAM，日常工程师常驻 `cluster-admin`/`system:masters` 绑定超过 `0` 条，或 JIT 默认 TTL 超过 `1h`（单次续期上限 `4h`）时，立即收敛至自动过期权限包[[9]](https://docs.cloud.google.com/iam/docs/pam-overview)[[11]](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)。
+- [ ] **检查项 2 · 核验 JIT 默认 TTL 与常驻超管清零**：扫描生产 K8s `ClusterRoleBinding` 与云 IAM，日常工程师常驻 `cluster-admin`/`system:masters` 绑定超过 0 条，或 JIT 默认 TTL 超过 1h（单次续期上限 4h）时，立即收敛至自动过期权限包[[9]](https://docs.cloud.google.com/iam/docs/pam-overview)[[11]](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)。
   ```bash
   kubectl get clusterrolebindings -o json | jq -r '
     .items[] | select(.roleRef.name=="cluster-admin")
@@ -384,26 +384,26 @@ gotk_resource_info{customresource_kind="Kustomization", exported_namespace="flux
     | select(.failurePolicy=="Fail")
     | "\($n)\t\(.name)\ttimeout=\(.timeoutSeconds)\tnsSel=\(.namespaceSelector)"'
   ```
-- [ ] **检查项 4 · 核验离线回滚包新鲜度与 Deployment 历史深度**：核对异区只读对象桶与本地缓存的 LKG 回滚包时间及签名，并检查生产 Deployment 的 `.spec.revisionHistoryLimit`。若回滚包滞后超过 `24 h` 或 `revisionHistoryLimit < 3`（默认 `10`），则触发重打包与模板修复[[13]](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)。
+- [ ] **检查项 4 · 核验离线回滚包新鲜度与 Deployment 历史深度**：核对异区只读对象桶与本地缓存的 LKG 回滚包时间及签名，并检查生产 Deployment 的 `.spec.revisionHistoryLimit`。若回滚包滞后超过 24 h 或 `revisionHistoryLimit < 3`（默认 10），则触发重打包与模板修复[[13]](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)。
   ```bash
   kubectl get deployments -A -o json | jq -r '
     .items[] | select(.metadata.namespace | startswith("prod-"))
     | select((.spec.revisionHistoryLimit // 10) < 3)
     | "\(.metadata.namespace)/\(.metadata.name)\tlimit=\(.spec.revisionHistoryLimit)"'
   ```
-- [ ] **检查项 5 · 核验带外告警时延与 `RequestResponse` 审计落盘**：每季度在受控窗口实测一次破窗登录，核对 K8s 审计流与 CloudTrail（含 `us-east-1`/`us-east-2`/`us-west-2` 根登录区域）能否经不依赖主 SSO/IM 的带外通道在 `60 s` 内送达。若超 `60 s` 或缺失请求体 payload，判定演练未过[[4]](https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/ag.sad.5-implement-break-glass-procedures.html)[[14]](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/)。
+- [ ] **检查项 5 · 核验带外告警时延与 `RequestResponse` 审计落盘**：每季度在受控窗口实测一次破窗登录，核对 K8s 审计流与 CloudTrail（含 `us-east-1`/`us-east-2`/`us-west-2` 根登录区域）能否经不依赖主 SSO/IM 的带外通道在 60 s 内送达。若超 60 s 或缺失请求体 payload，判定演练未过[[4]](https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/ag.sad.5-implement-break-glass-procedures.html)[[14]](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/)。
 
 ### 阶段二：Sev-1 破窗执行（先停自动协调，再施应急止损）
 
-- [ ] **检查项 6 · 按故障范围 3 分钟内定级通道（Tier-1 vs Tier-0）**：常规预计耗时超 `15 min` 时切换破窗。IdP 正常但 CI/Git 缓慢走 Tier-1 日历 JIT（目标 `8.0 min`）；IdP/SSO 不可达直切 Tier-0 离线硬件密钥或数据面静态开关（目标 `11.5 min`），避免在失效 SSO 上重试超 `3 min`[[1]](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_emergency_process.html)。
-- [ ] **检查项 7 · 集群手改前先暂停 GitOps 自动同步**：核实托管引擎并执行暂停，防止 `5.0 s`（`selfHeal`）至 `90.0 s`（轮询）内被覆写回故障态；Flux 父级清单不含显式 `spec.suspend: false`，Argo CD 卡死同步先 `terminate-op` 再 `rollback`[[15]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)[[18]](https://fluxcd.io/flux/components/kustomize/kustomizations/)。
+- [ ] **检查项 6 · 按故障范围 3 分钟内定级通道（Tier-1 vs Tier-0）**：常规预计耗时超 15 min 时切换破窗。IdP 正常但 CI/Git 缓慢走 Tier-1 日历 JIT（目标 8.0 min）；IdP/SSO 不可达直切 Tier-0 离线硬件密钥或数据面静态开关（目标 11.5 min），避免在失效 SSO 上重试超 3 min[[1]](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_emergency_process.html)。
+- [ ] **检查项 7 · 集群手改前先暂停 GitOps 自动同步**：核实托管引擎并执行暂停，防止 5.0 s（`selfHeal`）至 90.0 s（轮询）内被覆写回故障态；Flux 父级清单不含显式 `spec.suspend: false`，Argo CD 卡死同步先 `terminate-op` 再 `rollback`[[15]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)[[18]](https://fluxcd.io/flux/components/kustomize/kustomizations/)。
   ```bash
   kubectl patch application <app> -n argocd --type merge \
     -p '{"spec":{"syncPolicy":{"automated":{"enabled":false}}}}'
   argocd app terminate-op <app>
   flux suspend kustomization <ks-name> -n flux-system
   ```
-- [ ] **检查项 8 · 优先拨动数据面静态开关，次选离线回滚包直推**：单 AZ 基础设施异常优先执行 Zonal Shift（设 `2h` 初始过期窗）；应用/配置缺陷则验签本地 LKG 回滚包后执行 `kubectl rollout undo` 或 `kubectl apply -f <lkg.yaml>`。观测 `5 min` 若 `5xx` 未回落，立即核查是否命中失联 Webhook 死锁[[6]](https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html)[[12]](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/)。
+- [ ] **检查项 8 · 优先拨动数据面静态开关，次选离线回滚包直推**：单 AZ 基础设施异常优先执行 Zonal Shift（设 2h 初始过期窗）；应用/配置缺陷则验签本地 LKG 回滚包后执行 `kubectl rollout undo` 或 `kubectl apply -f <lkg.yaml>`。观测 5 min 若 `5xx` 未回落，立即核查是否命中失联 Webhook 死锁[[6]](https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html)[[12]](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/)。
   ```bash
   aws arc-zonal-shift start-zonal-shift \
     --resource-identifier <alb-or-nlb-arn> \
@@ -414,7 +414,7 @@ gotk_resource_info{customresource_kind="Kustomization", exported_namespace="flux
 
 ### 阶段三：事后 24 小时状态回填与权限收口
 
-- [ ] **检查项 9 · 24 小时内补交回填 PR 并合入事实源**：止损后自动挂出期限 `24 h` 的回填工单（超 `24 h` 碰撞概率突破 `32.97%`，超 `72 h` 达 `69.88%`），将线上应急改动（含临时摘除 Webhook 复原）完整翻译为 Git PR 并经同侪评审合入。
+- [ ] **检查项 9 · 24 小时内补交回填 PR 并合入事实源**：止损后自动挂出期限 24 h 的回填工单（超 24 h 碰撞概率突破 32.97%，超 72 h 达 69.88%），将线上应急改动（含临时摘除 Webhook 复原）完整翻译为 Git PR 并经同侪评审合入。
 - [ ] **检查项 10 · 执行「先拉源、再验 Diff、最后恢复同步」**：PR 合入后切勿直接 `flux resume`，应先强制 `flux reconcile source git`（或 `argocd app get --hard-refresh`）。确认 revision 对齐回填 commit 且 `diff` 为零意外回退后再解除暂停，避开 40 s 旧缓存竞态[[26]](https://github.com/fluxcd/flux2/issues/6168)。
   ```bash
   flux reconcile source git <repo> -n flux-system
@@ -422,14 +422,14 @@ gotk_resource_info{customresource_kind="Kustomization", exported_namespace="flux
   flux diff kustomization <ks-name> --path <repo-path>
   flux resume kustomization <ks-name> -n flux-system
   ```
-- [ ] **检查项 11 · 每日巡检清扫超 24 h 僵尸暂停应用**：检查全舰队 `spec.suspend=true` 与 `automated.enabled=false` 列表；超 `24 h` 升级值班主管，超 `72 h` 禁止一键恢复，改由双人逐行审计 Diff 后分步合入。
+- [ ] **检查项 11 · 每日巡检清扫超 24 h 僵尸暂停应用**：检查全舰队 `spec.suspend=true` 与 `automated.enabled=false` 列表；超 24 h 升级值班主管，超 72 h 禁止一键恢复，改由双人逐行审计 Diff 后分步合入。
   ```bash
   kubectl get kustomizations.kustomize.toolkit.fluxcd.io -A -o json \
     | jq -r '.items[] | select(.spec.suspend==true) | "\(.metadata.namespace)/\(.metadata.name)"'
   kubectl get applications.argoproj.io -n argocd -o json \
     | jq -r '.items[] | select(.spec.syncPolicy.automated.enabled==false or .spec.syncPolicy.automated==null) | .metadata.name'
   ```
-- [ ] **检查项 12 · 核验凭据撤销/轮换与周度同侪审计回放**：确认 Tier-1 JIT 活跃高权会话归 `0`；动用过 Tier-0 离线密码或 Vault 临时根令牌的在 `24 h` 内完成轮换、`vault token revoke` 与重新铅封，并在周会回放 `RequestResponse` 审计日志，将高频破窗动作下沉为窄权限 API[[4]](https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/ag.sad.5-implement-break-glass-procedures.html)[[10]](https://developer.hashicorp.com/vault/docs/commands/operator/generate-root)。
+- [ ] **检查项 12 · 核验凭据撤销/轮换与周度同侪审计回放**：确认 Tier-1 JIT 活跃高权会话归 0；动用过 Tier-0 离线密码或 Vault 临时根令牌的在 24 h 内完成轮换、`vault token revoke` 与重新铅封，并在周会回放 `RequestResponse` 审计日志，将高频破窗动作下沉为窄权限 API[[4]](https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/ag.sad.5-implement-break-glass-procedures.html)[[10]](https://developer.hashicorp.com/vault/docs/commands/operator/generate-root)。
   ```bash
   vault token lookup <temp-root-token> || echo "revoked-ok"
   ```
@@ -439,7 +439,7 @@ gotk_resource_info{customresource_kind="Kustomization", exported_namespace="flux
 ## 延伸阅读
 
 ### 本书相关篇目
-- [PLT-02｜声明式底座｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md) — 承接带外急救后 IaC 层的漂移检测与防盲目回写。
+- [PLT-02｜声明式基础设施｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md) — 承接带外急救后 IaC 层的漂移检测与防盲目回写。
 - [PLT-05｜交付与自依赖｜CI/CD 流水线可用性与自依赖破局：当发布系统挂在事故同一条船上](./05-cicd-pipeline-resilience.md) — 拆解发布控制面自依赖拓扑与 Meta/AWS 复盘。
 - [PLT-07｜交付与自依赖｜大规模 GitOps 协调运维：ArgoCD/Flux 同步瓶颈、仓库结构与防全局错配](./07-gitops-at-scale.md) — 展开 Argo CD/Flux 内部缓存、分片与防空输出 Prune 策略。
 - [PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md) — 将破窗止损延伸至区域清零后的 Tier-0 冷启动 DAG。
@@ -447,8 +447,8 @@ gotk_resource_info{customresource_kind="Kustomization", exported_namespace="flux
 ### 兄弟书相关篇目
 - [SEC-08｜身份与机密｜细粒度授权与策略引擎：RBAC/ABAC/Zanzibar 关系模型、云 IAM 提权路径收敛与 OPA 评估延迟治理](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)
 - [SEC-13｜主机与内核｜生产运维访问与不可篡改审计：SSH CA 短期证书、JIT 临时提权、会话录屏与 WORM 审计防擦除](https://zyaochen.github.io/sre-security/13-bastion-ssh-audit/)
-- [SEC-15｜云原生与供应链｜准入控制护栏与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
-- [CTL-13｜变更控制｜配置秒级推送与毒丸防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
+- [SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
+- [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
 - [CTL-16｜变更控制｜功能开关与熔断开关：评估一致性、开关依赖、过期开关清理与开关系统自身故障](https://zyaochen.github.io/sre-control/16-feature-flags-kill-switch/)
 - [SRE-07｜地基｜事故管理：指挥体系、沟通与先止损](https://zyaochen.github.io/sre-runbook/07-incident-management/) 与 [SRE-09｜地基｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/)
 

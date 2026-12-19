@@ -1,6 +1,6 @@
 {
   "type": "table",
-  "title": "Namespace 仅隔离名称，须叠加四类原生护栏才封住数据面",
+  "title": "Namespace 仅隔离名称，须叠加四类原生保护机制才封住数据面",
   "subtitle": "Kubernetes 四种原生租户约束的作用时机、能力边界与配套补强",
   "source": "来源：Kubernetes 官方文档 (ResourceQuota / LimitRange / PriorityClass / NetworkPolicy)",
   "columns": [

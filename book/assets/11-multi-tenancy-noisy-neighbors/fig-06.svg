@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
 <rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">Namespace 仅隔离名称，须叠加四类原生护栏才封住数据面</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">Namespace 仅隔离名称，须叠加四类原生保护机制才封住数据面</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Kubernetes 四种原生租户约束的作用时机、能力边界与配套补强</text>
 <rect x="40" y="134.4" width="1120" height="212" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
 <rect x="41" y="135.4" width="1118" height="43" rx="11" fill="#F5F6F7"/>

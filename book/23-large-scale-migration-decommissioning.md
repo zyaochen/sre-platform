@@ -1,18 +1,18 @@
 # PLT-23｜混沌与冷启动｜计划内大规模迁移与退服工程：整机房搬迁、双写对账、僵尸流量清理与下线验收
 
-> 计划内整机房搬迁、跨云迁徙与跨代集群替换极少死在「把新机房搭起来」的前半程，而多半在两处失血：一是在线双写期因增量追平发散、对账误报或过早关闭回切窗口触发数据分叉，二是前 90% 业务切完后，最后 10% 由硬编码 IP、长缓存 DNS 与孤儿定时任务构成的僵尸流量把老机房钉死在双跑账单上，甚至在草率下电时引发跨区中断与告警风暴。计划内大规模迁移与退服需以带宽收敛算术、双向同步状态机、主动黑洞清理与五层逆向合规下线构成闭环。
+> 计划内整机房搬迁、跨云迁徙与跨代集群替换极少死在「把新机房搭起来」的前半程，而多半在两处失血：一是在线双写期因增量追平发散、对账误报或过早关闭回切窗口触发数据分叉，二是前 90% 业务切完后，最后 10% 由硬编码 IP、长缓存 DNS 与孤儿定时任务构成的僵尸流量把老机房钉死在双跑账单上，甚至在草率下电时引发跨区中断与告警风暴。计划内大规模迁移与退服需以带宽收敛算术、双向同步状态机、主动黑洞清理与五层逆向合规下线构成完整链路。
 
 ## 核心结论
 
 - **迁移追平受制于有效带宽与写增速之差，源库 IOPS 限流常先于专线触顶**：在线总收敛耗时服从 $`T_{\text{total}} = D_0 / (\text{BW}_{\text{mig}} - \lambda_{\text{write}}) = T_{\text{bulk}} / (1 - \rho)`$，收敛前提是 $`\text{BW}_{\text{mig}} > \lambda_{\text{write}}`$。500 TB 基线（40 Gbps 专线有效 4.0 GB/s、目标写 3.0 GB/s、源库 IOPS 限流 2.0 GB/s、写增速 0.40 GB/s 即 $`\rho = 0.20`$）下，瓶颈在源库限流，全量 69.44 h 加追平 17.36 h 共 86.81 h（3.62 天）；$`\rho`$ 升至 0.90 时耗时放大 10 倍至 694.44 h（28.94 天），$`\rho \ge 1.0`$ 发散。
 - **最后 10% 退服拖延直接吞噬迁移财务收益**：稳态月节余只在老环境彻底关停后才开始兑现。老区 40 万美元/月、新区 30 万美元/月（稳态月省 10 万美元）、迁移 4 个月、一次性迁移费 15 万美元基线下，按期零尾延关停需重叠投入 105 万美元、Day 0 起 14.5 个月回本；长尾拖延 6 个月则重叠投入升至 285 万美元、回本周期拉长到 38.5 个月（超 3 年），拖延 12 个月达 465 万美元与 62.5 个月。
-- **1 ppm 静默漏写无法靠小样本抽查发现，过不归点前须跑全量快照比对**：1 亿行、5 万写/秒基线下，2.0 秒复制延迟在热点键（10% 键占 80% 写）单遍比对产生 0.7968% 误报（每百万次 7,968 条噪声），两遍复核压至 63 条，快照比对压至 0 条。抽样 1 万条对 100 ppm 缺陷漏检率 36.79%，对 1 ppm 缺陷（漏 100 行）漏检率高达 99.00%；99% 检出 1 ppm 需抽样 4,605,168 行，切流前须以离线快照或 Merkle 树全量兜底[[1]](https://sre.google/sre-book/data-integrity/)[[21]](https://stripe.com/blog/online-migrations)[[22]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)。
+- **1 ppm 静默漏写无法靠小样本抽查发现，过不归点前须跑全量快照比对**：1 亿行、5 万写/秒基线下，2.0 秒复制延迟在热点键（10% 键占 80% 写）单遍比对产生 0.7968% 误报（每百万次 7,968 条噪声），两遍复核压至 63 条，快照比对压至 0 条。抽样 1 万条对 100 ppm 缺陷漏检率 36.79%，对 1 ppm 缺陷（漏 100 行）漏检率高达 99.00%；99% 检出 1 ppm 需抽样 4,605,168 行，切流前须以离线快照或 Merkle 树全量备用保障[[1]](https://sre.google/sre-book/data-integrity/)[[21]](https://stripe.com/blog/online-migrations)[[22]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)。
 - **主动 eBPF 画像叠加分级黑洞预演把长尾退服压缩 68%**：1,000 服务整机房退服，前 90%（700 无状态 + 200 有状态）仅需 18.0 周；剩下 100 项长尾（硬编码 IP、长缓存 DNS、未登记 Cron、外部白名单）若靠被动工单催办（4 项/周）需 25.0 周（占总工期 43.0 周的 58.1%）。改用 eBPF/NetFlow 画像配三轮分级黑洞预演（15 min → 1 h → 24 h）与租约强切，长尾清零压至 8.0 周，总工期降为 26.0 周（省 17.0 周 / 39.5%）[[11]](https://docs.cilium.io/en/stable/observability/hubble/)[[12]](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html)。
-- **五层逆向摘除防告警风暴，合规销毁靠加密擦除与等待期护栏解耦速度与风险**：500 台服务器（4,000 块 16 TB 盘，64.0 PB）若先下电再清监控，6,080 条告警源会淹没真实跨区误伤，且 IaC 会自动重建已删实例。按「72 h 零流冻结 → 摘除 IaC `removed`/监控/CMDB/IAM → 计算排空 → 存储归档与 NIST SP 800-88 Rev. 2 加密擦除 → 撤 BGP 与碎盘」五层执行，误告警归零，64 PB 擦除从单遍覆写 22.22 h（另约 60 块坏盘）压至秒级毁密配 7–30 天 KMS 等待期[[15]](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf)[[16]](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html)[[17]](https://developer.hashicorp.com/terraform/language/block/removed)。
+- **五层逆向摘除防告警风暴，合规销毁靠加密擦除与等待期保护机制解耦速度与风险**：500 台服务器（4,000 块 16 TB 盘，64.0 PB）若先下电再清监控，6,080 条告警源会淹没真实跨区误伤，且 IaC 会自动重建已删实例。按「72 h 零流冻结 → 摘除 IaC `removed`/监控/CMDB/IAM → 计算排空 → 存储归档与 NIST SP 800-88 Rev. 2 加密擦除 → 撤 BGP 与碎盘」五层执行，误告警归零，64 PB 擦除从单遍覆写 22.22 h（另约 60 块坏盘）压至秒级毁密配 7–30 天 KMS 等待期[[15]](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf)[[16]](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html)[[17]](https://developer.hashicorp.com/terraform/language/block/removed)。
 
-在全书体系中，本篇填补三处分工空白：兄弟书 `DATA-11` 聚焦单库在线 DDL 与分片扩容，`PLT-19` 解决故障态单区撤离（分钟级止血），`PLT-20` 解决断电或归零冷启动；本篇则覆盖跨度数月的「计划内大规模迁移与彻底退服」——既要在 100% 在线、零丢数下搬走整机房或跨云底座，又要顶住长尾阻力完成逻辑销号与物理合规销毁。
+在全书体系中，本篇填补三处分工空白：兄弟书 `DATA-11` 聚焦单库在线 DDL 与分片扩容，`PLT-19` 解决故障态单区撤离（分钟级止血），`PLT-20` 解决断电或归零冷启动；本篇则覆盖跨度数月的「计划内大规模迁移与彻底退服」——既要在 100% 在线、零丢数下搬走整机房或跨云基础设施，又要顶住长尾阻力完成逻辑销号与物理合规销毁。
 
-![大规模迁移与退服是五阶段闭环，最后 10% 退服决定真实收益](assets/23-large-scale-migration-decommissioning/fig-01.svg)
+![大规模迁移与退服是五阶段完整链路，最后 10% 退服决定真实收益](assets/23-large-scale-migration-decommissioning/fig-01.svg)
 
 | 章节 | 回答的线上问题 | 核心机制 | 首选工具与算术 |
 |---|---|---|---|
@@ -21,7 +21,7 @@
 | 第 3 章 | 为何迁完 90% 只花一半时间，清完最后 10% 花掉另一半？ | 90/10 长尾模型、DNS 残留衰减、eBPF/NetFlow 画像、分级黑洞预演（Scream Test） | `calc/23.py` Model 4、Cilium Hubble、VPC Flow Logs |
 | 第 4 章 | 下线老机房怎样避免误拔跨区依赖、告警风暴与数据泄露？ | 五层逆向退服次序、Terraform `removed` 解绑、IAM 清理、NIST SP 800-88 Rev. 2 加密擦除 | `calc/23.py` Model 5、`kubectl drain`、KMS 等待期 |
 | 第 5 章 | 真实世界里的 PB 级退云、在线搬迁与机房拆机怎样落地？ | Dropbox Magic Pocket、Stripe 双写与 DocDB、Stack Overflow 退服、GitHub/Slack 对照、示意推演 | 官方技术博文与事故复盘核验 |
-| 第 6 章 | 执行整机房搬迁与退服验收时按什么硬门禁放行？ | 12 项量化验收检查清单（覆盖追平、对账、黑洞、解绑、销毁与留证） | `calc/23.py`、`terraform`、`hubble`、`aws kms` |
+| 第 6 章 | 执行整机房搬迁与退服验收时按什么强制校验放行？ | 12 项量化验收检查清单（覆盖追平、对账、黑洞、解绑、销毁与留证） | `calc/23.py`、`terraform`、`hubble`、`aws kms` |
 
 ---
 
@@ -55,7 +55,7 @@ $$T_{\text{catchup}} = \frac{\lambda_{\text{write}} \cdot T_{\text{bulk}}}{\text
 
 ![写入增速逼近迁移带宽上限时，增量追平耗时呈非线性发散](assets/23-large-scale-migration-decommissioning/fig-02.svg)
 
-据此在评审期立下两条硬护栏：一是强制 $`\rho \le 0.50`$ 为绿灯、$`\rho > 0.70`$ 阻断启动，写增速过高时须把全量快照卸载到独立只读从库或离线备份（释放 $`\text{BW}_{\text{src}}`$），并对增量流热点键做合并压缩，避免大促写峰撑爆 Binlog / Oplog 保留窗口；二是同步解除目标端写入瓶颈，如 Stripe DocDB 将源快照按 B-tree 主索引键预排序后再批量灌入，使目标写吞吐提升 10 倍[[22]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)。
+据此在评审期立下两条硬性保护：一是强制 $`\rho \le 0.50`$ 为绿灯、$`\rho > 0.70`$ 阻断启动，写增速过高时须把全量快照卸载到独立只读从库或离线备份（释放 $`\text{BW}_{\text{src}}`$），并对增量流热点键做合并压缩，避免大促写峰撑爆 Binlog / Oplog 保留窗口；二是同步解除目标端写入瓶颈，如 Stripe DocDB 将源快照按 B-tree 主索引键预排序后再批量灌入，使目标写吞吐提升 10 倍[[22]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)。
 
 ### 1.2 大对象跨区、跨云搬运与在线专线 vs 离线设备选型
 
@@ -92,7 +92,7 @@ $$I_{\text{ov}} = \alpha \cdot C_{\text{new}} \cdot T_{\text{mig}} + 1.0 \cdot C
 
 ## 第 2 章 · 五态在线迁移状态机与双写对账工程
 
-对于 7×24 在线生产底座，缺少状态机约束的直接切流轻则丢写脏读，重则像 GitHub 2018-10-21 事故那样制造不可逆跨区双主脑裂[[25]](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)。成熟范式是将 Parallel Change（Expand-Contract）[[6]](https://martinfowler.com/bliki/ParallelChange.html) 与绞杀者模式（Strangler Fig）[[7]](https://martinfowler.com/bliki/StranglerFigApplication.html)[[8]](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html) 固化为可验证、可回切的五态在线迁移状态机。
+对于 7×24 在线生产基础设施，缺少状态机约束的直接切流轻则丢写脏读，重则像 GitHub 2018-10-21 事故那样制造不可逆跨区双主脑裂[[25]](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)。成熟范式是将 Parallel Change（Expand-Contract）[[6]](https://martinfowler.com/bliki/ParallelChange.html) 与绞杀者模式（Strangler Fig）[[7]](https://martinfowler.com/bliki/StranglerFigApplication.html)[[8]](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html) 固化为可验证、可回切的五态在线迁移状态机。
 
 ### 2.1 五态在线迁移状态机：从 Expand 到不归点（PONR）
 
@@ -102,7 +102,7 @@ $$I_{\text{ov}} = \alpha \cdot C_{\text{new}} \cdot T_{\text{mig}} + 1.0 \cdot C
 2. **态 2 · Dual-Write + Offline Backfill（双写与离线回填）**：新旧双库并行同步。既可在应用/代理层灰度双写配惰性搬迁、再用离线 Hadoop/Scalding 扫快照并行回填（Stripe 2017[[21]](https://stripe.com/blog/online-migrations)）；也可在存储层将 CDC / Oplog 经 Kafka 与 S3 异步投递目标分片，规避源库读压力与本地 Oplog 容积限制（Stripe 2024）。
 3. **态 3 · Shadow Read & Full Reconcile（影子读与全量对账）**：复制滞后收敛至秒级后，在读路径接入 Scientist 类双读实验框架[[9]](https://github.com/github/scientist)——主响应仍取老库，后台实时比对新库结果并记录延迟与差异。待实时差异归零并跑通点时间快照全量对账，再灰度切读流量。
 4. **态 4 · Cutover & Reverse-Sync（原子切主与反向同步窗口）**：切主前须建短时写栅栏——如 Stripe DocDB 的版本门控协议：协调器递增源分片版本令牌短暂拒流，排空最后在途增量后再原子更新代理路由，全过程不到 2 秒，少量失败请求由客户端重试吸收。切流后立即开启「新主 → 老库」反向异步同步，保留 7–14 天安全回切窗口。
-5. **态 5 · Contract & Point of No Return（越过不归点与契约收口）**：新环境平稳覆盖完整峰值周期后签署关闭反向同步（PONR）。随即在旧读取入口部署硬异常护栏（如 Stripe 的 `Opus::Error.hard`），下线旧写入路径、冻结老库只读快照并转入退服流程。
+5. **态 5 · Contract & Point of No Return（越过不归点与约定收口）**：新环境平稳覆盖完整峰值周期后签署关闭反向同步（PONR）。随即在旧读取入口部署硬异常保护机制（如 Stripe 的 `Opus::Error.hard`），下线旧写入路径、冻结老库只读快照并转入退服流程。
 
 ### 2.2 幂等写入、冲突消解与防环反向同步
 
@@ -149,7 +149,7 @@ def shadow_read_compare(key, fetch_old, fetch_new, metrics, timeout_ms=80):
 
 $$n_{\min}(p_d, \alpha) = \left\lceil \frac{\ln \alpha}{\ln(1 - p_d)} \right\rceil \approx \left\lceil \frac{-\ln \alpha}{p_d} \right\rceil$$
 
-![百万分之一级漏写无法靠小样本抽查发现，须用全量快照比对兜底](assets/23-large-scale-migration-decommissioning/fig-05.svg)
+![百万分之一级漏写无法靠小样本抽查发现，须用全量快照比对备用保障](assets/23-large-scale-migration-decommissioning/fig-05.svg)
 
 抽查 1 万条对 100 ppm 缺陷漏检率达 36.79%，对金融与计费绝不可容忍的 1 ppm 缺陷（1 亿行漏 100 行）漏检率高达 99.00%；99% 检出 1 ppm 需抽样 4,605,168 行，99.9% 需 6,907,752 行。因此在线阶段用两遍复核抓 $`p_d \ge 10^{-4}`$ 管线缺陷，切主前与过不归点前必须跑通全量快照 Diff 或分片 Merkle 树校验，确认差异严格归零。
 
@@ -159,7 +159,7 @@ $$n_{\min}(p_d, \alpha) = \left\lceil \frac{\ln \alpha}{\ln(1 - p_d)} \right\rce
 
 - **业务周期完整覆盖**：目标端独立承载 100% 读写并安然度过完整高峰、日终对账与定时批处理周期。
 - **全量校验严格归零**：切主后在目标主库与反向同步老库间完成一次全量比对，校验和与行数差异为 0，且无复制死信积压。
-- **旧读护栏 72 小时零触发**：代码层旧读取拦截断言连续 72 小时无任何生产调用命中。
+- **旧读保护机制 72 小时零触发**：代码层旧读取拦截断言连续 72 小时无任何生产调用命中。
 - **Schema 兼容束缚解封**：签发 PONR 变更单关闭反向同步、将老库切为只读冻结态并转入合规归档流程。
 
 ---
@@ -196,8 +196,8 @@ $$n_{\min}(p_d, \alpha) = \left\lceil \frac{\ln \alpha}{\ln(1 - p_d)} \right\rce
 
 打破被动催办僵局的第一步，是不再相信过期的 CMDB 与架构文档，改从网络与内核数据面直接读取客观事实（与 `PLT-18` 的隐蔽依赖发现一脉相承）：
 
-- **主机与集群侧 eBPF 进程级归因**：在 Kubernetes 集群与宿主机侧部署 Cilium Hubble 等 eBPF 可观测底座[[11]](https://docs.cilium.io/en/stable/observability/hubble/)，无需修改任何业务代码即可在内核态捕获指向老机房网段（CIDR）或旧域名 IP 的全部 L3/L4/L7 连接，直接反查到精确的源 Pod、Namespace、宿主机进程 PID、启动命令行与 HTTP `Host`/`User-Agent` 头。哪怕某段硬编码 IP 藏在十年前打包的二进制脚本里，只要它发过一个 SYN 包就会立刻现形。
-- **VPC Flow Logs 与交换机 NetFlow/sFlow 兜底**：针对非容器宿主机、遗留硬件网关或外部合作方入站流量，在云上开启 Amazon VPC Flow Logs[[12]](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) 或在物理机房汇聚交换机开启全量 NetFlow 采样，按五元组聚合过去 30 天（覆盖月结任务）所有仍有数据包往来的源地址清单，将原本无主的长尾流量直接映射到具体子网、NAT 出口与业务账号。
+- **主机与集群侧 eBPF 进程级归因**：在 Kubernetes 集群与宿主机侧部署 Cilium Hubble 等 eBPF 可观测基础设施[[11]](https://docs.cilium.io/en/stable/observability/hubble/)，无需修改任何业务代码即可在内核态捕获指向老机房网段（CIDR）或旧域名 IP 的全部 L3/L4/L7 连接，直接反查到精确的源 Pod、Namespace、宿主机进程 PID、启动命令行与 HTTP `Host`/`User-Agent` 头。哪怕某段硬编码 IP 藏在十年前打包的二进制脚本里，只要它发过一个 SYN 包就会立刻现形。
+- **VPC Flow Logs 与交换机 NetFlow/sFlow 备用保障**：针对非容器宿主机、遗留硬件网关或外部合作方入站流量，在云上开启 Amazon VPC Flow Logs[[12]](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) 或在物理机房汇聚交换机开启全量 NetFlow 采样，按五元组聚合过去 30 天（覆盖月结任务）所有仍有数据包往来的源地址清单，将原本无主的长尾流量直接映射到具体子网、NAT 出口与业务账号。
 
 下面给出一条可直接用于退服摸底的 Cilium Hubble 与 VPC Flow Logs 排查指令：
 
@@ -216,7 +216,7 @@ conntrack -L -d 10.42.0.0/16 2>/dev/null \
 
 ### 3.3 分级黑洞预演（Scream Test）与租约强约束收口
 
-即便流量画像抓出了源 IP，仍常遇到两类僵局：一是源地址属于无人认领的孤儿服务或外部黑盒系统，查不到活人负责；二是业务方嘴上承诺「下个季度排期改」，却因为老机房一直能通而永远把改造排在需求池最底端。打破这两类僵局的行业通用利器，是带严格安全护栏的分级黑洞预演（Scream Test）——通过有计划、可秒级撤销的短时限流或断流，在可控低峰窗口把真正依赖老机房的调用方「逼出水面」，再通过到期强切机制终结无限期拖延。
+即便流量画像抓出了源 IP，仍常遇到两类僵局：一是源地址属于无人认领的孤儿服务或外部黑盒系统，查不到活人负责；二是业务方嘴上承诺「下个季度排期改」，却因为老机房一直能通而永远把改造排在需求池最底端。打破这两类僵局的行业通用利器，是带严格安全保护的分级黑洞预演（Scream Test）——通过有计划、可秒级撤销的短时限流或断流，在可控低峰窗口把真正依赖老机房的调用方「逼出水面」，再通过到期强切机制终结无限期拖延。
 
 ![清零隐蔽僵尸依赖需三类探测手段联动，不能只靠改低 DNS TTL](assets/23-large-scale-migration-decommissioning/fig-07.svg)
 
@@ -225,13 +225,13 @@ conntrack -L -d 10.42.0.0/16 2>/dev/null \
 1. **三阶递增断流节奏**：在提前 7 天向全员公示公告并开通一键应急回滚通道后，依次执行三轮黑洞预演——第 1 轮在工作日上午低峰实施 15 分钟部分限流/返回显式自定义错误头（如 `HTTP 503` + `X-Decom-Warning: dc-old-retiring-2026-10`）或四层防火墙拒绝（TCP `RST` 而非静默 `DROP`，让调用方快速失败暴露报错日志而非卡死线程池）；第 2 轮在一周后延长至 1 小时全量阻断；第 3 轮在终态前两周执行覆盖完整日批周期的 24 小时全量黑洞。每轮一有真实业务报障，5 分钟内放行白名单并立即建单锁定该团队的迁移截止日。
 2. **明确区分「拒绝」与「丢弃」**：网络层实施 Scream Test 优先采用 `REJECT`（回 ICMP Unreachable / TCP RST）而非静默黑洞 `DROP`，因为静默丢包会让调用方客户端陷入 30–60 秒连接超时并拖垮上游连接池，可能引发超出预期的级联雪崩；快速拒绝既能立刻点亮上游错误率监控逼出调用方，又把爆炸半径压到最小。
 3. **配额冻结与租约到期强约束**：对老机房所有计算、存储与网络配额实施「只减不增」的只读锁定（禁止新建实例、禁止续签 TLS 证书、禁止新开防火墙策略），同时为极少数确需延期的外部合作方白名单签发带硬到期日的短期豁免租约（最长 30 天，且需总监级审批并在双跑费用上直接分摊计入申请方部门预算）。
-4. **72 小时零流量冻结验收门禁**：全部三轮黑洞预演无新增报障且所有豁免租约到期清零后，老机房入口进入连续 72 小时零业务流量冻结观察期（仅允许带外管理网探活），确认无任何业务请求包命中后，方可签发进入物理与逻辑退服阶段的放行令。
+4. **72 小时零流量冻结验收校验机制**：全部三轮黑洞预演无新增报障且所有豁免租约到期清零后，老机房入口进入连续 72 小时零业务流量冻结观察期（仅允许带外管理网探活），确认无任何业务请求包命中后，方可签发进入物理与逻辑退服阶段的放行令。
 
 回到 `calc/23.py` Model 4：将 eBPF/NetFlow 画像、三轮分级黑洞预演与租约强切联动后，最后 100 项长尾依赖的收敛速率从被动模式的 4 项/周提升至 12.5 项/周，清零耗时从 25.0 周大幅压至 8.0 周，整座机房退服总工期由 43.0 周缩短至 26.0 周（直接节省 17.0 周即 39.5%，折合 3.91 个月，按 Model 2 每月 30 万美元纯双跑计可避开约 117 万美元的无谓双跑重叠成本）。
 
 ---
 
-## 第 4 章 · 物理退服、数据留存与合规销毁闭环
+## 第 4 章 · 物理退服、数据留存与合规销毁完整链路
 
 通过 72 小时零流量冻结后，最后一公里仍暗藏三类高频事故：顺序颠倒引爆数千条告警淹没跨区误伤、退役节点残留 IAM 角色与悬空域名（Subdomain Takeover）形成幽灵权限，以及退租硬盘擦除流于形式引发 PII 泄露。
 
@@ -259,7 +259,7 @@ removed {
 }
 ```
 
-### 4.2 NIST SP 800-88 Rev. 2 介质擦除、加密销毁与销毁凭证闭环
+### 4.2 NIST SP 800-88 Rev. 2 介质擦除、加密销毁与销毁凭证完整链路
 
 美国国家标准与技术研究院 2025 年 9 月发布的 NIST SP 800-88 Revision 2《Guidelines for Media Sanitization》定义了三类介质净化等级[[15]](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf)：
 
@@ -295,11 +295,11 @@ Dropbox 将核心文件块存储从 AWS S3 迁入自研多 EB 级存储系统 Ma
 
 Stripe 2017 年与 2024 年两篇官方架构长文完整呈现了应用层与平台层两代零停机迁移演进[[21]](https://stripe.com/blog/online-migrations)[[22]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)。2017 年搬迁数亿在线 `Subscriptions` 对象出 `Customers` 表时（若按单条 1 秒串行回填 1 亿条需超 3 年），团队遵循四步双写：灰度双写配惰性搬迁 → Hadoop/Scalding 离线扫快照多线程回填 → GitHub Scientist 生产双读实时比对[[9]](https://github.com/github/scientist) → 切读写后在旧数组路径植入 `Opus::Error.hard` 阻断漏网调用并终态清理。
 
-2024 年披露的自研底座 DocDB（基于 MongoDB Community 扩展，支撑超 500 万 QPS、5,000+ 集合、2,000+ 分片，2023 年以 99.999% 可用性处理 1 万亿美元支付流水）将迁移抽象为通用 Data Movement Platform（DMP）：注册元数据预建索引 → 按 B-tree 常用索引预排序灌入快照使写入吞吐提升 10 倍 → 从 Kafka/S3 的 CDC Oplog 异步执行带防环标签的双向同步 → 比对点时间快照验完备性 → 通过 Go 数据库代理执行版本门控（Versioned Gating）原子切主，全程不到 2 秒且短暂拒流由重试自动恢复 → 清理源分片。2023 年 DMP 在业务完全无感下搬运 1.5 PB 数据完成分片装箱合并，削减底层分片约四分之三，并以搬运替代了高危跨大版本原地升级。
+2024 年披露的自研基础设施 DocDB（基于 MongoDB Community 扩展，支撑超 500 万 QPS、5,000+ 集合、2,000+ 分片，2023 年以 99.999% 可用性处理 1 万亿美元支付流水）将迁移抽象为通用 Data Movement Platform（DMP）：注册元数据预建索引 → 按 B-tree 常用索引预排序灌入快照使写入吞吐提升 10 倍 → 从 Kafka/S3 的 CDC Oplog 异步执行带防环标签的双向同步 → 比对点时间快照验完备性 → 通过 Go 数据库代理执行版本门控（Versioned Gating）原子切主，全程不到 2 秒且短暂拒流由重试自动恢复 → 清理源分片。2023 年 DMP 在业务完全无感下搬运 1.5 PB 数据完成分片装箱合并，削减底层分片约四分之三，并以搬运替代了高危跨大版本原地升级。
 
 ### 5.3 【厂商公告】Stack Overflow 物理机房彻底退服（2025 年 7 月）：近 15 年自建机房拆机下架与全量碎盘合规销毁
 
-Stack Overflow 2025 年 7 月官方博文《The Great Unracking》记录了运行近 15 年物理机房（2010 年 10 月至 2025 年 7 月）的彻底退服闭环[[23]](https://stackoverflow.blog/2025/07/16/the-great-unracking-saying-goodbye-to-the-servers-at-our-physical-datacenter/)。在 2023 年将 Teams 迁至 Azure、随后将公开站点迁至 Google Cloud，且新泽西托管商宣布 2025 年年中关停园区后，SRE 团队先于 2025 年 6 月退服科罗拉多州 DR 机房，再于 2025 年 7 月 2 日亲赴新泽西机房下架全部约 50 台物理服务器（每台后端 8 根及以上线缆，含管理/业务网线、KVM 与双路电源线，全部拆下服务器与网络设备在地面堆出七大堆）。为彻底杜绝用户 PII 泄露风险，团队未对任何退役硬件做搬迁复用或转售，全部交由合规处置商碎盘与物理销毁（NIST SP 800-88 Destroy 级），彻底清零全部物理机房与双跑负担。
+Stack Overflow 2025 年 7 月官方博文《The Great Unracking》记录了运行近 15 年物理机房（2010 年 10 月至 2025 年 7 月）的彻底退服完整链路[[23]](https://stackoverflow.blog/2025/07/16/the-great-unracking-saying-goodbye-to-the-servers-at-our-physical-datacenter/)。在 2023 年将 Teams 迁至 Azure、随后将公开站点迁至 Google Cloud，且新泽西托管商宣布 2025 年年中关停园区后，SRE 团队先于 2025 年 6 月退服科罗拉多州 DR 机房，再于 2025 年 7 月 2 日亲赴新泽西机房下架全部约 50 台物理服务器（每台后端 8 根及以上线缆，含管理/业务网线、KVM 与双路电源线，全部拆下服务器与网络设备在地面堆出七大堆）。为彻底杜绝用户 PII 泄露风险，团队未对任何退役硬件做搬迁复用或转售，全部交由合规处置商碎盘与物理销毁（NIST SP 800-88 Destroy 级），彻底清零全部物理机房与双跑负担。
 
 ### 5.4 【公开事故】GitHub 2018-10-21 跨区切主脑裂与 Slack 2021–2023 单元化迁移对照
 
@@ -307,7 +307,7 @@ GitHub 2018 年 10 月 21 日持续 24 小时 11 分钟的降级复盘揭示了�
 
 与之形成正向对照的是 Slack 历时 1.5 年的单元化架构迁移[[24]](https://slack.engineering/slacks-migration-to-a-cellular-architecture/)：受 2021 年 6 月 30 日 AWS `us-east-1` 单 AZ 网络灰故障（单 API 扇出数百跨 AZ RPC 导致全区波及）驱动，团队通过 18 个月渐进迁移把核心服务隔离进 AZ 细胞，配边缘 Envoy 与自研 xDS 控制面 Rotor 的加权集群及 RTDS 动态调权（1% 粒度）实现 5 分钟目标内无感排空受损 AZ，把大规模架构迁徙风险分解进可控波次。
 
-![公开工程实践印证大规模迁移成败系于验证闭环与彻底下线](assets/23-large-scale-migration-decommissioning/fig-09.svg)
+![公开工程实践印证大规模迁移成败系于验证流程与彻底下线](assets/23-large-scale-migration-decommissioning/fig-09.svg)
 
 ### 5.5 【示意】500 TB 整机房搬迁与长尾退服推演：忽视源库限流与跳过黑洞预演的双重代价
 
@@ -331,7 +331,7 @@ GitHub 2018 年 10 月 21 日持续 24 小时 11 分钟的降级复盘揭示了�
 - [ ] **3. 校验离线回填与实时增量并发下的幂等防乱序逻辑**：在预发环境注入「旧快照记录晚于新实时写到达」与「同一变更重放 3 次」用例，核验目标端条件写入逻辑版本号单调性。阈值：任意 1 条测试记录发生旧数据覆盖新数据或重复累计。处置：阻断上线，强制补齐基于 LSN/GTID 的条件更新与死信补偿队列。
 - [ ] **4. 核验双向同步防环标签与秒级回切演练**：切流前在影子或预发集群开启「目标 → 源」反向同步，写入测试记录检查是否出现源/目标乒乓循环，并实测一次版本门控切主与回切。阈值：出现任意循环复制事件，或切主写栅栏阻塞时长超过客户端重试预算（> 5 秒）。处置：补全复制来源标记过滤逻辑，调优代理元数据推送延迟至 2 秒以内。
 - [ ] **5. 执行点时间全量快照对账，严禁仅凭小样本抽查跨不归点**：切流前与关闭反向同步前分别运行一次全量离线快照 Diff 或分片 Merkle 树校验，在线期实时差异检查启用两遍延迟复核。阈值：全量快照差异条数 > 0，或两遍复核后真实差异率 > 0 ppm。处置：冻结切流与 PONR 签字，定位丢写代码路径并从主事实源全量重灌修复后再验。
-- [ ] **6. 切主后激活旧读取路径硬拦截并严控回切窗口期限**：越过不归点（PONR）时，在应用代码旧读分支启用硬异常护栏（类似 `Opus::Error.hard`），同时关闭反向同步并把老库切为只读。阈值：护栏开启后 72 小时内仍捕获 ≥ 1 次旧读调用，或反向同步无故延展超 14 天。处置：立即按调用栈定位漏网服务发版清理；严禁长期挂着反向同步形成事实双活。
+- [ ] **6. 切主后激活旧读取路径硬拦截并严控回切窗口期限**：越过不归点（PONR）时，在应用代码旧读分支启用硬异常保护机制（类似 `Opus::Error.hard`），同时关闭反向同步并把老库切为只读。阈值：保护机制开启后 72 小时内仍捕获 ≥ 1 次旧读调用，或反向同步无故延展超 14 天。处置：立即按调用栈定位漏网服务发版清理；严禁长期挂着反向同步形成事实双活。
 - [ ] **7. 提前 48 小时下调 DNS TTL 并排查长连接客户端粘性**：执行 `dig +nocmd api.example.com A +noall +answer` 核验目标记录 TTL ≤ 60 s，并审计 JVM `networkaddress.cache.ttl` 及长连接网关配置。阈值：切流后 6 小时老区仍留存 > 15% 旧流量，或存在永久缓存 DNS 的上游服务。处置：对长连接客户端与网关执行优雅滚动重启，释放旧连接池缓存。
 - [ ] **8. 部署 eBPF / NetFlow 连续 30 天摸底僵尸流量与硬编码 IP**：在集群侧跑 `hubble observe --to-ip <old-cidr>` 并联合 VPC Flow Logs / 交换机 NetFlow 拉取过去 30 天（覆盖月结 Cron）全部活跃源 IP 清单。阈值：仍有未归属到明确团队与负责人的活跃源地址。处置：按源 IP 反查 Pod/主机 PID、NAT 出口与安全组归属，将无主流量纳入黑洞预演目标清单。
 - [ ] **9. 按 15 min → 1 h → 24 h 节奏执行三轮分级黑洞预演（Scream Test）**：在低峰期用边界策略返回快速拒绝（TCP `RST` / `HTTP 503` 带退服提示头）而非静默丢包，备好一键放行脚本；全部三轮通过后进入 72 小时零流量冻结期。阈值：72 小时冻结期内老机房业务网口仍命中 ≥ 1 个真实业务包。处置：中止下电排期，按包头溯源定位漏网月度/季度批处理或外部伙伴白名单，签发限时租约直至归零。
@@ -344,8 +344,8 @@ GitHub 2018 年 10 月 21 日持续 24 小时 11 分钟的降级复盘揭示了�
 ## 延伸阅读
 
 本书相关篇章：
-- [PLT-01｜声明式底座｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)
-- [PLT-02｜声明式底座｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md)
+- [PLT-01｜声明式基础设施｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)
+- [PLT-02｜声明式基础设施｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md)
 - [PLT-10｜多集群平台｜Kubernetes 舰队升级与 API 弃用治理：原地升级 vs 蓝绿重建、节点滚动排空与 PDB 死锁](./10-k8s-fleet-upgrades-lifecycle.md)
 - [PLT-16｜容量与经济性｜云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md)
 - [PLT-18｜混沌与冷启动｜隐蔽依赖发现与控制面隔离：静态稳定性、强弱依赖降级与隐性单点审计](./18-dependency-mapping-hidden-couplings.md)
@@ -354,7 +354,7 @@ GitHub 2018 年 10 月 21 日持续 24 小时 11 分钟的降级复盘揭示了�
 
 兄弟书稿相关篇章：
 - [DATA-11｜数据库与多活｜水平分片与无锁变更：一致性哈希与双写迁移、gh-ost 在线 DDL 与元数据锁（MDL）阻塞链](https://zyaochen.github.io/sre-data/11-sharding-online-ddl/)
-- [CTL-20｜算力与流量护栏｜全局切流作为控制器：切流速率、缓存冷启动、惊群与切回的迟滞](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)
+- [CTL-20｜算力与流量保护｜全局切流作为控制器：切流速率、缓存冷启动、惊群与切回的迟滞](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)
 - [SEC-07｜身份与机密｜零信任网络与工作负载身份：BeyondCorp 去边界架构、SPIFFE/SPIRE 短周期签发与跨集群身份联邦](https://zyaochen.github.io/sre-security/07-spiffe-zero-trust/)
 - [FAC-02｜供电｜UPS 与柴油发电机：电池放电时长、柴发启动带载、燃料储备与切换失败](https://zyaochen.github.io/sre-facility/02-ups-generator/)
 

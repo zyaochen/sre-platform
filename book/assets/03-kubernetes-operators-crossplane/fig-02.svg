@@ -20,7 +20,7 @@
 <text x="60" y="386" font-size="14" fill="#646A73">默认周期</text>
 <text x="377.3" y="386" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">无常驻轮询</text>
 <line x1="60" y1="400" x2="377.3" y2="400" stroke="#EFF0F1" stroke-width="1"/>
-<text x="60" y="424" font-size="14" fill="#646A73">删库护栏</text>
+<text x="60" y="424" font-size="14" fill="#646A73">删库保护机制</text>
 <text x="377.3" y="424" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">Plan + OPA</text>
 <line x1="60" y1="438" x2="377.3" y2="438" stroke="#EFF0F1" stroke-width="1"/>
 <text x="60" y="462" font-size="14" fill="#646A73">控制面税</text>
@@ -43,7 +43,7 @@
 <text x="441.3" y="386" font-size="14" fill="#646A73">默认周期</text>
 <text x="758.7" y="386" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">1m / Upjet 10m</text>
 <line x1="441.3" y1="400" x2="758.7" y2="400" stroke="#EFF0F1" stroke-width="1"/>
-<text x="441.3" y="424" font-size="14" fill="#646A73">删库护栏</text>
+<text x="441.3" y="424" font-size="14" fill="#646A73">删库保护机制</text>
 <text x="758.7" y="424" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">策略 + Usage</text>
 <line x1="441.3" y1="438" x2="758.7" y2="438" stroke="#EFF0F1" stroke-width="1"/>
 <text x="441.3" y="462" font-size="14" fill="#646A73">控制面税</text>
@@ -65,7 +65,7 @@
 <text x="822.7" y="386" font-size="14" fill="#646A73">默认周期</text>
 <text x="1140" y="386" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">10h / 约 10m</text>
 <line x1="822.7" y1="400" x2="1140" y2="400" stroke="#EFF0F1" stroke-width="1"/>
-<text x="822.7" y="424" font-size="14" fill="#646A73">删库护栏</text>
+<text x="822.7" y="424" font-size="14" fill="#646A73">删库保护机制</text>
 <text x="1140" y="424" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">retain/abandon</text>
 <line x1="822.7" y1="438" x2="1140" y2="438" stroke="#EFF0F1" stroke-width="1"/>
 <text x="822.7" y="462" font-size="14" fill="#646A73">控制面税</text>

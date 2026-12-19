@@ -1,13 +1,13 @@
 {
   "type": "flow",
   "title": "从 PR 提交到 Apply 执行的四道防线逐层截断误删链路",
-  "subtitle": "HCL 层的 prevent_destroy 会随代码块删除失效，由 Plan 策略评分、签名审批与云端禁删接力兜底",
+  "subtitle": "HCL 层的 prevent_destroy 会随代码块删除失效，由 Plan 策略评分、签名审批与云端禁删接力备用保障",
   "source": "来源：Terraform Lifecycle 文档、OPA Terraform 指南与 AWS IAM 文档",
   "direction": "right",
   "numbered": true,
   "steps": [
     {
-      "title": "防线 1：HCL 护栏",
+      "title": "防线 1：HCL 保护机制",
       "lines": [
         "prevent_destroy=true",
         "moved / removed 块",
@@ -16,7 +16,7 @@
       "tone": "base"
     },
     {
-      "title": "防线 2：OPA 门禁",
+      "title": "防线 2：OPA 校验机制",
       "lines": [
         "show -json 解析变更",
         "阈值 score < 30",
@@ -45,7 +45,7 @@
   ],
   "labels": [
     "Plan",
-    "门禁",
+    "校验机制",
     "审批"
   ]
 }

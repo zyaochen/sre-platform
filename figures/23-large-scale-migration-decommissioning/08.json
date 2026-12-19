@@ -99,10 +99,10 @@
     "title": "全程防线",
     "tone": "extra",
     "items": [
-      "零流量冻结门禁",
+      "零流量冻结校验机制",
       "防误拔跨区依赖",
       "KMS 7–30 天等待期",
-      "销毁证明闭环归档"
+      "销毁证明完整链路归档"
     ]
   },
   "source": "来源：NIST SP 800-88 Rev. 2、Terraform removed 规范与本文算例（calc/23.py Model 5）"

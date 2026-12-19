@@ -1,4 +1,4 @@
-# PLT-03｜声明式底座｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价
+# PLT-03｜声明式基础设施｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价
 
 > 把云基础设施从 Terraform/OpenTofu 的推模式迁入 Crossplane、AWS ACK 或 GCP Config Connector 的持续协调循环，会引入三笔隐性代价：数百至上千个 CRD 占用 `kube-apiserver` 内存与客户端发现开销、常驻轮询耗尽账号级共享云 API 令牌桶，以及级联删除与 Finalizer 死锁放大误删或卡死半径。本篇给出 CRD 白名单裁剪、轮询与多账号配额算术，以及四道物理防删防线和无损解卡流程（公开资料核对于 2026 年 12 月）。
 
@@ -6,7 +6,7 @@
 
 - **持续协调把离线状态锁换成常驻控制面税**：推模式 IaC 仅在 CI 运行 `plan`/`apply` 时调用云 API；迁入 Kubernetes 控制器后，状态迁进 etcd，控制器周期轮询云端。三类方案默认漂移周期跨度达两个数量级：Crossplane 核心 `--poll-interval=1m`（60 s），Upjet AWS `--poll=10m`（600 s），GCP Config Connector 典型平均 600 s，AWS ACK 默认 10 小时（36,000 s）[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)[[10]](https://aws-controllers-k8s.github.io/community/docs/user-docs/drift-recovery/)[[13]](https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation)[[27]](https://docs.crossplane.io/latest/guides/pods/)。
 - **CRD 规模比实例数更早撞上控制面天花板**：Crossplane 官方估算每活跃 CRD 占约 3 MiB `kube-apiserver` 内存[[3]](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)。在 450 MiB 基础内存之上装 600 个 CRD，总内存即达 2,250 MiB（CRD 占 1,800 MiB、80.0%）；1,500 个 CRD 达 4,950 MiB（4.83 GiB）。启用 Crossplane v2 MRD + MRAP，从 1,200 个 MRD 仅激活 45 个生产 CRD，可将 CRD 内存从 3,600.0 MiB 压至 135.0 MiB（降 96.25%）[[4]](https://docs.crossplane.io/latest/managed-resources/managed-resource-activation-policies/)。
-- **单账号高频轮询会连坐挤死正常业务 API**：Amazon RDS 按单账号×单区域维护唯一共享令牌桶（突发 300 req、稳态 12 req/s）[[19]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)。2,000 个资源（含 400 个 RDS、业务基线 4.0 req/s）在 1 分钟轮询下产生 83.33 req/s 总读 QPS 与 13.33 req/s RDS QPS，叠加业务达 17.33 req/s（144.4%），56.25 s 即耗尽突发桶并报 `ThrottlingException`。将轮询调至 30 分钟后，总请求降至 4.44 req/s（37.0%），单账号安全上限从 132 个升至 3,960 个。
+- **单账号高频轮询会连带受波及挤死正常业务 API**：Amazon RDS 按单账号×单区域维护唯一共享令牌桶（突发 300 req、稳态 12 req/s）[[19]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)。2,000 个资源（含 400 个 RDS、业务基线 4.0 req/s）在 1 分钟轮询下产生 83.33 req/s 总读 QPS 与 13.33 req/s RDS QPS，叠加业务达 17.33 req/s（144.4%），56.25 s 即耗尽突发桶并报 `ThrottlingException`。将轮询调至 30 分钟后，总请求降至 4.44 req/s（37.0%），单账号安全上限从 132 个升至 3,960 个。
 - **物理防删与防卡死需四道纵深防线协同**：Crossplane v2 命名空间级 MR（`.m.`）移除 `deletionPolicy`，改为 `managementPolicies` 省略 `Delete`[[8]](https://github.com/crossplane/crossplane/releases/tag/v2.0.0)；ACK 用三级 `retain`[[9]](https://aws-controllers-k8s.github.io/docs/guides/deletion-policy/)；Config Connector 用 `abandon`[[12]](https://docs.cloud.google.com/config-connector/docs/how-to/managing-deleting-resources)。80 资源生产 Namespace 误删时，默认 `Delete` 留存 0/80（0.0%），分层留存保住 36/80（核心 12 库 100.0%），叠加 `Usage` 与 CEL VAP 守住 80/80（100.0%），但 Provider 宕机仍会致 Finalizer 卡死。
 - **三起社区缺陷揭示控制面真实失效路径**：2021 年 700+ CRD 引发 OpenAPI v2 20 分钟 CPU 饱和与 GKE 反复修复[[22]](https://github.com/kubernetes/kubernetes/issues/105932)。2026 年 `provider-kubernetes` 在 1,572 CRD 集群因每轮重建客户端，触发 614 + 614 次聚合发现与 2.8 倍内存回归[[24]](https://github.com/crossplane-contrib/provider-kubernetes/issues/541)。同年 Crossplane v2.4.2 仍存在自引用 `Usage` 遇 `Foreground` 删除双向死锁的开放议题[[26]](https://github.com/crossplane/crossplane/issues/7943)。
 
@@ -48,7 +48,7 @@ Kubernetes 云资源控制器通过 CustomResourceDefinition（CRD）把云端�
 3. **Diff 比对漂移**：逐字段比对期望 `spec` 与云端返回态；Crossplane 若开启 `LateInitialize`，会将云端默认值回填至未显式声明的 `spec.forProvider` 字段[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)。
 4. **Act 执行云端写操作**：按差异调用 `Create*`、`Update*` 或 `Delete*`。
 5. **Patch Status 写回 etcd**：将最新 `status.atProvider` 与就绪条件（如 `Ready`、`Synced`、`ACK.ResourceSynced`）落盘至 etcd。
-6. **Requeue 等待下一轮**：成功后按 `1m`、`10m` 或 `10h` 重新入队；遇限流或错误则进入指数退避队列高频重试。
+6. **Requeue 等待下一轮**：成功后按 `1m`、`10m` 或 10h 重新入队；遇限流或错误则进入指数退避队列高频重试。
 
 ![持续协调循环把一次状态刷新变成永不停歇的云 API 轮询](assets/03-kubernetes-operators-crossplane/fig-03.svg)
 
@@ -67,7 +67,7 @@ Kubernetes 云资源控制器通过 CustomResourceDefinition（CRD）把云端�
 | 覆盖云厂商 | 多云 / 任意 Provider | 多云 / 任意 Provider | 仅 AWS | 仅 Google Cloud |
 | 平台组合抽象 | 静态 Module | Composition + Function 流水线 | 无原生组合层 | 无原生组合层 |
 | CRD 规模特征 | 0 个 | 全装 600–1,500+；MRAP 可压至 <100 | 按服务装，通常 10–80 个 | 全量数百个，支持命名空间模式 |
-| 默认漂移周期 | 无常驻轮询 | Core `1m` / Upjet `10m` | `10h`（36,000 s） | 典型平均 `600s`（可设 `0`） |
+| 默认漂移周期 | 无常驻轮询 | Core `1m` / Upjet `10m` | 10h（36,000 s） | 典型平均 600s（可设 0） |
 | 物理防删机制 | Plan 审批 + OPA | v2 `managementPolicies` + `Usage` | `deletion-policy: retain`（三级） | `deletion-policy: abandon` |
 | 跨账号/项目隔离 | 独立 State + Role | 多 `ProviderConfig` | Namespace 级 IAM 映射（CARM） | Namespaced Mode 绑 Project |
 
@@ -157,13 +157,13 @@ spec:
 
 ## 第 3 章 · 持续轮询与云 API 配额算术：当控制器把业务一起限死
 
-化解集群内部开销后，声明式控制器很快会撞上云厂商的 Account/Project 级共享 API 限流墙。其最大破坏力在于「跨面连坐」：云平台不区分读请求来自后台控制器还是在线故障切换脚本，一旦控制器打空共享桶，同账号同区域所有业务管理面调用都会一并陷入 `ThrottlingException` 或 `403 rateLimitExceeded`。
+化解集群内部开销后，声明式控制器很快会撞上云厂商的 Account/Project 级共享 API 限流墙。其最大破坏力在于「跨面连带受波及」：云平台不区分读请求来自后台控制器还是在线故障切换脚本，一旦控制器打空共享桶，同账号同区域所有业务管理面调用都会一并陷入 `ThrottlingException` 或 `403 rateLimitExceeded`。
 
 ### 3.1 AWS 与 GCP 账号级共享配额的真实规则
 
 - **Amazon RDS API（单账号×单区域单共享令牌桶）**：AWS 官方限流文档规定，每个 AWS 账号在每个 Region 仅有一个所有 RDS API 动作共享的令牌桶，涵盖 SDK、CLI、控制台与三方控制器。默认突发容量 300 req、稳态速率 12 req/s，超限返回 `ThrottlingException: Rate exceeded`[[19]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)。
 - **Amazon EC2 API（单账号×单区域分类令牌桶）**：EC2 按非变更读、变更写与资源密集型拆桶，超限返回 `RequestLimitExceeded`[[20]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。高频轮询上千个 VPC/安全组/子网同样会挤占同区 Cluster Autoscaler 与负载均衡控制器的读桶余量。
-- **Google Cloud Compute Engine API（单 Project×分钟同步重置窗口）**：按 Project 与方法组统计速率配额，在每分钟整点同步重置（如 `10:00:15` 耗尽需等到 `10:01:00` 恢复），超限返回 HTTP `403` 与 `rateLimitExceeded`。此外，在 `list`/`aggregatedList` 过滤掉超 10,000 资源时还会触发额外配额扣减[[21]](https://docs.cloud.google.com/compute/api-quota)。
+- **Google Cloud Compute Engine API（单 Project×分钟同步重置窗口）**：按 Project 与方法组统计速率配额，在每分钟整点同步重置（如 `10:00:15` 耗尽需等到 `10:01:00` 恢复），超限返回 HTTP 403 与 `rateLimitExceeded`。此外，在 `list`/`aggregatedList` 过滤掉超 10,000 资源时还会触发额外配额扣减[[21]](https://docs.cloud.google.com/compute/api-quota)。
 
 ### 3.2 算例 1：2,000 个托管资源持续轮询 QPS 与 56.25 秒耗尽 RDS 桶
 
@@ -181,7 +181,7 @@ $$Q_{\text{ctrl}} = \frac{N \cdot k_{\text{avg}}}{T_{\text{poll}}}, \quad Q_{\te
 | 生产稳态调优（30m） | 1,800 s | 2.78 req/s | 0.44 req/s | 4.44 req/s | 37.0% | 常态未耗尽 |
 | AWS ACK 默认（10h） | 36,000 s | 0.14 req/s | 0.02 req/s | 4.02 req/s | 33.5% | 常态未耗尽 |
 
-![1 分钟轮询 400 个 RDS 资源会在 56.25 秒内打穿账号配额](assets/03-kubernetes-operators-crossplane/fig-06.svg)
+![1 分钟轮询 400 个 RDS 资源会在 56.25 秒内压垮账号配额](assets/03-kubernetes-operators-crossplane/fig-06.svg)
 
 结果给出三项硬判断。第一，1 分钟轮询下仅 400 个 RDS 对象就耗去 13.33 req/s，叠加 4.0 req/s 业务达 17.33 req/s（144.4%），控制器启动 56.25 秒即打空 300 突发桶，随后 SDK 与退避重试形成雪崩。第二，3 分钟轮询看似未超标（70.4%），但缺乏应对 Pod 重启冷同步与大促扩库的突发余量。第三，10–30 分钟是漂移收敛的合理区间：拉长 `--poll` 仅延后发现云控制台人工越权改动的时间，并不拖慢集群内 YAML 变更的 Watch 秒级响应。
 
@@ -294,7 +294,7 @@ spec:
       message: "Refusing DELETE on protected production resource; remove label via approved change first."
 ```
 
-2. **控制器留存策略与 `Usage` 依赖锁（事中兜底）**：Composition 模板为所有核心存储与网络层默认注入无 `Delete` 的 `managementPolicies`，在 ACK 或 Config Connector 侧则对应 Namespace 级 `retain` 与 `abandon`。对应用依赖集群、RDS 依赖子网组这类跨资源拓扑依赖，使用 Crossplane `protection.crossplane.io/v1beta1` `Usage` 保序防误删，配合 `spec.reason` 或 `spec.by`、`spec.of` 与 `replayDeletion: true` 生效[[7]](https://docs.crossplane.io/latest/managed-resources/usages/)，同时避开第 5.3 节的自引用 `Foreground` 死锁拓扑。
+2. **控制器留存策略与 `Usage` 依赖锁（事中备用保障）**：Composition 模板为所有核心存储与网络层默认注入无 `Delete` 的 `managementPolicies`，在 ACK 或 Config Connector 侧则对应 Namespace 级 `retain` 与 `abandon`。对应用依赖集群、RDS 依赖子网组这类跨资源拓扑依赖，使用 Crossplane `protection.crossplane.io/v1beta1` `Usage` 保序防误删，配合 `spec.reason` 或 `spec.by`、`spec.of` 与 `replayDeletion: true` 生效[[7]](https://docs.crossplane.io/latest/managed-resources/usages/)，同时避开第 5.3 节的自引用 `Foreground` 死锁拓扑。
 3. **Provider IAM 最小权限禁删**：日常协调角色显式 `Deny rds:DeleteDBInstance`、`rds:DeleteDBCluster`、`ec2:DeleteVpc`，计划内退服走受审计 Break-Glass 临时角色（参见 `PLT-08`）。
 4. **云端原生保护与正交备份**：数据库开启 `DeletionProtection`，最终可恢复快照落入脱离控制器生命周期的独立 Backup Vault（开启 Vault Lock）或跨账号归档桶。
 
@@ -350,13 +350,13 @@ spec:
 - [ ] **审计 Crossplane v2 默认全量 MRAP 与白名单激活**：执行 `kubectl get managedresourceactivationpolicies,managedresourcedefinitions -o wide` 检查是否残留全量 `default` MRAP。处置：新建集群统一以 `--set provider.defaultActivations={}` 部署并声明最小白名单 MRAP，存量集群清退零实例 Provider 子包。
 - [ ] **排查每轮全量聚合发现回归与客户端缓存**：查询 API Server 侧 `sum by (component) (rate(apiserver_request_total{resource="",subresource="",verb="GET",group=""}[5m]))` 观测整体聚合发现速率。再结合 Provider Pod 暴露的 `rest_client_requests_total`（或审计日志 `userAgent`）与 `go_memstats_heap_sys_bytes` 定位具体 Provider。阈值：单 Provider 发现请求持续 >1 req/s 或空闲 `heap_sys` 超存活堆 1 GiB 时，核验 Provider 版本已包含 `provider-kubernetes#543`/`#560` 类客户端缓存修复。
 - [ ] **定量复算托管资源轮询 QPS 与账号配额余量**：统计 `kubectl get managed -A --no-headers | wc -l` 及各服务对象数，代入 `python3 calc/03.py` 复算账号占比。阈值：任一云账号单服务「控制器 + 业务基线 QPS」超过稳态限额 70%（AWS RDS >8.4 req/s），立即调大轮询周期或拆分云账号。
-- [ ] **核验全量 Provider 轮询周期与并发限速基线**：检查 Crossplane `DeploymentRuntimeConfig` 的 `--poll` 与 `--max-reconcile-rate`、ACK Helm 的 `reconcile.defaultResyncPeriod`，以及 Config Connector 注解 `cnrm.cloud.google.com/reconcile-interval-in-seconds`。阈值：单账号超过 100 个同类有状态资源时不使用 `1m` 全局轮询，静态基座设为 `30m–10h`，并发限速 `10–20` 防重启惊群。
+- [ ] **核验全量 Provider 轮询周期与并发限速基线**：检查 Crossplane `DeploymentRuntimeConfig` 的 `--poll` 与 `--max-reconcile-rate`、ACK Helm 的 `reconcile.defaultResyncPeriod`，以及 Config Connector 注解 `cnrm.cloud.google.com/reconcile-interval-in-seconds`。阈值：单账号超过 100 个同类有状态资源时不使用 `1m` 全局轮询，静态基座设为 `30m–10h`，并发限速 10–20 防重启惊群。
 - [ ] **清理触发高频退避重试的僵尸报错资源**：执行 `kubectl get managed -A -o json | jq -r '.items[] | select(any(.status.conditions[]?; .type=="Synced" and .status=="False")) | [.metadata.namespace // "cluster", .kind, .metadata.name] | @tsv'`，在 ACK 集群则查 `ACK.Terminal=True`。阈值：持续报错超 1 小时的对象及时修复，暂无法修复的先设 `managementPolicies: []` 暂停协调止血。
 - [ ] **监控 etcd 写速率排查 `status` 字段抖动**：查 PromQL `rate(etcd_mvcc_put_total[5m])` 与 `sum by (resource) (rate(apiserver_request_total{verb=~"PUT|PATCH|APPLY",subresource="status"}[5m]))`。阈值：无发布窗口内云资源 `status` Patch 持续 >2 writes/s 或 etcd 1 小时增长 >200 MiB 时，抓 Diff 定位非幂等时间戳或控制器字段争夺。
 - [ ] **核查 APF 流控隔离配置**：执行 `kubectl get flowschemas,prioritylevelconfigurations` 确认已为云资源 Provider ServiceAccount 配置独立低优先级流控（并发席位占集群总席位 10%–15%），演练 Provider 重启确认不影响节点心跳。
 - [ ] **全量审计核心有状态资源物理留存覆盖率**：批量校验 RDS/S3/KMS/VPC/Cloud SQL 资源。Crossplane v2 需在 `.spec.managementPolicies` 中省略 `"Delete"`（v1 为 `deletionPolicy == "Orphan"`），ACK 需配 `services.k8s.aws/deletion-policy: retain`，Config Connector 需配 `cnrm.cloud.google.com/deletion-policy: abandon`。阈值：核心层覆盖率低于 100% 定为 P1，24 小时内补齐。
 - [ ] **验证 CEL 准入拦截、IAM 禁删与云端删除保护**：执行 `kubectl get validatingadmissionpolicies,validatingadmissionpolicybindings` 确认保护标签删除拦截处于 `Fail` 模式。同时抽查 Provider IAM 显式拒绝 `rds:Delete*`/`ec2:DeleteVpc`，核对生产库开启 `DeletionProtection` 且存在独立异域备份。
-- [ ] **云 API 突发 `ThrottlingException` / `403 rateLimitExceeded` 应急止血**：确认限流波及业务后 2 分钟内执行降载。可将对应 Provider Deployment 临时缩容至 `0`（`kubectl -n crossplane-system scale deploy <provider> --replicas=0`）或调至 `--poll=1h --max-reconcile-rate=2`，期间云端数据面不受影响。待令牌桶恢复后，再按分桶与拉长周期方案逐步拉起。
+- [ ] **云 API 突发 `ThrottlingException` / `403 rateLimitExceeded` 应急止血**：确认限流波及业务后 2 分钟内执行降载。可将对应 Provider Deployment 临时缩容至 0（`kubectl -n crossplane-system scale deploy <provider> --replicas=0`）或调至 `--poll=1h --max-reconcile-rate=2`，期间云端数据面不受影响。待令牌桶恢复后，再按分桶与拉长周期方案逐步拉起。
 - [ ] **Namespace 或 XR 卡死 `Terminating`（含 `Usage` 死锁）无损解卡**：先用 `kubectl get <kind> <name> -o jsonpath='{.metadata.finalizers}'` 与 `kubectl describe usage` 定位阻塞点。处置严格按三步执行：先移除在线 `Connection Secret` 的 `ownerReferences` 护住生产凭据，再确认云端留存策略已生效，最后精准 Patch 摘除僵死 `Usage`/MR 的 Finalizer。后续退服受保护对象统一改用 `Background` 传播策略，并复核云端无残留计费孤儿。
 
 ---
@@ -365,8 +365,8 @@ spec:
 
 本书相邻与进阶篇目：
 
-- 上一篇漂移对账与手工急救治理：[PLT-02｜声明式底座｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md)
-- 静态 IaC 状态切分与四道误删防线：[PLT-01｜声明式底座｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)
+- 上一篇漂移对账与手工急救治理：[PLT-02｜声明式基础设施｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md)
+- 静态 IaC 状态切分与四道误删防线：[PLT-01｜声明式基础设施｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)
 - 大规模 GitOps 协调同步瓶颈治理：[PLT-07｜交付与自依赖｜大规模 GitOps 协调运维：ArgoCD/Flux 同步瓶颈、仓库结构与防全局错配](./07-gitops-at-scale.md)
 - 多集群舰队架构与单集群规模拐点：[PLT-09｜多集群平台｜多集群舰队架构与规模拐点：单大集群上限、Cell 化拆分与跨集群流量治理](./09-multi-cluster-fleet-architecture.md)
 - 云厂商配额、API 限流与多账号隔离：[PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md)
@@ -374,9 +374,9 @@ spec:
 兄弟书目交叉对照：
 
 - Kubernetes 控制面过载、Informer Relist 与 APF 流控：[CTL-11｜伸缩与编排｜Kubernetes 控制面过载：Informer 重新 List 风暴、API 优先级与公平性、工作队列限速](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/)
-- 协调循环的自动化爆炸半径数学与速率限流：[CTL-12｜伸缩与编排｜协调循环与自动化爆炸半径：选主、reconcile 风暴、级联驱逐与速率护栏](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)
+- 协调循环的自动化爆炸半径数学与速率限流：[CTL-12｜伸缩与编排｜协调循环与自动化爆炸半径：选主、reconcile 风暴、级联驱逐与速率限制](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)
 - etcd BoltDB 配额锁死、压缩与 Watch 内存风暴：[DATA-08｜共识与协调｜元数据控制面高可用：etcd BoltDB 配额锁死、碎片压缩、Watch 内存风暴与 ZooKeeper 会话闪断](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)
-- CEL 原生准入保护与防 Webhook 集群自锁：[SEC-15｜云原生与供应链｜准入控制护栏与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
+- CEL 原生准入保护与防 Webhook 集群自锁：[SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
 - Kubernetes 控制循环与一切即代码方法论：[SRE-18｜云原生｜Kubernetes 时代的 SRE：控制循环、声明式与工作负载生命周期](https://zyaochen.github.io/sre-runbook/18-kubernetes-sre/) 与 [SRE-20｜云原生｜一切即代码：IaC、GitOps、策略即代码与平台工程](https://zyaochen.github.io/sre-runbook/20-everything-as-code/)
 
 ---
@@ -439,4 +439,4 @@ spec:
 
 ---
 
-上一篇：[PLT-02｜声明式底座｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md) · [目录](./README.md) · 下一篇：[PLT-04｜声明式底座｜不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡](./04-immutable-infra-image-factory.md)
+上一篇：[PLT-02｜声明式基础设施｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md) · [目录](./README.md) · 下一篇：[PLT-04｜声明式基础设施｜不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡](./04-immutable-infra-image-factory.md)

@@ -1,6 +1,6 @@
 # PLT-00｜索引｜SRE-Platform：地图、篇目与阅读路径
 
-> 🎯 **这本书解决什么问题**：大型线上事故里破坏力最广的，往往不是单个业务漏洞，而是平台层把一次配置错误、状态漂移、镜像失效或循环依赖同步放大到全部集群与区域。一行 IaC 变更误删共享网络与数据库，本地状态覆盖叠加自动审批把全栈连同快照一起清空；生产故障要紧急回滚，却发现 CI/CD、镜像库、GitOps 控制器或 SSO/IAM 就部署在受影响的故障域里（控制面自依赖）；多租户共享集群因单租户 API 轮询风暴打垮所有业务，节点滚动升级又被 PDB 和弃用 API 锁死；容量规划没有真实生产压测和 FinOps 约束，平时跨 AZ 流量与闲置机器白烧账单，大促或单区故障时却在子网 IP、云配额和实例库存前撞墙；而从未演练过的区域级冷启动，会在最黑暗的时刻暴露出隐藏的循环启动死锁与冷缓存雪崩。这本书把声明式底座、交付与自依赖、多集群平台、容量经济性与混沌冷启动放进同一套可复算的 SRE 工程语言，每篇讲清机制、算术、公开案例与值班 Runbook。
+> 🎯 **这本书解决什么问题**：大型线上事故里破坏力最广的，往往不是单个业务漏洞，而是平台层把一次配置错误、状态漂移、镜像失效或循环依赖同步放大到全部集群与区域。一行 IaC 变更误删共享网络与数据库，本地状态覆盖叠加自动审批把全栈连同快照一起清空；生产故障要紧急回滚，却发现 CI/CD、镜像库、GitOps 控制器或 SSO/IAM 就部署在受影响的故障域里（控制面自依赖）；多租户共享集群因单租户 API 轮询风暴打垮所有业务，节点滚动升级又被 PDB 和弃用 API 锁死；容量规划没有真实生产压测和 FinOps 约束，平时跨 AZ 流量与闲置机器白烧账单，大促或单区故障时却在子网 IP、云配额和实例库存前撞墙；而从未演练过的区域级冷启动，会在最黑暗的时刻暴露出隐藏的循环启动死锁与冷缓存雪崩。这本书把声明式基础设施、交付与自依赖、多集群平台、容量经济性与混沌冷启动放进同一套可复算的 SRE 工程语言，每篇讲清机制、算术、公开案例与值班 Runbook。
 >
 > 使用方式：想系统建立云原生平台工程与交付体系，按 PLT-01 至 PLT-20 与 PLT-23 顺序读；带着线上故障或评审问题来的，按下方阅读路径表跳读，或直接翻 PLT-21 的 276 项清单总表与 64 篇次公开一手案例库、PLT-22 的五组 30 条公式速查。文中公开资料核对于 2026 年 12 月。
 
@@ -8,16 +8,16 @@
 
 声明式基础设施、CI/CD 与 GitOps 交付、多集群多租户平台、容量与云成本工程以及区域级混沌与冷启动，表面分属不同平台团队，背后受制于同四类工程约束：声明状态切分粒度与漂移累积决定的爆炸半径、控制面与数据面耦合引发的自依赖死锁、N+1 冗余和跨 AZ 成本叠加云库存限制形成的容量经济性边界，以及缺乏静态稳定与冷启动 DAG 验证潜伏的全局级联风险。全书用四个维度审视每一层平台设计：状态与漂移、交付与自依赖、容量与经济性、验证与冷启动。
 
-![从声明式底座到区域冷启动，平台故障多坏在跨层放大而非单点漏洞](assets/00-overview/fig-01.svg)
+![从声明式基础设施到区域冷启动，平台故障多坏在跨层放大而非单点漏洞](assets/00-overview/fig-01.svg)
 
-图里从下往上是全书六个阶段，按篇号排列：声明式底座 01–04、交付与自依赖 05–08、多集群平台 09–12、容量与经济性 13–16 各 4 篇，混沌与冷启动 17–20 与 23 共 5 篇；索引 21–22 共 2 篇，收全书 276 项检查、64 篇次公开一手案例（按独立事件体系计 63 组独立事件/缺陷族，加 21 组示意推演）与五组 30 条可复算公式。
+图里从下往上是全书六个阶段，按篇号排列：声明式基础设施 01–04、交付与自依赖 05–08、多集群平台 09–12、容量与经济性 13–16 各 4 篇，混沌与冷启动 17–20 与 23 共 5 篇；索引 21–22 共 2 篇，收全书 276 项检查、64 篇次公开一手案例（按独立事件体系计 63 组独立事件/缺陷族，加 21 组示意推演）与五组 30 条可复算公式。
 
 | 维度 | 回答的问题 | 典型量与工具 | 首次重点展开 |
 |---|---|---|---|
 | 状态与漂移 | 声明式基础设施状态如何切分、加锁、对齐真实世界并限制变更爆炸半径 | State 粒度、Drift Rate、Plan/Apply 审批、Terraform / OpenTofu / Crossplane | PLT-01、PLT-02、PLT-03、PLT-04 |
 | 交付与自依赖 | 构建、制品、GitOps 与变更控制面如何在目标集群故障时仍可独立恢复 | 镜像分发耗时、控制面依赖深度、Break-Glass 路径、ArgoCD / Flux / OCI Registry | PLT-05、PLT-06、PLT-07、PLT-08 |
 | 容量与经济性 | 业务峰值、多区冗余与云账单如何在满足 SLO 的前提下收敛到最优成本 | N+1 / N+2 冗余度、安全库存、承诺覆盖率、单位业务成本（Unit Economics） | PLT-13、PLT-14、PLT-15、PLT-16 |
-| 验证与冷启动 | 混沌实验、零依赖冷启动与大规模迁移退服怎样暴露隐藏耦合、循环死锁与僵尸流量 | 稳态假说、爆炸半径护栏、Bootstrap DAG、RTO 关键路径、黑洞预演与合规擦除 | PLT-17、PLT-18、PLT-19、PLT-20、PLT-23 |
+| 验证与冷启动 | 混沌实验、零依赖冷启动与大规模迁移退服怎样暴露隐藏耦合、循环死锁与僵尸流量 | 稳态假说、爆炸半径保护机制、Bootstrap DAG、RTO 关键路径、黑洞预演与合规擦除 | PLT-17、PLT-18、PLT-19、PLT-20、PLT-23 |
 
 ## 篇目
 
@@ -25,10 +25,10 @@
 
 | # | 阶段 | 篇目 | 图 | 字符 |
 |---|---|---|---|---|
-| 01 | 声明式底座 | [IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md) | 9 | 4.2 万 |
-| 02 | 声明式底座 | [基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md) | 9 | 4.4 万 |
-| 03 | 声明式底座 | [声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md) | 9 | 4.3 万 |
-| 04 | 声明式底座 | [不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡](./04-immutable-infra-image-factory.md) | 9 | 4.5 万 |
+| 01 | 声明式基础设施 | [IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md) | 9 | 4.2 万 |
+| 02 | 声明式基础设施 | [基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md) | 9 | 4.4 万 |
+| 03 | 声明式基础设施 | [声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md) | 9 | 4.3 万 |
+| 04 | 声明式基础设施 | [不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡](./04-immutable-infra-image-factory.md) | 9 | 4.5 万 |
 | 05 | 交付与自依赖 | [CI/CD 流水线可用性与自依赖破局：当发布系统挂在事故同一条船上](./05-cicd-pipeline-resilience.md) | 9 | 4.0 万 |
 | 06 | 交付与自依赖 | [制品库、镜像分发与大规模拉取风暴：OCI Registry 高可用、限流熔断与 P2P 加速](./06-artifact-registry-image-distribution.md) | 9 | 4.3 万 |
 | 07 | 交付与自依赖 | [大规模 GitOps 协调运维：ArgoCD/Flux 同步瓶颈、仓库结构与防全局错配](./07-gitops-at-scale.md) | 9 | 4.5 万 |
@@ -36,12 +36,12 @@
 | 09 | 多集群平台 | [多集群舰队架构与规模拐点：单大集群上限、Cell 化拆分与跨集群流量治理](./09-multi-cluster-fleet-architecture.md) | 9 | 4.2 万 |
 | 10 | 多集群平台 | [Kubernetes 舰队升级与 API 弃用治理：原地升级 vs 蓝绿重建、节点滚动排空与 PDB 死锁](./10-k8s-fleet-upgrades-lifecycle.md) | 9 | 4.2 万 |
 | 11 | 多集群平台 | [多租户平台隔离与噪声邻居治理：APF 优先级公平、配额超卖、Namespace 边界与虚拟集群](./11-multi-tenancy-noisy-neighbors.md) | 9 | 4.4 万 |
-| 12 | 多集群平台 | [内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助护栏](./12-internal-developer-platform-golden-paths.md) | 9 | 4.2 万 |
+| 12 | 多集群平台 | [内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助保护机制](./12-internal-developer-platform-golden-paths.md) | 9 | 4.2 万 |
 | 13 | 容量与经济性 | [容量建模与需求预测：业务指标映射、季节性高峰、提前期安全库存与瓶颈木桶](./13-capacity-modeling-demand-forecast.md) | 9 | 4.2 万 |
 | 14 | 容量与经济性 | [全链路生产压测与流量回放：影子流量隔离、写操作染色防污染与真实拐点探测](./14-production-load-testing-shadowing.md) | 9 | 4.1 万 |
 | 15 | 容量与经济性 | [云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md) | 9 | 4.8 万 |
 | 16 | 容量与经济性 | [云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md) | 9 | 4.5 万 |
-| 17 | 混沌与冷启动 | [混沌工程实验设计与安全护栏：稳态假说、故障注入层次、自动中止与演练真效度](./17-chaos-engineering-game-days.md) | 9 | 4.1 万 |
+| 17 | 混沌与冷启动 | [混沌工程实验设计与安全保护：稳态假说、故障注入层次、自动中止与演练真效度](./17-chaos-engineering-game-days.md) | 9 | 4.1 万 |
 | 18 | 混沌与冷启动 | [隐蔽依赖发现与控制面隔离：静态稳定性、强弱依赖降级与隐性单点审计](./18-dependency-mapping-hidden-couplings.md) | 9 | 4.0 万 |
 | 19 | 混沌与冷启动 | [云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md) | 9 | 4.1 万 |
 | 20 | 混沌与冷启动 | [区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md) | 9 | 4.1 万 |
@@ -62,7 +62,7 @@
 | 装了上千个 Crossplane/ACK CRD 后 kube-apiserver 内存暴涨、发现风暴压垮云 API 配额 | PLT-03 | PLT-11、PLT-15 |
 | 机群里混着跑了两年的雪花服务器，或者内核/OS 安全补丁一滚就拖垮生产 | PLT-04 | PLT-10、PLT-06 |
 | 线上出 Sev-1 急着发回滚，却发现 CI/CD、SSO 或构建集群就挂在同一个故障域里 | PLT-05 | PLT-08、PLT-18 |
-| 大促扩容或节点重建时几百台机器同时拉数 GB 镜像把 Registry 打穿，或公网镜像源限流断链 | PLT-06 | PLT-04、PLT-15 |
+| 大促扩容或节点重建时几百台机器同时拉数 GB 镜像把 Registry 压垮，或公网镜像源限流断链 | PLT-06 | PLT-04、PLT-15 |
 | ArgoCD/Flux 接管几百个集群后同步卡慢，或者一次 Helm/Generator 空输出把全群资源 Prune 光 | PLT-07 | PLT-08、PLT-09 |
 | 常规 GitOps 与审批通道已瘫痪，需要一套可审计、能事后状态回填的离线破窗回滚方案 | PLT-08 | PLT-05、PLT-02 |
 | 单集群逼近节点、Pod 或 etcd 拐点，需要设计 Cell 化多集群拆分与跨集群流量治理 | PLT-09 | PLT-10、PLT-19 |
@@ -91,8 +91,8 @@
 | Linux 内核调度、虚拟内存、容器运行时与单机 GPU 节点硬件自愈 | PLT-04、PLT-10、PLT-11 聚焦镜像工厂、节点滚动升级与多租户控制面隔离，单机内核与容器运行时外链 | [SRE-System](https://zyaochen.github.io/sre-system/) |
 | etcd / ZooKeeper 分布式共识存储引擎与数据库内核一致性 | PLT-09、PLT-10 聚焦多集群控制面切分、CRD 膨胀与舰队升级编排 | [SRE-Data](https://zyaochen.github.io/sre-data/) DATA-08 |
 | IAM/RBAC 攻防、K8s 安全加固、Admission Webhook 策略与 SLSA/Sigstore 加密签名 | 本书聚焦交付可用性、构建/制品分发瓶颈、多租户资源隔离与离线应急逃生 | [SRE-Security](https://zyaochen.github.io/sre-security/) SEC-08、SEC-14 至 SEC-16 |
-| 遥测采集背压、高基数 TSDB、列式日志、尾部采样、持续剖析与可观测 FinOps | PLT-14、PLT-17 聚焦生产压测与混沌稳态校验，可观测数据管线与监控底座工程外链 | [SRE-Observability](https://zyaochen.github.io/sre-observability/) |
-| 单闭环控制器动力学、HPA/VPA 振荡、K8s API 过载数学、配置毒丸与金丝雀序贯检验 | 本书聚焦集群之上的 IaC 状态架构、交付供应链、多集群舰队与区域冷启动 | [SRE-Control](https://zyaochen.github.io/sre-control/) CTL-09 至 CTL-16 |
+| 遥测采集背压、高基数 TSDB、列式日志、尾部采样、持续剖析与可观测 FinOps | PLT-14、PLT-17 聚焦生产压测与混沌稳态校验，可观测数据管线与监控基础设施工程外链 | [SRE-Observability](https://zyaochen.github.io/sre-observability/) |
+| 单闭环控制器动力学、HPA/VPA 振荡、K8s API 过载数学、异常配置与金丝雀序贯检验 | 本书聚焦集群之上的 IaC 状态架构、交付供应链、多集群舰队与区域冷启动 | [SRE-Control](https://zyaochen.github.io/sre-control/) CTL-09 至 CTL-16 |
 | 物理机房供电、制冷与底层物理故障域划分 | PLT-09、PLT-19、PLT-20 聚焦云账户/VPC/区域逻辑故障域、云控制面逃生与软件栈冷启动 | [SRE-Facility](https://zyaochen.github.io/sre-facility/) FAC-11 |
 | 单服务语言运行时（JVM/Go/Python/Node.js）与 GPU/LLM 专属 AI 基础设施 | 本书聚焦通用云与 Kubernetes 平台工程、交付供应链与容量经济性 | [SRE-Runtime](https://zyaochen.github.io/sre-runtime/)、[SRE-AI Infra](https://zyaochen.github.io/sre-ai-infra/) |
 | 全球边缘接入、Anycast/DNS/多 CDN 编排、多级缓存护源、移动端弱网韧性与 95 计费 FinOps | 本书聚焦云内 IaC/CI-CD/多集群平台与区域冷启动，全球边缘分发与端侧韧性外链 | [SRE-Edge](https://zyaochen.github.io/sre-edge/) |
@@ -103,8 +103,8 @@
 - 事实与数字只取公开来源：云厂商官方事故复盘（AWS、Google Cloud、Cloudflare、GitHub、Fastly、Slack、Discord、Datadog、OpenAI、CircleCI、GitLab、Neon 等）、开源平台项目文档与 GitHub 一手 Issue/PR（Terraform、OpenTofu、Crossplane、Kubernetes、Argo CD、Flux、Spegel、containerd、Envoy、Karpenter、Cilium、Calico、Chaos Mesh、CoreDNS、Vault、etcd 等）、安全公告与监管公开文件。正文每个事实附内联引用，可逐条核对。
 - 案例小节标题严格按五类标签区分信息源：`【公开事故】`（运营方一手复盘或实证）、`【公开事故·媒体报道】`（媒体或监管公开文件）、`【厂商公告】`（官方安全公告或官方工程实践）、`【公开事件·审计报告】`（社区 Issue/PR 或独立缺陷调查）、`【示意】`（按机制构造的推演，不出现具名组织）。
 - 算例是理论模型加示意参数，正文写明了口径、前提与失效边界，均可通过 `calc/NN.py` 与 `tools/arith.py` 复算；它们不替代真实云账号配额核验与真实生产压测。
-- 云厂商定价（跨 AZ 流量、预留折扣、NAT 网关等）、配额默认值与开源控制器行为随版本迭代变化，文中公开资料与定价均核对于 2026 年 12 月。状态迁移、破窗回滚、节点排空、故障注入与区域撤离等写操作，上线前先在隔离环境与自动中止护栏下演练。
+- 云厂商定价（跨 AZ 流量、预留折扣、NAT 网关等）、配额默认值与开源控制器行为随版本迭代变化，文中公开资料与定价均核对于 2026 年 12 月。状态迁移、破窗回滚、节点排空、故障注入与区域撤离等写操作，上线前先在隔离环境与自动中止保护机制下演练。
 
 ---
 
-[目录](./README.md) · 下一篇：[PLT-01｜声明式底座｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)
+[目录](./README.md) · 下一篇：[PLT-01｜声明式基础设施｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)

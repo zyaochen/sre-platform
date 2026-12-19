@@ -12,7 +12,7 @@
 
 本篇落在全书「容量与经济性」维度的收口位置。前序 [PLT-13](./13-capacity-modeling-demand-forecast.md)、[PLT-14](./14-production-load-testing-shadowing.md) 与 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 解决了需求预测、压测拐点与云库存限流；本篇聚焦通用云平台网络、计算、存储的 FinOps 与容灾权衡。GPU 与每百万 Token 成本见 [AI-19](https://zyaochen.github.io/sre-ai-infra/19-ai-finops-unit-economics/)，可观测性遥测降本见 [OBS-20](https://zyaochen.github.io/sre-observability/20-observability-finops/)。
 
-![云平台 FinOps 用四层闭环把可靠性与单位成本放进同一套算术](assets/16-cloud-finops-unit-economics/fig-01.svg)
+![云平台 FinOps 用四层完整链路把可靠性与单位成本放进同一套算术](assets/16-cloud-finops-unit-economics/fig-01.svg)
 
 | 章节 | 回答的线上问题 | 核心机制 | 首选工具 |
 |---|---|---|---|
@@ -95,7 +95,7 @@ topologySpreadConstraints:
 
 $$\text{effective\_weight}(L_X) = \text{locality\_weight}_X \times \min\!\bigl(100,\; \text{availability}(L_X)\bigr), \quad \text{load}(L_X) = \frac{\text{effective\_weight}(L_X)}{\sum_{c} \text{effective\_weight}(L_c)}$$
 
-默认 `overprovisioning_factor` 为 1.4（配置值 `140`）[[11]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)：只要本区健康端点维持在 $`100/1.4 \approx 71.43\%`$ 以上就保持零跨区溢出；一旦跌破 71.43%（如滚动更新叠加异常摘除），Envoy 即按缺口平滑把超额请求溢流到 Priority 1 邻区。
+默认 `overprovisioning_factor` 为 1.4（配置值 140）[[11]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)：只要本区健康端点维持在 $`100/1.4 \approx 71.43\%`$ 以上就保持零跨区溢出；一旦跌破 71.43%（如滚动更新叠加异常摘除），Envoy 即按缺口平滑把超额请求溢流到 Priority 1 邻区。
 
 ```yaml
 common_lb_config:
@@ -180,7 +180,7 @@ $$\text{ESR} = \frac{\text{All-On-Demand Cost} - \text{Actual Blended Cost}}{\te
 
 ### 2.3 基线预留 + 按需缓冲 + 容错 Spot 三层组合与中断防护
 
-在 $`C^*`$ 之上的突发波峰，可将延迟敏感的在线核心交由按需（或 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 的 ODCR）兜底，把无状态弹性副本、离线批处理与 CI 切往 Spot。AWS EC2 在回收前通过 IMDS 与 EventBridge 提供 2 分钟中断通知[[15]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html)。在 `calc/16.py` 中，将高于 $`C^* = 1{,}282.9\text{ vCPU}`$ 突发算力的 35% 交由 Spot（示意 65% 折扣加 3% 检查点重算与摘流损耗）：承诺层 337,144 USD + Spot 层 12,700 USD + 按需层 65,422 USD = 415,266 USD/year，较纯按需年省 199,317 USD，综合 ESR 达 32.43%。
+在 $`C^*`$ 之上的突发波峰，可将延迟敏感的在线核心交由按需（或 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 的 ODCR）备用保障，把无状态弹性副本、离线批处理与 CI 切往 Spot。AWS EC2 在回收前通过 IMDS 与 EventBridge 提供 2 分钟中断通知[[15]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html)。在 `calc/16.py` 中，将高于 $`C^* = 1{,}282.9\text{ vCPU}`$ 突发算力的 35% 交由 Spot（示意 65% 折扣加 3% 检查点重算与摘流损耗）：承诺层 337,144 USD + Spot 层 12,700 USD + 按需层 65,422 USD = 415,266 USD/year，较纯按需年省 199,317 USD，综合 ESR 达 32.43%。
 
 ![基线预留、稳态按需与容错 Spot 分层把 ESR 推升至 32.43%](assets/16-cloud-finops-unit-economics/fig-05.svg)
 
@@ -473,7 +473,7 @@ $$\text{单次故障直接毛利损失} = 500{,}000\text{ 单/h} \times 4\text{ 
 - [CTL-09｜伸缩与编排｜自动扩缩控制环：HPA 算法与稳定窗口、KEDA 事件驱动、节点扩缩时延与冷启动](https://zyaochen.github.io/sre-control/09-autoscaling-loops/)
 - [CTL-10｜伸缩与编排｜预测式扩缩与容量缓冲：预测误差、提前量、缓冲量算术与预测失效时的回退](https://zyaochen.github.io/sre-control/10-predictive-scaling-headroom/)
 - [DATA-16｜缓存与流存储｜分布式消息与流存储：Kafka ISR 水位与 Unclean 选主、页缓存污染、Rebalance 风暴与积压追赶](https://zyaochen.github.io/sre-data/16-kafka-pulsar-log-stream/)
-- [DATA-18｜AI 数据底座｜超大规模对象存储与缓存加速：纠删码重建带宽、强一致元数据、前缀限流与 JuiceFS/Alluxio 预热](https://zyaochen.github.io/sre-data/18-object-storage-ec-cache/)
+- [DATA-18｜AI 数据基础设施｜超大规模对象存储与缓存加速：纠删码重建带宽、强一致元数据、前缀限流与 JuiceFS/Alluxio 预热](https://zyaochen.github.io/sre-data/18-object-storage-ec-cache/)
 - [FAC-04｜供电｜设施等级与可用性算术：Tier I–IV、并行维护与容错、单路径负载与组合可用性](https://zyaochen.github.io/sre-facility/04-tier-availability-math/)
 
 ---
@@ -536,4 +536,4 @@ $$\text{单次故障直接毛利损失} = 500{,}000\text{ 单/h} \times 4\text{ 
 
 ---
 
-上一篇：[PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md) · [目录](./README.md) · 下一篇：[PLT-17｜混沌与冷启动｜混沌工程实验设计与安全护栏：稳态假说、故障注入层次、自动中止与演练真效度](./17-chaos-engineering-game-days.md)
+上一篇：[PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md) · [目录](./README.md) · 下一篇：[PLT-17｜混沌与冷启动｜混沌工程实验设计与安全保护：稳态假说、故障注入层次、自动中止与演练真效度](./17-chaos-engineering-game-days.md)

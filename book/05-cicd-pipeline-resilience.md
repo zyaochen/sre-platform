@@ -17,7 +17,7 @@
 | 章节 | 回答的线上问题 | 核心机制 | 首选工具 |
 |---|---|---|---|
 | 第 1 章 | 为何 6 个 99.9% 组件串联只有 99.40%，混部会让事故期发版卡死？ | 七跳硬依赖图、串联衰减、条件阻塞率模型 | `calc/05.py`、依赖审计 |
-| 第 2 章 | 如何把交付控制面与生产物理切开而不落入「纸面兜底」？ | 静态稳定性、独立交付账号、跨区副本、隔离 Runner | AWS Organizations、ARC、Argo CD HA |
+| 第 2 章 | 如何把交付控制面与生产物理切开而不落入「纸面备用保障」？ | 静态稳定性、独立交付账号、跨区副本、隔离 Runner | AWS Organizations、ARC、Argo CD HA |
 | 第 3 章 | 紧急止损为何不能重跑 CI？不可变回滚怎样 2 分钟落地？ | 错误预算算术、OCI `@sha256:`、封闭构建、前后向兼容 | `kubectl rollout undo`、Bazel |
 | 第 4 章 | 怎样消除 Docker Hub 限流与公网包源断网导致的构建雪崩？ | `HEAD` 免配额代理、多格式上游缓存、$`h^{20}`$ 衰减曲线 | Harbor、ECR PTC、CodeArtifact、Artifact Registry |
 | 第 5 章 | 真实云厂商与大厂的发布自依赖怎样把事故拉长至数小时？ | 内部网络同船拥塞、DNS/BGP 锁死入口、托管 CI 阻塞 PR | 正交控制面、离线旁路、Storm 演练 |
@@ -176,11 +176,11 @@ CI Runner 与身份入口是最常悄然回流到生产故障域的两类组件�
 - **独立集群运行短生命周期 Runner**：GitHub 官方文档说明，Actions Runner Controller（ARC）作为 Kubernetes Operator 编排与自动扩缩自托管 Runner，依托短生命周期（ephemeral）容器快速、干净地启停，消除长驻宿主机污染与脏状态[[15]](https://docs.github.com/en/actions/concepts/runners/actions-runner-controller)。GitLab Runner 官方同样支持 Docker、`docker-autoscaler` 与 Kubernetes 执行器[[16]](https://docs.gitlab.com/runner/)。将 Runner 集群放在独立交付账号的专用 VPC 中，既防止构建突发成为生产微服务的噪声邻居（见 `PLT-11`），又避免生产集群失稳反噬构建能力。若日常使用外部托管 SaaS CI，则应急回滚路径不能强依赖外部 CI 排队或 PR 必过检查（见第 5 章 5.3 节复盘）[[12]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)[[13]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。
 - **预置脱离企业 SSO 的独立应急身份**：2021 年 AWS US-EAST-1 事故期间，STS 经 OIDC 为第三方 IdP 签发凭证的高延迟直接造成联合登录与控制台失灵[[10]](https://aws.amazon.com/message/12721/)。交付控制面需为值班 SRE 预留存于独立硬件密钥/保险库中的受审计应急身份，在常规 SSO 故障时直连独立 CD 控制器或目标集群执行回滚（Break-Glass 细则见 `PLT-08`，最小权限收敛见 [SEC-08](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)）。
 
-### 2.4 避免「纸面兜底」：把灾备交付路径变成日常在用路径
+### 2.4 避免「纸面备用保障」：把灾备交付路径变成日常在用路径
 
-AWS Builders' Library《Avoiding fallback in distributed systems》警示：平时从不执行的 fallback 兜底路径往往隐藏更高风险。权限过期、配置漂移与未经峰值验证的容量，会在主路径失效切流时触发连环报错或被重试流量压垮[[6]](https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/)。Cloudflare 2023 年切换灾备控制面时的重试惊群效应正是现实案例[[11]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)。
+AWS Builders' Library《Avoiding fallback in distributed systems》警示：平时从不执行的 fallback 备用路径往往隐藏更高风险。权限过期、配置漂移与未经峰值验证的容量，会在主路径失效切流时触发连环报错或被重试流量压垮[[6]](https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/)。Cloudflare 2023 年切换灾备控制面时的重试惊群效应正是现实案例[[11]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)。
 
-防「纸面兜底」靠两条机制：其一，两套可用区域 Runner 池与只读镜像副本平时按比例（如 50%/50% 或 80%/20%）双活分担常规发布，让证书、网络策略与权限每天自然保鲜；其二，每季度执行一次屏蔽主 Git 与 CI 出口的实操演练，验证值班人员能否仅靠应急身份、同区只读副本与 CD 控制器在 2 分钟内回滚。
+防「纸面备用保障」靠两条机制：其一，两套可用区域 Runner 池与只读镜像副本平时按比例（如 50%/50% 或 80%/20%）双活分担常规发布，让证书、网络策略与权限每天自然保鲜；其二，每季度执行一次屏蔽主 Git 与 CI 出口的实操演练，验证值班人员能否仅靠应急身份、同区只读副本与 CD 控制器在 2 分钟内回滚。
 
 ---
 
@@ -233,7 +233,7 @@ AWS Builders' Library《Automating safe, hands-off deployments》强调，安全
 
 ![不可变回滚绕开代码编译与外源拉取把止损压缩至 2 分钟](assets/05-cicd-pipeline-resilience/fig-06.svg)
 
-Kubernetes Deployments 官方文档规定，每次更新 Pod 模板都会创建新 ReplicaSet 并将旧 ReplicaSet 缩容至 0 副本保留，保留份数由 `.spec.revisionHistoryLimit` 控制，默认值为 `10`。若显式设为 `0`，Deployment 完成后会清光历史 ReplicaSet，直接丧失集群内回滚能力[[21]](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)。
+Kubernetes Deployments 官方文档规定，每次更新 Pod 模板都会创建新 ReplicaSet 并将旧 ReplicaSet 缩容至 0 副本保留，保留份数由 `.spec.revisionHistoryLimit` 控制，默认值为 10。若显式设为 0，Deployment 完成后会清光历史 ReplicaSet，直接丧失集群内回滚能力[[21]](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)。
 
 标准 2 分钟应急回滚流程如下（全程零编译、零公网访问）：
 
@@ -256,7 +256,7 @@ kubectl -n prod-orders rollout status deployment/checkout-api --timeout=120s
 
 保留旧 `@sha256:` 镜像并不自动等于回滚安全。如果新版本删掉了数据库旧列或切换了旧版无法反序列化的缓存格式，2 分钟切回旧版反而会造成全站读写报错。
 
-AWS Builders' Library《Ensuring rollback safety during deployments》提出核心准则：避免走入单向门（Avoid walking through one-way doors）。每个软件修订都需要规划并验证前后向兼容（backwards compatible），保证升级（roll-forward）、降级（rollback）以及滚动发布新旧版本共存期间都能互读数据与协议[[5]](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/)。不可单步回退的结构变更需拆成两阶段 Expand-and-Contract 发布：先上线兼容新旧双读、仅做无损增列/增表的过渡版本（随时可回退），待全集群稳定运行双读版本并过观察窗后再切写格式与清理旧字段。配合自动化升级-降级测试（在多节点预发环境把「升级再降级」作为门禁）与 Google SRE Workbook 第 16 章《Canarying Releases》定义的限时部分流量 A/B 检验，团队才能在最小爆炸半径内放心触发 2 分钟回滚[[2]](https://sre.google/workbook/canarying-releases/)[[5]](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/)。
+AWS Builders' Library《Ensuring rollback safety during deployments》提出核心准则：避免走入单向门（Avoid walking through one-way doors）。每个软件修订都需要规划并验证前后向兼容（backwards compatible），保证升级（roll-forward）、降级（rollback）以及滚动发布新旧版本共存期间都能互读数据与协议[[5]](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/)。不可单步回退的结构变更需拆成两阶段 Expand-and-Contract 发布：先上线兼容新旧双读、仅做无损增列/增表的过渡版本（随时可回退），待全集群稳定运行双读版本并过观察窗后再切写格式与清理旧字段。配合自动化升级-降级测试（在多节点预发环境把「升级再降级」作为校验机制）与 Google SRE Workbook 第 16 章《Canarying Releases》定义的限时部分流量 A/B 检验，团队才能在最小爆炸半径内放心触发 2 分钟回滚[[2]](https://sre.google/workbook/canarying-releases/)[[5]](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/)。
 
 ---
 
@@ -341,7 +341,7 @@ $$P(\text{Build OK} \mid \text{Upstream Down}) = h^{n_{\text{deps}}} = h^{20}$$
 
 ### 4.4 代理缓存自身的高可用与回源熔断
 
-为避免代理缓存退化为新的内部单点，生产部署需落实三点。首先，上游 5xx 或超时时，对已落盘不可变版本强制执行只读降级（Stale-If-Error），不因上游不可达拒绝命中请求。其次，回源元数据校验设置 3–5 s 短超时与并发熔断，复用 Harbor `HEAD` 或 ECR 24h 异步同步机制[[17]](https://goharbor.io/docs/latest/administration/configure-proxy-cache/)[[18]](https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html)。最后，底层对象存储落跨 AZ 持久化桶，前端无状态多副本并按生产区就近部署只读缓存节点。
+为避免代理缓存退化为新的内部单点，生产部署需落实三点。首先，上游 5xx 或超时时，对已落盘不可变版本强制执行只读降级（Stale-If-Error），不因上游不可达拒临界中请求。其次，回源元数据校验设置 3–5 s 短超时与并发熔断，复用 Harbor `HEAD` 或 ECR 24h 异步同步机制[[17]](https://goharbor.io/docs/latest/administration/configure-proxy-cache/)[[18]](https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html)。最后，底层对象存储落跨 AZ 持久化桶，前端无状态多副本并按生产区就近部署只读缓存节点。
 
 ---
 
@@ -407,12 +407,12 @@ AWS 将多数服务与客户业务运行在主网络（main AWS network），同
 - [ ] **核验云账号边界与跨账号短期凭证策略**：执行 `aws sts get-caller-identity` 与 `aws iam get-role --role-name <DEPLOYER_ROLE>` 确认交付账号与生产账号分离，检查 Trust Policy 是否限定 `aws:PrincipalOrgID` 与短期会话。阈值：CI Runner 持有生产长期 AK/SK 或与生产共用云账号的，24 小时内整改。
 - [ ] **审计短生命周期隔离 Runner 与外部 SaaS 断联预案**：执行 `kubectl -n actions-runner-system get autoscalingrunnersets`（ARC）或 `kubectl -n gitlab-runner get deploy,pods` 验证 Runner 跑在独立交付集群且单作业后销毁。对依赖托管 SaaS CI 的核心服务，确认已建内部只读 Git 热备镜像与绕开 PR 必过检查的受控回滚通道。
 - [ ] **巡检生产工作负载不可变 `@sha256:` 镜像固化率**：执行 `kubectl get deploy,statefulset -A -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{"\t"}{range .spec.template.spec.containers[*]}{.image}{" "}{end}{"\n"}{end}' | grep -v '@sha256:'`。阈值：核心生产命名空间出现 `:latest` 或未带 `@sha256:` 摘要的可变标签超过 0 个时拦截发布，并在制品库开启 Tag Immutability。
-- [ ] **检查 Deployment 历史版本保留上限 `revisionHistoryLimit`**：执行 `kubectl get deploy -A -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{"\t"}{.spec.revisionHistoryLimit}{"\n"}{end}' | awk '$2 == 0'`。阈值：任一生产 Deployment 的 `revisionHistoryLimit` 为 `0` 即定为 P1 缺陷，立即恢复至默认值 `10`（至少 `>= 5`）。
+- [ ] **检查 Deployment 历史版本保留上限 `revisionHistoryLimit`**：执行 `kubectl get deploy -A -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{"\t"}{.spec.revisionHistoryLimit}{"\n"}{end}' | awk '$2 == 0'`。阈值：任一生产 Deployment 的 `revisionHistoryLimit` 为 0 即定为 P1 缺陷，立即恢复至默认值 10（至少 `>= 5`）。
 - [ ] **核查各生产区域只读镜像副本与跨区复制延迟**：用 `aws ecr describe-registry` 核对跨区复制规则配置、用目标区 `aws ecr describe-images`（或 Harbor Replication 任务状态）抽查近 5 个生产版本 `@sha256:` 摘要是否已在全部生产区只读副本就绪。阈值：跨区同步延迟持续超过 5 分钟或生产节点跨区回源交付主区的，立即修复复制通道与拉取端点。
 - [ ] **验证 GitOps 应急回滚防回写双拍流程**：执行 `argocd app list -o wide` 确认核心应用自动同步状态。核对值班手册是否写明双拍步骤：先 `argocd app set <app> --sync-policy none`，再 `kubectl rollout undo` 或切换上版 `@sha256:`，止血后补交 Git 修订并恢复同步。阈值：缺失暂停同步步骤或值班角色无暂停权限的，判定演练不通过。
 - [ ] **审计代理缓存覆盖率与 Docker Hub 6 小时配额余量**：检查 Harbor Proxy Cache（版本 ≥ v2.1.1 且启用 `HEAD` 免配额校验）、ECR Pull Through Cache 或 Artifact Registry Remote Repo 指标，并统计经共享 NAT 发往 Docker Hub 的 6 小时上游拉取量。阈值：上游拉取超过未认证上限 50%（>50 次/6h）或发现裸连公网仓库的作业，立即用 Egress 策略强制收口。
 - [ ] **开展锁文件校验与「断网沙箱构建」命中率体检**：在阻断 `registry.npmjs.org`、`pypi.org`、`repo.maven.apache.org` 与 `registry-1.docker.io` 出口的沙箱内试跑 P0 服务构建。记录单包命中率 $`h`$ 并运行 `python3 calc/05.py` 核算 20 依赖存活率 $`h^{20}`$。阈值：断网构建失败或 $`h < 99.5\%`$ 时，锁定浮动版本、延长代理保留期至 ≥90 天并补齐夜间预热。
-- [ ] **抽检前后向兼容拆分与升级-降级门禁**：抽查近 30 天涉及数据库 Schema 或序列化格式变更的 PR，核实均按 Expand-and-Contract 拆为双步发布并在预发跑通「升级 → 写数据 → 回滚 → 校验读写」。阈值：存在单步删列、删字段或破坏旧版反序列化的变更未拆分即合入的，直接拦截发布。
+- [ ] **抽检前后向兼容拆分与升级-降级校验机制**：抽查近 30 天涉及数据库 Schema 或序列化格式变更的 PR，核实均按 Expand-and-Contract 拆为双步发布并在预发跑通「升级 → 写数据 → 回滚 → 校验读写」。阈值：存在单步删列、删字段或破坏旧版反序列化的变更未拆分即合入的，直接拦截发布。
 - [ ] **按季度实操演练独立应急身份与 2 分钟回滚 SLA**：每季度模拟常规 SSO 不可用、Git 只读与 CI 失联场景，由值班 SRE 持独立应急身份登录隔离 CD 或目标集群，对准生产服务完成真实不可变制品回滚并计时。阈值：回滚纯执行耗时超过 2.0 分钟，或因凭证过期、网络策略阻断导致流程卡顿的，48 小时内完成修复并复测。
 
 ---
@@ -421,7 +421,7 @@ AWS 将多数服务与客户业务运行在主网络（main AWS network），同
 
 本书相邻与进阶篇目：
 
-- 上一篇不可变基础镜像工厂：[PLT-04｜声明式底座｜不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡](./04-immutable-infra-image-factory.md)
+- 上一篇不可变基础镜像工厂：[PLT-04｜声明式基础设施｜不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡](./04-immutable-infra-image-factory.md)
 - 下一篇制品库高可用与镜像拉取风暴：[PLT-06｜交付与自依赖｜制品库、镜像分发与大规模拉取风暴：OCI Registry 高可用、限流熔断与 P2P 加速](./06-artifact-registry-image-distribution.md)
 - 大规模 GitOps 协调与防全局错配：[PLT-07｜交付与自依赖｜大规模 GitOps 协调运维：ArgoCD/Flux 同步瓶颈、仓库结构与防全局错配](./07-gitops-at-scale.md)
 - 控制面完全失灵时的离线应急旁路：[PLT-08｜交付与自依赖｜应急变更通道与 Break-Glass 工程：离线回滚、静态配置逃生与事后状态回填](./08-break-glass-emergency-delivery.md)
@@ -431,7 +431,7 @@ AWS 将多数服务与客户业务运行在主网络（main AWS network），同
 兄弟书目交叉对照：
 
 - 变更管理与公有云容灾原则：[SRE-09｜地基｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/) 与 [SRE-22｜云原生｜云也会坏：公有云事故、多区域与多云的取舍、FinOps](https://zyaochen.github.io/sre-runbook/22-cloud-also-fails/)
-- 渐进发布控制器判据与配置毒丸防护：[CTL-14｜变更控制｜渐进发布控制器：Argo Rollouts 与 Flagger 分析阶段、自动回滚判据与回滚本身的风险](https://zyaochen.github.io/sre-control/14-progressive-delivery-controllers/) 与 [CTL-13｜变更控制｜配置秒级推送与毒丸防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
+- 渐进发布控制器判据与异常配置防护：[CTL-14｜变更控制｜渐进发布控制器：Argo Rollouts 与 Flagger 分析阶段、自动回滚判据与回滚本身的风险](https://zyaochen.github.io/sre-control/14-progressive-delivery-controllers/) 与 [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
 - 供应链签名验签与最小权限 IAM 收敛：[SEC-16｜云原生与供应链｜软件供应链安全：依赖投毒路径、SLSA 构建等级、SBOM 漏洞定界、Sigstore 无密钥签名与部署验签](https://zyaochen.github.io/sre-security/16-supply-chain-slsa-sigstore/) 与 [SEC-08｜身份与机密｜细粒度授权与策略引擎：RBAC/ABAC/Zanzibar 关系模型、云 IAM 提权路径收敛与 OPA 评估延迟治理](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)
 - BGP 边界路由、DNS 解析链路与物理故障域：[NET-11｜多数据中心｜互联网边界与全局调度：自治系统、Peering、BGP 劫持泄露、Anycast 与 GSLB](https://zyaochen.github.io/sre-network/11-internet-bgp-anycast/)、[NET-04｜基础｜UDP、QUIC 与应用层握手：DNS 全链路、TLS 1.3 与 HTTP/3](https://zyaochen.github.io/sre-network/04-udp-quic-dns-tls/) 与 [FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/)
 
@@ -491,4 +491,4 @@ AWS 将多数服务与客户业务运行在主网络（main AWS network），同
 
 ---
 
-上一篇：[PLT-04｜声明式底座｜不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡](./04-immutable-infra-image-factory.md) · [目录](./README.md) · 下一篇：[PLT-06｜交付与自依赖｜制品库、镜像分发与大规模拉取风暴：OCI Registry 高可用、限流熔断与 P2P 加速](./06-artifact-registry-image-distribution.md)
+上一篇：[PLT-04｜声明式基础设施｜不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡](./04-immutable-infra-image-factory.md) · [目录](./README.md) · 下一篇：[PLT-06｜交付与自依赖｜制品库、镜像分发与大规模拉取风暴：OCI Registry 高可用、限流熔断与 P2P 加速](./06-artifact-registry-image-distribution.md)

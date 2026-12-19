@@ -33,7 +33,7 @@
 
 Kubernetes v1.37 官方文档《Considerations for large clusters》将单集群设计目标定义为四项同时成立的联合阈值[[1]](https://kubernetes.io/docs/setup/best-practices/cluster-large/)：单节点不超过 110 Pods、单集群不超过 5,000 节点、总 Pods 不超过 150,000、总容器不超过 300,000。若高配节点平均塞到 100 Pods，1,500 节点处就会先撞上 150,000 总 Pods 天花板；唯有把密度控制在 30 Pods/节点以内，才可能同时跑满 5,000 节点[[1]](https://kubernetes.io/docs/setup/best-practices/cluster-large/)。
 
-上游 SIG Scalability 以「你承诺、我承诺」契约界定可扩展性：仅当运维方合理配置集群、克制使用扩展机制并守住推荐负载时，系统才承诺满足官方 SLO（且明确把 CRD 与聚合资源排除在默认保障外）[[2]](https://github.com/kubernetes/community/blob/master/sig-scalability/slos/slos.md)：
+上游 SIG Scalability 以「你承诺、我承诺」约定界定可扩展性：仅当运维方合理配置集群、克制使用扩展机制并守住推荐负载时，系统才承诺满足官方 SLO（且明确把 CRD 与聚合资源排除在默认保障外）[[2]](https://github.com/kubernetes/community/blob/master/sig-scalability/slos/slos.md)：
 
 | 官方 SLI 维度 | 口径范围（不含虚拟/聚合资源与 CRD） | 官方 SLO（按集群-天 p99） | 超标后的直接线上症状 |
 |---|---|---|---|
@@ -88,7 +88,7 @@ API Server 可水平扩容，etcd 却是单集群难以横向扩展的强一致�
 
 ### 1.4 CNI 与 IP 地址池硬上限：VPC /16 配 /24 的 256 节点陷阱与前缀碎片化
 
-在控制面吃紧前，大量集群先撞上二进制掩码上限。`kube-controller-manager` 启用 `--allocate-node-cidrs=true` 时，`--node-cidr-mask-size` 在 IPv4 下默认值为 `24`（IPv6 为 `64`）[[7]](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-controller-manager/)。每节点独占整段 `/24`（256 IP，254 可用），因此一个 `/16`（65,536 IP）Pod 网段的最大节点数被锁定为：
+在控制面吃紧前，大量集群先撞上二进制掩码上限。`kube-controller-manager` 启用 `--allocate-node-cidrs=true` 时，`--node-cidr-mask-size` 在 IPv4 下默认值为 24（IPv6 为 64）[[7]](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-controller-manager/)。每节点独占整段 `/24`（256 IP，254 可用），因此一个 `/16`（65,536 IP）Pod 网段的最大节点数被锁定为：
 
 $$N_{\max}(/16,\; /m) = 2^{m - 16}$$
 
@@ -107,7 +107,7 @@ $$N_{\max}(/16,\; /m) = 2^{m - 16}$$
 
 - **子网保留 IP 与热池预占**：AWS 每个子网（允许 `/16` 到 `/28`）固定保留前 4 个与最后 1 个共 5 个 IP[[13]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)。三可用区每区 1 个 `/20`（4,096 IP）扣除保留后共 12,273 个可用 IP。在 Secondary IP 模式下，以 `m6i.2xlarge`（最多 4 块 ENI，每 ENI 15 个私有 IP，即 1 主 IP 加 14 辅助 IP）配默认 `WARM_ENI_TARGET=1` 计算：30 Pods 需跨 3 块 ENI（42 个辅助 IP，余 12 < 14），会触发挂满第 4 块热 ENI。单节点实占 `4 × 15 = 60` 个子网 IP，三 AZ `/20` 上限仅 `12,273 // 60 = 204` 节点。
 - **前缀委派的连续 `/28` 碎片陷阱**：开启 `ENABLE_PREFIX_DELEGATION=true` 改为向 ENI 分配 `/28`（16 个连续 IP）前缀[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-linux.html)。30 Pods 占 2 个活跃 `/28` 加默认 `WARM_PREFIX_TARGET=1` 与 1 主 IP 共 49 IP/节点，三 AZ `/20` 理论上限 250 节点。一旦子网混布零散单 IP 资源导致缺少对齐的 16 连续地址，EC2 即报 `InsufficientCidrBlocks`[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-linux.html)，并在缺失退避冷却时演变为第 5.3 节所述的 EC2 API 重试风暴[[25]](https://github.com/aws/amazon-vpc-cni-k8s/issues/3941)[[26]](https://github.com/aws/amazon-vpc-cni-k8s/issues/3943)。
-- **二次网段隔离方案**：EKS 自定义网络（Custom Networking）推荐挂载 RFC 6598 共享地址空间（`100.64.0.0/10`）作为辅助 CIDR，如将 `100.64.0.0/16` 切为 3×`/18`（共 49,137 个可用 IP）并经 `ENIConfig` 专供 Pod 使用[[12]](https://docs.aws.amazon.com/eks/latest/best-practices/custom-networking.html)。该方案将前缀模式承载上限拉升至 1,023 节点，同时避免消耗企业私网 RFC 1918 地址。若未来需跨集群直连（如 Cilium Cluster Mesh），互通集群的 Pod CIDR 不可重叠[[19]](https://docs.cilium.io/en/v1.16/network/clustermesh/clustermesh/)，前期 IPAM 规划至关重要。
+- **二次网段隔离方案**：EKS 自定义网络（Custom Networking）推荐挂载 RFC 6598 共享地址空间（100.64.0.0/10）作为辅助 CIDR，如将 100.64.0.0/16 切为 3×`/18`（共 49,137 个可用 IP）并经 `ENIConfig` 专供 Pod 使用[[12]](https://docs.aws.amazon.com/eks/latest/best-practices/custom-networking.html)。该方案将前缀模式承载上限拉升至 1,023 节点，同时避免消耗企业私网 RFC 1918 地址。若未来需跨集群直连（如 Cilium Cluster Mesh），互通集群的 Pod CIDR 不可重叠[[19]](https://docs.cilium.io/en/v1.16/network/clustermesh/clustermesh/)，前期 IPAM 规划至关重要。
 
 ---
 
@@ -120,7 +120,7 @@ $$N_{\max}(/16,\; /m) = 2^{m - 16}$$
 生产多集群舰队由三种基础维度组合而成（物理故障域相关性见兄弟书 `FAC-11`，多活单元化方法论见 `SRE-12`）：
 
 1. **按区域 / 可用区（Region / AZ）拆分**：最基础的地理容灾边界，跨 Region 至少每区独立建群（区域撤离见 `PLT-19`）；对跨 AZ 流量费敏感的高吞吐场景可进一步下沉至单 AZ 集群。短板在于热点区域本身动辄数千节点，单区单集群依然过胖。
-2. **按 Cell（单元化）拆分**：AWS Well-Architected 白皮书《Reducing the Scope of Impact with Cell-Based Architecture》借船舶水密隔舱（Bulkhead）概念，将业务复制为多个固定最大规模、无共享状态的独立 Cell[[8]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html)。每个 Cell 自带独立控制面、etcd、Worker、Ingress 与数据分片；业务扩容靠横向增加同构 Cell 而非做大单集群，将代码毒丸、配置失误与控制面故障的影响面锁死在 $`1/K`$ 以内[[8]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html)。
+2. **按 Cell（单元化）拆分**：AWS Well-Architected 白皮书《Reducing the Scope of Impact with Cell-Based Architecture》借船舶水密隔舱（Bulkhead）概念，将业务复制为多个固定最大规模、无共享状态的独立 Cell[[8]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html)。每个 Cell 自带独立控制面、etcd、Worker、Ingress 与数据分片；业务扩容靠横向增加同构 Cell 而非做大单集群，将代码异常载荷、配置失误与控制面故障的影响面锁死在 $`1/K`$ 以内[[8]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/what-is-a-cell-based-architecture.html)。
 3. **按业务线 / 合规敏感度拆分**：Kubernetes Namespace 属软隔离（共享 API Server、etcd 与云账号配额）。AWS EKS 多账户指南对比了集中式共享集群与去中心化多账户多集群：后者将支付合规、核心在线与研发测试隔离到独立 AWS 账号（配合 AWS Organizations），同步切开 IAM、VPC 与云 API 令牌桶配额[[10]](https://docs.aws.amazon.com/eks/latest/best-practices/multi-account-strategy.html)（集群内软隔离见 `PLT-11`）。
 
 ![区域、Cell 与业务线三种拆分对应不同故障域与路由成本](assets/09-multi-cluster-fleet-architecture/fig-06.svg)
@@ -187,9 +187,9 @@ Cell 化将单集群风险压到 $`1/K`$，但也引入了位于全部 Cell 之�
 
 - **AWS EKS 官方控制面托管费（2026 年 12 月核对）**：标准支持期（前 14 个月）为 0.10 USD/cluster/hour（按 730 h 计 73.00 USD/month）。逾期滑入 12 个月扩展支持（Extended Support）后跳涨 6 倍至 0.60 USD/cluster/hour（438.00 USD/month）[[14]](https://aws.amazon.com/eks/pricing/)。
 - **自建控制面节点（对照项）**：参照 OpenAI 大集群模式[[22]](https://openai.com/index/scaling-kubernetes-to-7500-nodes/)，2,000 节点单大集群配 5 API/Master + 5 etcd（10 节点，2,200.00 USD/month）；500 节点及以下每集群配 3 Master + 3 etcd（6 节点，1,320.00 USD/month）。
-- **每集群固定平台 Add-on**：CoreDNS HA、Ingress/Gateway、cert-manager、GitOps Agent、本地 Prometheus + Thanos Sidecar、Metrics Server 与 Autoscaler。`≤500` 节点集群按 4 等效节点计（880.00 USD/month），`≤100` 节点精简为 3 节点（660.00 USD/month），`2,000` 节点单大集群按 12 等效节点（2,640.00 USD/month）。
+- **每集群固定平台 Add-on**：CoreDNS HA、Ingress/Gateway、cert-manager、GitOps Agent、本地 Prometheus + Thanos Sidecar、Metrics Server 与 Autoscaler。≤500 节点集群按 4 等效节点计（880.00 USD/month），≤100 节点精简为 3 节点（660.00 USD/month），2,000 节点单大集群按 12 等效节点（2,640.00 USD/month）。
 - **每节点 DaemonSet 基线**：CNI、`kube-proxy`、日志与监控探针共占 0.6 vCPU / 2.4 GiB（7.5%，折合 33,000.00 USD/month），在同等总 Worker 数下跨拓扑基本恒定。
-- **调度装箱碎片惩罚（示意）**：小集群池尾数空洞与最小副本冗余推高额外节点率，五档依次取 `2.0%`（40 节点）、`3.5%`（70 节点）、`5.5%`（110 节点）、`8.0%`（160 节点）、`11.0%`（220 节点）。
+- **调度装箱碎片惩罚（示意）**：小集群池尾数空洞与最小副本冗余推高额外节点率，五档依次取 2.0%（40 节点）、3.5%（70 节点）、5.5%（110 节点）、8.0%（160 节点）、11.0%（220 节点）。
 - **SRE 运维工时税（示意）**：月固定 24.0 h + 每集群 3.5 h（升级、证书、漂移与路由维护），按 120.00 USD/hour 折算。
 
 运行 `python3 calc/09.py` 得出五档完整对照：
@@ -240,20 +240,20 @@ Cell 化将单集群风险压到 $`1/K`$，但也引入了位于全部 Cell 之�
 | KEP-1645 MCS API | `clusterset.local` + 跨群 EndpointSlice | 依赖 Namespace Sameness | 低–中（集群集同步控制器） | 同组织跨集群主动容灾与平滑迁流 |
 | Cilium Cluster Mesh / Istio Multi-Primary | eBPF 直连或 mTLS L7 网格 | Cluster Mesh 要求 CIDR 非重叠、单信任域 | 中（需防跨群状态同步风暴） | 高频东西向调用、跨集群统一策略 |
 
-### 4.2 跨集群配置分发与防共因雪崩：Fleet Hub、GitOps 波次门禁与集群漂移
+### 4.2 跨集群配置分发与防共因雪崩：Fleet Hub、GitOps 波次校验机制与集群漂移
 
 多集群配置治理可选 GKE Fleet Config Sync 配合 Kubernetes 原生 `ValidatingAdmissionPolicy` 或自托管 OPA Gatekeeper（原 GKE Policy Controller 已于 2026 年 11 月弃用[[29]](https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller)），也可采用分层 Argo CD / Flux（见 `PLT-07`），落地需靠四项机制兼顾一致性与隔离性：
 
 1. **拉模式优先**：各集群本地 Agent 主动拉取 Git/OCI 期望状态，避免中央 Hub 故障波及数据面，也避免在中心 CI 堆积全舰队高权限 `kubeconfig`。
 2. **分波次 + 长于缓存 TTL 的浸泡窗**：集群级组件变更依次推进 Wave 0（大尺寸压测群）→ Wave 1（金丝雀 Cell，浸泡 `>= 60 min`）→ Wave 2（20%）→ Wave 3（全量）。观察窗需远长于节点 DNS 缓存周期（如 20 分钟），防止缓存遮蔽早期失稳[[23]](https://status.openai.com/incidents/ctrsv3lwd797)。
 3. **封堵绕过分波的后门通道**：将宿主机 OS 安全补丁（如 `unattended-upgrades`）与节点 Agent 更新全部收口进不可变镜像与蓝绿波次（见 `PLT-04` 与 `PLT-10`），消除隐形全舰队同步通道。
-4. **控制面健康进入自动中止门禁**：波次校验除业务错误率外，直接绑定 API Server p99、etcd fsync/空间占用与 CoreDNS 失败率。
+4. **控制面健康进入自动中止校验机制**：波次校验除业务错误率外，直接绑定 API Server p99、etcd fsync/空间占用与 CoreDNS 失败率。
 
 ### 4.3 跨集群可观测性聚合与查询扇出保护：Thanos 架构、全局去重与独立观测域
 
 多集群监控既要避免值班人员逐群盲查，也要防止全量原始指标压垮中心单点（分布式时序架构见兄弟书 `OBS-08`）。Thanos 架构给出了标准化分层解法[[21]](https://thanos.io/tip/thanos/design.md/)：
 
-- **本地采集抗断**：每个业务集群保留高可用本地 Prometheus，负责本地抓取、热块查询与本地兜底告警。
+- **本地采集抗断**：每个业务集群保留高可用本地 Prometheus，负责本地抓取、热块查询与本地备用保障告警。
 - **对象存储块与无状态全局查询**：Thanos Sidecar 将 Prometheus 每 2 小时生成的压缩块上传对象存储[[30]](https://thanos.io/tip/components/sidecar.md/)。中心无状态 Thanos Query 按时间窗并发查询各集群 Sidecar 与 Store Gateway，依据 `external_labels`（`cluster`/`cell`/`region`）自动对高可用副本去重，输出统一全局视图[[21]](https://thanos.io/tip/thanos/design.md/)[[31]](https://thanos.io/tip/components/query.md/)。
 - **高基数与自依赖防线**：在成员集群侧用 Recording Rules 预聚合以限制跨群 `pod` 级宽查询扇出；并将 Thanos Query、Store Gateway 与全局 Alertmanager 部署在独立云账号的专属管理集群中，避免业务集群崩溃时监控随之致盲（见 `PLT-05` 与 `PLT-08`）。
 
@@ -296,7 +296,7 @@ Datadog 常规发布严格按区域、集群、节点蓝绿替换，但这条被
 
 设某在线平台起步时采用单一集群、`/16`（65,536 IP）Pod 网段与默认 `/24` 节点掩码。日常 150 节点（30 Pods/节点，4,500 Pods）运行平稳；大促扩容至 320 节点时，第 257 台节点全部卡在 `NotReady` 报错无可用 Pod CIDR。此时集群仅占用 7,680 IP（利用率 11.72%），却被 `/24` 硬锁死在 256 节点墙上。
 
-次年该平台峰值升至 1,600 节点等效需求（80% 水位对应 2,000 基线节点）。若继续沿用 `1×2,000` 单集群，除升级爆炸半径高达 100.00% 外，混布 Event 与策略 CRD 报告亦使 etcd 涨至 9.87 GiB 触发 `NOSPACE`。按本文模型分两步拆分：第一步迁往 `4×500`（独立云账号与 `100.64.0.0/16` 专用辅助网段），EKS 标准月平台税仅由 14,813.00 USD（3.37%）升至 23,772.00 USD（5.40%），单次故障半径即刻压缩 75%（降至 25.00%），etcd 降至 0.96–1.22 GiB。第二步按租户分区键演进至 `10×200` Cell（N+1 接管池共 2,230 节点、每群 223 节点、平时水位 72.00%），单点半径锁死 10.00%，月平台税 40,810.00 USD（9.28%）。叠加 60 分钟金丝雀浸泡窗与独立 Thanos 观测账号后，单集群规模拐点与共因失稳风险均收敛在 Cell 边界内。
+次年该平台峰值升至 1,600 节点等效需求（80% 水位对应 2,000 基线节点）。若继续沿用 `1×2,000` 单集群，除升级爆炸半径高达 100.00% 外，混布 Event 与策略 CRD 报告亦使 etcd 涨至 9.87 GiB 触发 `NOSPACE`。按本文模型分两步拆分：第一步迁往 `4×500`（独立云账号与 100.64.0.0/16 专用辅助网段），EKS 标准月平台税仅由 14,813.00 USD（3.37%）升至 23,772.00 USD（5.40%），单次故障半径即刻压缩 75%（降至 25.00%），etcd 降至 0.96–1.22 GiB。第二步按租户分区键演进至 `10×200` Cell（N+1 接管池共 2,230 节点、每群 223 节点、平时水位 72.00%），单点半径锁死 10.00%，月平台税 40,810.00 USD（9.28%）。叠加 60 分钟金丝雀浸泡窗与独立 Thanos 观测账号后，单集群规模拐点与共因失稳风险均收敛在 Cell 边界内。
 
 ---
 
@@ -305,15 +305,15 @@ Datadog 常规发布严格按区域、集群、节点蓝绿替换，但这条被
 值班排障或季度架构审计按以下 12 项逐条执行，算例复算统一运行 `python3 calc/09.py`。
 
 - [ ] **核查单集群四维规模水位与 EKS 预警线**：执行 `kubectl get nodes --no-headers | wc -l` 与 `kubectl get pods -A --no-headers | wc -l`。阈值：超过 300 节点或 5,000 Pods 启动多集群规划；超过 2,000 节点、60,000 Pods 或单节点常驻 >85 Pods（逼近 110 上限）时冻结该集群扩容，改为新增 Cell 分流。
-- [ ] **体检 API Server 延迟与官方 SLO 合规度**：在 Prometheus/Thanos 查询 `histogram_quantile(0.99, sum(rate(apiserver_request_duration_seconds_bucket{verb=~"POST|PUT|PATCH|DELETE",subresource!~"proxy|exec|attach"}[5m])) by (le, verb))` 与 `verb="LIST"` 分位数。阈值：变更 p99 > `1.0 s`、全集群 `LIST` p99 > `15 s`（半数官方 30 s 阈值）或单副本堆内存超限 75% 时，立即排查高开销 DaemonSet 或失控 Informer（见 `CTL-11`）。
+- [ ] **体检 API Server 延迟与官方 SLO 合规度**：在 Prometheus/Thanos 查询 `histogram_quantile(0.99, sum(rate(apiserver_request_duration_seconds_bucket{verb=~"POST|PUT|PATCH|DELETE",subresource!~"proxy|exec|attach"}[5m])) by (le, verb))` 与 `verb="LIST"` 分位数。阈值：变更 p99 > 1.0 s、全集群 `LIST` p99 > 15 s（半数官方 30 s 阈值）或单副本堆内存超限 75% 时，立即排查高开销 DaemonSet 或失控 Informer（见 `CTL-11`）。
 - [ ] **审计 etcd 体积、配额余量与碎片率**：查询 `etcd_mvcc_db_total_size_in_bytes` 与 `etcd_mvcc_db_total_size_in_use_in_bytes`，并执行 `etcdctl --endpoints=https://127.0.0.1:2379 alarm list` 检查 `NOSPACE`。阈值：总占用超配额（建议 8 GiB）60%（4.8 GiB）告警，超 75%（6.0 GiB）拆分 Event etcd 或拆群；碎片率 `(total - in_use) / total > 0.35` 时维护窗逐节点 `etcdctl defrag`。
 - [ ] **排查超大 Service 与 legacy `Endpoints` 残留**：执行 `kubectl get endpointslices -A -o json | jq '[.items[] | {ns:.metadata.namespace, svc:.metadata.labels["kubernetes.io/service-name"], cnt:(.endpoints|length)}] | group_by(.ns+"/"+.svc) | map({svc:(.[0].ns+"/"+.[0].svc), slices:length, total:(map(.cnt)|add)}) | sort_by(-.total)[:10]'`。阈值：单 Service 超过 1,000 Pods 时确认全集群已切 `discovery.k8s.io/v1` `EndpointSlice`，全节点采集改用本地或分片抓取而非单一全节点 ClusterIP。
 - [ ] **复算 Pod CIDR 掩码节点上限与 `/24` 陷阱**：执行 `kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.podCIDR}{"\n"}{end}' | head -n 20` 并运行 `python3 calc/09.py` 核对 `N_max`。阈值：现网节点数达到 `N_max` 的 70%（`/16` + `/24` 下超 179 节点）即立项扩容辅助 CIDR 或建新群迁流。
-- [ ] **审计 AWS 子网空闲 IP、连续 `/28` 与 `ipamd` 重试风暴**：执行 `aws ec2 describe-subnets --subnet-ids <SUBNET_IDS> --query 'Subnets[*].[SubnetId,AvailabilityZone,CidrBlock,AvailableIpAddressCount]'` 与 `kubectl -n kube-system logs -l k8s-app=aws-node --since=15m | grep -E "InsufficientCidrBlocks|InvalidParameterValue|RequestLimitExceeded" | wc -l`。阈值：可用 IP <25% 或出现任意 `InsufficientCidrBlocks` 时停用该子网单 IP 混布，升级含 PR `#3942` 修复的 VPC CNI 并迁至 RFC 6598（`100.64.0.0/10`）专用 `ENIConfig` 子网。
+- [ ] **审计 AWS 子网空闲 IP、连续 `/28` 与 `ipamd` 重试风暴**：执行 `aws ec2 describe-subnets --subnet-ids <SUBNET_IDS> --query 'Subnets[*].[SubnetId,AvailabilityZone,CidrBlock,AvailableIpAddressCount]'` 与 `kubectl -n kube-system logs -l k8s-app=aws-node --since=15m | grep -E "InsufficientCidrBlocks|InvalidParameterValue|RequestLimitExceeded" | wc -l`。阈值：可用 IP <25% 或出现任意 `InsufficientCidrBlocks` 时停用该子网单 IP 混布，升级含 PR `#3942` 修复的 VPC CNI 并迁至 RFC 6598（100.64.0.0/10）专用 `ENIConfig` 子网。
 - [ ] **复算最小集群数与 N+1 安全水位**：代入当前区域峰值 $`D`$、上限 $`u_{\max}`$（80%）与目标半径 $`b_{\max}`$ 运行 `python3 calc/09.py`。阈值：若现网 $`K < \lceil 1/b_{\max} \rceil`$ 或常规峰值水位超 `u_normal`（4 群超 60.00%、10 群超 72.00%），即判定丧失 N+1 接管余量，立即补齐集群或节点。
-- [ ] **季度核算平台附加税与 EKS Extended Support 倒计时**：汇总集群数、版本支持到期日与 Add-on/碎片节点，运行 `python3 calc/09.py` 核验平台税。阈值：平台税超基线算力 10% 时合并 `<100` 节点非合规微集群；距 EKS Extended Support（438.00 USD/month）不足 60 天的集群纳入强制升级波次。
-- [ ] **校验跨集群服务发现契约与非重叠地址规划**：MCS API 架构执行 `kubectl get serviceexports,serviceimports -A` 并核对全舰队 Namespace 归属清单，消除跨团队重名冲突。Cilium Cluster Mesh 执行 `cilium clustermesh status`，核验集群数低于上限（默认 255）、Pod CIDR 全局无重叠且 `KVStoreMesh` 已启用。
-- [ ] **审计底层与集群级变更通道波次门禁及浸泡窗**：盘点 GitOps、DaemonSet 与宿主机 OS 补丁通道，节点侧抽查确认无绕过蓝绿替换的 `unattended-upgrades` 或 `systemd` 自动原地重启。阈值：金丝雀 Cell 浸泡窗不少于节点 DNS 缓存 TTL 的 3 倍（建议 `>= 60 min`），门禁同时覆盖 API p99 与 CoreDNS 失败率。
+- [ ] **季度核算平台附加税与 EKS Extended Support 倒计时**：汇总集群数、版本支持到期日与 Add-on/碎片节点，运行 `python3 calc/09.py` 核验平台税。阈值：平台税超基线算力 10% 时合并 <100 节点非合规微集群；距 EKS Extended Support（438.00 USD/month）不足 60 天的集群纳入强制升级波次。
+- [ ] **校验跨集群服务发现约定与非重叠地址规划**：MCS API 架构执行 `kubectl get serviceexports,serviceimports -A` 并核对全舰队 Namespace 归属清单，消除跨团队重名冲突。Cilium Cluster Mesh 执行 `cilium clustermesh status`，核验集群数低于上限（默认 255）、Pod CIDR 全局无重叠且 `KVStoreMesh` 已启用。
+- [ ] **审计底层与集群级变更通道波次校验机制及浸泡窗**：盘点 GitOps、DaemonSet 与宿主机 OS 补丁通道，节点侧抽查确认无绕过蓝绿替换的 `unattended-upgrades` 或 `systemd` 自动原地重启。阈值：金丝雀 Cell 浸泡窗不少于节点 DNS 缓存 TTL 的 3 倍（建议 `>= 60 min`），校验机制同时覆盖 API p99 与 CoreDNS 失败率。
 - [ ] **验证跨集群可观测聚合独立性与查询限流**：核对 Thanos Query、Store Gateway 与全局 Alertmanager 部署在独立云账号的专属管理集群，业务集群保留本地告警。同时校验 Thanos Query 已配置 `--query.timeout`、`--query.max-concurrent` 与单查询序列上限，防止跨群大查询打爆聚合层。
 - [ ] **演练单集群摘流接管与离线控制面降载 Break-Glass**：每季度非高峰期对 1 个生产 Cell 实操全局摘流与存活集群接管，并验证不依赖目标集群 API Server 的网络 ACL/安全组封堵管理 API 降载脚本。阈值：接管后存活集群水位 `<= 80%`，离线降载可在 5 分钟内切断失控节点对控制面的冲击。
 
@@ -335,11 +335,11 @@ Datadog 常规发布严格按区域、集群、节点蓝绿替换，但这条被
 - Kubernetes 控制循环与 SRE 导论：[SRE-18｜云原生｜Kubernetes 时代的 SRE：控制循环、声明式与工作负载生命周期](https://zyaochen.github.io/sre-runbook/18-kubernetes-sre/)
 - etcd BoltDB 配额、碎片整理与 Watch 内存风暴底层机制：[DATA-08｜共识与协调｜元数据控制面高可用：etcd BoltDB 配额锁死、碎片压缩、Watch 内存风暴与 ZooKeeper 会话闪断](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)
 - Kubernetes 控制面 Informer 重新 List 风暴与队列限速数学：[CTL-11｜伸缩与编排｜Kubernetes 控制面过载：Informer 重新 List 风暴、API 优先级与公平性、工作队列限速](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/)
-- 全局流量切换控制器与缓存冷启动迟滞：[CTL-20｜算力与流量护栏｜全局切流作为控制器：切流速率、缓存冷启动、惊群与切回的迟滞](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)
-- 容器 CNI 网络架构与 VPC 路由数据面：[NET-14｜云原生｜容器网络底座：Netns、veth、IPVLAN 与 CNI 数据面选型](https://zyaochen.github.io/sre-network/14-container-cni/)
+- 全局流量切换控制器与缓存冷启动迟滞：[CTL-20｜算力与流量保护｜全局切流作为控制器：切流速率、缓存冷启动、惊群与切回的迟滞](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)
+- 容器 CNI 网络架构与 VPC 路由数据面：[NET-14｜云原生｜容器网络基础设施：Netns、veth、IPVLAN 与 CNI 数据面选型](https://zyaochen.github.io/sre-network/14-container-cni/)
 - Kubernetes 服务转发与 eBPF Socket 负载均衡：[NET-15｜云原生｜Kubernetes 服务转发：从 iptables、IPVS、nftables 到 eBPF Socket LB](https://zyaochen.github.io/sre-network/15-k8s-service-ebpf/)
 - 物理机房、园区与可用区的相关故障域分析：[FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/)
-- 跨集群分布式时序聚合与防查询扇出保护：[OBS-08｜时序与高基数｜分布式时序底座架构：Thanos/Mimir/VictoriaMetrics 读写分片、对象存储块去重、查询扇出保护与预聚合](https://zyaochen.github.io/sre-observability/08-distributed-tsdb-ha/)
+- 跨集群分布式时序聚合与防查询扇出保护：[OBS-08｜时序与高基数｜分布式时序基础设施架构：Thanos/Mimir/VictoriaMetrics 读写分片、对象存储块去重、查询扇出保护与预聚合](https://zyaochen.github.io/sre-observability/08-distributed-tsdb-ha/)
 
 ---
 

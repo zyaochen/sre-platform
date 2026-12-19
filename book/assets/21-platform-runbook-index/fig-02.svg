@@ -11,7 +11,7 @@
 <circle cx="152.9" cy="265" r="3" fill="#F54A45"/>
 <text x="164.9" y="269.9" font-size="14" fill="#1F2329">3 分钟分流 Tier-0/1 破窗</text>
 <rect x="650.4" y="152" width="509.5" height="150" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="quadrant"/>
-<text x="670.4" y="192.3" font-size="18" fill="#245BDB" font-weight="bold">变更评审前门禁检查</text>
+<text x="670.4" y="192.3" font-size="18" fill="#245BDB" font-weight="bold">变更评审前校验检查</text>
 <circle cx="674.4" cy="221" r="3" fill="#3370FF"/>
 <text x="686.4" y="225.9" font-size="14" fill="#1F2329">OPA Plan 评分 ≥ 30 拦截</text>
 <circle cx="674.4" cy="243" r="3" fill="#3370FF"/>

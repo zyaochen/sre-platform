@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 530" width="1200" height="530">
 <rect x="0" y="0" width="1200" height="530" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">公开工程实践印证大规模迁移成败系于验证闭环与彻底下线</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">公开工程实践印证大规模迁移成败系于验证流程与彻底下线</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">2015–2025 六起可核验一手工程与事故记录：从 500 PB 退服 S3 到物理机房终态拆机销毁</text>
 <line x1="40" y1="297" x2="1160" y2="297" stroke="#C9CDD4" stroke-width="2"/>
 <line x1="133.3" y1="289" x2="133.3" y2="269" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>

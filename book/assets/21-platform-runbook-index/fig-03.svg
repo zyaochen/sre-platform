@@ -1,74 +1,74 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 744" width="1200" height="744">
 <rect x="0" y="0" width="1200" height="744" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">252项正文Runbook构成从声明式底座到迁移退服的五层防线</text>
-<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">前四层各 4 篇 48 项、顶层 5 篇 60 项，下层决定状态与交付边界，上层验证容量、冷启动与退服闭环</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">252项正文Runbook构成从声明式基础设施到迁移退服的五层防线</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">前四层各 4 篇 48 项、顶层 5 篇 60 项，下层决定状态与交付边界，上层验证容量、冷启动与退服完整链路</text>
 <rect x="40" y="128" width="1120" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="168.8" font-size="18" fill="#D46B08" font-weight="bold">混沌与冷启动</text>
 <text x="60" y="190.2" font-size="12" fill="#646A73">PLT-17..20, 23 · 60项</text>
-<rect x="217.6" y="144" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="368" y="167" font-size="14" fill="#1F2329" text-anchor="middle">混沌与静态稳定</text>
-<text x="368" y="187" font-size="12" fill="#646A73" text-anchor="middle">错误预算 ≤ 0.5% / 3 AZ 预置</text>
-<rect x="530.4" y="144" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="680.8" y="167" font-size="14" fill="#1F2329" text-anchor="middle">跨区逃生与冷启动</text>
-<text x="680.8" y="187" font-size="12" fill="#646A73" text-anchor="middle">RTO ≤ 15 min / DAG 破环</text>
-<rect x="843.2" y="144" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="993.6" y="167" font-size="14" fill="#1F2329" text-anchor="middle">大规模迁移与退服</text>
-<text x="993.6" y="187" font-size="12" fill="#646A73" text-anchor="middle">双写对账 / 黑洞 / 800-88</text>
+<rect x="239.2" y="144" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="386" y="167" font-size="14" fill="#1F2329" text-anchor="middle">混沌与静态稳定</text>
+<text x="386" y="187" font-size="12" fill="#646A73" text-anchor="middle">错误预算 ≤ 0.5% / 3 AZ 预置</text>
+<rect x="544.8" y="144" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="691.6" y="167" font-size="14" fill="#1F2329" text-anchor="middle">跨区逃生与冷启动</text>
+<text x="691.6" y="187" font-size="12" fill="#646A73" text-anchor="middle">RTO ≤ 15 min / DAG 破环</text>
+<rect x="850.4" y="144" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="997.2" y="167" font-size="14" fill="#1F2329" text-anchor="middle">大规模迁移与退服</text>
+<text x="997.2" y="187" font-size="12" fill="#646A73" text-anchor="middle">双写对账 / 黑洞 / 800-88</text>
 <polyline points="600,219 600,231" fill="none" stroke="#8F959E" stroke-width="1.5"/>
 <polygon points="594,231 600,241 606,231" fill="#8F959E"/>
 <rect x="40" y="244" width="1120" height="88" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="284.8" font-size="18" fill="#2EA121" font-weight="bold">容量与经济性</text>
 <text x="60" y="306.2" font-size="12" fill="#646A73">PLT-13..16 · 48项</text>
-<rect x="217.6" y="260" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
-<text x="368" y="283" font-size="14" fill="#1F2329" text-anchor="middle">需求预测与全链路压测</text>
-<text x="368" y="303" font-size="12" fill="#646A73" text-anchor="middle">99% 安全库存 / 染色防污</text>
-<rect x="530.4" y="260" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
-<text x="680.8" y="283" font-size="14" fill="#1F2329" text-anchor="middle">配额限流与弹性枯竭</text>
-<text x="680.8" y="303" font-size="12" fill="#646A73" text-anchor="middle">≥ 4 实例族 / 预留 ODCR</text>
-<rect x="843.2" y="260" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
-<text x="993.6" y="283" font-size="14" fill="#1F2329" text-anchor="middle">FinOps 单位成本</text>
-<text x="993.6" y="303" font-size="12" fill="#646A73" text-anchor="middle">跨 AZ 路由 / 报童承诺</text>
+<rect x="239.2" y="260" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="386" y="283" font-size="14" fill="#1F2329" text-anchor="middle">需求预测与全链路压测</text>
+<text x="386" y="303" font-size="12" fill="#646A73" text-anchor="middle">99% 安全库存 / 染色防污</text>
+<rect x="544.8" y="260" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="691.6" y="283" font-size="14" fill="#1F2329" text-anchor="middle">配额限流与弹性枯竭</text>
+<text x="691.6" y="303" font-size="12" fill="#646A73" text-anchor="middle">≥ 4 实例族 / 预留 ODCR</text>
+<rect x="850.4" y="260" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="997.2" y="283" font-size="14" fill="#1F2329" text-anchor="middle">FinOps 单位成本</text>
+<text x="997.2" y="303" font-size="12" fill="#646A73" text-anchor="middle">跨 AZ 路由 / 报童承诺</text>
 <polyline points="600,335 600,347" fill="none" stroke="#8F959E" stroke-width="1.5"/>
 <polygon points="594,347 600,357 606,347" fill="#8F959E"/>
 <rect x="40" y="360" width="1120" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="400.8" font-size="18" fill="#245BDB" font-weight="bold">多集群平台</text>
 <text x="60" y="422.2" font-size="12" fill="#646A73">PLT-09..12 · 48项</text>
-<rect x="217.6" y="376" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="368" y="399" font-size="14" fill="#1F2329" text-anchor="middle">舰队拆分与升级治理</text>
-<text x="368" y="419" font-size="12" fill="#646A73" text-anchor="middle">Cell 化 / 四波次滚动</text>
-<rect x="530.4" y="376" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="680.8" y="399" font-size="14" fill="#1F2329" text-anchor="middle">多租户噪声隔离</text>
-<text x="680.8" y="419" font-size="12" fill="#646A73" text-anchor="middle">APF 席位 / 内存超卖 ≤ 1.25</text>
-<rect x="843.2" y="376" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="993.6" y="399" font-size="14" fill="#1F2329" text-anchor="middle">IDP 黄金路径护栏</text>
-<text x="993.6" y="419" font-size="12" fill="#646A73" text-anchor="middle">SemVer 锁定 / CEL 准入</text>
+<rect x="239.2" y="376" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="386" y="399" font-size="14" fill="#1F2329" text-anchor="middle">舰队拆分与升级治理</text>
+<text x="386" y="419" font-size="12" fill="#646A73" text-anchor="middle">Cell 化 / 四波次滚动</text>
+<rect x="544.8" y="376" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="691.6" y="399" font-size="14" fill="#1F2329" text-anchor="middle">多租户噪声隔离</text>
+<text x="691.6" y="419" font-size="12" fill="#646A73" text-anchor="middle">APF 席位 / 内存超卖 ≤ 1.25</text>
+<rect x="850.4" y="376" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="997.2" y="399" font-size="14" fill="#1F2329" text-anchor="middle">IDP 黄金路径保护机制</text>
+<text x="997.2" y="419" font-size="12" fill="#646A73" text-anchor="middle">SemVer 锁定 / CEL 准入</text>
 <polyline points="600,451 600,463" fill="none" stroke="#8F959E" stroke-width="1.5"/>
 <polygon points="594,463 600,473 606,463" fill="#8F959E"/>
 <rect x="40" y="476" width="1120" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="516.8" font-size="18" fill="#245BDB" font-weight="bold">交付与自依赖</text>
 <text x="60" y="538.2" font-size="12" fill="#646A73">PLT-05..08 · 48项</text>
-<rect x="217.6" y="492" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="368" y="515" font-size="14" fill="#1F2329" text-anchor="middle">交付隔离与镜像分发</text>
-<text x="368" y="535" font-size="12" fill="#646A73" text-anchor="middle">独立账号 / 区域缓存+P2P</text>
-<rect x="530.4" y="492" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="680.8" y="515" font-size="14" fill="#1F2329" text-anchor="middle">大规模 GitOps 协调</text>
-<text x="680.8" y="535" font-size="12" fill="#646A73" text-anchor="middle">三波次同步 / 禁空 Prune</text>
-<rect x="843.2" y="492" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="993.6" y="515" font-size="14" fill="#1F2329" text-anchor="middle">Break-Glass 破窗通道</text>
-<text x="993.6" y="535" font-size="12" fill="#646A73" text-anchor="middle">离线 LKG / 24h 状态回填</text>
+<rect x="239.2" y="492" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="386" y="515" font-size="14" fill="#1F2329" text-anchor="middle">交付隔离与镜像分发</text>
+<text x="386" y="535" font-size="12" fill="#646A73" text-anchor="middle">独立账号 / 区域缓存+P2P</text>
+<rect x="544.8" y="492" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="691.6" y="515" font-size="14" fill="#1F2329" text-anchor="middle">大规模 GitOps 协调</text>
+<text x="691.6" y="535" font-size="12" fill="#646A73" text-anchor="middle">三波次同步 / 禁空 Prune</text>
+<rect x="850.4" y="492" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="997.2" y="515" font-size="14" fill="#1F2329" text-anchor="middle">Break-Glass 破窗通道</text>
+<text x="997.2" y="535" font-size="12" fill="#646A73" text-anchor="middle">离线 LKG / 24h 状态回填</text>
 <polyline points="600,567 600,579" fill="none" stroke="#8F959E" stroke-width="1.5"/>
 <polygon points="594,579 600,589 606,579" fill="#8F959E"/>
 <rect x="40" y="592" width="1120" height="88" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="layer"/>
-<text x="60" y="632.8" font-size="18" fill="#D83931" font-weight="bold">声明式底座</text>
+<text x="60" y="632.8" font-size="18" fill="#D83931" font-weight="bold">声明式基础设施</text>
 <text x="60" y="654.2" font-size="12" fill="#646A73">PLT-01..04 · 48项</text>
-<rect x="217.6" y="608" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
-<text x="368" y="631" font-size="14" fill="#1F2329" text-anchor="middle">IaC 状态切分与加锁</text>
-<text x="368" y="651" font-size="12" fill="#646A73" text-anchor="middle">≤ 250 资源 / S3 条件锁</text>
-<rect x="530.4" y="608" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
-<text x="680.8" y="631" font-size="14" fill="#1F2329" text-anchor="middle">漂移对账与 CRD 治理</text>
-<text x="680.8" y="651" font-size="12" fill="#646A73" text-anchor="middle">日检+事件 / CRD ≤ 300</text>
-<rect x="843.2" y="608" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
-<text x="993.6" y="631" font-size="14" fill="#1F2329" text-anchor="middle">不可变镜像工厂</text>
-<text x="993.6" y="651" font-size="12" fill="#646A73" text-anchor="middle">离线烘焙 / 8.42h 应急重建</text>
+<rect x="239.2" y="608" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
+<text x="386" y="631" font-size="14" fill="#1F2329" text-anchor="middle">IaC 状态切分与加锁</text>
+<text x="386" y="651" font-size="12" fill="#646A73" text-anchor="middle">≤ 250 资源 / S3 条件锁</text>
+<rect x="544.8" y="608" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
+<text x="691.6" y="631" font-size="14" fill="#1F2329" text-anchor="middle">漂移对账与 CRD 治理</text>
+<text x="691.6" y="651" font-size="12" fill="#646A73" text-anchor="middle">日检+事件 / CRD ≤ 300</text>
+<rect x="850.4" y="608" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
+<text x="997.2" y="631" font-size="14" fill="#1F2329" text-anchor="middle">不可变镜像工厂</text>
+<text x="997.2" y="651" font-size="12" fill="#646A73" text-anchor="middle">离线烘焙 / 8.42h 应急重建</text>
 <text x="40" y="720" font-size="12" fill="#646A73" data-role="source">来源：本书 PLT-01..20 与 PLT-23 五阶段架构与 Runbook 分布</text>
 </svg>

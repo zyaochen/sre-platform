@@ -27,9 +27,9 @@
 <circle cx="1136" cy="182" r="13" fill="#E4FAE1" stroke="#34C724" stroke-width="2"/>
 <text x="1136" y="186.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">4</text>
 <text x="965.7" y="196.3" font-size="18" fill="#1F2329" font-weight="bold">分级路由</text>
-<text x="965.7" y="233.1" font-size="26" fill="#2EA121" font-weight="bold">SLA 闭环</text>
+<text x="965.7" y="233.1" font-size="26" fill="#2EA121" font-weight="bold">SLA 完整链路</text>
 <text x="965.7" y="265.9" font-size="14" fill="#646A73">建工单+自动提 PR</text>
-<text x="965.7" y="287.9" font-size="14" fill="#646A73">变更前门禁拦 85%</text>
+<text x="965.7" y="287.9" font-size="14" fill="#646A73">变更前校验机制拦 85%</text>
 <polyline points="260.3,235 325.9,235" fill="none" stroke="#8F959E" stroke-width="2"/>
 <polygon points="325.9,229 335.9,235 325.9,241" fill="#8F959E"/>
 <text x="298.1" y="226" font-size="12" fill="#646A73" text-anchor="middle">队列平滑</text>

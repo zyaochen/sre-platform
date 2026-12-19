@@ -25,7 +25,7 @@
       "highlight": true
     },
     {
-      "title": "变更评审前门禁检查",
+      "title": "变更评审前校验检查",
       "items": [
         "OPA Plan 评分 ≥ 30 拦截",
         "Pluto 扫描旧 API 零残留",

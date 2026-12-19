@@ -58,7 +58,7 @@
 <text x="589" y="585" font-size="14" fill="#1F2329" text-anchor="middle">生产集群 B</text>
 <text x="589" y="605" font-size="12" fill="#646A73" text-anchor="middle">Region-2 业务</text>
 <rect x="728" y="562" width="254" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
-<text x="855" y="585" font-size="14" fill="#1F2329" text-anchor="middle">静态稳态兜底</text>
+<text x="855" y="585" font-size="14" fill="#1F2329" text-anchor="middle">静态稳态备用保障</text>
 <text x="855" y="605" font-size="12" fill="#646A73" text-anchor="middle">控制面失灵不中断</text>
 <rect x="1010" y="198" width="150" height="436" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="side"/>
 <text x="1085" y="232" font-size="18" fill="#D46B08" font-weight="bold" text-anchor="middle">跨层红线</text>

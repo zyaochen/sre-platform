@@ -19,7 +19,7 @@
 <text x="693.1" y="161.4" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">原始泄漏率</text>
 <text x="869.2" y="161.4" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">有效脏写 QPS</text>
 <text x="1061.7" y="161.4" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">6 分钟污染行数</text>
-<text x="58" y="204.3" font-size="14" fill="#1F2329">单异步消费者漏透传（无兜底）</text>
+<text x="58" y="204.3" font-size="14" fill="#1F2329">单异步消费者漏透传（无备用保障）</text>
 <text x="520.9" y="204.3" font-size="14" fill="#1F2329" text-anchor="middle">0.00%</text>
 <text x="693.1" y="204.3" font-size="14" fill="#1F2329" text-anchor="middle">100.00%</text>
 <text x="869.2" y="204.3" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">500.00</text>

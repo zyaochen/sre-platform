@@ -1,10 +1,10 @@
 # PLT-14｜容量与经济性｜全链路生产压测与流量回放：影子流量隔离、写操作染色防污染与真实拐点探测
 
-> 实验室与预发布环境的单接口压测受限于合成键分布、人工热缓存、独立下游与闭环协同遗漏，往往测不出线上真实容量上限。平台工程需要组合影子流量复制、带 W3C Baggage 染色的端到端生产压测与渐进式单区排流加压，在零数据污染与可控错误预算内探测真实拐点。
+> 实验室与预发布环境的单接口压测受限于合成键分布、人工热缓存、独立下游与完整链路协同遗漏，往往测不出线上真实容量上限。平台工程需要组合影子流量复制、带 W3C Baggage 染色的端到端生产压测与渐进式单区排流加压，在零数据污染与可控错误预算内探测真实拐点。
 
 ## 核心结论
 
-- **离线压测与闭环模型会系统性掩盖真实尾延迟**：Google SRE 将测试起点概括为「凡未经过验证的能力，一律假定其已损坏」[[3]](https://sre.google/sre-book/testing-reliability/)。在 1,000 req/s 持续 60 s、基线 10.0 ms 且含单次 3,000 ms 停顿时，10 VU 闭环发压器因等待响应仅采样 10 条停顿请求（0.0175%），测得 P99 与 P99.9 均为 10.0 ms。开环到达率模型则录得全部 3,000 条排队请求（5.00%），真实 P99 为 2,410.0 ms、P99.9 为 2,950.0 ms，闭环将 P99 低估了 241.0 倍[[16]](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/)[[18]](https://github.com/giltene/wrk2)。
+- **离线压测与闭环模型会系统性掩盖真实尾延迟**：Google SRE 将测试起点概括为「凡未经过验证的能力，一律假定其已损坏」[[3]](https://sre.google/sre-book/testing-reliability/)。在 1,000 req/s 持续 60 s、基线 10.0 ms 且含单次 3,000 ms 停顿时，10 VU 完整链路发压器因等待响应仅采样 10 条停顿请求（0.0175%），测得 P99 与 P99.9 均为 10.0 ms。开环到达率模型则录得全部 3,000 条排队请求（5.00%），真实 P99 为 2,410.0 ms、P99.9 为 2,950.0 ms，完整链路将 P99 低估了 241.0 倍[[16]](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/)[[18]](https://github.com/giltene/wrk2)。
 - **影子流量复制绝非零成本、零耦合的免费方案**：Envoy 与 NGINX 镜像虽丢弃响应，代理仍需执行 L7 拷贝、上游 TLS 加密与完整响应读取排空[[7]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/route/v3/route_components.proto)[[10]](https://nginx.org/en/docs/http/ngx_http_mirror_module.html)。在 40,000 req/s（6 KiB 请求、18 KiB 响应）下开启 100% 镜像，源代理 CPU 由 10.00 vCPU 升至 17.50 vCPU（+75.00%），额外网卡吞吐 7.86 Gbps。按 AWS 同区跨 AZ 双向各 0.01 USD/GB 计费[[19]](https://aws.amazon.com/ec2/pricing/on-demand/)，跨 AZ 费达 70.78 USD/h（30 天 50,960.79 USD）；影子端返回轻量 204 响应（0.2 KiB）可降至 18.28 USD/h，节约 74.17%。
 - **染色压测的安全底线在存储层 Fail-Closed 而非应用透传**：W3C Baggage 规定平台须透传 ≤64 个成员且 ≤8,192 字节的上下文[[14]](https://www.w3.org/TR/baggage/)。但在 12 跳链路（10 同步跳 + 2 异步跳）上，哪怕同步透传率 99.9%、异步 98.0%，500 req/s 压测 6 分钟（180,000 请求）仍有 4.92% 泄漏（24.58 req/s），污染 8,849 行生产数据；任一异步消费者漏装即全量污染 180,000 行。唯有存储与外呼边界叠加独立凭据与号段约束才能将脏写归零。
 - **渐进式单区排流以最小切换面测出最高保真度容灾上限**：Facebook Kraken 调度 17 亿用户活流量，借健康反馈自动调权持续探测容量极限，运行三年将硬件利用率提升超 20%[[1]](https://www.usenix.org/conference/osdi16/technical-sessions/presentation/veeraraghavan)。在 3 区域均分 120,000 req/s（各 33.33%、40,000 req/s）下，把 A 区 50% 流量切至 B 区仅牵动 16.67% 全局流量，即可令 B 区承压 60,000 req/s（1.50 倍峰值），等价于单区撤离 N+1 负载。在 2 分钟自动熔断下，即便 B 区 2% 报错，也只消耗 99.95% 月度预算（21.60 min）的 0.093%。
@@ -42,9 +42,9 @@
 
 因此，未保留真实偏度、代理拓扑与共享依赖的离线压测仅是微基准（Microbenchmark），不足以签收生产扩容阈值。
 
-### 1.2 协同遗漏（Coordinated Omission）算术：闭环压测如何将 P99 低估 241 倍
+### 1.2 协同遗漏（Coordinated Omission）算术：完整链路压测如何将 P99 低估 241 倍
 
-即便切入高保真环境，采用「闭环工作负载模型（Closed Workload Model）」的发压器仍会扭曲尾延迟。Grafana k6 文档指出，闭环模型中每个虚拟用户（VU）会等待上一次响应结束再发新请求[[16]](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/)；服务端因 GC 或行锁变慢时，发压器同步放缓发送节奏，漏掉了真实用户持续涌入的排队延迟。Gil Tene 在 `wrk2` 与 `HdrHistogram` 中将其命名为协同遗漏（Coordinated Omission）[[18]](https://github.com/giltene/wrk2)。
+即便切入高保真环境，采用「完整链路工作负载模型（Closed Workload Model）」的发压器仍会扭曲尾延迟。Grafana k6 文档指出，闭环模型中每个虚拟用户（VU）会等待上一次响应结束再发新请求[[16]](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/)；服务端因 GC 或行锁变慢时，发压器同步放缓发送节奏，漏掉了真实用户持续涌入的排队延迟。Gil Tene 在 `wrk2` 与 `HdrHistogram` 中将其命名为协同遗漏（Coordinated Omission）[[18]](https://github.com/giltene/wrk2)。
 
 以 `calc/14.py` Model 3b 做精确复算（示意基线）：目标速率 $`\lambda = 1{,}000\text{ req/s}`$（间隔 $`1\text{ ms}`$），观测窗 $`T = 60\text{ s}`$，正常耗时 $`L_0 = 10.0\text{ ms}`$，窗口内发生单次 $`T_{\text{stall}} = 3{,}000\text{ ms}`$（3 s）服务端停顿。
 
@@ -52,11 +52,11 @@
 
 $$p_{\text{closed}} = \frac{10}{57{,}010} \approx 0.0175\%$$
 
-因 $`0.0175\% < 0.1\%`$，P95、P99、P99.9 全部落回 `10.0 ms`，完全漏报 3 秒冻结。
+因 $`0.0175\% < 0.1\%`$，P95、P99、P99.9 全部落回 10.0 ms，完全漏报 3 秒冻结。
 
-- **开环到达率模型（Open-Loop）**：停顿 3 s 内仍有 $`3{,}000`$ 个请求按 1 ms 间隔准时排队，总样本 $`60{,}000`$，受停顿占比 $`5.00\%`$。第 $`k`$ 个受影响请求耗时 $`10.0 + k\text{ ms}`$：P95 位次 57,000 为 `10.0 ms`；P99 位次 59,400 为 `2,410.0 ms`；P99.9 位次 59,940 为 `2,950.0 ms`。
+- **开环到达率模型（Open-Loop）**：停顿 3 s 内仍有 $`3{,}000`$ 个请求按 1 ms 间隔准时排队，总样本 $`60{,}000`$，受停顿占比 $`5.00\%`$。第 $`k`$ 个受影响请求耗时 $`10.0 + k\text{ ms}`$：P95 位次 57,000 为 10.0 ms；P99 位次 59,400 为 2,410.0 ms；P99.9 位次 59,940 为 2,950.0 ms。
 
-| 指标 | 闭环压测（10 VU） | 开环到达率模型 | 闭环低估倍数 |
+| 指标 | 完整链路压测（10 VU） | 开环到达率模型 | 完整链路低估倍数 |
 |---|---:|---:|---:|
 | 60 s 总记录样本数 | 57,010 | 60,000 | — |
 | 停顿期受影响样本数 | 10 | 3,000 | 300.0× |
@@ -65,13 +65,13 @@ $$p_{\text{closed}} = \frac{10}{57{,}010} \approx 0.0175\%$$
 | P99 延迟 | 10.0 ms | 2,410.0 ms | 241.0× |
 | P99.9 延迟 | 10.0 ms | 2,950.0 ms | 295.0× |
 
-![闭环压测因协同遗漏把 3 秒停顿下的 P99 低估了 241 倍](assets/14-production-load-testing-shadowing/fig-03.svg)
+![完整链路压测因协同遗漏把 3 秒停顿下的 P99 低估了 241 倍](assets/14-production-load-testing-shadowing/fig-03.svg)
 
 ### 1.3 开环到达率发压配置：`k6`、`wrk2` 与 Nighthawk 的工程校验
 
 规避协同遗漏需采用开环到达率调度器，包括 Grafana k6 的 `constant-arrival-rate` / `ramping-arrival-rate`[[16]](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/)、Envoy 推荐的 Nighthawk[[9]](https://www.envoyproxy.io/docs/envoy/latest/faq/performance/how_to_benchmark_envoy)，或带 `HdrHistogram` 期望间隔补偿的 `wrk2`[[18]](https://github.com/giltene/wrk2)。
 
-落地开环发压器要盯紧一项隐蔽退化：若虚拟用户池上限（`preAllocatedVUs` / `maxVUs`）在延迟抬升时耗尽，k6 无法按计划时钟起新迭代，协同遗漏会以丢迭代形式回归。k6 为此暴露了 `dropped_iterations` 计数器[[17]](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/dropped-iterations/)。按 2,000 req/s 吸收 2.5 s 停顿加 20% 余量计算，`maxVUs` 设为 `6000`：
+落地开环发压器要盯紧一项隐蔽退化：若虚拟用户池上限（`preAllocatedVUs` / `maxVUs`）在延迟抬升时耗尽，k6 无法按计划时钟起新迭代，协同遗漏会以丢迭代形式回归。k6 为此暴露了 `dropped_iterations` 计数器[[17]](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/dropped-iterations/)。按 2,000 req/s 吸收 2.5 s 停顿加 20% 余量计算，`maxVUs` 设为 6000：
 
 ```javascript
 import http from 'k6/http';
@@ -142,9 +142,9 @@ Envoy 文档注明主集群不存在时镜像不触发，且不支持 HTTP `CONN
 响应被丢弃不等于执行无副作用，影子流量可通过四条路径反噬主链路：
 
 1. **非幂等写与重复外部计费**：将 `POST` 下单、扣款或通知镜像至共享生产库或外呼网关的新集群，会直接造成双倍扣款与重复订单。影子集群需在 `NetworkPolicy` 与 IAM/DB 凭据层物理阻断生产写库与真实计费域名，仅对接只读副本或外呼 Mock。
-2. **共享第三方 API 配额耗尽**：即便影子集群纯只读，若与主集群共用第三方 API Key 或受限流的下游微服务，100% 镜像会把下游 QPS 翻倍，反手让主路径用户收到 HTTP `429`。
+2. **共享第三方 API 配额耗尽**：即便影子集群纯只读，若与主集群共用第三方 API Key 或受限流的下游微服务，100% 镜像会把下游 QPS 翻倍，反手让主路径用户收到 HTTP 429。
 3. **请求体缓冲与流式背压**：NGINX `mirror_request_body` 默认 `on`，会强制先读完整请求体并禁用 `proxy_request_buffering off`[[10]](https://nginx.org/en/docs/http/ngx_http_mirror_module.html)，导致上传流量撑爆内存/临时盘。Envoy 在 PR `#24365` 引入流式影子 `envoy.reloadable_features.streaming_shadow`（初始默认关，1.33 起默认启用、1.36 移除开关）以防缓冲 OOM，但明确允许影子流向下游施加背压[[24]](https://github.com/envoyproxy/envoy/pull/24365)。因此在流式镜像下，慢影子集群反而会拖慢主路径客户端。
-4. **`-shadow` Host 后缀破坏下游路由**：Envoy/Istio 默认把 `Host` 改为 `<host>-shadow`[[7]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/route/v3/route_components.proto)[[11]](https://istio.io/latest/docs/tasks/traffic-management/mirroring/)，会导致下游按域名匹配的反向代理全量返回 `404`；PR `#31930` 于 2024 年 4 月补齐了关闭开关 `disable_shadow_host_suffix_append`[[25]](https://github.com/envoyproxy/envoy/pull/31930)。
+4. **`-shadow` Host 后缀破坏下游路由**：Envoy/Istio 默认把 `Host` 改为 `<host>-shadow`[[7]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/route/v3/route_components.proto)[[11]](https://istio.io/latest/docs/tasks/traffic-management/mirroring/)，会导致下游按域名匹配的反向代理全量返回 404；PR `#31930` 于 2024 年 4 月补齐了关闭开关 `disable_shadow_host_suffix_append`[[25]](https://github.com/envoyproxy/envoy/pull/31930)。
 
 下面给出限 `GET` 只读、5% 采样、关闭 `-shadow` 后缀并配 `stat_prefix` 的 Envoy v3 路由片段与等价 Gateway API 配置[[12]](https://gateway-api.sigs.k8s.io/guides/http-request-mirroring/)：
 
@@ -191,7 +191,7 @@ spec:
 
 镜像在代理与影子集群之间复制了一条完整上游数据面。按 `calc/14.py` Model 2 复算，业务参数为示意基线，跨 AZ 单价锚定 2026 年 12 月核对的 AWS EC2 On-Demand 官方定价：同 Region 跨 Availability Zone 双向各收 `0.01 USD/GB`（合计每跨一次 AZ 边界 `0.02 USD/GB`），同 AZ 免费[[19]](https://aws.amazon.com/ec2/pricing/on-demand/)。
 
-设入口流量 $`\lambda = 40{,}000\text{ req/s}`$，平均请求 $`S_{\text{req}} = 6\text{ KiB}`$（$`6{,}144\text{ B}`$）、响应 $`S_{\text{resp}} = 18\text{ KiB}`$（$`18{,}432\text{ B}`$）。源 Envoy 单 vCPU 主路径处理 `4,000 req/s`（基线 $`C_{\text{base}} = 10.00\text{ vCPU}`$），单个镜像请求复用下行 TCP/TLS 但需拷贝、上游 TLS 加密与完整读取排空响应，CPU 系数取 $`\gamma_{\text{cpu}} = 0.75`$：
+设入口流量 $`\lambda = 40{,}000\text{ req/s}`$，平均请求 $`S_{\text{req}} = 6\text{ KiB}`$（$`6{,}144\text{ B}`$）、响应 $`S_{\text{resp}} = 18\text{ KiB}`$（$`18{,}432\text{ B}`$）。源 Envoy 单 vCPU 主路径处理 4,000 req/s（基线 $`C_{\text{base}} = 10.00\text{ vCPU}`$），单个镜像请求复用下行 TCP/TLS 但需拷贝、上游 TLS 加密与完整读取排空响应，CPU 系数取 $`\gamma_{\text{cpu}} = 0.75`$：
 
 $$C_{\text{total}}(m) = C_{\text{base}}(1 + m\gamma_{\text{cpu}}), \quad B_{\text{total}}(m) = \frac{m\lambda(S_{\text{req}} + S_{\text{resp}})\cdot 8}{10^9}\text{ Gbps}, \quad V_{\text{hour}}(m) = \frac{m\lambda(S_{\text{req}} + S_{\text{resp}})\cdot 3{,}600}{10^9}\text{ GB/h}$$
 
@@ -208,7 +208,7 @@ $$C_{\text{total}}(m) = C_{\text{base}}(1 + m\gamma_{\text{cpu}}), \quad B_{\tex
 
 ![全量跨 AZ 镜像每小时耗 70.78 美元，204 响应可省 74.17%](assets/14-production-load-testing-shadowing/fig-05.svg)
 
-全量缓冲的内存代价同样陡峭：100% 镜像 6 KiB 请求在影子响应 40 ms 时仅占 9.38 MiB 代理内存，一旦影子端慢至 1.5 s 即膨至 351.56 MiB。若 5% 流量（2,000 req/s）为 2 MiB 文件上传且滞留 1.5 s，代理缓冲很快会升至 5.86 GiB 并触发 OOMKilled。工程落地上，优先同 AZ 部署影子集群（免费）、跨 AZ 从 1%–5% 起步、用 `204` 响应省下 74.17% 流量费，并将大 Body 上传路由排除出镜像策略。
+全量缓冲的内存代价同样陡峭：100% 镜像 6 KiB 请求在影子响应 40 ms 时仅占 9.38 MiB 代理内存，一旦影子端慢至 1.5 s 即膨至 351.56 MiB。若 5% 流量（2,000 req/s）为 2 MiB 文件上传且滞留 1.5 s，代理缓冲很快会升至 5.86 GiB 并触发 OOMKilled。工程落地上，优先同 AZ 部署影子集群（免费）、跨 AZ 从 1%–5% 起步、用 204 响应省下 74.17% 流量费，并将大 Body 上传路由排除出镜像策略。
 
 ---
 
@@ -243,20 +243,20 @@ $$C_{\text{total}}(m) = C_{\text{base}}(1 + m\gamma_{\text{cpu}}), \quad B_{\tex
 
 ### 3.3 12 跳链路透传衰减与存储层 Fail-Closed 算术：为何单靠应用透传无法清零脏写
 
-大规模微服务里，未包装的 `CompletableFuture` 线程池、Go 里误用 `context.Background()` 的后台协程或批处理聚合，都会无声剪断 `baggage` 传播。按 `calc/14.py` Model 4 量化（12 跳下单链路含 10 同步跳 + 2 异步跳，影子写速率 $`\lambda_{\text{shadow}} = 500\text{ req/s}`$ 持续 6 分钟共 `180,000` 请求）：
+大规模微服务里，未包装的 `CompletableFuture` 线程池、Go 里误用 `context.Background()` 的后台协程或批处理聚合，都会无声剪断 `baggage` 传播。按 `calc/14.py` Model 4 量化（12 跳下单链路含 10 同步跳 + 2 异步跳，影子写速率 $`\lambda_{\text{shadow}} = 500\text{ req/s}`$ 持续 6 分钟共 180,000 请求）：
 
 $$P_{\text{clean}} = p_{\text{sync}}^{10} \cdot p_{\text{async}}^{2}, \quad \text{Dirty Rows} = \lambda_{\text{shadow}} \cdot T \cdot (1 - P_{\text{clean}})$$
 
 | 隔离方案 | 同步/异步单跳透传率 | 端到端洁净率 | 原始泄漏率 | 有效脏写 QPS | 6 分钟污染行数 |
 |---|---:|---:|---:|---:|---:|
-| 单异步消费者漏透传（无兜底） | 99.9% / 0.0%（1 跳漏装） | 0.00% | 100.00% | 500.00 req/s | 180,000 行 |
+| 单异步消费者漏透传（无备用保障） | 99.9% / 0.0%（1 跳漏装） | 0.00% | 100.00% | 500.00 req/s | 180,000 行 |
 | 端到端透传但线程池偶发丢上下文 | 99.9% / 98.0% | 95.08% | 4.92% | 24.58 req/s | 8,849 行 |
-| 强化透传（仍无存储兜底） | 99.99% / 99.9% | 99.70% | 0.30% | 1.50 req/s | 539 行 |
+| 强化透传（仍无存储备用保障） | 99.99% / 99.9% | 99.70% | 0.30% | 1.50 req/s | 539 行 |
 | 透传偶发丢失 + 存储层 Fail-Closed | 99.9% / 98.0% + 100% 拦截 | 95.08% | 4.92% | 0.00 req/s | 0 行 |
 
 ![12 跳链路缺存储层 Fail-Closed 时 6 分钟污染 8,849 行](assets/14-production-load-testing-shadowing/fig-07.svg)
 
-哪怕单跳透传打磨到 99.99%/99.9%，6 分钟仍会写脏 539 行主库数据。真正把脏写清零的是与业务代码正交的存储层 Fail-Closed 兜底防线：第一，压测账号统一划定在生产永不分配的保留号段（如 `user_id >= 9000000000`）。第二，生产主表挂接 `CHECK` 约束直接拒收测试号段写入，漏染即报错并告警定位断链服务，而非静默污染。第三，生产与影子库表使用物理分离的数据库账号与连接池，出口网关对测试号段的真实外部支付请求硬阻断。
+哪怕单跳透传打磨到 99.99%/99.9%，6 分钟仍会写脏 539 行主库数据。真正把脏写清零的是与业务代码正交的存储层 Fail-Closed 备用保障防线：第一，压测账号统一划定在生产永不分配的保留号段（如 `user_id >= 9000000000`）。第二，生产主表挂接 `CHECK` 约束直接拒收测试号段写入，漏染即报错并告警定位断链服务，而非静默污染。第三，生产与影子库表使用物理分离的数据库账号与连接池，出口网关对测试号段的真实外部支付请求硬阻断。
 
 ```sql
 -- Fail-Closed guard on production primary table (online validation without full lock):
@@ -292,7 +292,7 @@ $$\text{Share}_A(\alpha) = \frac{1 - \alpha}{N}, \quad \text{Share}_B(\alpha) = 
 | 75.0% | 8.33% | 58.33% | 33.33% | 70,000 req/s | 1.75× | 25.00% |
 | 100.0% | 0.00% | 66.67% | 33.33% | 80,000 req/s | 2.00× | 33.33% |
 
-当 $`\alpha = 50.0\%`$ 时，B 区精确承受 `60,000 req/s`（`1.50×` 峰值），与 A 区全断由 B、C 平分的 N+1 承压完全等价；A 区仍留半数流量维持缓存温热，C 区作纯对照组剥离业务自然波动，全网实际重路由面仅 `16.67%`。推广至 $`N`$ 个对等区域，单区宕机 N+1 倍数为 $`N/(N-1)`$，等价单源切出比例 $`\alpha_{\text{eq}} = 1/(N-1)`$，全局切换面仅为 $`1/[N(N-1)]`$：
+当 $`\alpha = 50.0\%`$ 时，B 区精确承受 60,000 req/s（1.50× 峰值），与 A 区全断由 B、C 平分的 N+1 承压完全等价；A 区仍留半数流量维持缓存温热，C 区作纯对照组剥离业务自然波动，全网实际重路由面仅 16.67%。推广至 $`N`$ 个对等区域，单区宕机 N+1 倍数为 $`N/(N-1)`$，等价单源切出比例 $`\alpha_{\text{eq}} = 1/(N-1)`$，全局切换面仅为 $`1/[N(N-1)]`$：
 
 | 活跃区域数 $`N`$ | 单区基线占比 | N+1 撤离倍数 | 等价单源切出 $`\alpha_{\text{eq}}`$ | 全局切换面 | 目标区最终占比 |
 |---:|---:|---:|---:|---:|---:|
@@ -309,7 +309,7 @@ $$\text{Share}_A(\alpha) = \frac{1 - \alpha}{N}, \quad \text{Share}_B(\alpha) = 
 
 排流演练能否常态化，取决于自动熔断的探测与回切总时延。Meta 的 Instantaneous PowerLoss Storm 遵循预生产 → 影子区 → 最小生产区 → 大生产区的渐进安全边界与自动化排流隔离[[2]](https://engineering.fb.com/2026/06/03/production-engineering/lights-out-systems-on-validating-instant-power-loss-readiness/)；Google SRE《Handling Overload》同样强调以利用率与优先级触发自动保护[[4]](https://sre.google/sre-book/handling-overload/)。
 
-按 `calc/14.py` Model 1c 核算 99.95% 月度 SLO（30 天允许等效中断 `21.60 min`）下的预算消耗。B 区占 `50.00%` 全局流量期间出现错误率 $`e_B`$、回切耗时 $`T_{\text{abort}}`$，则等效全局中断 $`T_{\text{equiv}} = T_{\text{abort}} \cdot (0.50 \cdot e_B)`$：
+按 `calc/14.py` Model 1c 核算 99.95% 月度 SLO（30 天允许等效中断 21.60 min）下的预算消耗。B 区占 50.00% 全局流量期间出现错误率 $`e_B`$、回切耗时 $`T_{\text{abort}}`$，则等效全局中断 $`T_{\text{equiv}} = T_{\text{abort}} \cdot (0.50 \cdot e_B)`$：
 
 | 熔断与回切模式 | B 区占比 | B 区错误率 | 回切耗时 | 全局错误率 | 等效中断 | 月度预算占比 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -318,7 +318,7 @@ $$\text{Share}_A(\alpha) = \frac{1 - \alpha}{N}, \quad \text{Share}_B(\alpha) = 
 | 半自动人工介入（10 min / 5% 报错） | 50.00% | 5.00% | 10.0 min | 2.50% | 0.250 min | 1.157% |
 | 无自动回切（15 min / 20% 报错） | 50.00% | 20.00% | 15.0 min | 10.00% | 1.500 min | 6.944% |
 
-60 s 异常探测叠加 60 s 权重恢复的 2 分钟自动熔断（2% 报错）仅消耗 `0.093%` 月度预算；人工拉群 15 分钟且报错放大至 20% 则烧掉 `6.944%`，相差近 75 倍。熔断判据不应只盯滞后的 5xx，而应结合 C 区对照组计算 P99 与错误率相对偏离：
+60 s 异常探测叠加 60 s 权重恢复的 2 分钟自动熔断（2% 报错）仅消耗 0.093% 月度预算；人工拉群 15 分钟且报错放大至 20% 则烧掉 6.944%，相差近 75 倍。熔断判据不应只盯滞后的 5xx，而应结合 C 区对照组计算 P99 与错误率相对偏离：
 
 ```promql
 # Auto-abort rule 1: Region B 5xx > 1.5% AND exceeds Control Region C by > 1.0% for 60s
@@ -343,7 +343,7 @@ histogram_quantile(0.99, sum by (le) (rate(envoy_cluster_upstream_rq_time_bucket
 
 ### 4.3 阶梯加压步长与 M/M/c 精确拐点判定：避开粗步长冲顶与冷缓存误判
 
-用 `calc/14.py` Model 3a 的精确 M/M/c 逗留时间卷积 CDF 反演（10 Pod × $`c=16`$ 并发槽、单请求平均服务耗时 $`S=16.0\text{ ms}`$、集群理论上限 `10,000 req/s`），可直接看清拐点附近的斜率跃迁：
+用 `calc/14.py` Model 3a 的精确 M/M/c 逗留时间卷积 CDF 反演（10 Pod × $`c=16`$ 并发槽、单请求平均服务耗时 $`S=16.0\text{ ms}`$、集群理论上限 10,000 req/s），可直接看清拐点附近的斜率跃迁：
 
 $$W_q = \frac{C(c, c\rho)}{c\mu(1-\rho)}, \quad W = S + W_q$$
 
@@ -398,7 +398,7 @@ Discord 2026 年 4 月 29 日一手复盘还原了故障链[[21]](https://discor
 
 以下为按机制构造的示意场景，数字为算例（锚定 `calc/14.py` Model 4）。
 
-某电商大促前夜间向 12 跳核心下单链路（10 同步跳 + 2 Kafka 异步跳）注入 `500 req/s` 开环染色写流量（`baggage: shadow=true` 与保留号段 `user_id >= 9000000000`）。前 2 分钟订单影子表 `_shadow_orders` 与支付 Mock 挡板全部正常，第 3 分钟真实用户登录短信网关却大面积报 HTTP `429`，第 6 分钟中止发压。
+某电商大促前夜间向 12 跳核心下单链路（10 同步跳 + 2 Kafka 异步跳）注入 500 req/s 开环染色写流量（`baggage: shadow=true` 与保留号段 `user_id >= 9000000000`）。前 2 分钟订单影子表 `_shadow_orders` 与支付 Mock 挡板全部正常，第 3 分钟真实用户登录短信网关却大面积报 HTTP 429，第 6 分钟中止发压。
 
 排查发现，新上线的履约通知消费者使用了未接入 OTel Context 包装器的自定义线程池，消费 Kafka 消息后以 `context.Background()` 发起下游 RPC，在第 11 跳将 `baggage` 清空。因下游履约主表未设 `CHECK (user_id < 9000000000)` 约束、短信出口网关未拦测试号段，6 分钟内 180,000 条虚构履约单全部写入生产主库，且 500 req/s 很快耗尽与真实用户共享的 200 req/s 短信配额。事后团队补齐了全库 Fail-Closed 号段约束、出口网关硬拦截与正式发压前 60 秒 5 req/s 染色探针巡检。
 
@@ -407,14 +407,14 @@ Discord 2026 年 4 月 29 日一手复盘还原了故障链[[21]](https://discor
 ## 第 6 章 · Runbook：生产压测、流量镜像与排流演练 12 项值班操作手册
 
 - [ ] **1. 复算流量切分、镜像账单与错误预算上限**：执行 `python3 calc/14.py` 核对目标区倍数、源代理 CPU 增量与跨 AZ 费用；预测代理 CPU 超 70% 或跨 AZ 费用超预算时，切同 AZ 影子集群、启用 204 响应或将采样降至 ≤5%。
-- [ ] **2. 校验开环发压器与零丢迭代门禁**：确认使用 k6 `ramping-arrival-rate`（或 Nighthawk/`wrk2`），按 `maxVUs >= target_qps * max_latency_s * 1.2` 配置池容量；压测后跑 `jq '.metrics.dropped_iterations.values.count' k6-summary.json`，大于 `0` 或发压机 CPU 超 `70%` 则数据作废重跑[[16]](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/)[[17]](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/dropped-iterations/)。
+- [ ] **2. 校验开环发压器与零丢迭代校验机制**：确认使用 k6 `ramping-arrival-rate`（或 Nighthawk/`wrk2`），按 `maxVUs >= target_qps * max_latency_s * 1.2` 配置池容量；压测后跑 `jq '.metrics.dropped_iterations.values.count' k6-summary.json`，大于 0 或发压机 CPU 超 70% 则数据作废重跑[[16]](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/)[[17]](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/dropped-iterations/)。
 - [ ] **3. 验证边缘网关公网 `baggage` 剥离与长度上限**：用未授权公网客户端执行 `curl -sS -o /dev/null -w "%{http_code}\n" -H "baggage: shadow=true" https://api.example.invalid/v1/health` 并查后端日志，确认外部 `shadow` 键已清洗；核对内部 `baggage` 成员 ≤32（上限 64）且字节 ≤2,048 B（上限 8,192 B）[[14]](https://www.w3.org/TR/baggage/)。
 - [ ] **4. 核查生产主表 Fail-Closed 号段约束与独立凭据**：执行 `psql -c "SELECT conname, convalidated FROM pg_constraint WHERE conname LIKE 'chk_%_reject_loadtest_uid';"` 确认全部 `convalidated = true`，且 `svc_prod_writer` 与 `svc_shadow_writer` 权限完全隔离；缺约束时暂缓写压测。
 - [ ] **5. 比对影子库表与生产主表 Schema 零漂移**：压测前 2 小时执行 `pg_dump --schema-only -t public.orders | sed 's/public\.orders/public._shadow_orders/g' | diff -u - <(pg_dump --schema-only -t public._shadow_orders)`，存在列或索引差异先同步 DDL 再发压。
-- [ ] **6. 执行 60 秒 5 req/s 染色探针巡检（Tag Canary Probe）**：先发 300 条染色写请求，核对生产主表测试号段新增 `0` 行、Fail-Closed 拦截告警 `0` 次、影子表与影子 Topic 落盘条数吻合、外部支付/短信真实调用增量 `0`；出现任一泄漏立即停测查断链。
+- [ ] **6. 执行 60 秒 5 req/s 染色探针巡检（Tag Canary Probe）**：先发 300 条染色写请求，核对生产主表测试号段新增 0 行、Fail-Closed 拦截告警 0 次、影子表与影子 Topic 落盘条数吻合、外部支付/短信真实调用增量 0；出现任一泄漏立即停测查断链。
 - [ ] **7. 校准外呼 Mock 挡板延迟分布保真度**：执行 `curl -sS http://shadow-mock-gateway.internal/metrics | grep mock_injected_latency_ms`，确认挡板 P50/P99 与真实三方接口偏差在 ±20% 内，禁止 0 ms 瞬返掩盖线程瓶颈。
 - [ ] **8. 核验 Envoy/NGINX 镜像缓冲、Host 后缀与策略统计**：执行 `curl -sS http://127.0.0.1:9901/config_dump | jq '.. | .request_mirror_policies? // empty'`，确认 `runtime_fraction` 从 ≤5% 起步、`trace_sampled: false`、必要时开启 `disable_shadow_host_suffix_append: true` 与 `stat_prefix`[[7]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/route/v3/route_components.proto)[[25]](https://github.com/envoyproxy/envoy/pull/31930)[[26]](https://github.com/envoyproxy/envoy/pull/48470)；NGINX 大文件上传路由设 `mirror_request_body off`[[10]](https://nginx.org/en/docs/http/ngx_http_mirror_module.html)。
-- [ ] **9. 监控源代理 CPU、内存与流式背压征兆**：镜像期间每 60 s 检查 `envoy_mirror_rq_cancelled{envoy_mirror_prefix="<stat_prefix>"}`（原始统计名 `mirror.<stat_prefix>.rq_cancelled`）、源代理 CPU 与内存及主路径 P99；源代理 CPU 超 `75%`、内存增幅超 `20%` 或主路径 P99 抬升超 `10%`[[24]](https://github.com/envoyproxy/envoy/pull/24365) 时立即经 runtime key 归零采样。
+- [ ] **9. 监控源代理 CPU、内存与流式背压征兆**：镜像期间每 60 s 检查 `envoy_mirror_rq_cancelled{envoy_mirror_prefix="<stat_prefix>"}`（原始统计名 `mirror.<stat_prefix>.rq_cancelled`）、源代理 CPU 与内存及主路径 P99；源代理 CPU 超 75%、内存增幅超 20% 或主路径 P99 抬升超 10%[[24]](https://github.com/envoyproxy/envoy/pull/24365) 时立即经 runtime key 归零采样。
 - [ ] **10. 校验多区排流对照组、HPA 锁定与 2 分钟自动熔断**：核实三区基线偏差 ≤2%、C 区锁定为对照组、B 区 `5xx > 1.5%` 或 `P99_B / P99_C > 1.8` 持续 60 s 自动回切已过 dry-run，并登记 HPA 是否锁定。
 - [ ] **11. 执行三段自适应步长与 5 分钟稳态驻留**：按「$`\rho < 0.70`$ 步长 10%、$`0.70\text{–}0.85`$ 步长 5%、$`\ge 0.85`$ 步长 2%」推进，每档驻留 ≥5 min（120 s 预热 + 180 s 观测）；连续两档 P99 斜率超基线 3 倍、$`P_Q > 45\%`$ 或风向标下游触及 80% 即定为安全拐点并停止加压。
 - [ ] **12. 归零流量、清理影子数据并回填容量基线表**：依次停发压器、归零镜像比例、恢复 GSLB 三区均分（33.33%），执行 `TRUNCATE TABLE public._shadow_orders;` 与影子 Topic 清理，把实测拐点 QPS 与瓶颈组件回填至容量规划基线表，供 [PLT-13](./13-capacity-modeling-demand-forecast.md) 与 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 校准。
@@ -427,13 +427,13 @@ Discord 2026 年 4 月 29 日一手复盘还原了故障链[[21]](https://discor
 - [PLT-13｜容量与经济性｜容量建模与需求预测：业务指标映射、季节性高峰、提前期安全库存与瓶颈木桶](./13-capacity-modeling-demand-forecast.md)：将实测安全拐点回填至需求预测与安全库存模型。
 - [PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md)：应对压测暴露的扩容缺口与云端配额上限。
 - [PLT-16｜容量与经济性｜云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md)：把跨 AZ 镜像成本与 N+1 冗余纳入 FinOps 单位经济性优化。
-- [PLT-17｜混沌与冷启动｜混沌工程实验设计与安全护栏：稳态假说、故障注入层次、自动中止与演练真效度](./17-chaos-engineering-game-days.md)：故障注入实验与爆炸半径约束设计。
+- [PLT-17｜混沌与冷启动｜混沌工程实验设计与安全保护：稳态假说、故障注入层次、自动中止与演练真效度](./17-chaos-engineering-game-days.md)：故障注入实验与爆炸半径约束设计。
 
 **兄弟书相关章节**
 - [SRE-10｜地基｜容量与过载：排队论、利用率与压测](https://zyaochen.github.io/sre-runbook/10-capacity-overload/)
 - [SRE-16｜韧性｜演练与混沌工程：从 game day 到持续验证](https://zyaochen.github.io/sre-runbook/16-chaos-drills/)
-- [CTL-02｜控制论底座｜排队论给控制器的约束：利特尔定律、利用率拐点、尾延迟放大与滞后信号](https://zyaochen.github.io/sre-control/02-queueing-for-controllers/)
-- [CTL-03｜控制论底座｜亚稳态故障：触发与维持效应、迟滞环、重试放大与恢复所需的降载深度](https://zyaochen.github.io/sre-control/03-metastable-failures/)
+- [CTL-02｜控制论基础｜排队论给控制器的约束：利特尔定律、利用率拐点、尾延迟放大与滞后信号](https://zyaochen.github.io/sre-control/02-queueing-for-controllers/)
+- [CTL-03｜控制论基础｜亚稳态故障：触发与维持效应、迟滞环、重试放大与恢复所需的降载深度](https://zyaochen.github.io/sre-control/03-metastable-failures/)
 - [CTL-06｜过载与准入｜弃载：自适应 LIFO 与 CoDel、优先级与按成本弃载、弃载点选在哪一层](https://zyaochen.github.io/sre-control/06-load-shedding/)
 - [OBS-02｜信号与采集｜OpenTelemetry 埋点与上下文传播：W3C TraceContext、异步跨线程断链、有界队列与零侵入自动注入](https://zyaochen.github.io/sre-observability/02-otel-sdk-context/)
 - [NET-16｜云原生｜南北网关与东西网格：Gateway API、Envoy、Sidecar 与 Ambient Mesh](https://zyaochen.github.io/sre-network/16-gateway-service-mesh/)

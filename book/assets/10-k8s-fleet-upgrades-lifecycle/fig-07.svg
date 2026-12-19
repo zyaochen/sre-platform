@@ -8,7 +8,7 @@
 <text x="329.3" y="141" font-size="13" fill="#646A73">EKS 15m 失败中断</text>
 <rect x="477.2" y="130" width="12" height="12" rx="3" fill="#F54A45"/>
 <text x="495.2" y="141" font-size="13" fill="#646A73">批次同步栅栏</text>
-<text x="130.4" y="198.9" font-size="14" fill="#1F2329" text-anchor="end">0 毒丸节点</text>
+<text x="130.4" y="198.9" font-size="14" fill="#1F2329" text-anchor="end">0 故障节点</text>
 <rect x="144.4" y="160" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="144.4" y="160" width="404.4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
 <text x="556.7" y="174.5" font-size="13" fill="#646A73">400 min</text>
@@ -18,7 +18,7 @@
 <rect x="144.4" y="208" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="144.4" y="208" width="404.4" height="20" rx="4" fill="#F54A45" data-role="bar"/>
 <text x="556.7" y="222.5" font-size="13" fill="#646A73">400 min</text>
-<text x="130.4" y="286.9" font-size="14" fill="#1F2329" text-anchor="end">1 毒丸节点</text>
+<text x="130.4" y="286.9" font-size="14" fill="#1F2329" text-anchor="end">1 故障节点</text>
 <rect x="144.4" y="248" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="144.4" y="248" width="412.5" height="20" rx="4" fill="#3370FF" data-role="bar"/>
 <text x="564.8" y="262.5" font-size="13" fill="#646A73">408 min</text>
@@ -28,7 +28,7 @@
 <rect x="144.4" y="296" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="144.4" y="296" width="457" height="20" rx="4" fill="#F54A45" data-role="bar"/>
 <text x="609.3" y="310.5" font-size="13" fill="#646A73">452 min</text>
-<text x="130.4" y="374.9" font-size="14" fill="#1F2329" text-anchor="end">3 毒丸节点</text>
+<text x="130.4" y="374.9" font-size="14" fill="#1F2329" text-anchor="end">3 故障节点</text>
 <rect x="144.4" y="336" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="144.4" y="336" width="424.6" height="20" rx="4" fill="#3370FF" data-role="bar"/>
 <text x="577" y="350.5" font-size="13" fill="#646A73">420 min</text>
@@ -38,7 +38,7 @@
 <rect x="144.4" y="384" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="144.4" y="384" width="562.1" height="20" rx="4" fill="#F54A45" data-role="bar"/>
 <text x="714.5" y="398.5" font-size="13" fill="#646A73">556 min</text>
-<text x="130.4" y="462.9" font-size="14" fill="#1F2329" text-anchor="end">5 毒丸节点</text>
+<text x="130.4" y="462.9" font-size="14" fill="#1F2329" text-anchor="end">5 故障节点</text>
 <rect x="144.4" y="424" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="144.4" y="424" width="436.7" height="20" rx="4" fill="#3370FF" data-role="bar"/>
 <text x="589.1" y="438.5" font-size="13" fill="#646A73">432 min</text>
@@ -48,7 +48,7 @@
 <rect x="144.4" y="472" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="144.4" y="472" width="667.2" height="20" rx="4" fill="#F54A45" data-role="bar"/>
 <text x="819.6" y="486.5" font-size="13" fill="#646A73">660 min</text>
-<text x="130.4" y="550.9" font-size="14" fill="#1F2329" text-anchor="end">8 毒丸节点</text>
+<text x="130.4" y="550.9" font-size="14" fill="#1F2329" text-anchor="end">8 故障节点</text>
 <rect x="144.4" y="512" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="144.4" y="512" width="448.9" height="20" rx="4" fill="#3370FF" data-role="bar"/>
 <text x="601.2" y="526.5" font-size="13" fill="#646A73">444 min</text>
@@ -58,7 +58,7 @@
 <rect x="144.4" y="560" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="144.4" y="560" width="825" height="20" rx="4" fill="#F54A45" data-role="bar"/>
 <text x="977.3" y="574.5" font-size="13" fill="#646A73">816 min</text>
-<text x="130.4" y="638.9" font-size="14" fill="#1F2329" text-anchor="end">10 毒丸节点</text>
+<text x="130.4" y="638.9" font-size="14" fill="#1F2329" text-anchor="end">10 故障节点</text>
 <rect x="144.4" y="600" width="1015.6" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="144.4" y="600" width="465" height="20" rx="4" fill="#3370FF" data-role="bar"/>
 <text x="617.4" y="614.5" font-size="13" fill="#646A73">460 min</text>

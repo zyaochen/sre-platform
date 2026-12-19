@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 444" width="1200" height="444">
 <rect x="0" y="0" width="1200" height="444" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">百万分之一级漏写无法靠小样本抽查发现，须用全量快照比对兜底</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">百万分之一级漏写无法靠小样本抽查发现，须用全量快照比对备用保障</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">1 亿条记录数据集（5 万写/秒）：抽样 1 万条对 1 ppm 缺陷漏检率高达 99.00%</text>
 <rect x="40" y="128" width="1120" height="252" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
 <rect x="41" y="129" width="1118" height="43" rx="11" fill="#F5F6F7"/>

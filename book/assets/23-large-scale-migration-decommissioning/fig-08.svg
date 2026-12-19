@@ -2,71 +2,71 @@
 <rect x="0" y="0" width="1200" height="744" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
 <text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">整机房退服须按五层逆向次序逐级摘除，先解绑控制面再物理下电</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">500 台服务器退服基线：按序先摘除监控/IaC/IAM 可把下电误告警从 6,080 条压至 0 条</text>
-<rect x="40" y="128" width="921.5" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
+<rect x="40" y="128" width="907.6" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="168.8" font-size="18" fill="#245BDB" font-weight="bold">L5 入口冻结</text>
 <text x="60" y="190.2" font-size="12" fill="#646A73">72 h 零流量验收</text>
-<rect x="232.1" y="144" width="350.7" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="407.5" y="167" font-size="14" fill="#1F2329" text-anchor="middle">GSLB / DNS 权重归零</text>
-<text x="407.5" y="187" font-size="12" fill="#646A73" text-anchor="middle">L5-DNS · 清除旧解析</text>
-<rect x="594.8" y="144" width="350.7" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="770.1" y="167" font-size="14" fill="#1F2329" text-anchor="middle">四层/七层网关黑洞</text>
-<text x="770.1" y="187" font-size="12" fill="#646A73" text-anchor="middle">L5-GW · 72 h 零入流观察</text>
-<polyline points="500.7,219 500.7,231" fill="none" stroke="#8F959E" stroke-width="1.5"/>
-<polygon points="494.7,231 500.7,241 506.7,231" fill="#8F959E"/>
-<rect x="40" y="244" width="921.5" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
+<rect x="232.1" y="144" width="343.7" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="404" y="167" font-size="14" fill="#1F2329" text-anchor="middle">GSLB / DNS 权重归零</text>
+<text x="404" y="187" font-size="12" fill="#646A73" text-anchor="middle">L5-DNS · 清除旧解析</text>
+<rect x="587.9" y="144" width="343.7" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="759.7" y="167" font-size="14" fill="#1F2329" text-anchor="middle">四层/七层网关黑洞</text>
+<text x="759.7" y="187" font-size="12" fill="#646A73" text-anchor="middle">L5-GW · 72 h 零入流观察</text>
+<polyline points="493.8,219 493.8,231" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="487.8,231 493.8,241 499.8,231" fill="#8F959E"/>
+<rect x="40" y="244" width="907.6" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="284.8" font-size="18" fill="#D46B08" font-weight="bold">L4 控制面摘除</text>
 <text x="60" y="306.2" font-size="12" fill="#646A73">抑制 6,080 误告警</text>
-<rect x="232.1" y="260" width="229.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="347" y="283" font-size="14" fill="#1F2329" text-anchor="middle">IaC removed 声明解绑</text>
-<text x="347" y="303" font-size="12" fill="#646A73" text-anchor="middle">L4-IAC · 防止自动重建</text>
-<rect x="473.9" y="260" width="229.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="588.8" y="283" font-size="14" fill="#1F2329" text-anchor="middle">监控目标下架与 CMDB 摘除</text>
-<text x="588.8" y="303" font-size="12" fill="#646A73" text-anchor="middle">L4-OBS · 6,080 → 0 误报</text>
-<rect x="715.7" y="260" width="229.8" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="830.6" y="283" font-size="14" fill="#1F2329" text-anchor="middle">IAM 角色与证书吊销</text>
-<text x="830.6" y="303" font-size="12" fill="#646A73" text-anchor="middle">L4-IAM · 清除幽灵权限</text>
-<polyline points="500.7,335 500.7,347" fill="none" stroke="#8F959E" stroke-width="1.5"/>
-<polygon points="494.7,347 500.7,357 506.7,347" fill="#8F959E"/>
-<rect x="40" y="360" width="921.5" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<rect x="232.1" y="260" width="225.2" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="344.7" y="283" font-size="14" fill="#1F2329" text-anchor="middle">IaC removed 声明解绑</text>
+<text x="344.7" y="303" font-size="12" fill="#646A73" text-anchor="middle">L4-IAC · 防止自动重建</text>
+<rect x="469.3" y="260" width="225.2" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="581.9" y="283" font-size="14" fill="#1F2329" text-anchor="middle">监控目标下架与 CMDB 摘除</text>
+<text x="581.9" y="303" font-size="12" fill="#646A73" text-anchor="middle">L4-OBS · 6,080 → 0 误报</text>
+<rect x="706.4" y="260" width="225.2" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="819" y="283" font-size="14" fill="#1F2329" text-anchor="middle">IAM 角色与证书吊销</text>
+<text x="819" y="303" font-size="12" fill="#646A73" text-anchor="middle">L4-IAM · 清除幽灵权限</text>
+<polyline points="493.8,335 493.8,347" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="487.8,347 493.8,357 499.8,347" fill="#8F959E"/>
+<rect x="40" y="360" width="907.6" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="400.8" font-size="18" fill="#646A73" font-weight="bold">L3 计算层排空</text>
 <text x="60" y="422.2" font-size="12" fill="#646A73">优雅退服工作负载</text>
-<rect x="232.1" y="376" width="350.7" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="407.5" y="399" font-size="14" fill="#1F2329" text-anchor="middle">K8s Cordon / Drain 排空</text>
-<text x="407.5" y="419" font-size="12" fill="#646A73" text-anchor="middle">L3-K8S · 核验无孤儿 Job</text>
-<rect x="594.8" y="376" width="350.7" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
-<text x="770.1" y="399" font-size="14" fill="#1F2329" text-anchor="middle">虚拟机与宿主机软关机</text>
-<text x="770.1" y="419" font-size="12" fill="#646A73" text-anchor="middle">L3-VM · 留存 7 天冷停缓冲</text>
-<polyline points="500.7,451 500.7,463" fill="none" stroke="#8F959E" stroke-width="1.5"/>
-<polygon points="494.7,463 500.7,473 506.7,463" fill="#8F959E"/>
-<rect x="40" y="476" width="921.5" height="88" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="layer"/>
+<rect x="232.1" y="376" width="343.7" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="404" y="399" font-size="14" fill="#1F2329" text-anchor="middle">K8s Cordon / Drain 排空</text>
+<text x="404" y="419" font-size="12" fill="#646A73" text-anchor="middle">L3-K8S · 核验无孤儿 Job</text>
+<rect x="587.9" y="376" width="343.7" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="759.7" y="399" font-size="14" fill="#1F2329" text-anchor="middle">虚拟机与宿主机软关机</text>
+<text x="759.7" y="419" font-size="12" fill="#646A73" text-anchor="middle">L3-VM · 留存 7 天冷停缓冲</text>
+<polyline points="493.8,451 493.8,463" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="487.8,463 493.8,473 499.8,463" fill="#8F959E"/>
+<rect x="40" y="476" width="907.6" height="88" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="516.8" font-size="18" fill="#D83931" font-weight="bold">L2 存储与密钥</text>
 <text x="60" y="538.2" font-size="12" fill="#646A73">NIST SP 800-88 R2</text>
-<rect x="232.1" y="492" width="350.7" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
-<text x="407.5" y="515" font-size="14" fill="#1F2329" text-anchor="middle">合规冷归档与校验留证</text>
-<text x="407.5" y="535" font-size="12" fill="#646A73" text-anchor="middle">L2-ARC · 满足法定留存期</text>
-<rect x="594.8" y="492" width="350.7" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
-<text x="770.1" y="515" font-size="14" fill="#1F2329" text-anchor="middle">加密擦除 CE（Purge）</text>
-<text x="770.1" y="535" font-size="12" fill="#646A73" text-anchor="middle">L2-KMS · ＜0.05 h 毁密 + 等待期</text>
-<polyline points="500.7,567 500.7,579" fill="none" stroke="#8F959E" stroke-width="1.5"/>
-<polygon points="494.7,579 500.7,589 506.7,579" fill="#8F959E"/>
-<rect x="40" y="592" width="921.5" height="88" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="layer"/>
+<rect x="232.1" y="492" width="343.7" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="404" y="515" font-size="14" fill="#1F2329" text-anchor="middle">合规冷归档与校验留证</text>
+<text x="404" y="535" font-size="12" fill="#646A73" text-anchor="middle">L2-ARC · 满足法定留存期</text>
+<rect x="587.9" y="492" width="343.7" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
+<text x="759.7" y="515" font-size="14" fill="#1F2329" text-anchor="middle">加密擦除 CE（Purge）</text>
+<text x="759.7" y="535" font-size="12" fill="#646A73" text-anchor="middle">L2-KMS · ＜0.05 h 毁密 + 等待期</text>
+<polyline points="493.8,567 493.8,579" fill="none" stroke="#8F959E" stroke-width="1.5"/>
+<polygon points="487.8,579 493.8,589 499.8,579" fill="#8F959E"/>
+<rect x="40" y="592" width="907.6" height="88" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="632.8" font-size="18" fill="#2EA121" font-weight="bold">L1 网络与物理</text>
 <text x="60" y="654.2" font-size="12" fill="#646A73">终态销毁凭证</text>
-<rect x="232.1" y="608" width="350.7" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
-<text x="407.5" y="631" font-size="14" fill="#1F2329" text-anchor="middle">边界 BGP 撤销与专线拆线</text>
-<text x="407.5" y="651" font-size="12" fill="#646A73" text-anchor="middle">L1-NET · 确认无跨区过境路由</text>
-<rect x="594.8" y="608" width="350.7" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
-<text x="770.1" y="631" font-size="14" fill="#1F2329" text-anchor="middle">PDU 断电、下架与物理碎盘</text>
-<text x="770.1" y="651" font-size="12" fill="#646A73" text-anchor="middle">L1-PHY · 4,000 盘碎盘 26.67 h</text>
-<rect x="973.5" y="128" width="186.5" height="552" rx="12" fill="#F6F1FE" stroke="#AD82F7" stroke-width="1.5" data-role="side"/>
-<text x="1066.7" y="162" font-size="18" fill="#6425D0" font-weight="bold" text-anchor="middle">全程防线</text>
-<rect x="989.5" y="184" width="154.5" height="44" rx="8" fill="#FFFFFF" stroke="#AD82F7" stroke-width="1"/>
-<text x="1066.7" y="211" font-size="14" fill="#1F2329" text-anchor="middle">零流量冻结门禁</text>
-<rect x="989.5" y="238" width="154.5" height="44" rx="8" fill="#FFFFFF" stroke="#AD82F7" stroke-width="1"/>
-<text x="1066.7" y="265" font-size="14" fill="#1F2329" text-anchor="middle">防误拔跨区依赖</text>
-<rect x="989.5" y="292" width="154.5" height="44" rx="8" fill="#FFFFFF" stroke="#AD82F7" stroke-width="1"/>
-<text x="1066.7" y="319" font-size="14" fill="#1F2329" text-anchor="middle">KMS 7–30 天等待期</text>
-<rect x="989.5" y="346" width="154.5" height="44" rx="8" fill="#FFFFFF" stroke="#AD82F7" stroke-width="1"/>
-<text x="1066.7" y="373" font-size="14" fill="#1F2329" text-anchor="middle">销毁证明闭环归档</text>
+<rect x="232.1" y="608" width="343.7" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="404" y="631" font-size="14" fill="#1F2329" text-anchor="middle">边界 BGP 撤销与专线拆线</text>
+<text x="404" y="651" font-size="12" fill="#646A73" text-anchor="middle">L1-NET · 确认无跨区过境路由</text>
+<rect x="587.9" y="608" width="343.7" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="759.7" y="631" font-size="14" fill="#1F2329" text-anchor="middle">PDU 断电、下架与物理碎盘</text>
+<text x="759.7" y="651" font-size="12" fill="#646A73" text-anchor="middle">L1-PHY · 4,000 盘碎盘 26.67 h</text>
+<rect x="959.6" y="128" width="200.4" height="552" rx="12" fill="#F6F1FE" stroke="#AD82F7" stroke-width="1.5" data-role="side"/>
+<text x="1059.8" y="162" font-size="18" fill="#6425D0" font-weight="bold" text-anchor="middle">全程防线</text>
+<rect x="975.6" y="184" width="168.4" height="44" rx="8" fill="#FFFFFF" stroke="#AD82F7" stroke-width="1"/>
+<text x="1059.8" y="211" font-size="14" fill="#1F2329" text-anchor="middle">零流量冻结校验机制</text>
+<rect x="975.6" y="238" width="168.4" height="44" rx="8" fill="#FFFFFF" stroke="#AD82F7" stroke-width="1"/>
+<text x="1059.8" y="265" font-size="14" fill="#1F2329" text-anchor="middle">防误拔跨区依赖</text>
+<rect x="975.6" y="292" width="168.4" height="44" rx="8" fill="#FFFFFF" stroke="#AD82F7" stroke-width="1"/>
+<text x="1059.8" y="319" font-size="14" fill="#1F2329" text-anchor="middle">KMS 7–30 天等待期</text>
+<rect x="975.6" y="346" width="168.4" height="44" rx="8" fill="#FFFFFF" stroke="#AD82F7" stroke-width="1"/>
+<text x="1059.8" y="373" font-size="14" fill="#1F2329" text-anchor="middle">销毁证明完整链路归档</text>
 <text x="40" y="720" font-size="12" fill="#646A73" data-role="source">来源：NIST SP 800-88 Rev. 2、Terraform removed 规范与本文算例（calc/23.py Model 5）</text>
 </svg>

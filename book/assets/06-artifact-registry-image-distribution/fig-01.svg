@@ -40,7 +40,7 @@
 <text x="844.5" y="387" font-size="12" fill="#646A73" text-anchor="middle">2 Gbps 保护业务</text>
 <rect x="40" y="428" width="948" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="468.8" font-size="18" fill="#646A73" font-weight="bold">节点运行</text>
-<text x="60" y="490.2" font-size="12" fill="#646A73">按需与护栏</text>
+<text x="60" y="490.2" font-size="12" fill="#646A73">按需与保护机制</text>
 <rect x="182.9" y="444" width="255" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
 <text x="310.4" y="467" font-size="14" fill="#1F2329" text-anchor="middle">惰性加载</text>
 <text x="310.4" y="487" font-size="12" fill="#646A73" text-anchor="middle">eStargz / SOCI</text>

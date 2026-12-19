@@ -50,12 +50,12 @@
 <text x="758.7" y="399" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">同集群跨池重调度</text>
 <text x="441.3" y="436.7" font-size="12" fill="#646A73">GKE Standard 原生支持烘焙回切</text>
 <rect x="802.7" y="128" width="357.3" height="330" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
-<rect x="1029" y="148" width="111" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
-<text x="1084.5" y="164.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">跨版与大改兜底</text>
+<rect x="1003.5" y="148" width="136.5" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="1071.8" y="164.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">跨版与大改备用保障</text>
 <circle cx="833.7" cy="157" r="11" fill="#FFFFFF" stroke="#BBBFC4" stroke-width="2" data-role="card-id"/>
 <text x="833.7" y="162" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">③</text>
-<text x="852.7" y="168.5" font-size="20" fill="#646A73" font-weight="bold" data-role="card-title">蓝绿集群重建</text>
-<text x="852.7" y="191.6" font-size="13" fill="#646A73">新建目标版集群 + 渐进切流销毁</text>
+<text x="852.7" y="166.3" font-size="18" fill="#646A73" font-weight="bold" data-role="card-title">蓝绿集群重建</text>
+<text x="852.7" y="188.6" font-size="13" fill="#646A73">新建目标版集群 + 渐进切流销毁</text>
 <line x1="822.7" y1="213" x2="1140" y2="213" stroke="#EFF0F1" stroke-width="1"/>
 <text x="822.7" y="247" font-size="14" fill="#646A73">峰值额外节点</text>
 <text x="1140" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">500 台（双倍全集群）</text>

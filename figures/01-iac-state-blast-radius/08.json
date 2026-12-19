@@ -7,7 +7,7 @@
   "sort": "none",
   "rows": [
     {
-      "label": "L0 单体无护栏（全区单 State）",
+      "label": "L0 单体无保护机制（全区单 State）",
       "value": 63.21,
       "tone": "risk",
       "note": "MTBF 1.0 年"
@@ -25,7 +25,7 @@
       "note": "MTBF 33.3 年"
     },
     {
-      "label": "L3 + OPA Plan 策略门禁（拦 85% 高危删）",
+      "label": "L3 + OPA Plan 策略校验机制（拦 85% 高危删）",
       "value": 0.45,
       "tone": "main",
       "note": "MTBF 222.2 年"

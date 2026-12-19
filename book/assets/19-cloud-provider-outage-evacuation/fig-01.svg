@@ -23,7 +23,7 @@
 <text x="339.3" y="283" font-size="14" fill="#1F2329" text-anchor="middle">ARC Region Switch</text>
 <text x="339.3" y="303" font-size="12" fill="#646A73" text-anchor="middle">各区独立数据面，不依赖故障区</text>
 <rect x="473.1" y="260" width="243.5" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
-<text x="594.8" y="283" font-size="14" fill="#1F2329" text-anchor="middle">预授权触发门禁</text>
+<text x="594.8" y="283" font-size="14" fill="#1F2329" text-anchor="middle">预授权触发校验机制</text>
 <text x="594.8" y="303" font-size="12" fill="#646A73" text-anchor="middle">审批压至 2.0 min，免委员会</text>
 <rect x="728.5" y="260" width="243.5" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
 <text x="850.3" y="283" font-size="14" fill="#1F2329" text-anchor="middle">安全规则防误切</text>

@@ -1,7 +1,7 @@
 {
   "type": "sequence",
   "title": "W3C Baggage 贯穿同步 RPC 与异步队列隔离压测写操作",
-  "subtitle": "中间件识别 shadow=true 路由影子表与影子 Topic，存储层做最终兜底",
+  "subtitle": "中间件识别 shadow=true 路由影子表与影子 Topic，存储层做最终备用保障",
   "actors": [
     {
       "name": "开环发压端",

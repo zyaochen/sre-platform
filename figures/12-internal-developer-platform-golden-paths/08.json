@@ -1,7 +1,7 @@
 {
   "type": "compare",
-  "title": "三层参数契约让 90% 常规变更自助且 10% 定制可审计逃生",
-  "subtitle": "对照黑盒封闭、完全放任与分级契约三种平台设计在认知负荷、MTTR 与爆炸半径上的表现",
+  "title": "三层参数约定让 90% 常规变更自助且 10% 定制可审计逃生",
+  "subtitle": "对照黑盒封闭、完全放任与分级约定三种平台设计在认知负荷、MTTR 与爆炸半径上的表现",
   "source": "来源：Team Topologies TVP、Spotify Golden Paths 与 calc/12.py（Model 2/3）",
   "cards": [
     {
@@ -33,7 +33,7 @@
     {
       "id": "②",
       "icon": "✗",
-      "title": "无护栏自由路径",
+      "title": "无保护机制自由路径",
       "subtitle": "仅给脚手架、无准入底线",
       "tone": "base",
       "verdict": "误配救火反噬平台",
@@ -59,7 +59,7 @@
     {
       "id": "③",
       "icon": "✓",
-      "title": "分级契约 + 逃生舱",
+      "title": "分级约定 + 逃生舱",
       "subtitle": "TVP 最小平台 + CEL 底线",
       "tone": "main",
       "primary": true,
@@ -67,7 +67,7 @@
       "rows": [
         [
           "参数透明度",
-          "三层契约显式可覆盖"
+          "三层约定显式可覆盖"
         ],
         [
           "故障 MTTR",

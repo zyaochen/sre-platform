@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
 <rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三层契约加受控逃生舱把抽象泄漏修复从 270 分压到 35 分</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三层约定加受控逃生舱把抽象泄漏修复从 270 分压到 35 分</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">99.9% SLO 月度错误预算为 43.2 分钟；黑盒模板单次故障消耗 6.25 倍月度预算</text>
 <text x="228.1" y="182.1" font-size="14" fill="#1F2329" text-anchor="end">黑盒模板（无逃生舱）</text>
 <rect x="242.1" y="163.2" width="917.9" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
@@ -12,7 +12,7 @@
 <rect x="242.1" y="205.2" width="303.9" height="28" rx="4" fill="#FF8800" data-role="bar"/>
 <text x="554" y="223.7" font-size="13" fill="#D46B08" font-weight="bold">135 min</text>
 <text x="625.6" y="223.7" font-size="13" fill="#646A73">· 诊断15+评审60+发版45+部署15</text>
-<text x="228.1" y="266.1" font-size="14" fill="#1F2329" text-anchor="end">三层契约+受控逃生舱</text>
+<text x="228.1" y="266.1" font-size="14" fill="#1F2329" text-anchor="end">三层约定+受控逃生舱</text>
 <rect x="242.1" y="247.2" width="917.9" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="242.1" y="247.2" width="78.8" height="28" rx="4" fill="#34C724" data-role="bar"/>
 <text x="328.9" y="265.7" font-size="13" fill="#2EA121" font-weight="bold">35 min</text>

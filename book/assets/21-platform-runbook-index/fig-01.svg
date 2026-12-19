@@ -2,7 +2,7 @@
 <rect x="0" y="0" width="1200" height="430" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
 <text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">五大正文阶段含252项Runbook，加两篇索引共276项</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">正文21篇合计878,644字符、189张配图、558条一手参考文献；全书23篇合计276项清单与209张矢量图</text>
-<text x="274" y="146.9" font-size="14" fill="#1F2329" text-anchor="end">声明式底座（PLT-01..04）</text>
+<text x="274" y="146.9" font-size="14" fill="#1F2329" text-anchor="end">声明式基础设施（PLT-01..04）</text>
 <rect x="288" y="128" width="872" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
 <rect x="288" y="128" width="577.7" height="28" rx="4" fill="#3370FF" data-role="bar"/>
 <text x="873.7" y="146.5" font-size="13" fill="#245BDB" font-weight="bold">48项</text>

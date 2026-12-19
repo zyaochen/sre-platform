@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 628" width="1200" height="628">
 <rect x="0" y="0" width="1200" height="628" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
 <text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">声明式云资源控制器把状态迁入集群并叠加三道控制面防线</text>
-<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">从平台抽象层到云端配额与删除护栏的四层架构</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">从平台抽象层到云端配额与删除保护机制的四层架构</text>
 <rect x="40" y="128" width="1120" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="178.3" font-size="18" fill="#245BDB" font-weight="bold">平台抽象层</text>
 <rect x="217.6" y="144" width="300.8" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>

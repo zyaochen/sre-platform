@@ -1,44 +1,62 @@
 {
   "type": "flow",
   "title": "300 集群三区域端到端推演：六道算术串联平台韧性防线",
-  "subtitle": "【示意】300 集群、3 区域平台工程六项关键指标的 tools/arith.py 实算闭环",
+  "subtitle": "【示意】300 集群、3 区域平台工程六项关键指标的 tools/arith.py 实算完整链路",
   "source": "来源：本篇第 6 章组合推演 tools/arith.py 实跑输出",
   "aspect": "wide",
   "numbered": true,
   "steps": [
     {
       "title": "状态切分",
-      "lines": ["2,400→400 资源", "持锁 2.12 min"],
+      "lines": [
+        "2,400→400 资源",
+        "持锁 2.12 min"
+      ],
       "metric": "0.12 min",
       "tone": "good"
     },
     {
       "title": "P2P 分发",
-      "lines": ["600 节点×2.5 GiB", "对比中心 25.26 min"],
+      "lines": [
+        "600 节点×2.5 GiB",
+        "对比中心 25.26 min"
+      ],
       "metric": "25.3 s",
       "tone": "main"
     },
     {
       "title": "3 AZ N+1",
-      "lines": ["单区全撤同侪", "负载 1.500x"],
+      "lines": [
+        "单区全撤同侪",
+        "负载 1.500x"
+      ],
       "metric": "50.00%",
       "tone": "base"
     },
     {
       "title": "跨区省费",
-      "lines": ["150 Gbps 压至 10%", "原 $648,032/月"],
+      "lines": [
+        "150 Gbps 压至 10%",
+        "原 $648,032/月"
+      ],
       "metric": "$97,200",
       "tone": "good"
     },
     {
       "title": "混沌止损",
-      "lines": ["5% 流量 90 s 中止", "99.95% 月预算"],
+      "lines": [
+        "5% 流量 90 s 中止",
+        "99.95% 月预算"
+      ],
       "metric": "0.347%",
       "tone": "contrast"
     },
     {
       "title": "冷缓存预热",
-      "lines": ["95% 命中失温", "必做阶梯限流"],
+      "lines": [
+        "95% 命中失温",
+        "必做阶梯限流"
+      ],
       "metric": "20.00x",
       "tone": "risk",
       "emph": true

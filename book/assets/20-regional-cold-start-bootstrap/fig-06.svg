@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
 <rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">5 步渐进预热把数据库峰值稳控在 10,000 QPS 护栏之下</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">5 步渐进预热把数据库峰值稳控在 10,000 QPS 保护机制之下</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对比过早跳档（6 min 处直跳 50%）引发 35,640 QPS 二次打死（单位：kQPS）</text>
 <text x="40" y="140" font-size="12" fill="#646A73">数据库峰值负载 (kQPS)</text>
 <line x1="72.4" y1="452" x2="920" y2="452" stroke="#C9CDD4" stroke-width="1"/>

@@ -1,6 +1,6 @@
 {
   "type": "flow",
-  "title": "门户表单与集群准入双重门禁把配置误逃逸从 12% 压到 1%",
+  "title": "门户表单与集群准入双重校验机制把配置误逃逸从 12% 压到 1%",
   "subtitle": "门户层只做友好提示，真正的冗余与成本底线必须下沉到 CI 与 kube-apiserver 准入控制面",
   "source": "来源：Backstage Scaffolder、Helm Schema、K8s ValidatingAdmissionPolicy 与 calc/12.py",
   "direction": "right",
@@ -26,7 +26,7 @@
       "tone": "main"
     },
     {
-      "title": "OPA 成本门禁",
+      "title": "OPA 成本校验机制",
       "lines": [
         "非生产 DB 上限",
         "超标需 FinOps 豁免"

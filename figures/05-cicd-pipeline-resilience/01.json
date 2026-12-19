@@ -10,9 +10,18 @@
       "note": "独立账号与正交区",
       "tone": "main",
       "items": [
-        {"label": "Git 镜像源", "sub": "跨区热备"},
-        {"label": "独立应急身份", "sub": "绕过常规 SSO"},
-        {"label": "隔离 CI 集群", "sub": "短生命周期 Runner"}
+        {
+          "label": "Git 镜像源",
+          "sub": "跨区热备"
+        },
+        {
+          "label": "独立应急身份",
+          "sub": "绕过常规 SSO"
+        },
+        {
+          "label": "隔离 CI 集群",
+          "sub": "短生命周期 Runner"
+        }
       ]
     },
     {
@@ -20,9 +29,18 @@
       "note": "消除外源单点",
       "tone": "base",
       "items": [
-        {"label": "本地代理缓存", "sub": "npm / PyPI / Maven"},
-        {"label": "OCI 代理镜像", "sub": "HEAD 校验防限流"},
-        {"label": "不可变主库", "sub": "按 sha256 固化"}
+        {
+          "label": "本地代理缓存",
+          "sub": "npm / PyPI / Maven"
+        },
+        {
+          "label": "OCI 代理镜像",
+          "sub": "HEAD 校验防限流"
+        },
+        {
+          "label": "不可变主库",
+          "sub": "按 sha256 固化"
+        }
       ]
     },
     {
@@ -30,9 +48,18 @@
       "note": "2 min 零编译切换",
       "tone": "good",
       "items": [
-        {"label": "区域镜像副本", "sub": "同区只读预置"},
-        {"label": "多区 CD 控制", "sub": "分片独立部署"},
-        {"label": "保留历史版", "sub": "默认 10 份 ReplicaSet"}
+        {
+          "label": "区域镜像副本",
+          "sub": "同区只读预置"
+        },
+        {
+          "label": "多区 CD 控制",
+          "sub": "分片独立部署"
+        },
+        {
+          "label": "保留历史版",
+          "sub": "默认 10 份 ReplicaSet"
+        }
       ]
     },
     {
@@ -40,9 +67,18 @@
       "note": "与控制面故障隔离",
       "tone": "base",
       "items": [
-        {"label": "生产集群 A", "sub": "Region-1 业务"},
-        {"label": "生产集群 B", "sub": "Region-2 业务"},
-        {"label": "静态稳态兜底", "sub": "控制面失灵不中断"}
+        {
+          "label": "生产集群 A",
+          "sub": "Region-1 业务"
+        },
+        {
+          "label": "生产集群 B",
+          "sub": "Region-2 业务"
+        },
+        {
+          "label": "静态稳态备用保障",
+          "sub": "控制面失灵不中断"
+        }
       ]
     }
   ],

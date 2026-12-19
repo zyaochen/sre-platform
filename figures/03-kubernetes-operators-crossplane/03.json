@@ -1,7 +1,7 @@
 {
   "type": "cycle",
   "title": "持续协调循环把一次状态刷新变成永不停歇的云 API 轮询",
-  "subtitle": "单 Managed Resource 在声明式控制器中的闭环生命周期",
+  "subtitle": "单 Managed Resource 在声明式控制器中的完整链路生命周期",
   "center": "2000 MR × 2.5 次读\n1m 轮询 = 83.33 req/s",
   "numbered": true,
   "steps": [

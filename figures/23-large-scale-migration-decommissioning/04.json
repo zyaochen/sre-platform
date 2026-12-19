@@ -2,7 +2,7 @@
   "type": "flow",
   "aspect": "wide",
   "title": "五态在线迁移状态机须保留双向同步回切窗口，验完对账再跨不归点",
-  "subtitle": "综合 Expand-Contract、Stripe 四步双写与 DocDB 版本门控协议，区分可回滚态与不可逆契约收口",
+  "subtitle": "综合 Expand-Contract、Stripe 四步双写与 DocDB 版本门控协议，区分可回滚态与不可逆约定收口",
   "numbered": true,
   "steps": [
     {

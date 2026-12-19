@@ -55,7 +55,7 @@
 <text x="573.3" y="535" font-size="12" fill="#646A73" text-anchor="middle">状态页/监控脱离数据面</text>
 <rect x="695.1" y="492" width="219.5" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
 <text x="804.8" y="515" font-size="14" fill="#1F2329" text-anchor="middle">渐进式传播</text>
-<text x="804.8" y="535" font-size="12" fill="#646A73" text-anchor="middle">分区域校验防全局毒丸</text>
+<text x="804.8" y="535" font-size="12" fill="#646A73" text-anchor="middle">分区域校验防全局异常载荷</text>
 <rect x="942.5" y="128" width="217.5" height="436" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="side"/>
 <text x="1051.3" y="162" font-size="18" fill="#D83931" font-weight="bold" text-anchor="middle">四条隔离红线</text>
 <rect x="958.5" y="184" width="185.5" height="44" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1"/>

@@ -10,7 +10,7 @@
 - **跨云常态复制出口税达同云跨区的 4.25–4.77 倍，免费迁出不豁免多云双活**：10 TB 数据库日增 500 GB（182.5 TB/yr）按 2026-12 公开费率，同云跨区（0.02 USD/GB）年费 3,650.00 USD；跨云公网在 Azure、AWS 与 GCP 下分别达 15,527.90、16,010.50 与 17,405.15 USD，双向双活达 39,350.40 USD[[13]](https://aws.amazon.com/ec2/pricing/on-demand/)[[20]](https://cloud.google.com/vpc/network-pricing)[[21]](https://azure.microsoft.com/en-us/pricing/details/bandwidth/)。EU Data Act 与 AWS 免费迁出仅覆盖全量迁出，不豁免持续多云复制[[16]](https://aws.amazon.com/blogs/aws/free-data-transfer-out-to-internet-when-moving-out-of-aws/)[[26]](https://eur-lex.europa.eu/eli/reg/2023/2854/oj)。
 - **多云存在 58.0 min/yr 运维临界点，浅抽象会让可用性倒挂**：2025-06-12 GCP Service Control 空字段全局崩溃暴露了单云多区的物理上限[[25]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)。但单云双区已将年停机压至 134.0 min（99.9745%），多云消除全局控制面单点最多挽回 58.0 min/yr。若双云运维与抽象故障增量超线，年停机反而升至 196.0–276.0 min/yr。
 
-本篇落在全书「验证与冷启动」维度的核心承接位。前两篇 `PLT-17` 与 `PLT-18` 分别建立了混沌中止门禁与隐藏耦合审计；本篇将故障域抬升至整座云区域与单云全球控制面，用可复算的 RTO 关键路径、跨区容量经济性与多云边界裁决构建可执行逃生体系，并为 `PLT-20` 的区域级零依赖冷启动 DAG 奠定前提。
+本篇落在全书「验证与冷启动」维度的核心承接位。前两篇 `PLT-17` 与 `PLT-18` 分别建立了混沌中止校验机制与隐藏耦合审计；本篇将故障域抬升至整座云区域与单云全球控制面，用可复算的 RTO 关键路径、跨区容量经济性与多云边界裁决构建可执行逃生体系，并为 `PLT-20` 的区域级零依赖冷启动 DAG 奠定前提。
 
 ![区域撤离依赖独立数据面与预置容量而非临阵调云控制面](assets/19-cloud-provider-outage-evacuation/fig-01.svg)
 
@@ -20,8 +20,8 @@
 | 第 2 章 | 主区控制台、IAM 与扩容 API 同时失灵时怎么切走流量与写库？ | 控制面/数据面分离、ARC 5 区集群、Region Switch、Aurora Global DB | `aws arc-region-switch` |
 | 第 3 章 | Pilot Light、Warm Standby 与 Active-Active 怎么算成本与 ODCR？ | 四类容灾成本倍数、ODCR 闲置全价悖论、核心预留与盈亏平衡 | `aws ec2`、`calc/19.py` |
 | 第 4 章 | 跨云复制多贵？何时值得多云、何时反而更脆弱？ | 10 TB 日增 500 GB 阶梯出口算术、EU Data Act 边界、58 min 临界点 | `calc/19.py`、Direct Connect |
-| 第 5 章 | 多 AZ、单云多区与全球控制面在公开云事故里如何逐级失效？ | Spanner 跨楼失多数派、Lambda 级联 STS、全局策略秒级毒丸 | 官方事故报告、双路推演 |
-| 第 6 章 | 值班确认区域故障或做季度撤离演练时如何按步验收？ | 12 项量化检查阈值、独立数据面切换命令、冷缓存放量与回切门禁 | `aws` CLI v2、`dig`、PromQL |
+| 第 5 章 | 多 AZ、单云多区与全球控制面在公开云事故里如何逐级失效？ | Spanner 跨楼失多数派、Lambda 级联 STS、全局策略秒级异常载荷 | 官方事故报告、双路推演 |
+| 第 6 章 | 值班确认区域故障或做季度撤离演练时如何按步验收？ | 12 项量化检查阈值、独立数据面切换命令、冷缓存放量与回切校验机制 | `aws` CLI v2、`dig`、PromQL |
 
 ---
 
@@ -85,7 +85,7 @@ $$Q_{\text{db}}(h) = Q_{\text{total}} \cdot (1 - h), \qquad M(h) = \frac{1 - h}{
 
 ![缓存命中率从 95% 跌至 10% 时数据库读负载放大 18 倍](assets/19-cloud-provider-outage-evacuation/fig-03.svg)
 
-要将 $`T_{\text{warm}}`$ 从 15.0 min 压到 2.5 min，工程上需组合三项措施：常态通过异步 CDC 或热点 Top-K 摘要向备区做轻量预热，使起步命中率不低于 70%–80%；采用阶梯放量（25% → 50% → 100%，反馈式切流速率与迟滞防震荡数学见 `CTL-20`）；在入口网关与数据访问层内置 Singleflight 单飞合并与非核心读熔断（缓存击穿租约机制见 `DATA-15`）。
+要将 $`T_{\text{warm}}`$ 从 15.0 min 压到 2.5 min，工程上需组合三项措施：常态通过异步 CDC 或热点 Top-K 摘要向备区做轻量预热，使起步命中率不低于 70%–80%；采用阶梯放量（25% → 50% → 100%，反馈式切流速率与迟滞防震荡数学见 `CTL-20`）；在入口网关与数据访问层内置 Singleflight 请求合并与非核心读熔断（缓存击穿租约机制见 `DATA-15`）。
 
 ---
 
@@ -232,7 +232,7 @@ $$C_{\text{breakeven}} = \frac{\Delta \text{Cost}_{\text{annual}}}{f \cdot (T_{\
 
 ---
 
-## 第 5 章 · 典型故障与公开事故：从单楼断电瘫痪区域控制面到全局配置毒丸
+## 第 5 章 · 典型故障与公开事故：从单楼断电瘫痪区域控制面到全局异常配置
 
 以下三起云厂商官方一手复盘（2023–2025 年）沿故障域逐级抬升，分别验证了多 AZ 失效、区域身份控制面自锁与单云全局控制面崩溃三条真实边界。AWS `us-east-1` 2021-12-07 内部部署反锁与 2025-10-19/20 DWFM 拥塞坍塌已分别在 `PLT-05` 与 `PLT-15` 完整拆解，此处不重复。
 
@@ -285,7 +285,7 @@ $$C_{\text{breakeven}} = \frac{\Delta \text{Cost}_{\text{annual}}}{f \cdot (T_{\
 
 - **改造后（Warm Standby 25% 骨架 + 35% 核心 ODCR + ARC Region Switch 一键切换，总 RTO = 14.0 min，直接损失压降至约 11.7 万 USD，单次少损约 75.0 万 USD）**：
   1. `14:00–14:03`（3.0 min）：独立外部多点拨测连续 3 min 确认主区三 AZ 同时超时，自动告警。
-  2. `14:03–14:05`（2.0 min）：指挥官对照预授权门禁表，在健康目标区用区域化 STS 凭证一键发起 `aws arc-region-switch start-plan-execution`。
+  2. `14:03–14:05`（2.0 min）：指挥官对照预授权校验机制表，在健康目标区用区域化 STS 凭证一键发起 `aws arc-region-switch start-plan-execution`。
   3. `14:05–14:08.5`（3.5 min）：备区消耗已锁定的 35% Targeted ODCR（合常驻 25% 达 60% 核心满载），同步关闭账单导出与离线报表等 Tier-2 降级开关。
   4. `14:08.5–14:09.5`（1.0 min）：目标区执行 Aurora Global Database `failover-global-cluster --allow-data-loss`，1 min 内开放写入（RPO <1 s，由幂等对账单自动补偿）。
   5. `14:09.5–14:11.5`（2.0 min）：直连 ARC 五区域数据面翻关主区 Routing Control，叠 60 s 短 TTL 与边缘断连，2 min 完成收敛。
@@ -331,7 +331,7 @@ $$C_{\text{breakeven}} = \frac{\Delta \text{Cost}_{\text{annual}}}{f \cdot (T_{\
     --output table
   ```
 
-- [ ] **检查项 5 · 查验目标区数据库跨区复制延迟（RPO 门禁）**：从目标区拉取 Aurora Global Database 复制延迟；阈值：<1,000 ms 直接放行；>5,000 ms 则记录当前位点时间戳供事后对账补偿，不无限等待[[8]](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html)。
+- [ ] **检查项 5 · 查验目标区数据库跨区复制延迟（RPO 校验机制）**：从目标区拉取 Aurora Global Database 复制延迟；阈值：<1,000 ms 直接放行；>5,000 ms 则记录当前位点时间戳供事后对账补偿，不无限等待[[8]](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html)。
   ```bash
   # Linux GNU date；macOS BSD date 将 -d '5 minutes ago' 替换为 -v-5M
   aws cloudwatch get-metric-statistics \
@@ -388,7 +388,7 @@ $$C_{\text{breakeven}} = \frac{\Delta \text{Cost}_{\text{annual}}}{f \cdot (T_{\
   (sum(rate(redis_keyspace_hits_total{region="us-west-2"}[1m])) + sum(rate(redis_keyspace_misses_total{region="us-west-2"}[1m])))
   ```
 
-- [ ] **检查项 11 · 安全回切（Failback）四道冷静态门禁**：原主区恢复后不立即切回；需依次通过：1）作为新备库追平数据且延迟持续 15 min <1 s；2）原主区控制面与 STS 连续 60 min 零报错；3）缓存预热命中率 ≥85%；4）执行零丢失计划内 `--switchover` 分批回切。
+- [ ] **检查项 11 · 安全回切（Failback）四道冷静态校验机制**：原主区恢复后不立即切回；需依次通过：1）作为新备库追平数据且延迟持续 15 min <1 s；2）原主区控制面与 STS 连续 60 min 零报错；3）缓存预热命中率 ≥85%；4）执行零丢失计划内 `--switchover` 分批回切。
 
 - [ ] **检查项 12 · 季度成本、多云边界复算与真实切换审计**：每季度运行 `python3 calc/19.py` 核对容灾增量成本与每小时停机损失盈亏线、跨云出网是否越过 20–30 TB/month 专线拐点，并确认过去 90 天至少完成 1 次真实 Switchover 演练（实测 RTO 超标 20% 即排期整改）。
   ```bash
@@ -411,9 +411,9 @@ $$C_{\text{breakeven}} = \frac{\Delta \text{Cost}_{\text{annual}}}{f \cdot (T_{\
 - [SRE-12｜韧性｜多活与单元化：从主备到 cell 架构](https://zyaochen.github.io/sre-runbook/12-multi-active-cells/) — 多活路由与单元化拆分原则。
 - [SRE-13｜韧性｜流量调度与故障切换：DNS、Anycast、全局负载均衡与切流](https://zyaochen.github.io/sre-runbook/13-traffic-failover/) — DNS、Anycast 与全局负载均衡切流机制。
 - [SRE-22｜云原生｜云也会坏：公有云事故、多区域与多云的取舍、FinOps](https://zyaochen.github.io/sre-runbook/22-cloud-also-fails/) — 公有云故障边界与多云战略概览。
-- [CTL-20｜算力与流量护栏｜全局切流作为控制器：切流速率、缓存冷启动、惊群与切回的迟滞](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/) — 全局切流反馈速率控制与迟滞防震荡数学。
+- [CTL-20｜算力与流量保护｜全局切流作为控制器：切流速率、缓存冷启动、惊群与切回的迟滞](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/) — 全局切流反馈速率控制与迟滞防震荡数学。
 - [FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/) — 机房、楼栋与园区的物理故障域相关性。
-- [DATA-15｜缓存与流存储｜缓存与数据库一致性：Cache-Aside 并发脏写、延迟双删盲区、CDC 异步失效与 Lease 租约护栏](https://zyaochen.github.io/sre-data/15-cache-db-consistency/) — 缓存击穿与冷启动数据库防护。
+- [DATA-15｜缓存与流存储｜缓存与数据库一致性：Cache-Aside 并发脏写、延迟双删盲区、CDC 异步失效与 Lease 租约保护机制](https://zyaochen.github.io/sre-data/15-cache-db-consistency/) — 缓存击穿与冷启动数据库防护。
 
 ---
 

@@ -3,13 +3,13 @@
 <text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">实例族替代矩阵须按硬件相关性与业务约束分象限治理</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">横轴为候选规格间的硬件库存相关性 ρ，纵轴为工作负载的 SLA 等级与形态刚性</text>
 <rect x="149.4" y="152" width="499.3" height="150" rx="12" fill="#E4FAE1" stroke="#34C724" stroke-width="2" data-role="quadrant"/>
-<text x="169.4" y="192.3" font-size="18" fill="#2EA121" font-weight="bold">P0 混合护航区（推荐底座）</text>
+<text x="169.4" y="192.3" font-size="18" fill="#2EA121" font-weight="bold">P0 混合护航区（推荐基础设施）</text>
 <circle cx="173.4" cy="221" r="3" fill="#34C724"/>
 <text x="185.4" y="225.9" font-size="14" fill="#1F2329">核心逃生容量用 ODCR / GCP 预留锁定</text>
 <circle cx="173.4" cy="243" r="3" fill="#34C724"/>
 <text x="185.4" y="247.9" font-size="14" fill="#1F2329">平时跑可驱逐批处理实现 80% 算力复用</text>
 <circle cx="173.4" cy="265" r="3" fill="#34C724"/>
-<text x="185.4" y="269.9" font-size="14" fill="#1F2329">超出底座部分回退 4 族跨代 NodePool</text>
+<text x="185.4" y="269.9" font-size="14" fill="#1F2329">超出基础设施部分回退 4 族跨代 NodePool</text>
 <rect x="660.7" y="152" width="499.3" height="150" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="quadrant"/>
 <text x="680.7" y="192.3" font-size="18" fill="#D83931" font-weight="bold">单点锁死高危区（严防）</text>
 <circle cx="684.7" cy="221" r="3" fill="#F54A45"/>

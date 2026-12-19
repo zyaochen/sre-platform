@@ -26,7 +26,7 @@
       ]
     },
     {
-      "title": "第二优先级：带护栏灰度",
+      "title": "第二优先级：带保护机制灰度",
       "tone": "main",
       "items": [
         "开启 PreferSameZone + 单 AZ 偏斜告警",

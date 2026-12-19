@@ -1,53 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 568" width="1200" height="568">
 <rect x="0" y="0" width="1200" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三波次配强门禁把单次错配影响面缩小 21.6 倍</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">三波次配强校验机制把单次错配影响面缩小 21.6 倍</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">200 集群舰队下不同错配概率 p 对应的单次发布期望受损集群数 E[I]</text>
 <text x="40" y="140" font-size="12" fill="#646A73">期望受损集群数</text>
-<line x1="72.4" y1="452" x2="819.3" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<line x1="72.4" y1="452" x2="788.1" y2="452" stroke="#C9CDD4" stroke-width="1"/>
 <text x="62.4" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
-<line x1="72.4" y1="377" x2="819.3" y2="377" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="72.4" y1="377" x2="788.1" y2="377" stroke="#EFF0F1" stroke-width="1"/>
 <text x="62.4" y="381" font-size="12" fill="#646A73" text-anchor="end">5</text>
-<line x1="72.4" y1="302" x2="819.3" y2="302" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="72.4" y1="302" x2="788.1" y2="302" stroke="#EFF0F1" stroke-width="1"/>
 <text x="62.4" y="306" font-size="12" fill="#646A73" text-anchor="end">10</text>
-<line x1="72.4" y1="227" x2="819.3" y2="227" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="72.4" y1="227" x2="788.1" y2="227" stroke="#EFF0F1" stroke-width="1"/>
 <text x="62.4" y="231" font-size="12" fill="#646A73" text-anchor="end">15</text>
-<line x1="72.4" y1="152" x2="819.3" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="72.4" y1="152" x2="788.1" y2="152" stroke="#EFF0F1" stroke-width="1"/>
 <text x="62.4" y="156" font-size="12" fill="#646A73" text-anchor="end">20</text>
 <text x="72.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">0.5%</text>
-<text x="259.1" y="474" font-size="12" fill="#646A73" text-anchor="middle">1.0%</text>
-<text x="445.9" y="474" font-size="12" fill="#646A73" text-anchor="middle">2.0%</text>
-<text x="632.6" y="474" font-size="12" fill="#646A73" text-anchor="middle">5.0%</text>
-<text x="819.3" y="474" font-size="12" fill="#646A73" text-anchor="middle">10.0%</text>
-<text x="445.9" y="498" font-size="12" fill="#646A73" text-anchor="middle">单次发布错配概率 (p)</text>
-<polygon points="72.4,451.3 259.1,450.6 445.9,449.2 632.6,445.1 819.3,438.1 819.3,452 72.4,452" fill="#E1EAFF" fill-opacity="0.6"/>
-<polyline points="72.4,437 259.1,422 445.9,392 632.6,302 819.3,152" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<text x="251.3" y="474" font-size="12" fill="#646A73" text-anchor="middle">1.0%</text>
+<text x="430.3" y="474" font-size="12" fill="#646A73" text-anchor="middle">2.0%</text>
+<text x="609.2" y="474" font-size="12" fill="#646A73" text-anchor="middle">5.0%</text>
+<text x="788.1" y="474" font-size="12" fill="#646A73" text-anchor="middle">10.0%</text>
+<text x="430.3" y="498" font-size="12" fill="#646A73" text-anchor="middle">单次发布错配概率 (p)</text>
+<polygon points="72.4,451.3 251.3,450.6 430.3,449.2 609.2,445.1 788.1,438.1 788.1,452 72.4,452" fill="#E1EAFF" fill-opacity="0.6"/>
+<polyline points="72.4,437 251.3,422 430.3,392 609.2,302 788.1,152" fill="none" stroke="#F54A45" stroke-width="2.5"/>
 <circle cx="72.4" cy="437" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
 <text x="80.4" y="427" font-size="12" fill="#D83931" font-weight="bold">1集群</text>
-<circle cx="259.1" cy="422" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
-<text x="259.1" y="410" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">2集群</text>
-<circle cx="445.9" cy="392" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
-<text x="445.9" y="414" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">4集群</text>
-<circle cx="632.6" cy="302" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
-<text x="640.6" y="322" font-size="12" fill="#D83931" font-weight="bold">10集群</text>
-<circle cx="819.3" cy="152" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
-<polyline points="72.4,445.4 259.1,438.8 445.9,425.6 632.6,386 819.3,320" fill="none" stroke="#FF8800" stroke-width="2.5"/>
+<circle cx="251.3" cy="422" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="251.3" y="410" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">2集群</text>
+<circle cx="430.3" cy="392" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="430.3" y="414" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">4集群</text>
+<circle cx="609.2" cy="302" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="617.2" y="322" font-size="12" fill="#D83931" font-weight="bold">10集群</text>
+<circle cx="788.1" cy="152" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="72.4,445.4 251.3,438.8 430.3,425.6 609.2,386 788.1,320" fill="none" stroke="#FF8800" stroke-width="2.5"/>
 <circle cx="72.4" cy="445.4" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
-<circle cx="259.1" cy="438.8" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
-<circle cx="445.9" cy="425.6" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
-<circle cx="632.6" cy="386" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
-<circle cx="819.3" cy="320" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
-<polyline points="72.4,451.3 259.1,450.6 445.9,449.2 632.6,445.1 819.3,438.1" fill="none" stroke="#3370FF" stroke-width="2.5"/>
+<circle cx="251.3" cy="438.8" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="430.3" cy="425.6" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="609.2" cy="386" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="788.1" cy="320" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<polyline points="72.4,451.3 251.3,450.6 430.3,449.2 609.2,445.1 788.1,438.1" fill="none" stroke="#3370FF" stroke-width="2.5"/>
 <circle cx="72.4" cy="451.3" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
-<circle cx="259.1" cy="450.6" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
-<circle cx="445.9" cy="449.2" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
-<text x="453.9" y="439.2" font-size="12" fill="#245BDB" font-weight="bold">0.185集群</text>
-<circle cx="632.6" cy="445.1" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
-<text x="632.6" y="433.1" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">0.463集群</text>
-<circle cx="819.3" cy="438.1" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
-<text x="831.3" y="153" font-size="13" fill="#D83931" font-weight="bold">全量同步 (AllAtOnce)</text>
-<text x="831.3" y="169" font-size="12" fill="#D83931">20集群</text>
-<text x="831.3" y="324.5" font-size="13" fill="#D46B08" font-weight="bold">三波次 + 弱门禁 (d1=0.4, d2=0.3)</text>
-<text x="831.3" y="439.1" font-size="13" fill="#245BDB" font-weight="bold">三波次 + 强门禁 (d1=0.85, d2=0.80)</text>
-<text x="831.3" y="455.1" font-size="12" fill="#245BDB">0.925集群</text>
+<circle cx="251.3" cy="450.6" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<circle cx="430.3" cy="449.2" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="438.3" y="439.2" font-size="12" fill="#245BDB" font-weight="bold">0.185集群</text>
+<circle cx="609.2" cy="445.1" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="609.2" y="433.1" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">0.463集群</text>
+<circle cx="788.1" cy="438.1" r="4" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="series-point"/>
+<text x="800.1" y="153" font-size="13" fill="#D83931" font-weight="bold">全量同步 (AllAtOnce)</text>
+<text x="800.1" y="169" font-size="12" fill="#D83931">20集群</text>
+<text x="800.1" y="324.5" font-size="13" fill="#D46B08" font-weight="bold">三波次 + 弱校验机制 (d1=0.4, d2=0.3)</text>
+<text x="800.1" y="439.1" font-size="13" fill="#245BDB" font-weight="bold">三波次 + 强校验机制 (d1=0.85, d2=0.80)</text>
+<text x="800.1" y="455.1" font-size="12" fill="#245BDB">0.925集群</text>
 <text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：calc/07.py 算例（200 集群，三波次 1→20→200）</text>
 </svg>

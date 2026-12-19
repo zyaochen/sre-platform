@@ -1,7 +1,7 @@
 {
   "type": "graph",
   "title": "跨层只读引用保持单向无环才能避免循环依赖死锁",
-  "subtitle": "上游层将稳定只读坐标写入参数契约，下游层通过 Data Source 单向消费，不反向依赖",
+  "subtitle": "上游层将稳定只读坐标写入参数约定，下游层通过 Data Source 单向消费，不反向依赖",
   "source": "来源：Terraform State 切分架构模式与本书冷启动 DAG 规范",
   "stages": [
     {
@@ -22,17 +22,17 @@
       ]
     },
     {
-      "name": "稳定只读契约",
+      "name": "稳定只读约定",
       "nodes": [
         {
           "id": "ssm_net",
-          "title": "网络参数契约",
+          "title": "网络参数约定",
           "sub": "SSM 存 VPC/Subnet ID",
           "tone": "base"
         },
         {
           "id": "ssm_sec",
-          "title": "身份参数契约",
+          "title": "身份参数约定",
           "sub": "SSM 存 Role/KMS ARN",
           "tone": "base"
         }
@@ -44,13 +44,13 @@
         {
           "id": "rds",
           "title": "共享数据库",
-          "sub": "data.tfstate（读契约）",
+          "sub": "data.tfstate（读约定）",
           "tone": "contrast"
         },
         {
           "id": "eks",
           "title": "K8s 集群层",
-          "sub": "cluster.tfstate（读契约）",
+          "sub": "cluster.tfstate（读约定）",
           "tone": "main"
         }
       ]
@@ -109,7 +109,7 @@
   ],
   "callout": {
     "label": "隔离红线",
-    "text": "用稳定参数契约替代跨层直读 terraform_remote_state，可避免下游拿到上游全部明文敏感属性。",
+    "text": "用稳定参数约定替代跨层直读 terraform_remote_state，可避免下游拿到上游全部明文敏感属性。",
     "tone": "main"
   }
 }
