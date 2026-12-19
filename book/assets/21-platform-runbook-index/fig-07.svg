@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
 <rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">配置毒丸跨区共因扩散须由四道闸门逐层截断</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">异常配置跨区共因扩散须由四道闸门逐层截断</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对应故障链 C：从单条配置错误经全局分发打垮多集群，到同云跨区撤离失灵的四步拦截架构</text>
 <rect x="40" y="152" width="238" height="168" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
 <circle cx="254" cy="178" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>

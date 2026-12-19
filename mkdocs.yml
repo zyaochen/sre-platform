@@ -77,7 +77,7 @@ extra:
   repo_prefix: "book"
   # One entry per stage in book.json, in reading order: "stage: section title in the nav".
   nav_stages:
-    声明式底座: 声明式底座
+    声明式基础设施: 声明式基础设施
     交付与自依赖: 交付与自依赖
     多集群平台: 多集群平台
     容量与经济性: 容量与经济性

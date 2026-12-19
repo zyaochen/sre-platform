@@ -1,4 +1,4 @@
-# PLT-01｜声明式底座｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线
+# PLT-01｜声明式基础设施｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线
 
 > 把生产环境的 VPC、数据库、Kubernetes 集群与业务资源塞进单一 `terraform.tfstate`，会让云 API 刷新限流、状态锁 M/G/1 排队与单次误删爆炸半径叠加放大。本篇围绕账户、区域与四层生命周期切分状态域，给出 S3 原生条件写锁、声明式无停机拆分以及四道误删防线的量化模型与排障步骤（公开资料核对于 2026 年 12 月）。
 
@@ -6,8 +6,8 @@
 
 - **切分红线落在单状态 ≤250 资源与独立故障域**：在 3,000 资源、单资源 4 次刷新 API、云端令牌桶（桶容量 100、补充速率 20 req/s）约束下，单体状态 `plan` 耗时 14.45 min。在 2.4 次/h 到达率下，平均锁排队达 29.42 min，总交付耗时 47.49 min。按 4 层×3 区域切分为 12 个约 250 资源的状态域后，`plan` 降至 1.16 min，热点锁排队降至 0.01 min，单次最大爆炸半径从 100.0% 降到 8.33%[[8]](https://developer.hashicorp.com/terraform/cli/commands/plan)[[23]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。
 - **S3 原生条件写已成为远端状态锁的新基线**：AWS 于 2024 年 8 月发布 S3 `If-None-Match` 条件写原语[[22]](https://aws.amazon.com/about-aws/whats-new/2024/08/amazon-s3-conditional-writes/)。Terraform v1.10.0 引入实验性 `use_lockfile`[[13]](https://github.com/hashicorp/terraform/releases/tag/v1.10.0)，v1.11.0 正式 GA 并弃用 `dynamodb_table`[[14]](https://github.com/hashicorp/terraform/releases/tag/v1.11.0)，OpenTofu v1.10.0 也已落地同款原生锁[[19]](https://github.com/opentofu/opentofu/releases/tag/v1.10.0)。12 状态切分下保留 365 天 S3 Versioning 仅占 20.89 GiB（约 0.48 USD/month），关闭版本化属于伪节约[[24]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html)。
-- **`prevent_destroy` 不能充当独立删除防线**：除 `create_before_destroy` 外，Terraform 不将 `lifecycle` 规则写入状态文件；配置块被移除或重命名后该保护同步失效，远端资源仍会被销毁[[4]](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle)[[16]](https://github.com/hashicorp/terraform/issues/17599)。高危资产需由 OPA/Sentinel Plan 策略门禁、固化 Plan 二进制双审与云端禁删接力兜底[[10]](https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement/manage-policy-sets)[[21]](https://www.openpolicyagent.org/docs/terraform)。
-- **隔离账户与四道防线共同决定全局 MTBF**：面对年均 500 次生产变更、单次破坏性缺陷率 0.2% 与 20% 跨区共因耦合，单体无防护状态下年度全局误删概率达 63.21%（MTBF 1.0 年）。叠加 3 区域隔离、金丝雀观察窗、OPA 门禁与云端禁删后，该概率降至 0.045%（MTBF 2,222.2 年）。
+- **`prevent_destroy` 不能充当独立删除防线**：除 `create_before_destroy` 外，Terraform 不将 `lifecycle` 规则写入状态文件；配置块被移除或重命名后该保护同步失效，远端资源仍会被销毁[[4]](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle)[[16]](https://github.com/hashicorp/terraform/issues/17599)。高危资产需由 OPA/Sentinel Plan 策略校验机制、固化 Plan 二进制双审与云端禁删接力备用保障[[10]](https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement/manage-policy-sets)[[21]](https://www.openpolicyagent.org/docs/terraform)。
+- **隔离账户与四道防线共同决定全局 MTBF**：面对年均 500 次生产变更、单次破坏性缺陷率 0.2% 与 20% 跨区共因耦合，单体无防护状态下年度全局误删概率达 63.21%（MTBF 1.0 年）。叠加 3 区域隔离、金丝雀观察窗、OPA 校验机制与云端禁删后，该概率降至 0.045%（MTBF 2,222.2 年）。
 - **状态文件兼具敏感数据与恢复入口双重属性**：Terraform 默认以明文 JSON 存储含密码与私钥在内的资源属性[[5]](https://developer.hashicorp.com/terraform/language/state/sensitive-data)。Terraform v1.10/v1.11 通过 Ephemeral Values 与 Write-only Attributes 消除落盘，OpenTofu v1.7.0+ 原生提供 AES-GCM 客户端端到端加密[[17]](https://opentofu.org/docs/language/state/encryption/)。
 
 本篇对应全书「状态与漂移」维度的起点。平台工程的所有上层自动化（包括漂移对账、GitOps 连续协调、多集群舰队升级与区域冷启动 DAG）都以底层基础设施状态可隔离、可加锁、可审计、可回滚为前提。如果声明式基础设施层本身是一个高争用、无边界的单体状态文件，一次配置重构或一条错误 `destroy` 指令就能绕过全部应用层冗余设计，把底层网络与持久化数据同步抹除。
@@ -18,7 +18,7 @@
 |---|---|---|---|
 | 第 1 章 | 为何大 State 越跑越慢、频繁锁排队、一错毁全站？ | API 令牌桶限流、M/G/1 锁排队、S3 全量版本存储 | `terraform plan`、`calc/01.py` |
 | 第 2 章 | S3 原生锁如何替代 DynamoDB？明文密钥与死锁怎么治？ | S3 `If-None-Match` 条件写、Ephemeral/Write-only、AES-GCM 加密 | S3 `use_lockfile`、OpenTofu 1.7+ |
-| 第 3 章 | 3,000 资源如何切分？跨层如何只读引用而不成环？ | 环境×区域×四层切分模型、只读参数契约、`moved`/`removed` 拆库 | SSM Parameter Store、`moved` 块 |
+| 第 3 章 | 3,000 资源如何切分？跨层如何只读引用而不成环？ | 环境×区域×四层切分模型、只读参数约定、`moved`/`removed` 拆库 | SSM Parameter Store、`moved` 块 |
 | 第 4 章 | `prevent_destroy` 失效后靠什么拦住误删与 ForceNew？ | OPA 爆炸半径评分、二进制 Plan 固化、云端禁删、β 共因模型 | `opa eval`、Sentinel、AWS IAM |
 | 第 5 章 | 线上误删全栈与状态清空到底是怎么发生的？ | 本地状态覆盖、默认参数自动清理、引擎空状态缺陷、索引漂移 | S3 Versioning、独立异桶快照 |
 | 第 6 章 | 值班遇锁卡死、误删或大状态拆分怎么按步骤动手？ | 12 项量化检查阈值、锁归属核验与版本回滚流程 | `aws s3api`、`jq`、`opa`、`tofu` |
@@ -41,7 +41,7 @@ Terraform 与 OpenTofu 属于声明式基础设施引擎，其核心职责是计
 
 ### 1.2 令牌桶与并发刷新：为何 3,000 资源让一次 `plan` 耗时 14.45 分钟
 
-Terraform CLI 的 `plan` 与 `apply` 通过 `-parallelism=n` 控制遍历资源图的最大并发数，默认值为 `10`[[8]](https://developer.hashicorp.com/terraform/cli/commands/plan)。面对大状态变慢，把 `-parallelism` 调高到 50 或 100 往往适得其反，请求速率会直接撞上云厂商按账户、按区域施加的 API 限流墙。
+Terraform CLI 的 `plan` 与 `apply` 通过 `-parallelism=n` 控制遍历资源图的最大并发数，默认值为 10[[8]](https://developer.hashicorp.com/terraform/cli/commands/plan)。面对大状态变慢，把 `-parallelism` 调高到 50 或 100 往往适得其反，请求速率会直接撞上云厂商按账户、按区域施加的 API 限流墙。
 
 以 Amazon EC2 API 为例，官方限流文档说明其按每个 AWS 账户、每个区域采用令牌桶算法（Token Bucket Algorithm）实施速率限制[[23]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。每个 API 动作维护独立的突发容量 $`B`$ 与稳态补充速率 $`R`$：例如非变更读接口 `DescribeHosts` 桶容量为 100 tokens，补充速率为 20 tokens/s；瞬时调用耗尽令牌后，后续请求即返回 `RequestLimitExceeded`，客户端只能指数退避重试[[23]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。未加过滤或未分页的 `Describe*` 调用还会落入更小的专用令牌桶，进一步收紧余量。
 
@@ -202,7 +202,7 @@ OpenTofu 文档也清晰划定了客户端加密的威胁边界：它能抵御�
 
 ---
 
-## 第 3 章 · 切分架构：按环境 × 区域 × 生命周期四层解耦与单向无环契约
+## 第 3 章 · 切分架构：按环境 × 区域 × 生命周期四层解耦与单向无环约定
 
 既然单体状态在刷新速率、锁争用与爆炸半径三方面都触及物理天花板，状态切分便成为决定平台可用性上限的架构边界。切分同样忌讳两个极端：切得太粗（仅靠 Workspaces 隔离），爆炸半径未收敛；切得太细（1 个资源 1 个状态），跨状态编排复杂度陡增，稍有不慎便会构造出循环依赖死锁。
 
@@ -247,13 +247,13 @@ infra/
 
 切分后，应用团队在 `30-apps/orders/` 每天跑 20 次 `plan/apply`，其锁争用、API 限流与回滚完全局限在 100–250 资源内，执行角色连 L0/L1 状态桶的读权限都没有，物理上隔断了应用变更误伤底层网络或数据库的通道。
 
-### 3.3 跨层通信契约：用稳定只读参数替代直接暴露全量 `terraform_remote_state`
+### 3.3 跨层通信约定：用稳定只读参数替代直接暴露全量 `terraform_remote_state`
 
 下游层需要消费上游坐标（如 L1 读取 L0 私有子网 ID，L3 读取 L1 数据库端点）。早期做法常用 `data "terraform_remote_state"` 直读上游状态文件，但这存在两项隐患。其一，`terraform_remote_state` 需要读取上游整份 `terraform.tfstate` 对象，等于把上游所有明文敏感属性暴露给数十个下游业务 CI 角色[[5]](https://developer.hashicorp.com/terraform/language/state/sensitive-data)。其二，若 L0 反向读取 L2 暴露的监控端点或安全组，会在跨层间形成隐蔽循环依赖，平时难以察觉，一遇区域级清零冷启动（详见 `PLT-20`）便直接卡死。
 
 ![跨层只读引用保持单向无环才能避免循环依赖死锁](assets/01-iac-state-blast-radius/fig-06.svg)
 
-更稳健的跨层通信模式是单向只读参数契约。上游层把极少数稳定、非敏感的接口标识写入统一命名的只读参数存储，例如 `aws_ssm_parameter` 路径 `/infra/prod/us-east-1/l0/private_subnet_ids`，或通过云原生标签配合 `data "aws_vpc"`/`data "aws_subnets"` 发现。下游层仅持有对应前缀的只读权限，不接触上游 S3 状态桶。同时在 CI 静态检查中约束依赖方向严格满足 $`\text{L0} \to \text{L1} \to \text{L2} \to \text{L3}`$，出现反向引用直接阻断合并。
+更稳健的跨层通信模式是单向只读参数约定。上游层把极少数稳定、非敏感的接口标识写入统一命名的只读参数存储，例如 `aws_ssm_parameter` 路径 `/infra/prod/us-east-1/l0/private_subnet_ids`，或通过云原生标签配合 `data "aws_vpc"`/`data "aws_subnets"` 发现。下游层仅持有对应前缀的只读权限，不接触上游 S3 状态桶。同时在 CI 静态检查中约束依赖方向严格满足 $`\text{L0} \to \text{L1} \to \text{L2} \to \text{L3}`$，出现反向引用直接阻断合并。
 
 ### 3.4 零停机拆分存量单体 State：`moved`、`removed` 块与跨状态迁移的状态机步骤
 
@@ -306,7 +306,7 @@ GitHub 经典议题 `hashicorp/terraform#17599`（2018 年 3 月 15 日提出，
 
 因此，工程定位上把 `prevent_destroy = true` 视为第一道防呆提示。它擅长在资源块原地保留、仅因修改不可变属性触发 ForceNew `-/+` 替换时提前报错，绝不能充当守护数据库或核心网络的唯一防线。
 
-### 4.2 Policy-as-Code 门禁：解析 Plan JSON、OPA 爆炸半径评分与 Sentinel 强制分级
+### 4.2 Policy-as-Code 校验机制：解析 Plan JSON、OPA 爆炸半径评分与 Sentinel 强制分级
 
 能在执行前自动捕捉「代码块被删导致远端对象即将销毁」的关键检查点，是对执行计划产物（Terraform Plan JSON）的策略审查。无论是删除配置块、`for_each` 键集合缩水还是 ForceNew 替换，`terraform show -json tfplan.bin` 都会把全部拟议动作如实暴露在 `resource_changes[].change.actions` 中（如 `["delete"]` 或 `["delete", "create"]`）[[9]](https://developer.hashicorp.com/terraform/internals/json-format)。
 
@@ -357,9 +357,9 @@ default authz := false
 authz if { score < blast_radius_limit; not touches_iam }
 ```
 
-经 `calc/01.py` 验算五个典型变更场景，评分门禁精准区分了日常扩容与高危替换：
+经 `calc/01.py` 验算五个典型变更场景，评分校验机制精准区分了日常扩容与高危替换：
 
-| 变更场景（Plan 动作明细） | 爆炸半径得分 | 放行阈值 | 是否改动 IAM | 门禁决策 |
+| 变更场景（Plan 动作明细） | 爆炸半径得分 | 放行阈值 | 是否改动 IAM | 校验机制决策 |
 |---|---:|---:|---|---|
 | 常规扩容（+2 EC2，改 1 ASG） | 3 | 30 | 否 | `AUTO-ALLOW`（自动放行） |
 | 蓝绿替换 3 台 EC2（3 删 + 3 建） | 33 | 30 | 否 | `DENY / DUAL-APPROVAL`（转双人审批） |
@@ -387,19 +387,19 @@ authz if { score < blast_radius_limit; not touches_iam }
 
 设平台覆盖 $`K = 3`$ 个生产区域，全车队年均执行 $`N_{\text{chg}} = 500`$ 次生产变更，单次未设防变更混入破坏性缺陷的概率为 $`p = 0.002`$，对应年均原始期望 $`\Lambda_{\text{raw}} = 1.0\text{ 次/年}`$。若简单假设 3 个区域完全统计独立，全局同时误删的概率会被严重低估成 $`p^3 = 8 \times 10^{-9}`$。真实平台中，3 个区域引用同一份共享 Terraform Module 与同一套 CI 流水线，共享模块 Bug 在并行推送下会触发典型的共因失效（Common-Cause Failure）。
 
-我们引入 IEC 61508 风格的共因耦合系数 $`\beta = 0.20`$（即 20% 破坏性缺陷来自共享模块或流水线共因，80% 来自单区误操作）。在此基础上逐层叠加区域 1 金丝雀观察窗（拦截 85% 共因缺陷）、OPA 门禁（拦截 85% 高危删除）与云端删除保护/IAM 禁删（再拦截 90% 漏网动作）。由 `calc/01.py` 算得各层级期望故障率与年度至少发生一次故障的概率 $`P(\ge 1/\text{yr}) = 1 - e^{-\Lambda}`$：
+我们引入 IEC 61508 风格的共因耦合系数 $`\beta = 0.20`$（即 20% 破坏性缺陷来自共享模块或流水线共因，80% 来自单区误操作）。在此基础上逐层叠加区域 1 金丝雀观察窗（拦截 85% 共因缺陷）、OPA 校验机制（拦截 85% 高危删除）与云端删除保护/IAM 禁删（再拦截 90% 漏网动作）。由 `calc/01.py` 算得各层级期望故障率与年度至少发生一次故障的概率 $`P(\ge 1/\text{yr}) = 1 - e^{-\Lambda}`$：
 
 | 防护演进层级 | 单次最大爆炸半径 | 单区域年故障率 $`\Lambda_{\text{single}}`$ | 单区域年故障概率 | 全局年故障率 $`\Lambda_{\text{global}}`$ | 全局年故障概率 | 全局 MTBF（年） |
 |---|---:|---:|---:|---:|---:|---:|
 | L0 单体无防护（全区单 State） | 100.00% | 1.0000 /yr | 63.21% | 1.00000 /yr | 63.21% | 1.0 |
 | L1 仅按账户×3 区域隔离（并行无灰度） | 33.33% | 1.0000 /yr | 63.21% | 0.20000 /yr | 18.13% | 5.0 |
 | L2 L1 + 区域 1 金丝雀观察窗（拦 85% 共因） | 33.33% | 1.0000 /yr | 63.21% | 0.03000 /yr | 2.96% | 33.3 |
-| L3 L2 + 4 层切分与 OPA 门禁（拦 85% 误删） | 8.33% | 0.1500 /yr | 13.93% | 0.00450 /yr | 0.45% | 222.2 |
+| L3 L2 + 4 层切分与 OPA 校验机制（拦 85% 误删） | 8.33% | 0.1500 /yr | 13.93% | 0.00450 /yr | 0.45% | 222.2 |
 | L4 L3 + 云端删除保护与 IAM 禁删（再拦 90%） | 8.33% | 0.0150 /yr | 1.49% | 0.00045 /yr | 0.045% | 2,222.2 |
 
 ![四层防线叠加可将年度全局误删概率从 63.21% 压低到 0.045%](assets/01-iac-state-blast-radius/fig-08.svg)
 
-算例揭示了两个反直觉事实。其一，只拆状态而不设区域金丝雀观察窗（L1），全局年故障概率仍高达 18.13%（平均 5.0 年一次全局事故），因为 20% 共享模块共因缺陷会顺着并行流水线穿透全部区域。其二，金丝雀观察窗只压低全局风险、不压低单区风险（L2 单区仍为 63.21%），唯有串联 OPA 策略门禁（L3）与云端禁删（L4），才能将单区年故障概率压低到 1.49%，同时把全局 MTBF 推高至 2,222.2 年。
+算例揭示了两个反直觉事实。其一，只拆状态而不设区域金丝雀观察窗（L1），全局年故障概率仍高达 18.13%（平均 5.0 年一次全局事故），因为 20% 共享模块共因缺陷会顺着并行流水线穿透全部区域。其二，金丝雀观察窗只压低全局风险、不压低单区风险（L2 单区仍为 63.21%），唯有串联 OPA 策略校验机制（L3）与云端禁删（L4），才能将单区年故障概率压低到 1.49%，同时把全局 MTBF 推高至 2,222.2 年。
 
 ---
 
@@ -427,7 +427,7 @@ authz if { score < blast_radius_limit; not touches_iam }
 
 ### 5.3 【厂商公告】Terraform CLI v1.1.0/v1.1.1 空状态写入缺陷与 #17599 保护边界（2018–2021）
 
-两条 HashiCorp 官方一手工程记录说明，即使人类操作零失误，引擎自身软件缺陷与设计边界依然需要后端版本化与外部策略兜底：
+两条 HashiCorp 官方一手工程记录说明，即使人类操作零失误，引擎自身软件缺陷与设计边界依然需要后端版本化与外部策略备用保障：
 
 - **Terraform CLI v1.1.0 / v1.1.1 写入空状态缺陷（2021 年 12 月）**：v1.1.0 与 v1.1.1 存在核心缺陷（`#30199`）：当 apply-time 依赖图构建失败时，引擎可能错误报告执行成功并向远端写回一份空状态文件，直接「遗忘」全部存量线上基础设施[[11]](https://github.com/hashicorp/terraform/releases/tag/v1.1.2)。HashiCorp 于 2021 年 12 月 17 日发布 v1.1.2 修复并在发布说明顶部警示立即升级[[11]](https://github.com/hashicorp/terraform/releases/tag/v1.1.2)。遇到此类引擎级状态覆写，只有提前开启 S3 Versioning 的团队才能在一分钟内按上一对象版本 ID 完整还原。
 - **`hashicorp/terraform#17599` 长期开放议题（2018 年 3 月至今）**：社区自 2018 年起记录了移除配置块导致 `prevent_destroy` 静默失效的问题，截至 2026 年 12 月仍处于 `open` 状态[[16]](https://github.com/hashicorp/terraform/issues/17599)。根源在于引擎坚持状态只存远端对象映射而不固化动态生命周期保护[[4]](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle)，再次证明删除防线不能押注于单一引擎特性。
@@ -436,9 +436,9 @@ authz if { score < blast_radius_limit; not touches_iam }
 
 以下为按机制构造的示意场景，数字为算例。
 
-设某中型团队沿用 3,000 资源单体 State 管理 3 个区域的子网与数据库，早期使用 `count` 列表声明 3 个核心子网：`["10.10.1.0/24", "10.10.2.0/24", "10.10.3.0/24"]`。某日工程师下线已无流量的第 1 个子网，删掉下标 `0` 元素。因 `count` 按整数下标绑定状态地址，原 `aws_subnet.core[1]` 变成 `[0]`、CIDR 发生变更，立即触发不可变属性 `ForceNew`（先删旧子网再重建）。连锁效应随即沿单体 DAG 蔓延：挂载在 `[0]`、`[1]` 上的数据库子网组、NAT 网关与节点组全被标为 `must be replaced`。单体状态 14.45 min 刷出的数千行冗长 Diff 掩盖了夹杂其中的破坏性替换；加上 47.49 min 锁队列等待的焦躁情绪，评审流于形式，执行后数分钟内就切断了在线业务子网。
+设某中型团队沿用 3,000 资源单体 State 管理 3 个区域的子网与数据库，早期使用 `count` 列表声明 3 个核心子网：`["10.10.1.0/24", "10.10.2.0/24", "10.10.3.0/24"]`。某日工程师下线已无流量的第 1 个子网，删掉下标 0 元素。因 `count` 按整数下标绑定状态地址，原 `aws_subnet.core[1]` 变成 `[0]`、CIDR 发生变更，立即触发不可变属性 `ForceNew`（先删旧子网再重建）。连锁效应随即沿单体 DAG 蔓延：挂载在 `[0]`、`[1]` 上的数据库子网组、NAT 网关与节点组全被标为 `must be replaced`。单体状态 14.45 min 刷出的数千行冗长 Diff 掩盖了夹杂其中的破坏性替换；加上 47.49 min 锁队列等待的焦躁情绪，评审流于形式，执行后数分钟内就切断了在线业务子网。
 
-在 4 层×3 区域切分与四道防线架构下，同一操作会被层层截断。首先，集合资源一律用 `for_each = toset(...)` 键控，删一个元素不触发邻居下标漂移；L0 网络层被隔离在 ≤150 资源小状态里，Diff 清晰可读。其次，OPA 门禁解析 Plan JSON 发现 `aws_vpc`/子网/数据库 `delete`，得分立刻超 1,000（远超阈值 30），直接硬阻断并要求双人审批。即便审批误放行，云端仍会拒绝删除挂载活跃 ENI 的子网及开启 `deletion_protection` 的 RDS。
+在 4 层×3 区域切分与四道防线架构下，同一操作会被层层截断。首先，集合资源一律用 `for_each = toset(...)` 键控，删一个元素不触发邻居下标漂移；L0 网络层被隔离在 ≤150 资源小状态里，Diff 清晰可读。其次，OPA 校验机制解析 Plan JSON 发现 `aws_vpc`/子网/数据库 `delete`，得分立刻超 1,000（远超阈值 30），直接硬阻断并要求双人审批。即便审批误放行，云端仍会拒绝删除挂载活跃 ENI 的子网及开启 `deletion_protection` 的 RDS。
 
 ---
 
@@ -452,7 +452,7 @@ authz if { score < blast_radius_limit; not touches_iam }
 - [ ] **量化复算当前车队锁排队利用率与刷新耗时**：按实际资源数、云 API 补充速率与每小时 `apply` 到达率，运行 `python3 calc/01.py` 复算锁利用率 $`\rho`$ 与平均等待时间 $`W_q`$。阈值：任一状态域 $`\rho > 0.30`$ 或单次 `plan` 超过 3 分钟，优先按区域或服务水平切分，不靠调大 `-parallelism` 硬顶限流。
 - [ ] **检查跨层依赖方向与消除全量 `terraform_remote_state` 越权读取**：在仓库根目录执行 `grep -rn "terraform_remote_state" live/` 审计跨层引用。阈值：L3 应用层或 L2 集群层不得直接读取 L0/L1 完整状态桶，统一改为消费只读 SSM 参数或原生云 Data Source，核对依赖图无反向边。
 - [ ] **排查状态文件中的明文敏感数据暴露面**：执行 `terraform state pull | jq '[.resources[] | select(.type | test("password|secret|key|db_instance")) | .type + "." + .name]'` 定位高敏资源。处置：Terraform v1.11+ 迁移至 `ephemeral` 与 `*_wo` 只写属性；OpenTofu v1.7+ 开启 `encryption { state { enforced = true } }` 客户端 AES-GCM 加密。
-- [ ] **配置并演练 OPA Plan JSON 爆炸半径门禁**：在 CI 执行 `terraform plan -out=tfplan.bin && terraform show -json tfplan.bin > tfplan.json`，再跑 `opa eval --fail -i tfplan.json -d policy/blast_radius.rego "data.terraform.blast_radius.authz == true"`。阈值：`score >= 30` 或 `touches_iam == true` 时 CI 返回非零退出码并转领域 Owner 双人审批；评测完立即 `rm -f tfplan.json` 擦除明文计划。
+- [ ] **配置并演练 OPA Plan JSON 爆炸半径校验机制**：在 CI 执行 `terraform plan -out=tfplan.bin && terraform show -json tfplan.bin > tfplan.json`，再跑 `opa eval --fail -i tfplan.json -d policy/blast_radius.rego "data.terraform.blast_radius.authz == true"`。阈值：`score >= 30` 或 `touches_iam == true` 时 CI 返回非零退出码并转领域 Owner 双人审批；评测完立即 `rm -f tfplan.json` 擦除明文计划。
 - [ ] **核验二进制 Plan 哈希绑定与「所审即所执」校验**：检查 CI 是否在审批阶段计算 `sha256sum tfplan.bin` 并在执行阶段校验哈希匹配后运行 `terraform apply tfplan.bin`，全仓检索确认生产环境无裸跑 `-auto-approve`。审批与执行分跑两次独立 Plan 的流水线立即按高危漏洞整改。
 - [ ] **抽查有状态生产资源的云端硬防线与独立备份**：执行 `aws rds describe-db-instances --query 'DBInstances[*].[DBInstanceIdentifier,DeletionProtection,BackupRetentionPeriod]'` 与 `aws backup list-backup-vaults`。阈值：任一生产数据库 `DeletionProtection` 为 `false`，或唯一备份未脱离 RDS 实例生命周期写入独立 Backup Vault / 跨账户 S3，24 小时内补齐。
 - [ ] **死锁告警的「先证死再破锁」标准化处置**：当 CI 报 `Error acquiring the state lock` 持续超过常规持锁时长 2 倍（如 >30 分钟）时，先执行 `aws s3 cp s3://<BUCKET>/<KEY>.tflock -` 读取锁 JSON 中的 `ID`、`Who`、`Created`。到 CI 平台确认对应 Job 已终止，且近 5 分钟 CloudTrail 无该角色变更调用后，再执行 `terraform force-unlock <LOCK_ID>`。破锁后先跑只读 `terraform plan -refresh-only` 盘点半成品变更。
@@ -465,16 +465,16 @@ authz if { score < blast_radius_limit; not touches_iam }
 
 本书相邻与进阶篇目：
 
-- 下一篇状态漂移治理：[PLT-02｜声明式底座｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md)
-- 从 CLI 推模式转向持续控制循环：[PLT-03｜声明式底座｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)
+- 下一篇状态漂移治理：[PLT-02｜声明式基础设施｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md)
+- 从 CLI 推模式转向持续控制循环：[PLT-03｜声明式基础设施｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)
 - 控制面锁死时的受控应急旁路：[PLT-08｜交付与自依赖｜应急变更通道与 Break-Glass 工程：离线回滚、静态配置逃生与事后状态回填](./08-break-glass-emergency-delivery.md)
 - 云厂商限流与配额治理深潜：[PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md)
-- 跨层单向无环契约在区域冷启动中的实战：[PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md)
+- 跨层单向无环约定在区域冷启动中的实战：[PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md)
 
 兄弟书目交叉对照：
 
 - 声明式基础设施方法论与演进原则：[SRE-20｜一切即代码：IaC、GitOps、策略即代码与平台工程](https://zyaochen.github.io/sre-runbook/20-everything-as-code/) 与 [SRE-09｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/)
-- 自动化协调循环的爆炸半径与刹车机制：[CTL-12｜协调循环与自动化爆炸半径：选主、reconcile 风暴、级联驱逐与速率护栏](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)
+- 自动化协调循环的爆炸半径与刹车机制：[CTL-12｜协调循环与自动化爆炸半径：选主、reconcile 风暴、级联驱逐与速率限制](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)
 - 最小权限 IAM/RBAC 与 OIDC 短期联合身份设计：[SEC-08｜细粒度授权与策略引擎：RBAC/ABAC/Zanzibar 关系模型、云 IAM 提权路径收敛与 OPA 评估延迟治理](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)
 - 物理故障域与跨区隔离模型：[FAC-11｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/)
 
@@ -536,4 +536,4 @@ authz if { score < blast_radius_limit; not touches_iam }
 
 ---
 
-[目录](./README.md) · 下一篇：[PLT-02｜声明式底座｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md)
+[目录](./README.md) · 下一篇：[PLT-02｜声明式基础设施｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理](./02-config-drift-reconciliation.md)

@@ -1,6 +1,6 @@
 {
   "type": "bars",
-  "title": "1 分钟轮询 400 个 RDS 资源会在 56.25 秒内打穿账号配额",
+  "title": "1 分钟轮询 400 个 RDS 资源会在 56.25 秒内压垮账号配额",
   "subtitle": "单账号 RDS 总读 QPS（控制器 + 4.0 req/s 业务基线）对比 AWS 12 req/s 稳态限额",
   "unit": " req/s",
   "ref": {

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 564" width="1300" height="564">
 <rect x="0" y="0" width="1300" height="564" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
 <text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">300 集群三区域端到端推演：六道算术串联平台韧性防线</text>
-<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">【示意】300 集群、3 区域平台工程六项关键指标的 tools/arith.py 实算闭环</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">【示意】300 集群、3 区域平台工程六项关键指标的 tools/arith.py 实算完整链路</text>
 <rect x="40" y="128" width="369.3" height="158" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
 <circle cx="385.3" cy="154" r="13" fill="#E4FAE1" stroke="#34C724" stroke-width="2"/>
 <text x="385.3" y="158.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">1</text>

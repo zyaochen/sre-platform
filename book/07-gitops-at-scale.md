@@ -4,13 +4,13 @@
 
 ## 核心结论
 
-- **Webhook 加 1 小时兜底轮询与路径注解是声明源层的第一道减压阀**：2,000 应用按应用独立 180 s 轮询产生 11.11 req/s（40,000 req/h），按 Argo CD 默认 120 s 加 60 s 抖动（均值 150 s）达 13.33 req/s（48,000 req/h），远超 GitHub 标准 5,000 req/h 与企业云 15,000 req/h 限额[[8]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)[[20]](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)。切为 Webhook（300 push/h）加 200 仓 3,600 s 兜底后降至 0.14 req/s（500 req/h），压降 98.75%[[5]](https://argo-cd.readthedocs.io/en/stable/operator-manual/webhook/)。单仓叠加 `manifest-generate-paths` 后，单次提交渲染量从 2,000 次降至 5 次（降幅 99.75%），清空耗时从 106.7 s 缩至 1.6 s[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)。
+- **Webhook 加 1 小时备用保障轮询与路径注解是声明源层的第一道减压阀**：2,000 应用按应用独立 180 s 轮询产生 11.11 req/s（40,000 req/h），按 Argo CD 默认 120 s 加 60 s 抖动（均值 150 s）达 13.33 req/s（48,000 req/h），远超 GitHub 标准 5,000 req/h 与企业云 15,000 req/h 限额[[8]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)[[20]](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)。切为 Webhook（300 push/h）加 200 仓 3,600 s 备用保障后降至 0.14 req/s（500 req/h），压降 98.75%[[5]](https://argo-cd.readthedocs.io/en/stable/operator-manual/webhook/)。单仓叠加 `manifest-generate-paths` 后，单次提交渲染量从 2,000 次降至 5 次（降幅 99.75%），清空耗时从 106.7 s 缩至 1.6 s[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)。
 - **先过滤缓存噪声再做控制器分片，收益远高于纯堆副本**：120 集群、6,000 应用场景下，未过滤噪声会把 Watch 缓存撑至 450,000 对象、单分片有效内存 14.63 GiB、全舰队同步 12.80 min。配置 `resource.exclusions` 过滤 80% 噪声后对象降至 210,000（降幅 53.3%），配 6 分片与 `consistent-hashing` 后最重分片内存压到 1.98 GiB，断链重拉载荷从 6.01 GiB 降至 0.54 GiB，全舰队同步缩至 2.45 min[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)[[7]](https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/)。Flux 控制器额外副本仅作选主热备，横向扩容需显式启用 `--watch-label-selector=sharding.fluxcd.io/key=<shard>`[[14]](https://fluxcd.io/flux/installation/configuration/sharding/)。
 - **OCI 制品分发与多 Hub Cell 化决定百集群舰队上限**：200 集群同步 350 MiB 单仓时，全量克隆总传输 68.36 GiB（10 Gbps 线速 58.72 s），`depth=1` 浅克隆降至 8.79 GiB（省 87.14%）。改用 Flux `OCIRepository` 按集群打包 1.8 MiB `.tar.gz` 制品后仅需 0.35 GiB（省 99.49%，线速 0.30 s）并解耦 Git 可用性[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)[[16]](https://fluxcd.io/flux/components/source/ocirepositories/)。超过单 Hub 维护拐点后，大规模平台通常转向多 Hub 单元或集群内 Agent 架构以切分故障域。
-- **波次间强 SLO 门禁才是压低爆炸半径的核心杠杆**：200 集群、错配概率 $`p=2.0\%`$、年均 500 次发布下，全量同步坏变更影响 200 集群、年度全局故障概率达 99.996%。1 → 20 → 200 三波次若仅靠 Pod Ready 弱门禁（$`d_1=0.40, d_2=0.30`$），仍有 42.00% 穿透全局（年概率 98.53%）。配齐 SLO 与观察窗强门禁（$`d_1=0.85, d_2=0.80`$）后，坏变更期望受损面降至 9.25 集群（4.62%，缩小 21.6 倍），年概率降至 25.92%，叠合入前门禁与四波次可压至 3.68%[[11]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。
+- **波次间强 SLO 校验机制才是压低爆炸半径的核心杠杆**：200 集群、错配概率 $`p=2.0\%`$、年均 500 次发布下，全量同步坏变更影响 200 集群、年度全局故障概率达 99.996%。1 → 20 → 200 三波次若仅靠 Pod Ready 弱校验机制（$`d_1=0.40, d_2=0.30`$），仍有 42.00% 穿透全局（年概率 98.53%）。配齐 SLO 与观察窗强校验机制（$`d_1=0.85, d_2=0.80`$）后，坏变更期望受损面降至 9.25 集群（4.62%，缩小 21.6 倍），年概率降至 25.92%，叠合入前校验机制与四波次可压至 3.68%[[11]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。
 - **Fail-Closed 防误删机制需覆盖 CI 写入端与控制器同步端**：Argo CD v2.11 回归（`#18212`/`#18780`/PR `#18781`）证明生成器遇到部分错误即需中止协调[[22]](https://github.com/argoproj/argo-cd/pull/18781)。Argo CD `#3473`/`#3484` 与 Flux `#3148` 证明上游脚本或 `kustomize | envsubst` 吐空会把自动 Prune 变成跨集群清空器[[24]](https://github.com/argoproj/argo-cd/issues/3484)[[25]](https://github.com/fluxcd/flux/issues/3148)。生产环境保持 `allowEmpty: false`、`Prune=false`、`preserveResourcesOnDeletion: true` 与 CI `set -o pipefail`[[8]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)[[9]](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/)[[10]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Controlling-Resource-Modification/)。
 
-本篇落在全书「交付与自依赖」维度的编排核心。前两篇 [PLT-05](./05-cicd-pipeline-resilience.md) 与 [PLT-06](./06-artifact-registry-image-distribution.md) 分别治理 CI 控制面自依赖与镜像拉取风暴，下一篇 [PLT-08](./08-break-glass-emergency-delivery.md) 承接 GitOps 控制面失灵时的 Break-Glass 离线逃生。与兄弟书 [SRE-Control](https://zyaochen.github.io/sre-control/) 中 [CTL-12](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)、[CTL-13](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/) 侧重单控制器队列动力学和配置毒丸不同，本篇聚焦多集群 GitOps 引擎内部瓶颈、仓库拓扑与集群波次晋级。
+本篇落在全书「交付与自依赖」维度的编排核心。前两篇 [PLT-05](./05-cicd-pipeline-resilience.md) 与 [PLT-06](./06-artifact-registry-image-distribution.md) 分别治理 CI 控制面自依赖与镜像拉取风暴，下一篇 [PLT-08](./08-break-glass-emergency-delivery.md) 承接 GitOps 控制面失灵时的 Break-Glass 离线逃生。与兄弟书 [SRE-Control](https://zyaochen.github.io/sre-control/) 中 [CTL-12](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)、[CTL-13](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/) 侧重单控制器队列动力学和异常配置不同，本篇聚焦多集群 GitOps 引擎内部瓶颈、仓库拓扑与集群波次晋级。
 
 ![大规模 GitOps 靠四层隔离守住性能与爆炸半径](assets/07-gitops-at-scale/fig-01.svg)
 
@@ -19,7 +19,7 @@
 | 第 1 章 | 为何 2,000 应用会打爆 Git 限额与 Repo Server 内存？ | 轮询 QPS 算术、路径缓存隔离、子进程并发上限、OCI 分发 | Webhook、`manifest-generate-paths`、`OCIRepository`、`calc/07.py` |
 | 第 2 章 | 为何 Controller 内存线性上升且断链引发同步卡顿？ | Watch 缓存对象构成、`resource.exclusions`、分片偏斜与重拉风暴 | `--sharding-method`、`argocd_cluster_api_resource_objects`、Flux 分片 |
 | 第 3 章 | 单仓、环境分支与独立部署仓怎么选？何时用混合模式？ | 代码/配置解耦、目录覆盖、不可变 Digest、推拉边界 | Kustomize Overlays、`flux push artifact`、CI + GitOps |
-| 第 4 章 | 如何防止一行错配或空输出把 200 集群同时清空？ | 三波次期望影响算术、`RollingSync` 门禁、Fail-Closed 策略 | `ApplicationSet`、`allowEmpty: false`、`deletionPolicy` |
+| 第 4 章 | 如何防止一行错配或空输出把 200 集群同时清空？ | 三波次期望影响算术、`RollingSync` 校验机制、Fail-Closed 策略 | `ApplicationSet`、`allowEmpty: false`、`deletionPolicy` |
 | 第 5 章 | 真实社区的大规模误删与分片孤儿化是如何触发的？ | 生成器部分报错回归、管道静默吐空、一致哈希孤儿集群 | `argocd`、`kubectl`、Prometheus 分片覆盖告警 |
 | 第 6 章 | 值班遇同步积压、Git 429 或批量误删如何按步处置？ | 12 项量化阈值巡检、自动同步冻结与分片核验 | `kubectl`、`argocd`、`flux`、PromQL、`python3 calc/07.py` |
 
@@ -42,7 +42,7 @@ CNCF OpenGitOps 工作组将 GitOps v1.0.0 归纳为四条原则[[1]](https://op
 
 Argo CD 默认周期性检查应用清单变更。Repo Server 文档以每 3 分钟（180 s）作为周期基准，而自动同步文档指出 `argocd-cm` 中 `timeout.reconciliation` 默认 120 s，叠加 `ARGOCD_RECONCILIATION_JITTER` 默认 60 s 随机抖动后最大周期 3 分钟、均值 150 s[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)[[8]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)。当 `targetRevision` 为分支名或 `HEAD` 时，`argocd-repo-server` 需执行 `git ls-remote` 解析最新 commit SHA；若叠加 `ApplicationSet` 的 SCM Provider 或 Git 生成器，还会触发高频 Git 托管商 REST API 调用。
 
-参照 GitHub REST API 官方限额：普通个人令牌或普通 GitHub App 限额为 5,000 req/h，GitHub Enterprise Cloud（GHEC）组织自有 GitHub App 限额为 15,000 req/h，且另设并发与突发二级限流（Secondary Rate Limits），越限即返回 `403`/`429`[[20]](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)。
+参照 GitHub REST API 官方限额：普通个人令牌或普通 GitHub App 限额为 5,000 req/h，GitHub Enterprise Cloud（GHEC）组织自有 GitHub App 限额为 15,000 req/h，且另设并发与突发二级限流（Secondary Rate Limits），越限即返回 403/429[[20]](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)。
 
 用 `calc/07.py`（模型 1A）计算 $`N_{\text{app}} = 2{,}000`$ 应用的轮询速率。设独立轮询单元数为 $`U`$，轮询间隔为 $`T_{\text{poll}}`$（秒），每小时真实 Webhook 推送次数为 $`\lambda_{\text{push}}`$：
 
@@ -55,13 +55,13 @@ $$Q_{\text{hour}} = U \cdot \frac{3600}{T_{\text{poll}}} + \lambda_{\text{push}}
 | 按应用独立轮询（120 s + 60 s 均值） | 2,000 | 150 s | 13.33 req/s | 48,000.0 req/h | 960.0%（9.6× 超限） | 320.0% |
 | 按应用独立轮询（180 s 默认） | 2,000 | 180 s | 11.11 req/s | 40,000.0 req/h | 800.0%（8.0× 超限） | 266.7% |
 | 200 仓共享修订缓存（180 s 轮询） | 200 | 180 s | 1.11 req/s | 4,000.0 req/h | 80.0%（高危边缘） | 26.7% |
-| Webhook（300 push/h）+ 3,600 s 兜底 | 200 | 3,600 s | 0.14 req/s | 500.0 req/h | 10.0%（余量充足） | 3.3% |
+| Webhook（300 push/h）+ 3,600 s 备用保障 | 200 | 3,600 s | 0.14 req/s | 500.0 req/h | 10.0%（余量充足） | 3.3% |
 
-![Webhook 加 1 小时兜底把 Git 请求压降 98.75%](assets/07-gitops-at-scale/fig-02.svg)
+![Webhook 加 1 小时备用保障把 Git 请求压降 98.75%](assets/07-gitops-at-scale/fig-02.svg)
 
-结果一目了然：即使深夜零合并，按应用独立 180 s 轮询也会空转 40,000 req/h（150 s 均值下 48,000 req/h），达到 GitHub 标准限额的 8.0× 至 9.6×；此时若盲目调高 `ARGOCD_GIT_ATTEMPTS_COUNT` 重试，只会把限流拥塞进一步放大[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)。收敛到 200 仓共享修订缓存虽可压至 4,000 req/h，仍占标准配额 80.0%，与 CI 共享令牌时高峰期极易触发 429。只有切到 Git Webhook（指向 Argo CD `/api/webhook` 或 Flux `Receiver`）叠加 3,600 s 兜底轮询，才在 300 push/h 下把请求量压到 500 req/h（0.14 req/s），较按应用轮询压降 98.75%，仅占标准配额 10.0%[[5]](https://argo-cd.readthedocs.io/en/stable/operator-manual/webhook/)[[17]](https://fluxcd.io/flux/components/notification/receivers/)。
+结果一目了然：即使深夜零合并，按应用独立 180 s 轮询也会空转 40,000 req/h（150 s 均值下 48,000 req/h），达到 GitHub 标准限额的 8.0× 至 9.6×；此时若盲目调高 `ARGOCD_GIT_ATTEMPTS_COUNT` 重试，只会把限流拥塞进一步放大[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)。收敛到 200 仓共享修订缓存虽可压至 4,000 req/h，仍占标准配额 80.0%，与 CI 共享令牌时高峰期极易触发 429。只有切到 Git Webhook（指向 Argo CD `/api/webhook` 或 Flux `Receiver`）叠加 3,600 s 备用保障轮询，才在 300 push/h 下把请求量压到 500 req/h（0.14 req/s），较按应用轮询压降 98.75%，仅占标准配额 10.0%[[5]](https://argo-cd.readthedocs.io/en/stable/operator-manual/webhook/)[[17]](https://fluxcd.io/flux/components/notification/receivers/)。
 
-为防单仓批量合并引发 Webhook 刷新尖峰，Argo CD 在 `argocd-cm` 中提供 `webhook.refresh.jitter`（如 `60s`）与 `webhook.refresh.jitter.threshold`（默认 `10`）：单条事件波及超过 10 个应用时自动添加随机延迟，将毛刺摊平至 60 秒窗口[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)。
+为防单仓批量合并引发 Webhook 刷新尖峰，Argo CD 在 `argocd-cm` 中提供 `webhook.refresh.jitter`（如 60s）与 `webhook.refresh.jitter.threshold`（默认 10）：单条事件波及超过 10 个应用时自动添加随机延迟，将毛刺摊平至 60 秒窗口[[2]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)。
 
 ### 1.3 Repo Server 渲染瓶颈：单仓全量缓存失效、锁争用与子进程 OOM
 
@@ -136,7 +136,7 @@ $$M_{\text{max}}(S) = M_{\text{base}} + \gamma \cdot \frac{C}{S} \cdot m_{\text{
 
 ### 2.3 Watch 断链重连风暴与 Flux 的无状态分片对比
 
-Controller 内存吃紧常通过 Kubernetes Informer 断链重连演变为双向雪崩（底层 API Server 过载原理见 [CTL-11](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/)）。分片 Pod 因 OOM 重启或跨区链路闪断收到 `410 Gone` 后，会向管辖的所有目标集群并发发起全量 `LIST`。未过滤单分片场景下，单次重启即产生 450,000 对象、6.01 GiB 原始反序列化载荷（过滤后仍达 2.80 GiB），直接触发目标集群 `kube-apiserver` 的 APF `429` 限流与延迟抬升。同时反序列化尖峰会把 Controller 再次推向 OOM，陷入「重启 → Re-List → 再 OOM」死循环，堵死 25 个同步工作线程并将全舰队同步拖过 12.80 min。切分至 6 分片并过滤噪声后，单分片重启仅影响 20 个集群、Re-List 载荷压至 0.54 GiB（降至未优化前的 9.0%），单点故障被锁在 1/6 舰队内。
+Controller 内存吃紧常通过 Kubernetes Informer 断链重连演变为双向雪崩（底层 API Server 过载原理见 [CTL-11](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/)）。分片 Pod 因 OOM 重启或跨区链路闪断收到 `410 Gone` 后，会向管辖的所有目标集群并发发起全量 `LIST`。未过滤单分片场景下，单次重启即产生 450,000 对象、6.01 GiB 原始反序列化载荷（过滤后仍达 2.80 GiB），直接触发目标集群 `kube-apiserver` 的 APF 429 限流与延迟抬升。同时反序列化尖峰会把 Controller 再次推向 OOM，陷入「重启 → Re-List → 再 OOM」死循环，堵死 25 个同步工作线程并将全舰队同步拖过 12.80 min。切分至 6 分片并过滤噪声后，单分片重启仅影响 20 个集群、Re-List 载荷压至 0.54 GiB（降至未优化前的 9.0%），单点故障被锁在 1/6 舰队内。
 
 ![Watch 断链触发全量 List 并阻塞集群同步](assets/07-gitops-at-scale/fig-05.svg)
 
@@ -156,7 +156,7 @@ Controller 内存吃紧常通过 Kubernetes Informer 断链重连演变为双向
 
 Argo CD 官方最佳实践建议将 Kubernetes 部署清单放在独立于应用源码的 Git 仓库中[[12]](https://argo-cd.readthedocs.io/en/stable/user-guide/best_practices/)。源码与生产清单混仓在大规模团队里会引发四类问题：其一，CI 构建推送镜像后回写同一仓库容易再次触发编译流水线，形成构建死循环；其二，部署提交淹没在日常业务修复和文档提交里，严重拖慢事故定界与 `git revert`；其三，业务开发的日常合并权限与生产配置的高敏审批边界无法清晰隔离；其四，跨多个源码仓的业务齐套发布与联合回滚缺乏统一锚点。
 
-分离后的标准流程简洁清晰：源码仓 PR 合入 → CI 测试并构建不可变镜像（按 Digest 锁定）→ CI 向配置仓提自动化 PR 或推送 OCI 清单制品 → 经门禁合入后由 GitOps 控制器分波次拉取。
+分离后的标准流程简洁清晰：源码仓 PR 合入 → CI 测试并构建不可变镜像（按 Digest 锁定）→ CI 向配置仓提自动化 PR 或推送 OCI 清单制品 → 经校验机制合入后由 GitOps 控制器分波次拉取。
 
 ### 3.2 三种配置仓库拓扑对比：单仓目录分层、环境长分支与独立部署仓
 
@@ -187,11 +187,11 @@ Flux 官方仓库结构指南系统比较了 Monorepo、Repo per environment 与
 
 ## 第 4 章 · 集群波次晋级与防误删防线：把全局错配关进金丝雀笼子
 
-大规模 GitOps 破坏力最广的事故往往发生在系统运转最顺畅的时刻：200 个集群监听同一份配置源且 Webhook 秒级触发，一行语法合法但语义错误的 Ingress 或 NetworkPolicy 会在 3 分钟内同步扩散至全球。锁住这台同步放大器需要两道防线：带强门禁的波次晋级，以及 Fail-Closed 的防误删机制。
+大规模 GitOps 破坏力最广的事故往往发生在系统运转最顺畅的时刻：200 个集群监听同一份配置源且 Webhook 秒级触发，一行语法合法但语义错误的 Ingress 或 NetworkPolicy 会在 3 分钟内同步扩散至全球。锁住这台同步放大器需要两道防线：带强校验机制的波次晋级，以及 Fail-Closed 的防误删机制。
 
-### 4.1 三波次晋级的爆炸半径算术：为何无强门禁的分波次仍会让 42% 缺陷逃逸
+### 4.1 三波次晋级的爆炸半径算术：为何无强校验机制的分波次仍会让 42% 缺陷逃逸
 
-设全球舰队含 $`C = 200`$ 个生产集群，年均全舰队发布 $`M = 500`$ 次，单次发布携带潜在破坏性缺陷的概率为 $`p`$。在 K 波次晋级中，第 $`k`$ 波次累计覆盖 $`W_k`$ 个集群（$`W_K = C`$），缺陷进入第 $`k`$ 波次后被该波次健康门禁与观察窗拦截并中止推广的条件概率为 $`d_k`$。坏变更穿透全部前序门禁、波及 100% 集群的逃逸概率为：
+设全球舰队含 $`C = 200`$ 个生产集群，年均全舰队发布 $`M = 500`$ 次，单次发布携带潜在破坏性缺陷的概率为 $`p`$。在 K 波次晋级中，第 $`k`$ 波次累计覆盖 $`W_k`$ 个集群（$`W_K = C`$），缺陷进入第 $`k`$ 波次后被该波次健康校验机制与观察窗拦截并中止推广的条件概率为 $`d_k`$。坏变更穿透全部前序校验机制、波及 100% 集群的逃逸概率为：
 
 $$P_{\text{escape}} = \prod_{k=1}^{K-1}(1 - d_k)$$
 
@@ -201,18 +201,18 @@ $$E[I \mid \text{bad}] = \sum_{k=1}^{K-1}\left[\prod_{j=1}^{k-1}(1 - d_j)\right]
 
 $$P_{\text{global, yr}} = 1 - \left(1 - p \cdot P_{\text{escape}}\right)^M$$
 
-`calc/07.py`（模型 3A，基线 $`C = 200`$、$`p = 2.0\%`$、$`M = 500`$）比较了四档策略：全量同步、弱门禁三波次、强门禁三波次（`1 → 20 → 200`），以及叠加合入前 CI 校验的四波次（将 $`p`$ 压降 75% 至 0.5%，`1 → 10 → 50 → 200`）：
+`calc/07.py`（模型 3A，基线 $`C = 200`$、$`p = 2.0\%`$、$`M = 500`$）比较了四档策略：全量同步、弱校验机制三波次、强校验机制三波次（`1 → 20 → 200`），以及叠加合入前 CI 校验的四波次（将 $`p`$ 压降 75% 至 0.5%，`1 → 10 → 50 → 200`）：
 
-| 晋级与门禁策略（200 集群，$`p = 2.0\%`$，500 次/年） | 坏变更期望 $`E[I \mid \text{bad}]`$ | 占舰队比例 | 逃逸率 $`P_{\text{escape}}`$ | 单次期望 $`E[I]`$ | 年度集群故障次 | 年度全站故障概率 |
+| 晋级与校验机制策略（200 集群，$`p = 2.0\%`$，500 次/年） | 坏变更期望 $`E[I \mid \text{bad}]`$ | 占舰队比例 | 逃逸率 $`P_{\text{escape}}`$ | 单次期望 $`E[I]`$ | 年度集群故障次 | 年度全站故障概率 |
 |---|---:|---:|---:|---:|---:|---:|
 | 全量同步（`AllAtOnce`） | 200.00 集群 | 100.00% | 100.00% | 4.000 集群 | 2,000.0 | 99.996% |
-| 三波次 + 弱门禁（仅 Pod Ready：$`d_1=0.40, d_2=0.30`$） | 88.00 集群 | 44.00% | 42.00% | 1.760 集群 | 880.0 | 98.53% |
-| 三波次 + 强门禁（SLO + 观察窗：$`d_1=0.85, d_2=0.80`$） | 9.25 集群 | 4.62% | 3.00% | 0.185 集群 | 92.5 | 25.92% |
-| 四波次 + 合入前门禁（$`p`$ 降 75% 至 0.5%，`1→10→50→200`） | 6.10 集群 | 3.05% | 1.50% | 0.031 集群 | 15.3 | 3.68% |
+| 三波次 + 弱校验机制（仅 Pod Ready：$`d_1=0.40, d_2=0.30`$） | 88.00 集群 | 44.00% | 42.00% | 1.760 集群 | 880.0 | 98.53% |
+| 三波次 + 强校验机制（SLO + 观察窗：$`d_1=0.85, d_2=0.80`$） | 9.25 集群 | 4.62% | 3.00% | 0.185 集群 | 92.5 | 25.92% |
+| 四波次 + 合入前校验机制（$`p`$ 降 75% 至 0.5%，`1→10→50→200`） | 6.10 集群 | 3.05% | 1.50% | 0.031 集群 | 15.3 | 3.68% |
 
 进一步扫描错配概率 $`p \in [0.5\%, 10.0\%]`$（`calc/07.py` 模型 3B）：
 
-| 错配概率 $`p`$ | 全量单次期望 $`E[I]`$ | 弱门禁三波次 $`E[I]`$ | 强门禁三波次 $`E[I]`$ | 全量年全站概率 | 强门禁三波次年全站概率 |
+| 错配概率 $`p`$ | 全量单次期望 $`E[I]`$ | 弱校验机制三波次 $`E[I]`$ | 强校验机制三波次 $`E[I]`$ | 全量年全站概率 | 强校验机制三波次年全站概率 |
 |---:|---:|---:|---:|---:|---:|
 | 0.5% | 1.00 集群 | 0.44 集群 | 0.046 集群 | 91.84% | 7.23% |
 | 1.0% | 2.00 集群 | 0.88 集群 | 0.092 集群 | 99.34% | 13.93% |
@@ -220,9 +220,9 @@ $$P_{\text{global, yr}} = 1 - \left(1 - p \cdot P_{\text{escape}}\right)^M$$
 | 5.0% | 10.00 集群 | 4.40 集群 | 0.463 集群 | >99.999% | 52.79% |
 | 10.0% | 20.00 集群 | 8.80 集群 | 0.925 集群 | >99.999% | 77.74% |
 
-![三波次配强门禁把单次错配影响面缩小 21.6 倍](assets/07-gitops-at-scale/fig-08.svg)
+![三波次配强校验机制把单次错配影响面缩小 21.6 倍](assets/07-gitops-at-scale/fig-08.svg)
 
-模型戳破了两重误区。第一，只划波次而只看 Kubernetes Pod Ready 探针属于伪灰度：对业务 5xx、慢泄漏与路由黑洞检出率低至 $`d_1=0.40, d_2=0.30`$，仍有 42.00% 缺陷直通全局，坏变更平均波及 88.00 集群、年全站故障概率高达 98.53%。第二，叠加 SLO 燃烧率告警、拨测与 15–30 min 观察窗（$`d_1=0.85, d_2=0.80`$）后，单次坏变更期望影响面从 200.00 压到 9.25 集群（缩小 21.6 倍、降幅 95.38%）。若想把全年 500 次发布的全局故障概率进一步压到 5% 以内，还需配合合入前渲染/策略门禁压低 $`p`$ 与四波次纵深（年全站概率降至 3.68%）。
+模型戳破了两重误区。第一，只划波次而只看 Kubernetes Pod Ready 探针属于伪灰度：对业务 5xx、慢泄漏与路由黑洞检出率低至 $`d_1=0.40, d_2=0.30`$，仍有 42.00% 缺陷直通全局，坏变更平均波及 88.00 集群、年全站故障概率高达 98.53%。第二，叠加 SLO 燃烧率告警、拨测与 15–30 min 观察窗（$`d_1=0.85, d_2=0.80`$）后，单次坏变更期望影响面从 200.00 压到 9.25 集群（缩小 21.6 倍、降幅 95.38%）。若想把全年 500 次发布的全局故障概率进一步压到 5% 以内，还需配合合入前渲染/策略校验机制压低 $`p`$ 与四波次纵深（年全站概率降至 3.68%）。
 
 ### 4.2 Argo CD ApplicationSet Progressive Syncs（RollingSync）与 Flux 跨集群晋级编排
 
@@ -258,7 +258,7 @@ spec:
           maxUpdate: 10%
 ```
 
-落地 `RollingSync` 需注意两条机制约束[[11]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。第一，生成的子 Application 会强制禁用 `spec.syncPolicy.automated`，统一由 ApplicationSet 控制器按波次触发 Sync 并等整步达到 `Healthy` 后再推进。第二，`RollingSync` 仅凭资源 `Healthy` 状态判定推进；要实现强 SLO 门禁，需在集群内联动 Argo Rollouts `AnalysisTemplate` 使对象在指标验收期间维持 `Progressing`（详见 [CTL-14](https://zyaochen.github.io/sre-control/14-progressive-delivery-controllers/)），或由外置晋级流水线在波次间插入 15–30 min SLO 校验再推进下一波次引用。
+落地 `RollingSync` 需注意两条机制约束[[11]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。第一，生成的子 Application 会强制禁用 `spec.syncPolicy.automated`，统一由 ApplicationSet 控制器按波次触发 Sync 并等整步达到 `Healthy` 后再推进。第二，`RollingSync` 仅凭资源 `Healthy` 状态判定推进；要实现强 SLO 校验机制，需在集群内联动 Argo Rollouts `AnalysisTemplate` 使对象在指标验收期间维持 `Progressing`（详见 [CTL-14](https://zyaochen.github.io/sre-control/14-progressive-delivery-controllers/)），或由外置晋级流水线在波次间插入 15–30 min SLO 校验再推进下一波次引用。
 
 Flux CD 在单集群内靠 `Kustomization.spec.dependsOn` 叠加健康检查控制先后顺序[[18]](https://fluxcd.io/flux/components/kustomize/kustomizations/)。在集群内自治的多集群舰队中，则由外部晋级流水线按波次将已验签的不可变 OCI Digest 依次写入 Wave 1 → Wave 2 → Wave 3 的 `OCIRepository` 引用，既满足强 SLO 观察窗，又不引入中心 Hub 单点。
 
@@ -270,13 +270,13 @@ Flux CD 在单集群内靠 `Kustomization.spec.dependsOn` 叠加健康检查控�
 2. **有状态资产与 CRD 显式禁删**：为数据库 StatefulSet、PVC、Namespace 与会触发全集群 CR 级联销毁的 CRD 写入 `argocd.argoproj.io/sync-options: Prune=false`，Flux 侧对应 `kustomize.toolkit.fluxcd.io/prune: disabled`。关键应用还应设置 `PrunePropagationPolicy=orphan` 或 `PruneLast=true`[[9]](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/)。
 3. **收紧 ApplicationSet 与 Kustomization 删除策略**：生产 ApplicationSet 应将 `spec.syncPolicy.applicationsSync` 设为 `create-update`（或 `create-only`）并开启 `preserveResourcesOnDeletion: true`，阻断删父对象连带清光子应用[[10]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Controlling-Resource-Modification/)。Flux 核心基础设施 `Kustomization` 则应将 `.spec.deletionPolicy` 从默认 `MirrorPrune` 显式改为 `Orphan`[[18]](https://fluxcd.io/flux/components/kustomize/kustomizations/)。
 4. **CI 写入端强制 `pipefail` 与删减比例阈值**：自动回写配置仓的脚本首行固定写 `set -Eeuo pipefail`，提交前校验渲染对象数 > 0 且单次删减比例超过 10% 时阻断合入转人工双审。
-5. **集群侧准入控制兜底**：借助 Admission Webhook 或 CEL 策略拦截对受保护 Namespace、CRD 与生产 PVC 的批量删除（见 [SEC-15](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)）。
+5. **集群侧准入控制备用保障**：借助 Admission Webhook 或 CEL 策略拦截对受保护 Namespace、CRD 与生产 PVC 的批量删除（见 [SEC-15](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)）。
 
 ---
 
 ## 第 5 章 · 典型故障与公开事故：多生成器误删、空输出清库与分片孤儿化
 
-线上最棘手的 GitOps 故障很少发生在「完全挂死」时，而集中在灰色中间态：多生成器一半报错一半返回、Shell 管道前半段崩溃后半段退出码为 `0`、以及分片重平衡时各副本局部计数分歧。以下三起经 GitHub 一手 Issue/PR 核实的开源社区事件与一组 200 集群示意推演还原了这四条失效链。
+线上最棘手的 GitOps 故障很少发生在「完全挂死」时，而集中在灰色中间态：多生成器一半报错一半返回、Shell 管道前半段崩溃后半段退出码为 0、以及分片重平衡时各副本局部计数分歧。以下三起经 GitHub 一手 Issue/PR 核实的开源社区事件与一组 200 集群示意推演还原了这四条失效链。
 
 ### 5.1 【公开事件·审计报告】Argo CD v2.11 ApplicationSet 多生成器部分报错引发的批量误删回归（`#18212` / `#18780` / PR `#18781`，2024-05～06）
 
@@ -295,8 +295,8 @@ Flux CD 在单集群内靠 `Kustomization.spec.dependsOn` 叠加健康检查控�
 kustomize build . | envsubst '${CLUSTER} ${STAGE} ${LINE}'
 ```
 
-  当 Bitbucket Cloud 局部不可用引发异常检出时，`kustomize build .` 报错退出并输出空流，但管道末端的 `envsubst` 照常以退出码 `0` 返回空文本；启用垃圾回收的 Flux 将其识别为合法的空清单，随即将两套集群清空。修复方式为包裹 `/bin/bash -c 'set -o pipefail; kustomize build . | envsubst ...'`，维护者也在讨论中强调该管道陷阱对 v1/v2 均有警示价值[[25]](https://github.com/fluxcd/flux/issues/3148)。
-- **教训**：控制器无法区分「主动清空」与「上游工具链静默吐空」，且 `allowEmpty: false` 拦不住残留 1 个 ConfigMap 的半空提交，因此 CI 端 `pipefail` + 删减比例门禁与集群端 `Prune=false` 缺一不可。
+  当 Bitbucket Cloud 局部不可用引发异常检出时，`kustomize build .` 报错退出并输出空流，但管道末端的 `envsubst` 照常以退出码 0 返回空文本；启用垃圾回收的 Flux 将其识别为合法的空清单，随即将两套集群清空。修复方式为包裹 `/bin/bash -c 'set -o pipefail; kustomize build . | envsubst ...'`，维护者也在讨论中强调该管道陷阱对 v1/v2 均有警示价值[[25]](https://github.com/fluxcd/flux/issues/3148)。
+- **教训**：控制器无法区分「主动清空」与「上游工具链静默吐空」，且 `allowEmpty: false` 拦不住残留 1 个 ConfigMap 的半空提交，因此 CI 端 `pipefail` + 删减比例校验机制与集群端 `Prune=false` 缺一不可。
 
 ### 5.3 【公开事件·审计报告】Argo CD v3.4.3 `consistent-hashing` 分片重平衡后的集群孤儿化缺陷（`#28558`，2026-07，截至 2026-12 仍未合入）
 
@@ -311,7 +311,7 @@ kustomize build . | envsubst '${CLUSTER} ${STAGE} ${LINE}'
 某全球 SaaS 平台以中心化 Argo CD 管理 200 个生产集群，公共 Ingress 与默认 `NetworkPolicy` 放在单体配置仓 `infrastructure/ingress/`，通过默认 `AllAtOnce` 的 `ApplicationSet` 配 Webhook 自动下发。周五 16:00，一名工程师补充出口白名单时误漏写内部 DNS 端口 `53/UDP`，YAML 语法合法并合入 `main`。
 
 - **对照 A（无波次、无路径注解）**：`T+3 s` Webhook 到达；因未配 `manifest-generate-paths` 且无抖动，2,000 应用缓存全失效，3×10 并发槽位满载 106.7 s 清空队列。`T+45 s` 6 个分片陆续把错配 `NetworkPolicy` 推至全部 200 集群，Pod 域名解析超时，入口 5xx 在 90 秒内铺满全站。`T+4 min` 因内部 Git 与监控同处受影响网络边界（自依赖，见 [PLT-05](./05-cicd-pipeline-resilience.md)），`git revert` 通道被锁死，被迫启离线 Break-Glass 逐区修复，全站恢复耗时超 35 分钟，影响 200 集群（100%）。
-- **对照 B（三波次 `RollingSync` + 强门禁）**：切分为 Wave 1（1 集群）→ Wave 2（19 集群）→ Wave 3（180 集群，`maxUpdate: 10%`），配路径注解与 15 min / 30 min DNS 拨测与 SLO 燃烧率门禁。`T+3 s` 仅渲染命中的 5 个应用（1.6 s 完成）并同步至 Wave 1 单集群；`T+40 s` DNS 拨测告警自动暂停推进 Wave 2。`T+3 min` 其余 199 集群与控制面安然无恙，值班人员正常 `git revert` 于 4 分钟内复原金丝雀集群，爆炸半径锁死在 0.5%（1/200），印证强门禁三波次将期望受损面缩小 21.6 倍的算术结论。
+- **对照 B（三波次 `RollingSync` + 强校验机制）**：切分为 Wave 1（1 集群）→ Wave 2（19 集群）→ Wave 3（180 集群，`maxUpdate: 10%`），配路径注解与 15 min / 30 min DNS 拨测与 SLO 燃烧率校验机制。`T+3 s` 仅渲染命中的 5 个应用（1.6 s 完成）并同步至 Wave 1 单集群；`T+40 s` DNS 拨测告警自动暂停推进 Wave 2。`T+3 min` 其余 199 集群与控制面安然无恙，值班人员正常 `git revert` 于 4 分钟内复原金丝雀集群，爆炸半径锁死在 0.5%（1/200），印证强校验机制三波次将期望受损面缩小 21.6 倍的算术结论。
 
 ![遇大面积同步异常先判空输出误删还是控制面失速](assets/07-gitops-at-scale/fig-09.svg)
 
@@ -336,7 +336,7 @@ kustomize build . | envsubst '${CLUSTER} ${STAGE} ${LINE}'
   sum(rate(argocd_git_request_total[5m])) * 3600
   sum(rate(argocd_git_fetch_fail_total[5m])) / clamp_min(sum(rate(argocd_git_request_total[5m])), 1e-6)
   ```
-  判定阈值：小时折算请求超过 GitHub 标准 5,000 req/h 的 50%（2,500/h）或企业云 15,000 req/h 的 50%（7,500/h），或拉取失败率 > 1% 且出现 `403`/`429`；处置为核对 `/api/webhook`、拉长 `timeout.reconciliation` 至 `3600s` 并开启 `webhook.refresh.jitter: "60s"`。
+  判定阈值：小时折算请求超过 GitHub 标准 5,000 req/h 的 50%（2,500/h）或企业云 15,000 req/h 的 50%（7,500/h），或拉取失败率 > 1% 且出现 403/429；处置为核对 `/api/webhook`、拉长 `timeout.reconciliation` 至 3600s 并开启 `webhook.refresh.jitter: "60s"`。
 
 - [ ] **3. 排查 Repo Server 仓库锁积压与子进程 OOM**：核查锁等待队列、请求 P99 与容器终止原因：
   ```promql
@@ -402,9 +402,9 @@ kustomize build . | envsubst '${CLUSTER} ${STAGE} ${LINE}'
   kubectl -n argocd logs deploy/argocd-applicationset-controller --since=15m \
     | grep -iE "error generating|deleted application|deleting application"
   ```
-  判定阈值：日志同时出现生成器报错（`error generating`）与 `Deleted application` 删除记录时立即冻结并确认控制器版本包含 PR `#18781` 与 `#15903` 修复；审计所有 CI 回写脚本启用 `set -Eeuo pipefail`、渲染非空校验与单次删减 < 10% 门禁。
+  判定阈值：日志同时出现生成器报错（`error generating`）与 `Deleted application` 删除记录时立即冻结并确认控制器版本包含 PR `#18781` 与 `#15903` 修复；审计所有 CI 回写脚本启用 `set -Eeuo pipefail`、渲染非空校验与单次删减 < 10% 校验机制。
 
-- [ ] **10. 核对多集群三波次晋级配置与 SLO 门禁实效性**：
+- [ ] **10. 核对多集群三波次晋级配置与 SLO 校验机制实效性**：
   ```bash
   kubectl -n argocd get applicationsets -o json | jq -r \
     '.items[] | [.metadata.name, (.spec.strategy.type // "AllAtOnce")] | @tsv'
@@ -439,12 +439,12 @@ kustomize build . | envsubst '${CLUSTER} ${STAGE} ${LINE}'
 
 兄弟书相关篇章：
 - [CTL-11｜伸缩与编排｜Kubernetes 控制面过载：Informer 重新 List 风暴、API 优先级与公平性、工作队列限速](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/)
-- [CTL-12｜伸缩与编排｜协调循环与自动化爆炸半径：选主、reconcile 风暴、级联驱逐与速率护栏](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)
-- [CTL-13｜变更控制｜配置秒级推送与毒丸防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
+- [CTL-12｜伸缩与编排｜协调循环与自动化爆炸半径：选主、reconcile 风暴、级联驱逐与速率限制](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)
+- [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
 - [CTL-14｜变更控制｜渐进发布控制器：Argo Rollouts 与 Flagger 分析阶段、自动回滚判据与回滚本身的风险](https://zyaochen.github.io/sre-control/14-progressive-delivery-controllers/)
 - [SRE-09｜地基｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/)
 - [SRE-20｜云原生｜一切即代码：IaC、GitOps、策略即代码与平台工程](https://zyaochen.github.io/sre-runbook/20-everything-as-code/)
-- [SEC-15｜云原生与供应链｜准入控制护栏与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
+- [SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
 - [SEC-16｜云原生与供应链｜软件供应链安全：依赖投毒路径、SLSA 构建等级、SBOM 漏洞定界、Sigstore 无密钥签名与部署验签](https://zyaochen.github.io/sre-security/16-supply-chain-slsa-sigstore/)
 
 ---

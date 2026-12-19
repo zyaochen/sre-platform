@@ -2,30 +2,30 @@
 <rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
 <text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">四层防线叠加可将年度全局误删概率从 63.21% 压低到 0.045%</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">算例参数：年均 500 次生产变更、单次误删率 0.2%、跨区共因耦合系数 β=0.20（含共享模块缺陷）</text>
-<text x="349" y="159.7" font-size="14" fill="#1F2329" text-anchor="end">L0 单体无护栏（全区单 State）</text>
-<rect x="363" y="140.8" width="797" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="363" y="140.8" width="591.7" height="28" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="368.8" y="159.7" font-size="14" fill="#1F2329" text-anchor="end">L0 单体无保护机制（全区单 State）</text>
+<rect x="382.8" y="140.8" width="777.2" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="382.8" y="140.8" width="572" height="28" rx="4" fill="#F54A45" data-role="bar"/>
 <text x="962.8" y="159.3" font-size="13" fill="#D83931" font-weight="bold">63.21%</text>
 <text x="1030" y="159.3" font-size="13" fill="#646A73">· MTBF 1.0 年</text>
-<text x="349" y="201.7" font-size="14" fill="#1F2329" text-anchor="end">L1 仅 3 区域账户隔离（并行无灰度）</text>
-<rect x="363" y="182.8" width="797" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="363" y="182.8" width="169.7" height="28" rx="4" fill="#FF8800" data-role="bar"/>
-<text x="540.8" y="201.3" font-size="13" fill="#D46B08" font-weight="bold">18.13%</text>
-<text x="608" y="201.3" font-size="13" fill="#646A73">· MTBF 5.0 年</text>
-<text x="349" y="243.7" font-size="14" fill="#1F2329" text-anchor="end">L2 + 区域 1 金丝雀观察窗（拦 85% 共因）</text>
-<rect x="363" y="224.8" width="797" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="363" y="224.8" width="27.7" height="28" rx="4" fill="#3370FF" data-role="bar"/>
-<text x="398.7" y="243.3" font-size="13" fill="#245BDB" font-weight="bold">2.96%</text>
-<text x="456.1" y="243.3" font-size="13" fill="#646A73">· MTBF 33.3 年</text>
-<text x="349" y="285.7" font-size="14" fill="#1F2329" text-anchor="end">L3 + OPA Plan 策略门禁（拦 85% 高危删）</text>
-<rect x="363" y="266.8" width="797" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="363" y="266.8" width="4.2" height="28" rx="4" fill="#3370FF" data-role="bar"/>
-<text x="375.3" y="285.3" font-size="13" fill="#245BDB" font-weight="bold">0.45%</text>
-<text x="432.6" y="285.3" font-size="13" fill="#646A73">· MTBF 222.2 年</text>
-<text x="349" y="327.7" font-size="14" fill="#1F2329" text-anchor="end">L4 + 云端删除保护与 IAM 禁删（再拦 90%）</text>
-<rect x="363" y="308.8" width="797" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
-<rect x="363" y="308.8" width="4" height="28" rx="4" fill="#34C724" data-role="bar"/>
-<text x="375" y="327.3" font-size="13" fill="#2EA121" font-weight="bold">0.045%</text>
-<text x="442.3" y="327.3" font-size="13" fill="#646A73">· MTBF 2222.2 年</text>
+<text x="368.8" y="201.7" font-size="14" fill="#1F2329" text-anchor="end">L1 仅 3 区域账户隔离（并行无灰度）</text>
+<rect x="382.8" y="182.8" width="777.2" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="382.8" y="182.8" width="164.1" height="28" rx="4" fill="#FF8800" data-role="bar"/>
+<text x="554.8" y="201.3" font-size="13" fill="#D46B08" font-weight="bold">18.13%</text>
+<text x="622.1" y="201.3" font-size="13" fill="#646A73">· MTBF 5.0 年</text>
+<text x="368.8" y="243.7" font-size="14" fill="#1F2329" text-anchor="end">L2 + 区域 1 金丝雀观察窗（拦 85% 共因）</text>
+<rect x="382.8" y="224.8" width="777.2" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="382.8" y="224.8" width="26.8" height="28" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="417.6" y="243.3" font-size="13" fill="#245BDB" font-weight="bold">2.96%</text>
+<text x="474.9" y="243.3" font-size="13" fill="#646A73">· MTBF 33.3 年</text>
+<text x="368.8" y="285.7" font-size="14" fill="#1F2329" text-anchor="end">L3 + OPA Plan 策略校验机制（拦 85% 高危删）</text>
+<rect x="382.8" y="266.8" width="777.2" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="382.8" y="266.8" width="4.1" height="28" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="394.9" y="285.3" font-size="13" fill="#245BDB" font-weight="bold">0.45%</text>
+<text x="452.2" y="285.3" font-size="13" fill="#646A73">· MTBF 222.2 年</text>
+<text x="368.8" y="327.7" font-size="14" fill="#1F2329" text-anchor="end">L4 + 云端删除保护与 IAM 禁删（再拦 90%）</text>
+<rect x="382.8" y="308.8" width="777.2" height="28" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="382.8" y="308.8" width="4" height="28" rx="4" fill="#34C724" data-role="bar"/>
+<text x="394.8" y="327.3" font-size="13" fill="#2EA121" font-weight="bold">0.045%</text>
+<text x="462" y="327.3" font-size="13" fill="#646A73">· MTBF 2222.2 年</text>
 <text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：calc/01.py 算例输出（含共因 β 因子模型）</text>
 </svg>

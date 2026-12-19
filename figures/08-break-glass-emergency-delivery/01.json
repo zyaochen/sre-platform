@@ -1,7 +1,7 @@
 {
   "type": "layers",
   "title": "三层正交破窗架构把止损从 35.0 分钟压至 8.0 分钟",
-  "subtitle": "常规 GitOps 与两级应急通道彼此正交；右侧审计与 24h 回填闭环贯穿全部层级",
+  "subtitle": "常规 GitOps 与两级应急通道彼此正交；右侧审计与 24h 回填完整链路贯穿全部层级",
   "source": "来源：AWS Well-Architected SEC03-BP03/REL05-BP07 与 calc/08.py",
   "layers": [
     {
@@ -66,7 +66,7 @@
     }
   ],
   "side": {
-    "title": "闭环护栏",
+    "title": "完整链路保护机制",
     "items": [
       "带外实时告警",
       "WORM 审计流",

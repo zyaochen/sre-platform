@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 493" width="1200" height="493">
 <rect x="0" y="0" width="1200" height="493" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">高真效度演练用真实流量、盲测与护栏闭环取代剧场式作秀</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">高真效度演练用真实流量、盲测与保护机制完整链路取代剧场式作秀</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">从五个可核查维度区分制造虚假安全感的演练与真正暴露隐性耦合的演练</text>
 <rect x="40" y="128" width="548" height="301" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
 <rect x="457" y="148" width="111" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
@@ -42,12 +42,12 @@
 <text x="1140" y="285" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">不提前扩容，按常态容量跑</text>
 <line x1="632" y1="299" x2="1140" y2="299" stroke="#EFF0F1" stroke-width="1"/>
 <text x="632" y="323" font-size="14" fill="#646A73">演练时机</text>
-<text x="1140" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">白天真实流量 + 预算护栏</text>
+<text x="1140" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">白天真实流量 + 预算上限</text>
 <line x1="632" y1="337" x2="1140" y2="337" stroke="#EFF0F1" stroke-width="1"/>
 <text x="632" y="361" font-size="14" fill="#646A73">值班参与</text>
 <text x="1140" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">真实轮值人员盲测排障</text>
 <line x1="632" y1="375" x2="1140" y2="375" stroke="#EFF0F1" stroke-width="1"/>
 <text x="632" y="399" font-size="14" fill="#646A73">事后产出</text>
-<text x="1140" y="399" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">缺陷转为自动化回归与护栏</text>
+<text x="1140" y="399" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">缺陷转为自动化回归与保护机制</text>
 <text x="40" y="469" font-size="12" fill="#646A73" data-role="source">来源：Google DiRT、Wikimedia 双中心切换与本文真效度框架</text>
 </svg>

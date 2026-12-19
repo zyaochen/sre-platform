@@ -46,7 +46,7 @@ AWS 与 GCP 均按「账户/项目 × 区域（Account/Project × Region）」�
 
 ### 1.2 子网 `/22` 与 Amazon VPC CNI 算术：为何 1,019 个可用 IP 只能托起 16 台默认节点
 
-在 Kubernetes 平台上，比 vCPU 配额更早耗尽的往往是 VPC 子网 IPv4 地址。容器网络数据面机制见 [NET-14｜云原生｜容器网络底座：Netns、veth、IPVLAN 与 CNI 数据面选型](https://zyaochen.github.io/sre-network/14-container-cni/)。Amazon VPC CNI（`aws-node` / `ipamd`）为每个非 `hostNetwork` Pod 分配真实 VPC 子网 IPv4，免去 Overlay 封装开销，却把 Pod 密度与子网 CIDR 深度耦合[[10]](https://docs.aws.amazon.com/eks/latest/userguide/cni-increase-ip-addresses.html)[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html)。
+在 Kubernetes 平台上，比 vCPU 配额更早耗尽的往往是 VPC 子网 IPv4 地址。容器网络数据面机制见 [NET-14｜云原生｜容器网络基础设施：Netns、veth、IPVLAN 与 CNI 数据面选型](https://zyaochen.github.io/sre-network/14-container-cni/)。Amazon VPC CNI（`aws-node` / `ipamd`）为每个非 `hostNetwork` Pod 分配真实 VPC 子网 IPv4，免去 Overlay 封装开销，却把 Pod 密度与子网 CIDR 深度耦合[[10]](https://docs.aws.amazon.com/eks/latest/userguide/cni-increase-ip-addresses.html)[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html)。
 
 按 AWS VPC 规范，每个 IPv4 子网保留前 4 个与最后 1 个地址，`/22` 子网（1,024 地址）实际可用地址数为[[9]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)：
 
@@ -76,7 +76,7 @@ $$\text{maxPods} = E_{\max} \times (I_{\text{eni}} - 1) + 2$$
 
 ![默认按 ENI 预热让 /22 子网节点上限从 32 台跌至 16 台](assets/15-cloud-quotas-capacity-exhaustion/fig-02.svg)
 
-GCP GKE 的 VPC-native 集群同样存在地址放大效应：每个节点从 Pod 辅助段划走不小于 `2 × maxPods` 的 2 次幂 Alias IP 块。默认 `maxPods = 110` 固定切走一个 `/24`（256 IP），看似宽裕的 `/20`（4,096 IP）仅容 16 台节点，第 17 台即报 `IP_SPACE_EXHAUSTED`。因此集群建网初期应将工作子网划至 `/19`（AWS 8,187 可用 IP）以上，或挂载 RFC 6598 共享段 `100.64.0.0/10` 做 CNI 自定义网络，甚至直接采用 IPv6 集群，才能从根源规避子网地址瓶颈[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html)。
+GCP GKE 的 VPC-native 集群同样存在地址放大效应：每个节点从 Pod 辅助段划走不小于 `2 × maxPods` 的 2 次幂 Alias IP 块。默认 `maxPods = 110` 固定切走一个 `/24`（256 IP），看似宽裕的 `/20`（4,096 IP）仅容 16 台节点，第 17 台即报 `IP_SPACE_EXHAUSTED`。因此集群建网初期应将工作子网划至 `/19`（AWS 8,187 可用 IP）以上，或挂载 RFC 6598 共享段 100.64.0.0/10 做 CNI 自定义网络，甚至直接采用 IPv6 集群，才能从根源规避子网地址瓶颈[[11]](https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html)。
 
 ### 1.3 为何平时不到 40% 水位、切流时却卡死在审批流里
 
@@ -144,7 +144,7 @@ $$r_{\text{poll}} = \frac{M \cdot q}{T} \cdot (1 - h), \qquad r_{\text{headroom}
 
 平台侧切断限流互杀的四项架构措施：
 - **读路径改事件驱动加共享缓存**：资产盘点、FinOps 标签与服务发现订阅 AWS EventBridge `EC2 Instance State-change Notification` 增量更新本地缓存，配合单个后台协程每 5–10 分钟做低频全量对账。对 Karpenter 等控制器监测 `aws_sdk_go_request_attempt_total{service="EC2",code="503"}`、`aws_sdk_go_request_total` 与重试计数。放宽 `SUBNET_REFRESH_INTERVAL` 等元信息刷新周期仅作限流期临时止血，官方明示其以牺牲可用 IP 等数据新鲜度为代价，不宜作常态配置[[27]](https://karpenter.sh/docs/tasks/monitoring-ec2-api-usage/)。
-- **批处理防连坐与隔离错误语义**：Karpenter 将多个 `NodeClaim` 打包为单次 `CreateFleet` 虽节约了常态调用，但遇 `RequestLimitExceeded` 时若缺批处理层退避会把单次限流放大为全批失败。同时控制器需将瞬态限流与物理缺货严格剥离，防止污染 ODCR 缓存（第 5 章 PR `#8936`）[[24]](https://github.com/aws/karpenter-provider-aws/pull/8936)。
+- **批处理防连带受波及与隔离错误语义**：Karpenter 将多个 `NodeClaim` 打包为单次 `CreateFleet` 虽节约了常态调用，但遇 `RequestLimitExceeded` 时若缺批处理层退避会把单次限流放大为全批失败。同时控制器需将瞬态限流与物理缺货严格剥离，防止污染 ODCR 缓存（第 5 章 PR `#8936`）[[24]](https://github.com/aws/karpenter-provider-aws/pull/8936)。
 - **按业务域与 Cell 切分独立云账户**：既然令牌桶按「账户 × 区域」独立授予，将核心生产集群拆分到独立云账户（Account Isolation），即可让每套核心集群独享一套 100/20 req/s 读桶与 1,000/2 台/s 资源桶。
 - **精简分页与精确过滤**：对 `DescribeInstances` 等读接口启用 `MaxResults` 分页（如 `MaxResults=1000` 将 1,500 台实例压至 2 页）或精确资源 ID 过滤（单次最多 1,000 个 ID 且不含 `*`/`?` 通配符）。这既能减少调用次数，又能避开 50/10 未过滤桶并切入独立的高配过滤读桶（仅按标签过滤仍走标准桶）[[4]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。
 
@@ -194,7 +194,7 @@ $$P_{\text{fail}}(k, p, \rho) = \rho(1 - p) + (1 - \rho)(1 - p)^k, \qquad P_{\te
 三条定量结论直接决定替代方案设计：
 1. **$`k = 4`$ 是性价比拐点**：在低相关 $`\rho = 0.10`$ 下，从 1 族扩到 4 族把失败率从 30.00% 压至 3.73%（下降 8.0 倍），而增至 5 族、6 族仅再挤出 0.51% 与 0.15% 边际收益，却拉高镜像验证与性能基线维护成本。
 2. **「同族跨规格」属于伪多样性陷阱**：同族不同尺寸（如 `m6i.2xlarge` 到 `m6i.16xlarge`）共享同一物理母机池，相关性常达 $`\rho \approx 0.50`$ 以上，即使列满 6 个尺寸仍被共同冲击硬底线锁在 84.59%–84.96%。压低 $`\rho`$ 依赖三个正交轴：跨世代（6 代 `m6i` / 7 代 `m7i`）、跨芯片架构（Intel `m6i/m7i`、AMD `m6a/m7a` 与多架构镜像支持的 Graviton `m7g`），以及跨配比族（`m`/`c`/`r` 适度超配替代）与跨 AZ 解除硬绑定。
-3. **软件回退存在不可消除的硬底线**：$`\lim_{k\to\infty} P_{\text{fail}}(k, p, \rho) = \rho(1 - p)`$。当极端区域断货把 $`\rho`$ 推至 0.80 时，4 族在 $`p = 0.70`$ 下也仅能将成功率由 70.00% 抬至 75.84%，此时只能由第 4 章预留容量兜底。
+3. **软件回退存在不可消除的硬底线**：$`\lim_{k\to\infty} P_{\text{fail}}(k, p, \rho) = \rho(1 - p)`$。当极端区域断货把 $`\rho`$ 推至 0.80 时，4 族在 $`p = 0.70`$ 下也仅能将成功率由 70.00% 抬至 75.84%，此时只能由第 4 章预留容量备用保障。
 
 ### 3.3 落地替代策略：Karpenter `NodePool`、EC2 Fleet 与 Cluster Autoscaler 选型
 
@@ -245,7 +245,7 @@ spec:
 
 ## 第 4 章 · 关键容量预留策略：ODCR、GCP Reservations 与分级成本权衡
 
-对于交易下单、支付鉴权与单 AZ 撤离 P0 核心层，96.27% 四族概率回退意味着平均每 27 次危机仍有 1 次扩不出机。在单区域内将物理供给转化为确定性保障的核心手段，是在危机前锁定按需容量预留（辅以常驻热节点或跨区容灾兜底），而能否长期维持这套防线取决于成本工程。
+对于交易下单、支付鉴权与单 AZ 撤离 P0 核心层，96.27% 四族概率回退意味着平均每 27 次危机仍有 1 次扩不出机。在单区域内将物理供给转化为确定性保障的核心手段，是在危机前锁定按需容量预留（辅以常驻热节点或跨区容灾备用保障），而能否长期维持这套防线取决于成本工程。
 
 ### 4.1 AWS ODCR / Capacity Reservation Fleets 与 GCP 预留机制对照
 
@@ -298,7 +298,7 @@ spec:
 2025 年 5 月 16 日与 5 月 19 日，Serverless Postgres 厂商 Neon 在 AWS `us-east-1` 连续发生两起 Kubernetes Pod IP 分配故障，导致客户无法新建或唤醒休眠数据库，累计影响约 5.5 小时（已运行数据库不受影响）[[22]](https://neon.com/blog/postmortem-delayed-start-compute-operations)[[23]](https://neon.com/blog/aws-cni-lessons-from-a-production-outage)。Neon 在 5 月 21 日顶层复盘与 6 月 6 日 AWS CNI 深度剖析中完整公开了根因链：
 
 - **5 月 16 日子网地址耗尽（14:13 UTC 触发，约 2 小时缓解，16:50 UTC 起多数客户恢复，约 3.5 小时全量恢复）**：控制面底层 Postgres 因一条昂贵查询执行计划退化而过载（耗时放大 10×–100×），令平时以约 10 个/s 速率休眠闲置计算节点的任务停摆。活跃 Pod 冲至约 8,000 个（超过 6,000 规划容量）；团队虽测过 10,000 静态规模，却未覆盖同级高频动态周转。该区 3 个子网总计仅 12k IPv4（其他区域为 24k），事故前沿用默认 VPC CNI（`WARM_ENI_TARGET=1`、`WARM_IP_TARGET` 未设），单节点每 ENI 最多挂 49 IPv4 并额外预占 1–2 块 ENI。脉冲期间约 3.4k–4k 已分配 IP 滞留在 CPU/内存已满的节点上，导致实际分配给全部 Pod 的地址仅占可用总量约 71%–72%（约 8.8k/12,273，其中业务计算 Pod 约 8k）时，3 个子网已有 2 个耗尽空闲地址。
-- **5 月 19 日 `WARM_IP_TARGET=1` 触发 30 秒冷却死锁（13:17 UTC 触发，15:30 UTC 缓解，17:10 UTC 解决）**：5 月 16 日应急时团队先后把 `WARM_IP_TARGET` 改为 `1`（短期推高至约 10k 上限），再将 `WARM_IP_TARGET` 与 `WARM_ENI_TARGET` 同置为 `0` 才恢复。5 月 19 日团队担心 `0` 属未定义行为而回退至 `WARM_IP_TARGET=1`，却在子网存在大量空闲 IP 的情况下重演全线分配失败。审计 `aws/amazon-vpc-cni-k8s` v1.18.6 源码发现：Pod 退出释放的 IP 进入 30 秒不可复用冷却期（Cooldown），而 `ipamd` 却把冷却中 IP 计入 `WARM_IP_TARGET` 可用计数。于是只要最近 30 秒内有任意 1 个 Pod 退出，`ipamd` 就误判已满足目标=1 而拒绝向 EC2 申请新 IP，把节点上全部新 Pod 启动阻塞整整 30 秒。事后 Neon 将 `us-east-1` 子网翻倍并分流至他区；其针对默认 `WARM_ENI_TARGET` 下随机 ENI 分配难释放问题提交的上游改进 PR（`aws/amazon-vpc-cni-k8s#3300`）经核实后续以未合入状态关闭，提醒平台侧务必通过大子网加压测自证 CNI 参数安全下界。
+- **5 月 19 日 `WARM_IP_TARGET=1` 触发 30 秒冷却死锁（13:17 UTC 触发，15:30 UTC 缓解，17:10 UTC 解决）**：5 月 16 日应急时团队先后把 `WARM_IP_TARGET` 改为 1（短期推高至约 10k 上限），再将 `WARM_IP_TARGET` 与 `WARM_ENI_TARGET` 同置为 0 才恢复。5 月 19 日团队担心 0 属未定义行为而回退至 `WARM_IP_TARGET=1`，却在子网存在大量空闲 IP 的情况下重演全线分配失败。审计 `aws/amazon-vpc-cni-k8s` v1.18.6 源码发现：Pod 退出释放的 IP 进入 30 秒不可复用冷却期（Cooldown），而 `ipamd` 却把冷却中 IP 计入 `WARM_IP_TARGET` 可用计数。于是只要最近 30 秒内有任意 1 个 Pod 退出，`ipamd` 就误判已满足目标=1 而拒绝向 EC2 申请新 IP，把节点上全部新 Pod 启动阻塞整整 30 秒。事后 Neon 将 `us-east-1` 子网翻倍并分流至他区；其针对默认 `WARM_ENI_TARGET` 下随机 ENI 分配难释放问题提交的上游改进 PR（`aws/amazon-vpc-cni-k8s#3300`）经核实后续以未合入状态关闭，提醒平台侧务必通过大子网加压测自证 CNI 参数安全下界。
 
 ![WARM_IP_TARGET=1 叠加 30 秒冷却在 Neon 引发分配死锁](assets/15-cloud-quotas-capacity-exhaustion/fig-09.svg)
 
@@ -336,7 +336,7 @@ spec:
 
 - [ ] **1. 核查区域 EC2 On-Demand 与 Spot vCPU 配额水位**：运行 `aws service-quotas list-service-quotas --service-code ec2 --query 'Quotas[?contains(QuotaName, \`On-Demand\`) || contains(QuotaName, \`Spot\`)].[QuotaCode,QuotaName,Value]' --output table`，按「运行 vCPU + 全部 ODCR vCPU」核对。静态超过 70% 或按单 AZ 故障折算（3 AZ × 1.5、2 AZ × 2.0，叠 25% Surge）超过 85% 时，立即执行 `aws service-quotas request-service-quota-increase` 申额至峰值 2.0 倍，规避 1–5 工作日审批窗口。
 - [ ] **2. 审计外围控制面对象配额（ENI、EIP、Launch Template、安全组）**：采集 `aws ec2 describe-launch-templates --query 'length(LaunchTemplates)'`、`describe-network-interfaces` 与 `describe-addresses`。任意维度超上限 70% 或存在超 24 小时 `available` 孤儿 ENI / 泄漏模板时，立即清理并排查 `#8686` 类创建循环。
-- [ ] **3. 核验 VPC 子网空闲 IP 与 VPC CNI 真实承载上限**：执行 `aws ec2 describe-subnets --subnet-ids <SUBNET_ID> --query 'Subnets[].[SubnetId,AvailabilityZone,CidrBlock,AvailableIpAddressCount]'` 与 `kubectl -n kube-system get ds aws-node -o jsonpath='{.spec.template.spec.containers[0].env}'`，对照 `python3 calc/15.py`。子网空闲 IP 低于 35% 或默认 `WARM_ENI_TARGET=1` 致分配率超 75% 时，结合周转率精调 `WARM_IP_TARGET`/`MINIMUM_IP_TARGET`（避免直接设 `WARM_IP_TARGET=1` 撞 30 s 冷却死锁），并规划挂载 `100.64.0.0/10` 辅助段或 `/19` 子网。
+- [ ] **3. 核验 VPC 子网空闲 IP 与 VPC CNI 真实承载上限**：执行 `aws ec2 describe-subnets --subnet-ids <SUBNET_ID> --query 'Subnets[].[SubnetId,AvailabilityZone,CidrBlock,AvailableIpAddressCount]'` 与 `kubectl -n kube-system get ds aws-node -o jsonpath='{.spec.template.spec.containers[0].env}'`，对照 `python3 calc/15.py`。子网空闲 IP 低于 35% 或默认 `WARM_ENI_TARGET=1` 致分配率超 75% 时，结合周转率精调 `WARM_IP_TARGET`/`MINIMUM_IP_TARGET`（避免直接设 `WARM_IP_TARGET=1` 撞 30 s 冷却死锁），并规划挂载 100.64.0.0/10 辅助段或 `/19` 子网。
 - [ ] **4. 巡检前缀委派（Prefix Delegation）连续 `/28` 碎片化率**：对开启 `ENABLE_PREFIX_DELEGATION=true` 的子网运行 `aws ec2 get-subnet-cidr-reservations --subnet-id <SUBNET_ID>`。空闲单 IP 高于 20% 却出现 `InsufficientFreeAddressesInSubnet` 时，立即预留连续 `/28` 前缀段或切换独立干净子网阻断 IPAMD 重试风暴。
 - [ ] **5. 校验 GCP 区域 CPU/实例配额与共享预留双扣余量**：执行 `gcloud compute regions describe <REGION> --format='table(quotas.metric,quotas.usage,quotas.limit)'` 与 `gcloud compute reservations list --format='table(name,zone,status,specificReservation.count,specificReservation.inUseCount)'`。CPU 超 70% 即申额，共享预留属主自用按 2.0× 核验，任何 `DEGRADED` 状态立即核查 `assuredCount` 并跨 Zone 补建。
 - [ ] **6. 监控云控制面 API 503 限流率与 SDK 重试放大**：查询 PromQL `sum(rate(aws_sdk_go_request_attempt_total{service="EC2",code="503"}[5m])) by (action)`（或终态 `aws_sdk_go_request_total{service="EC2",code="503"}`）与 `sum(rate(aws_sdk_go_request_retry_count_sum[5m]))`，辅以 CloudTrail `errorCode=RequestLimitExceeded`。非变更读 5 分钟限流率超 1% 或重试占比超 10% 时，立即转第 7 项定位轮询源与整分钟惊群。
@@ -359,7 +359,7 @@ spec:
 - [SRE-10｜地基｜容量与过载：排队论、利用率与压测](https://zyaochen.github.io/sre-runbook/10-capacity-overload/)
 - [SRE-22｜云原生｜云也会坏：公有云事故、多区域与多云的取舍、FinOps](https://zyaochen.github.io/sre-runbook/22-cloud-also-fails/)
 - [CTL-09｜伸缩与编排｜自动扩缩控制环：HPA 算法与稳定窗口、KEDA 事件驱动、节点扩缩时延与冷启动](https://zyaochen.github.io/sre-control/09-autoscaling-loops/)
-- [NET-14｜云原生｜容器网络底座：Netns、veth、IPVLAN 与 CNI 数据面选型](https://zyaochen.github.io/sre-network/14-container-cni/)
+- [NET-14｜云原生｜容器网络基础设施：Netns、veth、IPVLAN 与 CNI 数据面选型](https://zyaochen.github.io/sre-network/14-container-cni/)
 - [FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/)
 - [AI-20｜Agent 与 AI 经济性｜GPU 机群容量规划与多区域容灾：交付周期、配额枯竭、跨区流量切换与架构演进](https://zyaochen.github.io/sre-ai-infra/20-gpu-fleet-capacity-planning/)
 

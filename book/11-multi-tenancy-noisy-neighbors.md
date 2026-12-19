@@ -1,6 +1,6 @@
 # PLT-11｜多集群平台｜多租户平台隔离与噪声邻居治理：APF 优先级公平、配额超卖、Namespace 边界与虚拟集群
 
-> 共享 Kubernetes 集群能压缩节点碎片与控制面固定开销，但默认 Namespace 只隔离对象名称，不隔离控制面座椅、节点内存峰值或本地根盘。本篇以 APF 优先级公平与借用上限守护 600 席控制面，用配额与超卖概率模型封堵内存和临时盘连坐，并给出从软隔离到 vCluster 与独立集群的四级经济性拐点（公开资料核对于 2026 年 12 月）。
+> 共享 Kubernetes 集群能压缩节点碎片与控制面固定开销，但默认 Namespace 只隔离对象名称，不隔离控制面座椅、节点内存峰值或本地根盘。本篇以 APF 优先级公平与借用上限守护 600 席控制面，用配额与超卖概率模型封堵内存和临时盘连带受波及，并给出从软隔离到 vCluster 与独立集群的四级经济性拐点（公开资料核对于 2026 年 12 月）。
 
 ## 核心结论
 
@@ -31,7 +31,7 @@
 
 ### 1.1 全局并发上限的失灵与 APF 五步隔离管线
 
-在 API Priority and Fairness（APF，自 v1.29 在 `flowcontrol.apiserver.k8s.io/v1` 稳定）普及前，`kube-apiserver` 仅用 `--max-requests-inflight`（默认 `400`）和 `--max-mutating-requests-inflight`（默认 `200`）做全局计数，不区分请求来源与优先级。一旦失控客户端打满 400 个只读槽位，kubelet 心跳超时致节点 `NotReady`、控制器续约失败触发选主重列，运维人员连执行 `kubectl scale --replicas=0` 止损也会被挡在门外。
+在 API Priority and Fairness（APF，自 v1.29 在 `flowcontrol.apiserver.k8s.io/v1` 稳定）普及前，`kube-apiserver` 仅用 `--max-requests-inflight`（默认 400）和 `--max-mutating-requests-inflight`（默认 200）做全局计数，不区分请求来源与优先级。一旦失控客户端打满 400 个只读槽位，kubelet 心跳超时致节点 `NotReady`、控制器续约失败触发选主重列，运维人员连执行 `kubectl scale --replicas=0` 止损也会被挡在门外。
 
 启用 APF 后，两个参数相加构成总并发座椅预算 `ServerCL = 400 + 200 = 600` 席。APF 通过 `FlowSchema` 与 `PriorityLevelConfiguration` 两类集群对象处理每条请求：
 
@@ -39,7 +39,7 @@
 2. **Distinguisher 切流**：通过 `ByUser` 或 `ByNamespace` 把同层不同租户拆成独立逻辑流。
 3. **Shuffle Sharding 选队列**：每个有限队列层维护 `queues` 条队列（业务层默认 128 条），按流哈希随机抽取 `handSize` 条（默认 6 条）手牌，请求入队其中最短的一条（单队长度上限 `queueLengthLimit` 默认 50）。
 4. **座椅计费（Seats）**：常规 `GET`/`PATCH` 占 1 席，大 `LIST` 与高扇出写请求按估算工作量占多席。
-5. **公平出队与 429 拒载**：按公平排队出队；队列满载或超时返回 HTTP `429` 并递增 `apiserver_flowcontrol_rejected_requests_total`。
+5. **公平出队与 429 拒载**：按公平排队出队；队列满载或超时返回 HTTP 429 并递增 `apiserver_flowcontrol_rejected_requests_total`。
 
 ![APF 靠分类与洗牌分片队列隔绝单租户 API 风暴](assets/11-multi-tenancy-noisy-neighbors/fig-02.svg)
 
@@ -60,7 +60,7 @@ $$P_{\text{full}}(1) = \frac{1}{\binom{Q}{h}}, \qquad P_{\text{any}}(1) = 1 - \f
 
 ### 1.2 600 席控制面算例：座椅借用重平衡与 `borrowingLimitPercent` 延迟边界
 
-跨优先级层的座椅借用与归还滞后是默认配置最隐蔽的连坐缺口。按 Kubernetes 上游源码 `bootstrap/default.go` 与 `apf_controller.go`，各层座椅配额严格按以下公式计算[[2]](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/apis/flowcontrol/bootstrap/default.go)[[3]](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/apf_controller.go)：
+跨优先级层的座椅借用与归还滞后是默认配置最隐蔽的连带受波及缺口。按 Kubernetes 上游源码 `bootstrap/default.go` 与 `apf_controller.go`，各层座椅配额严格按以下公式计算[[2]](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/apis/flowcontrol/bootstrap/default.go)[[3]](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/apf_controller.go)：
 
 $$\text{NominalCL}_i = \left\lceil \text{ServerCL} \cdot \frac{\text{NCS}_i}{\sum_k \text{NCS}_k} \right\rceil, \qquad \text{LendableCL}_i = \operatorname{round}\!\left(\text{NominalCL}_i \cdot \frac{\text{lendablePercent}_i}{100}\right)$$
 
@@ -81,16 +81,16 @@ $$\text{minCL}_i = \text{NominalCL}_i - \text{LendableCL}_i, \qquad \text{Borrow
 
 默认配置有两个结构隐患。其一，所有未匹配自定义 `FlowSchema` 的租户 ServiceAccount 全部挤进 `workload-low`（245 席），且因未设 `borrowingLimitPercent`，空闲时可把其余层的 123 个可借座椅（25 + 24 + 49 + 25）全数借空，膨胀至 368 席（61.3%）。其二，`node-high` 出借 25%（25 席）、`system` 出借 33%（24 席），租户风暴长期借走这些席位后，一旦节点心跳或系统同步突发脉冲撞进 10 秒归还窗口，系统层被迫先压在 `minCL` 上排队。
 
-加固方案保持总份数 245 不变。先将 `node-high`、`system`、`leader-election` 的 `lendablePercent` 锁为 `0%`；编辑内建对象前需先加注解 `apf.kubernetes.io/autoupdate-spec: "false"` 防止被覆盖[[1]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)。再将 `workload-high` 出借降至 25%（25 席），并把原 `workload-low` 拆为平台池 `workload-low`（40 份，98 席）与业务租户池 `tenant-standard`（60 份，标称 147 席，`lendablePercent: 50%`，128 队×6 手牌×50 长度）。
+加固方案保持总份数 245 不变。先将 `node-high`、`system`、`leader-election` 的 `lendablePercent` 锁为 0%；编辑内建对象前需先加注解 `apf.kubernetes.io/autoupdate-spec: "false"` 防止被覆盖[[1]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)。再将 `workload-high` 出借降至 25%（25 席），并把原 `workload-low` 拆为平台池 `workload-low`（40 份，98 席）与业务租户池 `tenant-standard`（60 份，标称 147 席，`lendablePercent: 50%`，128 队×6 手牌×50 长度）。
 
 在 `calc/11.py` 中构造示意突发算例：租户风暴期，某噪声租户打满其 6 条队列共 300 个 `LIST` 请求（10 席 × 1.5 s = 4,500 seat-seconds）。同时 `node-high` 与 `workload-high` 突遇 1,200 次 0.50 s 脉冲（600 seat-seconds），`system` 突遇 900 次 0.50 s 脉冲（450 seat-seconds）。扫描 `tenant-standard` 的 `borrowingLimitPercent` 得到：
 
 | `borrowingLimitPercent` | 借用额度 `BorrowingCL` | 加固后实借（池 99 席） | 租户有效并发 | 加固后 `workload-high` 借出 / 尾延迟（增幅） | 未加固 `node-high` 借出 / 尾延迟（增幅） | 未加固 `system` 借出 / 尾延迟（增幅） | 噪声租户 300 队满排水 |
 |---|---:|---:|---:|---|---|---|---|
-| `0%` | 0 | 0 | 147 | 0 席 / 6.12 s（+0.00 s） | 0 席 / 6.12 s（+0.00 s） | 0 席 / 6.08 s（+0.00 s） | 30.6 s |
-| `25%`（推荐） | 37 | 37 | 184 | 9 席 / 6.74 s（+0.62 s） | 6 席 / 6.52 s（+0.40 s） | 6 席 / 6.62 s（+0.54 s） | 24.5 s |
-| `50%` | 74 | 74 | 221 | 19 席 / 7.59 s（+1.47 s） | 12 席 / 6.98 s（+0.85 s） | 12 席 / 7.26 s（+1.18 s） | 20.4 s |
-| `100%` | 147 | 99 | 246 | 25 席 / 8.22 s（+2.10 s） | 25 席 / 8.22 s（+2.10 s） | 24 席 / 9.00 s（+2.92 s） | 18.3 s |
+| 0% | 0 | 0 | 147 | 0 席 / 6.12 s（+0.00 s） | 0 席 / 6.12 s（+0.00 s） | 0 席 / 6.08 s（+0.00 s） | 30.6 s |
+| 25%（推荐） | 37 | 37 | 184 | 9 席 / 6.74 s（+0.62 s） | 6 席 / 6.52 s（+0.40 s） | 6 席 / 6.62 s（+0.54 s） | 24.5 s |
+| 50% | 74 | 74 | 221 | 19 席 / 7.59 s（+1.47 s） | 12 席 / 6.98 s（+0.85 s） | 12 席 / 7.26 s（+1.18 s） | 20.4 s |
+| 100% | 147 | 99 | 246 | 25 席 / 8.22 s（+2.10 s） | 25 席 / 8.22 s（+2.10 s） | 24 席 / 9.00 s（+2.92 s） | 18.3 s |
 | 无上限（`nil`） | 600 | 99 | 246 | 25 席 / 8.22 s（+2.10 s） | 25 席 / 8.22 s（+2.10 s） | 24 席 / 9.00 s（+2.92 s） | 18.3 s |
 
 ![收紧 APF 借用上限把系统突发尾延迟从 9.00s 压到 6.62s](assets/11-multi-tenancy-noisy-neighbors/fig-03.svg)
@@ -151,9 +151,9 @@ spec:
 
 ---
 
-## 第 2 章 · 数据面噪声邻居：配额超卖的 OOM 概率模型与本地盘连坐雪崩
+## 第 2 章 · 数据面噪声邻居：配额超卖的 OOM 概率模型与本地盘连带受波及雪崩
 
-控制面隔离完成后，同节点混部的租户依然共享物理内存、CPU 时间片、本地根盘、PID 表与网络 conntrack 表[[8]](https://kubernetes.io/docs/concepts/security/multi-tenancy/)。调度器仅在准入时检查 `sum(Requests) <= Allocatable`，不限制 `Limits` 超卖，也不在运行时为突增的内存或本地磁盘兜底。
+控制面隔离完成后，同节点混部的租户依然共享物理内存、CPU 时间片、本地根盘、PID 表与网络 conntrack 表[[8]](https://kubernetes.io/docs/concepts/security/multi-tenancy/)。调度器仅在准入时检查 `sum(Requests) <= Allocatable`，不限制 `Limits` 超卖，也不在运行时为突增的内存或本地磁盘备用保障。
 
 ### 2.1 CPU 与内存的不对称及 kubelet 驱逐排序
 
@@ -163,7 +163,7 @@ CPU 属于可压缩资源，触达 `Limits` 只会被内核节流；内存属于
 
 ### 2.2 节点内存超卖比算例：独立二项分布与相关性 Beta-Binomial 模型
 
-在 `calc/11.py` 模型 2 中建立可复算概率模型（节点规格为示意基线，驱逐阈值锚定 kubelet 默认 `100 MiB`）。单节点 `Allocatable = 64.0 GiB`，硬驱逐触发点 $`M_{\text{trig}} = 63.90\text{ GiB}`$；混部 $`n = 20`$ 个 Pod，每个 `Requests = 2.56 GiB`，承诺基线 $`51.20\text{ GiB}`$（80% 承诺率），安全垫 $`H = 12.70\text{ GiB}`$。令超卖比 $`R_{\text{oc}} = \sum \text{Limits} / \text{Allocatable} \in \{1.00, 1.25, 1.50, 1.75, 2.00\}`$，单 Pod 上限增量 $`\Delta m = 3.2 R_{\text{oc}} - 2.56`$，触发驱逐的最小并发峰值 Pod 数为：
+在 `calc/11.py` 模型 2 中建立可复算概率模型（节点规格为示意基线，驱逐阈值锚定 kubelet 默认 100 MiB）。单节点 `Allocatable = 64.0 GiB`，硬驱逐触发点 $`M_{\text{trig}} = 63.90\text{ GiB}`$；混部 $`n = 20`$ 个 Pod，每个 `Requests = 2.56 GiB`，承诺基线 $`51.20\text{ GiB}`$（80% 承诺率），安全垫 $`H = 12.70\text{ GiB}`$。令超卖比 $`R_{\text{oc}} = \sum \text{Limits} / \text{Allocatable} \in \{1.00, 1.25, 1.50, 1.75, 2.00\}`$，单 Pod 上限增量 $`\Delta m = 3.2 R_{\text{oc}} - 2.56`$，触发驱逐的最小并发峰值 Pod 数为：
 
 $$k^* = \left\lceil \frac{12.7023}{3.2 R_{\text{oc}} - 2.56} \right\rceil$$
 
@@ -173,15 +173,15 @@ $$P_{\text{win}}^{\text{corr}}(\rho) = \sum_{k=k^*}^{n} \binom{n}{k} \frac{\math
 
 | 节点超卖比 $`R_{\text{oc}}`$ | 节点 `Limits` 总额 | 单 Pod `Limit`（`Lim/Req`） | 最小并发数 $`k^*`$ | 独立突发：单窗口 / 月度 / 月均次数 | 中等相关 $`\rho=0.15`$：单窗口 / 月度 / 月均次数 | 强相关 $`\rho=0.30`$：单窗口 / 月度 / 月均次数 |
 |---|---:|---|---:|---|---|---|
-| `1.00×` | 64.0 GiB | 3.20 GiB（1.25） | 20 | 0.00%（$`9.54 \times 10^{-27}`$）/ 0.00% / 0.00 次 | 0.00%（$`1.16 \times 10^{-6}`$）/ 2.47% / 0.0 次 | 0.02%（$`1.78 \times 10^{-4}`$）/ 97.84% / 3.8 次 |
-| `1.25×` | 80.0 GiB | 4.00 GiB（1.56） | 9 | 0.00%（$`1.98 \times 10^{-7}`$）/ 0.43% / 0.00 次 | 1.21% / 100.00% / 260.6 次 | 3.13% / 100.00% / 676.6 次 |
-| `1.50×` | 96.0 GiB | 4.80 GiB（1.88） | 6 | 0.03%（$`3.29 \times 10^{-4}`$）/ 99.92% / 7.11 次 | 4.23% / 100.00% / 914.0 次 | 6.21% / 100.00% / 1,340.8 次 |
-| `1.75×` | 112.0 GiB | 5.60 GiB（2.19） | 5 | 0.26%（$`2.57 \times 10^{-3}`$）/ 100.00% / 55.60 次 | 6.30% / 100.00% / 1,360.3 次 | 7.79% / 100.00% / 1,683.4 次 |
-| `2.00×` | 128.0 GiB | 6.40 GiB（2.50） | 4 | 1.59%（$`1.59 \times 10^{-2}`$）/ 100.00% / 343.47 次 | 9.37% / 100.00% / 2,023.8 次 | 9.87% / 100.00% / 2,131.2 次 |
+| 1.00× | 64.0 GiB | 3.20 GiB（1.25） | 20 | 0.00%（$`9.54 \times 10^{-27}`$）/ 0.00% / 0.00 次 | 0.00%（$`1.16 \times 10^{-6}`$）/ 2.47% / 0.0 次 | 0.02%（$`1.78 \times 10^{-4}`$）/ 97.84% / 3.8 次 |
+| 1.25× | 80.0 GiB | 4.00 GiB（1.56） | 9 | 0.00%（$`1.98 \times 10^{-7}`$）/ 0.43% / 0.00 次 | 1.21% / 100.00% / 260.6 次 | 3.13% / 100.00% / 676.6 次 |
+| 1.50× | 96.0 GiB | 4.80 GiB（1.88） | 6 | 0.03%（$`3.29 \times 10^{-4}`$）/ 99.92% / 7.11 次 | 4.23% / 100.00% / 914.0 次 | 6.21% / 100.00% / 1,340.8 次 |
+| 1.75× | 112.0 GiB | 5.60 GiB（2.19） | 5 | 0.26%（$`2.57 \times 10^{-3}`$）/ 100.00% / 55.60 次 | 6.30% / 100.00% / 1,360.3 次 | 7.79% / 100.00% / 1,683.4 次 |
+| 2.00× | 128.0 GiB | 6.40 GiB（2.50） | 4 | 1.59%（$`1.59 \times 10^{-2}`$）/ 100.00% / 343.47 次 | 9.37% / 100.00% / 2,023.8 次 | 9.87% / 100.00% / 2,131.2 次 |
 
 ![内存超卖升至 2.0 倍且峰值相关时单窗口驱逐率达 9.87%](assets/11-multi-tenancy-noisy-neighbors/fig-04.svg)
 
-结果指向三条硬结论。第一，独立模型下 `1.25× → 1.50×` 是陡坡拐点，月度驱逐概率从 0.43% 跳至 99.92%（月均 7.11 次）；`2.00×` 时仅需 4 个 Pod 并发冲顶即爆节点（月均 343.47 次）。第二，一旦同节点业务共享整点批处理或大促高峰（$`\rho = 0.15\text{–}0.30`$），大数定律迅速失效，`2.00×` 单窗口驱逐概率达 9.87%（月均 2,131.2 次）。第三，即使 `1.00×`，由于硬驱逐线在 63.90 GiB 而非 64.0 GiB，强相关全满仍会触线（3.8 次/月）。通用共享池宜通过 `LimitRange` 的 `maxLimitRequestRatio` 约束单容器倍数，并把节点池总超卖比压在 `1.25×` 以内，核心在线交易租户采用 Guaranteed[[10]](https://kubernetes.io/docs/concepts/policy/limit-range/)。
+结果指向三条硬结论。第一，独立模型下 `1.25× → 1.50×` 是陡坡拐点，月度驱逐概率从 0.43% 跳至 99.92%（月均 7.11 次）；2.00× 时仅需 4 个 Pod 并发冲顶即爆节点（月均 343.47 次）。第二，一旦同节点业务共享整点批处理或大促高峰（$`\rho = 0.15\text{–}0.30`$），大数定律迅速失效，2.00× 单窗口驱逐概率达 9.87%（月均 2,131.2 次）。第三，即使 1.00×，由于硬驱逐线在 63.90 GiB 而非 64.0 GiB，强相关全满仍会触线（3.8 次/月）。通用共享池宜通过 `LimitRange` 的 `maxLimitRequestRatio` 约束单容器倍数，并把节点池总超卖比压在 1.25× 以内，核心在线交易租户采用 Guaranteed[[10]](https://kubernetes.io/docs/concepts/policy/limit-range/)。
 
 ### 2.3 本地临时存储写满与多节点级联 OOM 扩散
 
@@ -203,7 +203,7 @@ $$T_{\text{DiskPressure}} = \frac{80.0 \times 1024}{25.0} = 3{,}276.8\text{ s} \
 
 ![日志盘 54.61 分钟写满即触发磁盘驱逐与级联 OOM](assets/11-multi-tenancy-noisy-neighbors/fig-05.svg)
 
-只需 6 台节点（20%）失活，原本 80% 承诺率的集群就会迅速满载至 100.00%（余量 `-0.10 GiB`）。工程封堵需三管齐下：在 `kubelet` 配置日志轮转，设 `containerLogMaxSize: 50Mi` 与 `containerLogMaxFiles: 3`；用 `LimitRange` 强制注入 `ephemeral-storage` 默认值与上限；将大体积临时数据外置独立块盘或 PVC。
+只需 6 台节点（20%）失活，原本 80% 承诺率的集群就会迅速满载至 100.00%（余量 -0.10 GiB）。工程封堵需三管齐下：在 `kubelet` 配置日志轮转，设 `containerLogMaxSize: 50Mi` 与 `containerLogMaxFiles: 3`；用 `LimitRange` 强制注入 `ephemeral-storage` 默认值与上限；将大体积临时数据外置独立块盘或 PVC。
 
 ---
 
@@ -215,12 +215,12 @@ $$T_{\text{DiskPressure}} = \frac{80.0 \times 1024}{25.0} = 3{,}276.8\text{ s} \
 
 - **`ResourceQuota`（聚合配额）**：在准入时校验命名空间内 CPU、内存、`ephemeral-storage`、PVC 及对象总数（`count/pods`、`count/secrets`、`services.loadbalancers`），保护计算配额与 `etcd` 空间（见 [DATA-08](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)）。但它既不驱逐存量 Pod 也不限 API QPS，且启用后要求所有新 Pod 显式申报对应资源，否则准入报错[[9]](https://kubernetes.io/docs/concepts/policy/resource-quotas/)。
 - **`LimitRange`（单容器默认值与超卖锁）**：为未填资源的容器注入 `defaultRequest`/`default`，并以 `maxLimitRequestRatio` 封顶单容器 `Limit/Request` 倍数[[10]](https://kubernetes.io/docs/concepts/policy/limit-range/)。新建命名空间时需先下发 `LimitRange` 再下发 `ResourceQuota`，避免存量清单直接 `FailedCreate`。
-- **`PriorityClass` 作用域配额（防抢占越权）**：高优先级 Pod 在资源不足时可抢占踢出同机低优邻居[[14]](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)。官方文档要求通过带 `scopeSelector` 的 `ResourceQuota` 将普通租户使用系统级或平台高优类的 Pod 配额锁为 `0`[[14]](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)。
+- **`PriorityClass` 作用域配额（防抢占越权）**：高优先级 Pod 在资源不足时可抢占踢出同机低优邻居[[14]](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)。官方文档要求通过带 `scopeSelector` 的 `ResourceQuota` 将普通租户使用系统级或平台高优类的 Pod 配额锁为 0[[14]](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)。
 - **`NetworkPolicy`（东西向默认拒绝）**：Kubernetes 默认允许跨命名空间任意互通；需自动注入默认拒绝 Ingress/Egress 的基线策略，再按白名单放行 DNS 与授权依赖[[15]](https://kubernetes.io/docs/concepts/services-networking/network-policies/)（CNI 需具备执行能力，排障见 [NET-17](https://zyaochen.github.io/sre-network/17-netpol-ebpf-observability/)）。
 
-![Namespace 仅隔离名称，须叠加四类原生护栏才封住数据面](assets/11-multi-tenancy-noisy-neighbors/fig-06.svg)
+![Namespace 仅隔离名称，须叠加四类原生保护机制才封住数据面](assets/11-multi-tenancy-noisy-neighbors/fig-06.svg)
 
-以下模板组合了单容器默认限额、命名空间 `1.25×` 聚合超卖上限与高优先级抢占封堵：
+以下模板组合了单容器默认限额、命名空间 1.25× 聚合超卖上限与高优先级抢占封堵：
 
 ```yaml
 apiVersion: v1
@@ -267,7 +267,7 @@ spec:
         values: ["system-cluster-critical", "system-node-critical", "platform-high"]
 ```
 
-另外，宿主机 PID 空间不在 `ResourceQuota` 管辖内，需在 `kubelet` 开启 `podPidsLimit`（如 `4096`）防止单容器 Fork 炸弹打满整机进程表。
+另外，宿主机 PID 空间不在 `ResourceQuota` 管辖内，需在 `kubelet` 开启 `podPidsLimit`（如 4096）防止单容器 Fork 炸弹打满整机进程表。
 
 ### 3.2 多命名空间租户治理：HNC 退场与 Project Capsule
 
@@ -279,7 +279,7 @@ CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方�
 
 ## 第 4 章 · 多租户隔离梯度模型与 10 租户经济性拐点
 
-把所有租户塞进单一大集群容易引发全局连坐，一刀切给每个团队建独立云集群又会被控制面固定费、节点碎片和舰队升级压垮（升级成本见 [PLT-10](./10-k8s-fleet-upgrades-lifecycle.md)）。合理的架构是以控制面与数据面两根正交轴划分四级梯度，按爆炸半径与 TCO 拐点分层承接[[8]](https://kubernetes.io/docs/concepts/security/multi-tenancy/)。
+把所有租户塞进单一大集群容易引发全局连带受波及，一刀切给每个团队建独立云集群又会被控制面固定费、节点碎片和舰队升级压垮（升级成本见 [PLT-10](./10-k8s-fleet-upgrades-lifecycle.md)）。合理的架构是以控制面与数据面两根正交轴划分四级梯度，按爆炸半径与 TCO 拐点分层承接[[8]](https://kubernetes.io/docs/concepts/security/multi-tenancy/)。
 
 ### 4.1 四级隔离梯度：从软隔离到虚拟控制面与硬集群
 
@@ -325,9 +325,9 @@ CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方�
 
 ## 第 5 章 · 典型故障与公开事故：当共享控制面与本地盘防线失效
 
-本章呈现一起大规模多租户平台的一手公开工程复盘、两组经 GitHub 上游核实真实合入状态的社区缺陷调查，以及一组复合连坐示意推演。OpenAI 2024 年 12 月 11 日节点遥测全局压垮大型集群控制面的 4 小时 22 分钟事故已在 [PLT-09](./09-multi-cluster-fleet-architecture.md) 5.1 节完整复盘，此处不重复展开。
+本章呈现一起大规模多租户平台的一手公开工程复盘、两组经 GitHub 上游核实真实合入状态的社区缺陷调查，以及一组复合连带受波及示意推演。OpenAI 2024 年 12 月 11 日节点遥测全局压垮大型集群控制面的 4 小时 22 分钟事故已在 [PLT-09](./09-multi-cluster-fleet-architecture.md) 5.1 节完整复盘，此处不重复展开。
 
-![API 轮询风暴与本地盘漏计都会跨越命名空间连坐全集群](assets/11-multi-tenancy-noisy-neighbors/fig-09.svg)
+![API 轮询风暴与本地盘漏计都会跨越命名空间连带受波及全集群](assets/11-multi-tenancy-noisy-neighbors/fig-09.svg)
 
 ### 5.1 【公开事故】Zalando 大规模多租户集群 Skipper Ingress 轮询压垮 etcd 与 API 控制面（2025-02 公开工程实践复盘）
 
@@ -340,7 +340,7 @@ CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方�
 
 - **高估堵死同层容量（#109106 → #109188）**：2022 年 3 月报告（Issue #109106），客户端对聚合指标 API（`external.metrics.k8s.io/v1beta1`）发起 `LIST` 时，APF `listWorkEstimator` 因缺本地对象计数跌入异常分支，按 `maximumSeats`（10 席）顶格计费。重入阻塞 10 秒即霸占 10 席，挤压同层邻居[[22]](https://github.com/kubernetes/kubernetes/issues/109106)。核实 GitHub 状态，早期 PR `#109187` 未合入（`merged=false`），真正修复由 `wojtek-t` 于 2022 年 3 月 31 日合入的 PR #109188 完成[[23]](https://github.com/kubernetes/kubernetes/pull/109188)。
 - **低估放任大 LIST 诱发 OOM（#98423 → #133034）**：2021 年 1 月 Issue #98423 记录集群积压数千 Pending Pod 时扩容 +400 节点，诱发大量列表同步致 `kube-apiserver` 内存冲高至约 90 GB 并 OOMKill[[26]](https://github.com/kubernetes/kubernetes/issues/98423)。旧版 APF 每 100 对象计 1 席且封顶 10 席，拦不住大体积响应；直至 2025 年 7 月 17 日 `serathius` 合入 PR #133034 将 `MaximumListSeatsLimit` 从 10 提至 100，配合 v1.34 默认开启的 `SizeBasedListCostEstimate` 才拉开计费梯度[[24]](https://github.com/kubernetes/kubernetes/pull/133034)。
-- **启示**：升级 v1.34+ 前需核查 `apiserver_flowcontrol_work_estimated_seats_bucket` 高分桶分布，防止合法大 `LIST` 在 100 席新上限下突遇 `429`。
+- **启示**：升级 v1.34+ 前需核查 `apiserver_flowcontrol_work_estimated_seats_bucket` 高分桶分布，防止合法大 `LIST` 在 100 席新上限下突遇 429。
 
 ### 5.3 【公开事件·审计报告】Kubernetes `ephemeral-storage` 漏计已删打开文件句柄缺陷（#83107，至今未关闭）
 
@@ -348,14 +348,14 @@ CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方�
 - **误杀机制**：Pod 在 `emptyDir` 或容器层写出大文件后删除但进程仍持打开文件描述符（fd），磁盘块不会释放；而 `kubelet`/cAdvisor 默认靠目录遍历统计 `ephemeral-storage`，看不见已 `unlink` 句柄。宿主机 `statfs` 触及 `nodefs.available < 10%` 触发 `DiskPressure` 时，肇事 Pod 计量近乎为 0，kubelet 于是先杀光同机计量清晰的正常邻居，肇事 Pod 继续写满整机。
 - **启示**：基于 XFS/ext4 project quota 的 `LocalStorageCapacityIsolationFSQuotaMonitoring`（v1.31 Beta 默认关闭）目前仅覆盖 `emptyDir` 卷而不覆盖容器可写层。因此 `DiskPressure` 排障需默认查 `lsof +L1`，并将高风险日志/批处理租户迁往独立节点池。
 
-### 5.4 【示意】30 节点 10 租户共享集群的控制面与数据面复合连坐推演
+### 5.4 【示意】30 节点 10 租户共享集群的控制面与数据面复合连带受波及推演
 
 以下为按机制构造的示意场景，数字为算例（复算自 `python3 calc/11.py`）。
 
 - **基线环境**：10 租户共享 30 节点 L1 集群，单节点 64 GiB 内存、200 GiB 根盘，内存承诺率 80.00%（51.20 GiB）。集群未设 `maxLimitRequestRatio`，实际超卖比达 2.00×（Limits 128.0 GiB）；APF 保持默认 8 层配置，`ServerCL = 600`、`workload-low` 无借用上限、`node-high`/`system` 分别出借 25%/33%。
 - **T+0 min（控制面拥堵）**：租户 A 上线缺陷控制器循环执行无分页 `LIST Pods`（10 席 × 1.5 s），`workload-low` 在 10 秒重平衡窗口内借走他层 123 席、总占 368 席（61.3%）；此时 `system` 层突发 900 次同步请求，因 24 席外借，尾延迟由 6.08 s 升至 9.00 s。
 - **T+20 min → T+74.6 min（磁盘耗尽）**：租户 B 的 4 个副本误开 debug 日志以 25 MiB/s 写盘，54.61 分钟耗尽 80.0 GiB 缓冲、触及 `nodefs.available < 10%`；4 台节点进入 `DiskPressure` 并忽略 PDB 驱逐 80 个跨租户邻居 Pod。
-- **T+78 min（次生 OOM 雪崩）**：被逐 Pod 涌向其余 26 台节点，存活节点内存承诺率跳至 92.31%，距 63.90 GiB 硬驱逐水位的余量缩至 4.83 GiB。叠加整点业务相关性（$`\rho = 0.30`$，常态 2.00× 超卖下单窗口驱逐率已达 9.87%），次生 OOM 再拖垮 2 台以上节点，剩余 24 台承诺率触及 100.00%（余量 `-0.10 GiB`），全集群陷入持续驱逐与调度僵局。
+- **T+78 min（次生 OOM 雪崩）**：被逐 Pod 涌向其余 26 台节点，存活节点内存承诺率跳至 92.31%，距 63.90 GiB 硬驱逐水位的余量缩至 4.83 GiB。叠加整点业务相关性（$`\rho = 0.30`$，常态 2.00× 超卖下单窗口驱逐率已达 9.87%），次生 OOM 再拖垮 2 台以上节点，剩余 24 台承诺率触及 100.00%（余量 -0.10 GiB），全集群陷入持续驱逐与调度僵局。
 - **前置防线对照**：若系统三层 `lendablePercent=0` 且 `tenant-standard` 设 `borrowingLimitPercent: 25`，租户 A 被锁在 6 条队列内且系统层零附加延迟。若配置日志轮转与 `ephemeral-storage` 上限，租户 B 只触发单容器驱逐；将节点池超卖比控在 1.25× 内，即可阻止单次故障跨出租户边界。
 
 ---
@@ -366,16 +366,16 @@ CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方�
 
 - [ ] **核验 `kube-apiserver` 总座椅与 APF API 版本**：执行 `kubectl get --raw /metrics | grep -E 'apiserver_flowcontrol_(nominal|current)_limit_seats'` 与 `kubectl get prioritylevelconfigurations.flowcontrol.apiserver.k8s.io`。阈值：确认全部清单已迁至 `flowcontrol.apiserver.k8s.io/v1`，且 `node-high`/`system`/`leader-election` 的 `nominal_limit_seats` 未因新增自定义层而被过度稀释。
 - [ ] **审计系统关键层零出借与租户借用上限**：执行 `kubectl get prioritylevelconfigurations -o 'custom-columns=NAME:.metadata.name,SHARES:.spec.limited.nominalConcurrencyShares,LEND:.spec.limited.lendablePercent,BORROW:.spec.limited.borrowingLimitPercent,AUTO:.metadata.annotations.apf\.kubernetes\.io/autoupdate-spec'`。阈值：`node-high`/`system`/`leader-election` 的 `LEND > 0` 或业务租户层 `BORROW` 为 `<none>` 即定为 P1 加固项；修改内建对象前先将 `apf.kubernetes.io/autoupdate-spec` 置为 `"false"`。
-- [ ] **按 PromQL 定位 APF 429 拒载与大 LIST 席位热点**：查询 Counter `sum by (priority_level, flow_schema) (rate(apiserver_flowcontrol_rejected_requests_total[5m]))`，并用 Histogram `histogram_quantile(0.99, sum by (le, priority_level) (rate(apiserver_flowcontrol_work_estimated_seats_bucket[5m])))` 与 `apiserver_flowcontrol_request_wait_duration_seconds_bucket` 核查高席位列表与尾延迟。阈值：非 `catch-all` 层连续 5 分钟 `rejected > 0` 或 `p99` 排队超 `1.0 s`，立即从审计日志按 `user.username` / `userAgent` 锁定肇事租户。
+- [ ] **按 PromQL 定位 APF 429 拒载与大 LIST 席位热点**：查询 Counter `sum by (priority_level, flow_schema) (rate(apiserver_flowcontrol_rejected_requests_total[5m]))`，并用 Histogram `histogram_quantile(0.99, sum by (le, priority_level) (rate(apiserver_flowcontrol_work_estimated_seats_bucket[5m])))` 与 `apiserver_flowcontrol_request_wait_duration_seconds_bucket` 核查高席位列表与尾延迟。阈值：非 `catch-all` 层连续 5 分钟 `rejected > 0` 或 `p99` 排队超 1.0 s，立即从审计日志按 `user.username` / `userAgent` 锁定肇事租户。
 - [ ] **排查 50+ 副本组件直连 API 轮询风险**：执行 `kubectl get deploy,ds -A -o json | jq -r '.items[] | select((.spec.replicas // 1) >= 50 or .kind=="DaemonSet") | "\(.kind)\t\(.metadata.namespace)/\(.metadata.name)"'`，结合 `sum by (resource, group, scope) (rate(apiserver_request_total{verb="LIST"}[5m]))` 并从审计日志按 `userAgent` 反查高频轮询客户端。阈值：单组件在 50+ 副本下持续 `LIST > 10 req/s` 且未启用 WatchList 或缓存代理的，限期整改（参照第 5.1 节 ETag 代理）。
 - [ ] **核查 `SizeBasedListCostEstimate` 与流式 LIST 特性状态**：执行 `kubectl get --raw /metrics | grep -E 'kubernetes_feature_enabled.*(SizeBasedListCostEstimate|WatchList)'`。阈值：超 100 节点的多租户集群仍低于 v1.34 或缺少流式编码保护的，列入优先升级清单；升级前先核查 32/64/100 席高分桶调用方。
-- [ ] **巡检租户命名空间 `LimitRange` 与 `ResourceQuota` 覆盖率**：执行 `for ns in $(kubectl get ns -l tenant=true -o jsonpath='{.items[*].metadata.name}'); do printf "%s\tLR=%d\tRQ=%d\n" "$ns" "$(kubectl -n "$ns" get limitrange --no-headers 2>/dev/null | wc -l)" "$(kubectl -n "$ns" get resourcequota --no-headers 2>/dev/null | wc -l)"; done`。阈值：任一计数为 `0` 即按「先 `LimitRange` 后 `ResourceQuota`」顺序补齐。
-- [ ] **核算节点内存超卖比并复算月度 OOM 驱逐概率**：在 Prometheus 执行 `sum by (node) (kube_pod_container_resource_limits{resource="memory"}) / on(node) kube_node_status_allocatable{resource="memory"}`，并将超卖比与业务相关性代入 `python3 calc/11.py` 复算。阈值：通用共享池单节点超卖比超过 `1.25` 预警、超过 `1.50` 立即收紧 `maxLimitRequestRatio` 或扩容；核心交易租户要求 Guaranteed。
+- [ ] **巡检租户命名空间 `LimitRange` 与 `ResourceQuota` 覆盖率**：执行 `for ns in $(kubectl get ns -l tenant=true -o jsonpath='{.items[*].metadata.name}'); do printf "%s\tLR=%d\tRQ=%d\n" "$ns" "$(kubectl -n "$ns" get limitrange --no-headers 2>/dev/null | wc -l)" "$(kubectl -n "$ns" get resourcequota --no-headers 2>/dev/null | wc -l)"; done`。阈值：任一计数为 0 即按「先 `LimitRange` 后 `ResourceQuota`」顺序补齐。
+- [ ] **核算节点内存超卖比并复算月度 OOM 驱逐概率**：在 Prometheus 执行 `sum by (node) (kube_pod_container_resource_limits{resource="memory"}) / on(node) kube_node_status_allocatable{resource="memory"}`，并将超卖比与业务相关性代入 `python3 calc/11.py` 复算。阈值：通用共享池单节点超卖比超过 1.25 预警、超过 1.50 立即收紧 `maxLimitRequestRatio` 或扩容；核心交易租户要求 Guaranteed。
 - [ ] **审计 `ephemeral-storage` 限额、日志轮转与僵尸打开句柄**：检查租户 `LimitRange` 已注入 `ephemeral-storage` 默认值，确认节点 `kubelet` 已配 `containerLogMaxSize: 50Mi` 与 `containerLogMaxFiles: 3`；遇到 `DiskPressure`（`nodefs.available < 10%`）而 cAdvisor 未现大户时，登录节点执行 `lsof +L1 | sort -k7 -n | tail -n 20` 定位已删打开句柄（Issue #83107）并重启肇事容器。
 - [ ] **封堵普通租户高优先级 `PriorityClass` 抢占路径**：执行 `kubectl get resourcequota -A -o json | jq -r '.items[] | select(.spec.scopeSelector != null) | "\(.metadata.namespace)/\(.metadata.name)\t\(.spec.scopeSelector.matchExpressions)"'`。阈值：任一普通租户命名空间缺少针对 `system-cluster-critical`/`system-node-critical`/平台高优类的 `pods: "0"` 配额时，24 小时内补齐。
-- [ ] **抽检默认拒绝 `NetworkPolicy` 与节点 `podPidsLimit`**：核查每个租户命名空间均存在 `podSelector: {}` 默认拒绝 Ingress/Egress 的 `NetworkPolicy`，并在节点核查 `kubelet` 的 `podPidsLimit`（推荐 `4096`）。阈值：跨租户默认互通或 `podPidsLimit=-1` 定为数据面隔离缺陷。
+- [ ] **抽检默认拒绝 `NetworkPolicy` 与节点 `podPidsLimit`**：核查每个租户命名空间均存在 `podSelector: {}` 默认拒绝 Ingress/Egress 的 `NetworkPolicy`，并在节点核查 `kubelet` 的 `podPidsLimit`（推荐 4096）。阈值：跨租户默认互通或 `podPidsLimit=-1` 定为数据面隔离缺陷。
 - [ ] **审计多命名空间框架与 vCluster 宿主隔离**：排查集群是否残留 2025 年 4 月归档的 HNC 并规划迁至 Project Capsule；对 L3 vCluster 租户，核验宿主侧已为每个虚拟集群命名空间配置宿主 `ResourceQuota` 及 Syncer 专属 APF `FlowSchema`。
-- [ ] **季度复算隔离梯度 TCO 拐点与云控制面扩展支持费**：按实测租户 vCPU/内存规模与云控定价（0.10 vs 0.60 USD/h）运行 `python3 calc/11.py`。阈值：任一独立集群触发扩展支持费（月增 365 USD/集群）立即排期升级；单租户稳态超 `96 vCPU` 且隔离摩擦频发时启动 L4 独立集群迁移评审；低于 `12 vCPU` 的非合规租户避免单独建集群。
+- [ ] **季度复算隔离梯度 TCO 拐点与云控制面扩展支持费**：按实测租户 vCPU/内存规模与云控定价（0.10 vs 0.60 USD/h）运行 `python3 calc/11.py`。阈值：任一独立集群触发扩展支持费（月增 365 USD/集群）立即排期升级；单租户稳态超 96 vCPU 且隔离摩擦频发时启动 L4 独立集群迁移评审；低于 12 vCPU 的非合规租户避免单独建集群。
 
 ---
 
@@ -384,9 +384,9 @@ CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方�
 本书相邻与进阶篇目：
 
 - 上一篇舰队版本升级与滚动排空：[PLT-10｜多集群平台｜Kubernetes 舰队升级与 API 弃用治理：原地升级 vs 蓝绿重建、节点滚动排空与 PDB 死锁](./10-k8s-fleet-upgrades-lifecycle.md)
-- 下一篇内部开发者平台自助治理：[PLT-12｜多集群平台｜内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助护栏](./12-internal-developer-platform-golden-paths.md)
+- 下一篇内部开发者平台自助治理：[PLT-12｜多集群平台｜内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助保护机制](./12-internal-developer-platform-golden-paths.md)
 - 单大集群规模上限与 Cell 化拆分：[PLT-09｜多集群平台｜多集群舰队架构与规模拐点：单大集群上限、Cell 化拆分与跨集群流量治理](./09-multi-cluster-fleet-architecture.md)
-- CRD 膨胀对控制面的压力核算：[PLT-03｜声明式底座｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)
+- CRD 膨胀对控制面的压力核算：[PLT-03｜声明式基础设施｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)
 - 多租户云账单分摊与 FinOps 经济性：[PLT-16｜容量与经济性｜云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md)
 
 兄弟书目交叉对照：
@@ -396,7 +396,7 @@ CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方�
 - 单机 kubelet QoS 驱逐水线与容器 OOM 归因：[SYS-15｜集群与混部｜Kubelet 资源治理：QoS 分级、WorkingSet 口径、驱逐水线与容器 OOM 归因](https://zyaochen.github.io/sre-system/15-kubelet-qos-eviction/)
 - 单机 Linux cgroup 混部、L3 Cache 与内存带宽隔离：[SYS-16｜集群与混部｜在离线混部与干扰治理：L3 Cache/内存带宽隔离（RDT）、BPF 调度器与算力回收](https://zyaochen.github.io/sre-system/16-colocation-isolation/)
 - 强隔离微虚机与沙箱运行时：[SYS-13｜容器运行时｜强隔离与安全沙箱：seccomp/Landlock、gVisor、Kata 与 Firecracker 微虚机](https://zyaochen.github.io/sre-system/13-sandbox-microvm/)
-- 控制面安全加固与准入 Webhook 防自锁：[SEC-14｜云原生与供应链｜Kubernetes 控制面安全加固：API Server 认证鉴权链、etcd 静态加密、Pod 安全标准与元数据 SSRF 封堵](https://zyaochen.github.io/sre-security/14-k8s-controlplane-security/) 与 [SEC-15｜云原生与供应链｜准入控制护栏与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
+- 控制面安全加固与准入 Webhook 防自锁：[SEC-14｜云原生与供应链｜Kubernetes 控制面安全加固：API Server 认证鉴权链、etcd 静态加密、Pod 安全标准与元数据 SSRF 封堵](https://zyaochen.github.io/sre-security/14-k8s-controlplane-security/) 与 [SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
 - NetworkPolicy 数据面执行与 DNS/eBPF 排障：[NET-17｜云原生｜云原生网络安全与可观测：NetworkPolicy、DNS 竞态与 eBPF 丢包追踪](https://zyaochen.github.io/sre-network/17-netpol-ebpf-observability/)
 - etcd BoltDB 存储配额锁死与 Watch 内存风暴：[DATA-08｜共识与协调｜元数据控制面高可用：etcd BoltDB 配额锁死、碎片压缩、Watch 内存风暴与 ZooKeeper 会话闪断](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)
 
@@ -458,4 +458,4 @@ CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方�
 
 ---
 
-上一篇：[PLT-10｜多集群平台｜Kubernetes 舰队升级与 API 弃用治理：原地升级 vs 蓝绿重建、节点滚动排空与 PDB 死锁](./10-k8s-fleet-upgrades-lifecycle.md) · [目录](./README.md) · 下一篇：[PLT-12｜多集群平台｜内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助护栏](./12-internal-developer-platform-golden-paths.md)
+上一篇：[PLT-10｜多集群平台｜Kubernetes 舰队升级与 API 弃用治理：原地升级 vs 蓝绿重建、节点滚动排空与 PDB 死锁](./10-k8s-fleet-upgrades-lifecycle.md) · [目录](./README.md) · 下一篇：[PLT-12｜多集群平台｜内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助保护机制](./12-internal-developer-platform-golden-paths.md)

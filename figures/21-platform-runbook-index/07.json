@@ -1,6 +1,6 @@
 {
   "type": "flow",
-  "title": "配置毒丸跨区共因扩散须由四道闸门逐层截断",
+  "title": "异常配置跨区共因扩散须由四道闸门逐层截断",
   "subtitle": "对应故障链 C：从单条配置错误经全局分发打垮多集群，到同云跨区撤离失灵的四步拦截架构",
   "source": "来源：Cloudflare Fail Small、Fastly、Datadog 与 GCP Service Control 复盘提炼",
   "direction": "right",

@@ -1,59 +1,59 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 564" width="1200" height="564">
 <rect x="0" y="0" width="1200" height="564" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
 <text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">漂移治理用检测、分级决策与声明式纳管封住盲目回写链路</text>
-<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">自上而下是漂移发现到闭环回填的四层架构；右侧是贯穿全链路的审计与门禁</text>
-<rect x="40" y="128" width="948" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">自上而下是漂移发现到完整链路回填的四层架构；右侧是贯穿全链路的审计与校验机制</text>
+<rect x="40" y="128" width="904.8" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="168.8" font-size="18" fill="#245BDB" font-weight="bold">事件与巡检</text>
 <text x="60" y="190.2" font-size="12" fill="#646A73">发现层</text>
-<rect x="196" y="144" width="250.7" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="321.3" y="167" font-size="14" fill="#1F2329" text-anchor="middle">CloudTrail 事件</text>
-<text x="321.3" y="187" font-size="12" fill="#646A73" text-anchor="middle">实时触发增量</text>
-<rect x="458.7" y="144" width="250.7" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="584" y="167" font-size="14" fill="#1F2329" text-anchor="middle">refresh-only</text>
-<text x="584" y="187" font-size="12" fill="#646A73" text-anchor="middle">只读 Plan JSON</text>
-<rect x="721.3" y="144" width="250.7" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="846.7" y="167" font-size="14" fill="#1F2329" text-anchor="middle">resource_drift</text>
-<text x="846.7" y="187" font-size="12" fill="#646A73" text-anchor="middle">绕过退出码坑</text>
-<rect x="40" y="228" width="948" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
+<rect x="196" y="144" width="236.3" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="314.1" y="167" font-size="14" fill="#1F2329" text-anchor="middle">CloudTrail 事件</text>
+<text x="314.1" y="187" font-size="12" fill="#646A73" text-anchor="middle">实时触发增量</text>
+<rect x="444.3" y="144" width="236.3" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="562.4" y="167" font-size="14" fill="#1F2329" text-anchor="middle">refresh-only</text>
+<text x="562.4" y="187" font-size="12" fill="#646A73" text-anchor="middle">只读 Plan JSON</text>
+<rect x="692.5" y="144" width="236.3" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="810.7" y="167" font-size="14" fill="#1F2329" text-anchor="middle">resource_drift</text>
+<text x="810.7" y="187" font-size="12" fill="#646A73" text-anchor="middle">绕过退出码坑</text>
+<rect x="40" y="228" width="904.8" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="268.8" font-size="18" fill="#D46B08" font-weight="bold">分类与裁决</text>
 <text x="60" y="290.2" font-size="12" fill="#646A73">决策层</text>
-<rect x="196" y="244" width="250.7" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="321.3" y="267" font-size="14" fill="#1F2329" text-anchor="middle">Tier A 基线</text>
-<text x="321.3" y="287" font-size="12" fill="#646A73" text-anchor="middle">受限自动纠偏</text>
-<rect x="458.7" y="244" width="250.7" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="584" y="267" font-size="14" fill="#1F2329" text-anchor="middle">Tier B 弹性</text>
-<text x="584" y="287" font-size="12" fill="#646A73" text-anchor="middle">ignore_changes</text>
-<rect x="721.3" y="244" width="250.7" height="56" rx="8" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="layer-chip"/>
-<text x="846.7" y="267" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Tier C/D 资产</text>
-<text x="846.7" y="287" font-size="12" fill="#646A73" text-anchor="middle">告警+人工审批</text>
-<rect x="40" y="328" width="948" height="88" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="layer"/>
+<rect x="196" y="244" width="236.3" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="314.1" y="267" font-size="14" fill="#1F2329" text-anchor="middle">Tier A 基线</text>
+<text x="314.1" y="287" font-size="12" fill="#646A73" text-anchor="middle">受限自动纠偏</text>
+<rect x="444.3" y="244" width="236.3" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="562.4" y="267" font-size="14" fill="#1F2329" text-anchor="middle">Tier B 弹性</text>
+<text x="562.4" y="287" font-size="12" fill="#646A73" text-anchor="middle">ignore_changes</text>
+<rect x="692.5" y="244" width="236.3" height="56" rx="8" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="layer-chip"/>
+<text x="810.7" y="267" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Tier C/D 资产</text>
+<text x="810.7" y="287" font-size="12" fill="#646A73" text-anchor="middle">告警+人工审批</text>
+<rect x="40" y="328" width="904.8" height="88" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="368.8" font-size="18" fill="#2EA121" font-weight="bold">声明式回填</text>
 <text x="60" y="390.2" font-size="12" fill="#646A73">执行层</text>
-<rect x="196" y="344" width="250.7" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
-<text x="321.3" y="367" font-size="14" fill="#1F2329" text-anchor="middle">import 块</text>
-<text x="321.3" y="387" font-size="12" fill="#646A73" text-anchor="middle">批量纳管存量</text>
-<rect x="458.7" y="344" width="250.7" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
-<text x="584" y="367" font-size="14" fill="#1F2329" text-anchor="middle">moved 块</text>
-<text x="584" y="387" font-size="12" fill="#646A73" text-anchor="middle">状态内无损重构</text>
-<rect x="721.3" y="344" width="250.7" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
-<text x="846.7" y="367" font-size="14" fill="#1F2329" text-anchor="middle">removed 块</text>
-<text x="846.7" y="387" font-size="12" fill="#646A73" text-anchor="middle">安全移交托管</text>
-<rect x="40" y="428" width="948" height="72" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
+<rect x="196" y="344" width="236.3" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="314.1" y="367" font-size="14" fill="#1F2329" text-anchor="middle">import 块</text>
+<text x="314.1" y="387" font-size="12" fill="#646A73" text-anchor="middle">批量纳管存量</text>
+<rect x="444.3" y="344" width="236.3" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="562.4" y="367" font-size="14" fill="#1F2329" text-anchor="middle">moved 块</text>
+<text x="562.4" y="387" font-size="12" fill="#646A73" text-anchor="middle">状态内无损重构</text>
+<rect x="692.5" y="344" width="236.3" height="56" rx="8" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="layer-chip"/>
+<text x="810.7" y="367" font-size="14" fill="#1F2329" text-anchor="middle">removed 块</text>
+<text x="810.7" y="387" font-size="12" fill="#646A73" text-anchor="middle">安全移交托管</text>
+<rect x="40" y="428" width="904.8" height="72" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="460.8" font-size="18" fill="#646A73" font-weight="bold">云端约束</text>
-<text x="60" y="482.2" font-size="12" fill="#646A73">底座层</text>
-<rect x="196" y="444" width="250.7" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
-<text x="321.3" y="469" font-size="14" fill="#1F2329" text-anchor="middle">IAM/SCP 阻写</text>
-<rect x="458.7" y="444" width="250.7" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
-<text x="584" y="469" font-size="14" fill="#1F2329" text-anchor="middle">Break-Glass 票据</text>
-<rect x="721.3" y="444" width="250.7" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
-<text x="846.7" y="469" font-size="14" fill="#1F2329" text-anchor="middle">S3 版本化 State</text>
-<rect x="1000" y="128" width="160" height="372" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="side"/>
-<text x="1080" y="162" font-size="18" fill="#245BDB" font-weight="bold" text-anchor="middle">门禁与审计</text>
-<rect x="1016" y="184" width="128" height="44" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1"/>
-<text x="1080" y="211" font-size="14" fill="#1F2329" text-anchor="middle">Plan 漂移拦截</text>
-<rect x="1016" y="238" width="128" height="44" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1"/>
-<text x="1080" y="265" font-size="14" fill="#1F2329" text-anchor="middle">工单 SLA 追踪</text>
-<rect x="1016" y="292" width="128" height="44" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1"/>
-<text x="1080" y="319" font-size="14" fill="#1F2329" text-anchor="middle">零 ForceNew</text>
+<text x="60" y="482.2" font-size="12" fill="#646A73">基础设施层</text>
+<rect x="196" y="444" width="236.3" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="314.1" y="469" font-size="14" fill="#1F2329" text-anchor="middle">IAM/SCP 阻写</text>
+<rect x="444.3" y="444" width="236.3" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="562.4" y="469" font-size="14" fill="#1F2329" text-anchor="middle">Break-Glass 票据</text>
+<rect x="692.5" y="444" width="236.3" height="40" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="810.7" y="469" font-size="14" fill="#1F2329" text-anchor="middle">S3 版本化 State</text>
+<rect x="956.8" y="128" width="203.2" height="372" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="side"/>
+<text x="1058.4" y="162" font-size="18" fill="#245BDB" font-weight="bold" text-anchor="middle">校验机制与审计</text>
+<rect x="972.8" y="184" width="171.2" height="44" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1"/>
+<text x="1058.4" y="211" font-size="14" fill="#1F2329" text-anchor="middle">Plan 漂移拦截</text>
+<rect x="972.8" y="238" width="171.2" height="44" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1"/>
+<text x="1058.4" y="265" font-size="14" fill="#1F2329" text-anchor="middle">工单 SLA 追踪</text>
+<rect x="972.8" y="292" width="171.2" height="44" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1"/>
+<text x="1058.4" y="319" font-size="14" fill="#1F2329" text-anchor="middle">零 ForceNew</text>
 <text x="40" y="540" font-size="12" fill="#646A73" data-role="source">来源：Terraform/OpenTofu 官方文档与本文治理框架</text>
 </svg>

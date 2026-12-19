@@ -26,7 +26,7 @@
       "停实例、30 min 断电、黑洞"
     ],
     [
-      "原生护栏",
+      "原生保护机制",
       "无内置中止与 TTL",
       "max_active_faults 限流",
       "5 个 FIS 告警 / StatusCheck"

@@ -5,7 +5,7 @@
 <text x="144" y="147" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">L1 前端</text>
 <text x="448" y="147" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">L2 中层</text>
 <text x="752" y="147" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">L3 底层与出口</text>
-<text x="1056" y="147" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">持久化底座</text>
+<text x="1056" y="147" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">持久化基础设施</text>
 <polyline points="252,256 330,256" fill="none" stroke="#8F959E" stroke-width="2"/>
 <polygon points="330,250 340,256 330,262" fill="#8F959E"/>
 <polyline points="556,256 597,256 597,204 634,204" fill="none" stroke="#8F959E" stroke-width="2"/>

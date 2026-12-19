@@ -1,6 +1,6 @@
 {
   "type": "layers",
-  "title": "容量规划分五层闭环，任一硬配额都是全链路木桶",
+  "title": "容量规划分五层完整链路，任一硬配额都是全链路木桶",
   "subtitle": "自上而下为需求翻译到供给落地；红色为最常被漏算的非线性风险点",
   "source": "来源：Google SRE Book、AWS Well-Architected 与本文模型",
   "layers": [

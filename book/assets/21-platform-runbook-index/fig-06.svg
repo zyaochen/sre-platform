@@ -29,8 +29,9 @@
 <text x="144" y="373.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">突发扩容拉取风暴</text>
 <text x="144" y="393.7" font-size="12" fill="#646A73" text-anchor="middle">PLT-04 / PLT-06</text>
 <rect x="344" y="228" width="208" height="87" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
-<text x="448" y="266.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">自动审批清空共享底座</text>
-<text x="448" y="286.7" font-size="12" fill="#646A73" text-anchor="middle">无 OPA/云端删保</text>
+<text x="448" y="255.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">自动审批清空共享基础</text>
+<text x="448" y="277.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">设施</text>
+<text x="448" y="297.7" font-size="12" fill="#646A73" text-anchor="middle">无 OPA/云端删保</text>
 <rect x="344" y="335" width="208" height="87" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="node"/>
 <text x="448" y="362.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">NAT 限流与子网 IP</text>
 <text x="448" y="384.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">耗尽</text>

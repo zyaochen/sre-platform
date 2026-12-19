@@ -11,7 +11,7 @@
 <rect x="394.9" y="129" width="14" height="14" rx="3" fill="#E4FAE1" stroke="#8EE085" stroke-width="1.5"/>
 <text x="416.9" y="141" font-size="13" fill="#646A73">下发与收敛</text>
 <line x1="446.8" y1="186" x2="446.8" y2="366" stroke="#3370FF" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="446.8" y="180" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">60 s 护栏线</text>
+<text x="446.8" y="180" font-size="12" fill="#245BDB" font-weight="bold" text-anchor="middle">60 s 保护机制线</text>
 <line x1="815" y1="186" x2="815" y2="366" stroke="#F54A45" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="815" y="180" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">常见默认 150 s</text>
 <text x="187.4" y="214" font-size="14" fill="#1F2329" text-anchor="end">极速流式 (20 s)</text>

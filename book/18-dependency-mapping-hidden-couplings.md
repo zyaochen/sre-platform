@@ -10,7 +10,7 @@
 - **三可用区预置余量最划算，但容不下单一共享单点**：承接 120 单位峰值负载并满足单 AZ 失联零控制面调用，2 AZ 需预置 100.0% 冗余（240 单位），3 AZ 降至 50.0%（180 单位），4 AZ 为 33.3%（160 单位）。在各区 99.9% 可用率下，纯 3 AZ 年停机仅 1.58 min（99.99970%）；背后若藏 1 个 99.9% 共享单点，年停机立刻反弹至 527.17 min（放大 334.6 倍）[[2]](https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-redundancy.html)。
 - **未经整站断连与常态化演练的隔离设计容易在事故中失效**：Google Cloud 2025 年 6 月 12 日 Service Control 全球中断暴露了全局同步策略强耦合、无特性开关与状态页自依赖，导致通告延迟约 1 h[[20]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)。Cloudflare 2023 年 11 月 2 日 PDX-04 断电则呈现双向对照：边缘数据面凭静态稳定实现客户流量零中断，而从未整站断电演练的三活控制面因日志与新产品单机房依赖陷入逾 6 小时主力恢复[[21]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)。
 
-本篇落在全书「验证与冷启动」维度的关键节点。前篇 `PLT-17` 建立了混沌实验的稳态假说与自动中止门禁，本篇将审计焦点对准平台最难察觉的失效根因，即架构图之外的隐蔽强依赖与控制面运行时耦合。只有先完成依赖分层、断联续服与单点清零，后续 `PLT-19` 的云区域逃生撤离与 `PLT-20` 的区域级零依赖冷启动 DAG 才不会在切流或冷启时陷入循环死锁。
+本篇落在全书「验证与冷启动」维度的关键节点。前篇 `PLT-17` 建立了混沌实验的稳态假说与自动中止校验机制，本篇将审计焦点对准平台最难察觉的失效根因，即架构图之外的隐蔽强依赖与控制面运行时耦合。只有先完成依赖分层、断联续服与单点清零，后续 `PLT-19` 的云区域逃生撤离与 `PLT-20` 的区域级零依赖冷启动 DAG 才不会在切流或冷启时陷入循环死锁。
 
 ![隐蔽依赖审计与静态稳定隔离把控制面失联冻结在变更层](assets/18-dependency-mapping-hidden-couplings/fig-01.svg)
 
@@ -21,7 +21,7 @@
 | 第 3 章 | 控制面全挂 2 h 时，数据面如何靠快照与余量维持 100%？ | 静态稳定性、单模态与恒定工作、`TTL = 24 h` 硬过期损耗、N-1 预置 | 本地 LKG 快照、多 AZ 预置 |
 | 第 4 章 | 代理、DNS、开关与状态页各自如何实现断联续服？ | xDS 最后有效配置、CoreDNS RFC 8767 四计时器、Defcon 分级旋钮 | Envoy、CoreDNS、NodeLocalDNS |
 | 第 5 章 | 头部云厂与开源组件在隐蔽依赖与缓存上踩过哪些坑？ | 全局策略空指针惊群、单机房隐性耦合、TTL=0 放大与 ADS 静默死锁 | 公开复盘、GitHub Issue/PR |
-| 第 6 章 | 值班与季度审计如何按量化阈值落地隐蔽依赖清零？ | 12 项可执行命令、PromQL 指标与静态稳定验收门禁 | `hubble`、`kubectl`、`curl` |
+| 第 6 章 | 值班与季度审计如何按量化阈值落地隐蔽依赖清零？ | 12 项可执行命令、PromQL 指标与静态稳定验收校验机制 | `hubble`、`kubectl`、`curl` |
 
 ---
 
@@ -49,7 +49,7 @@ AWS 白皮书《Availability with dependencies》把依赖严格划分为强依�
 
 $$A_{\text{base}} = A_{\text{core}}^{5} = 0.9999^{5} \approx 99.95001\%$$
 
-对应年停机 262.75 min（4.38 h），30 天停机 21.60 min。若第 3 跳顺手串联了 1 个按单区运维的非关键同步服务（如实时推荐或合规审计，独立可用率 $`A_{\text{hid}} = 99.5\%`$，年停机 2,628.00 min），未设短超时与兜底，整条主链路立刻坍塌为：
+对应年停机 262.75 min（4.38 h），30 天停机 21.60 min。若第 3 跳顺手串联了 1 个按单区运维的非关键同步服务（如实时推荐或合规审计，独立可用率 $`A_{\text{hid}} = 99.5\%`$，年停机 2,628.00 min），未设短超时与备用保障，整条主链路立刻坍塌为：
 
 $$A_{\text{serial}} = A_{\text{base}} \times A_{\text{hid}} = 0.9999^{5} \times 0.995 \approx 99.45026\%$$
 
@@ -227,7 +227,7 @@ $$A_{\text{win}}(T, D_{\text{cp}}) = \begin{cases} 1 - \dfrac{D_{\text{cp}}}{2T}
 
 即便 `TTL = 24 h`，硬过期在 2 h 宕机结束时仍有 $`2/24 = 8.33\%`$ 的节点到期拒服，窗口平均损失 4.17%（等效停机 5.00 min），一次事故即耗尽 99.99% 月预算（4.32 min）。将宕机时长从 0.5 h 扫描至 36 h（`calc/18.py` 模型 2B），剪刀差更直观：
 
-| 控制面宕机时长 | 实时查控制面 | 硬过期 `TTL = 5 m` | 硬过期 `TTL = 1 h` | 硬过期 `TTL = 24 h` | 静态稳定（`24 h` + `serve_stale`） |
+| 控制面宕机时长 | 实时查控制面 | 硬过期 `TTL = 5 m` | 硬过期 `TTL = 1 h` | 硬过期 `TTL = 24 h` | 静态稳定（24 h + `serve_stale`） |
 |---:|---:|---:|---:|---:|---:|
 | 0.5 h | 0.00% | 8.33% | 75.00% | 98.96% | 100.00% |
 | 1.0 h | 0.00% | 4.17% | 50.00% | 97.92% | 100.00% |
@@ -240,7 +240,7 @@ $$A_{\text{win}}(T, D_{\text{cp}}) = \begin{cases} 1 - \dfrac{D_{\text{cp}}}{2T}
 
 ![本地 24 h 快照叠加 serve_stale 在控制面宕机期间维持 100% 服务](assets/18-dependency-mapping-hidden-couplings/fig-06.svg)
 
-只有同时具备本地磁盘持久化最后已知良好（LKG）快照、控制面失联 `serve_stale` 续服以及冷启动优先加载本地快照三条契约，数据面才能在长时控制面中断中守住 100.00% 现存流量可用率。
+只有同时具备本地磁盘持久化最后已知良好（LKG）快照、控制面失联 `serve_stale` 续服以及冷启动优先加载本地快照三条约定，数据面才能在长时控制面中断中守住 100.00% 现存流量可用率。
 
 ### 3.3 多 AZ 静态稳定冗余与隐性单点天花板崩塌
 
@@ -270,13 +270,13 @@ $$A_{\text{win}}(T, D_{\text{cp}}) = \begin{cases} 1 - \dfrac{D_{\text{cp}}}{2T}
 
 Envoy 通过 xDS（LDS/RDS/CDS/EDS）订阅控制面配置，协议层采用版本化 ACK/NACK 事务：遇到校验拒绝（NACK）或 gRPC 订阅断开时，Envoy 继续沿用最后一次生效的合法配置（Last Valid Configuration）转发流量，不清空路由表[[13]](https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol)。生产落地还需补齐三环：
 
-1. **冷启动本地 LKG 兜底**：运行中实例靠内存延续，但控制面失联期间新拉起的 Pod 若只配远端 xDS 会陷入空路由。边缘网关宜挂载经版本校验的本地文件快照（`path_config_source`）或启动只读快照边车，保障冷启动仍可加载存量路由。
-2. **网络层熔断兜底应用超时漏配**：在 Envoy `Cluster` 中配置 `circuit_breakers`（`max_connections`、`max_pending_requests`、`max_requests`、`max_retries`），下游慢悬挂积压越限时由代理层直接快速失败返回 503，防止上游线程池耗尽[[15]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking)。
-3. **监控静默冻结**：静态稳定最大的副作用是控制面断联时业务 200 指标完全无感。需持续监控 `update_rejected`、`update_failure`、`connected_state`，并将 `/config_dump` 版本戳与控制面最新版本对账，确保 60 秒内暴露同步停滞（配置毒丸防护与 LKG 校验机制详见《SRE-Control》的 `CTL-13`）。
+1. **冷启动本地 LKG 备用保障**：运行中实例靠内存延续，但控制面失联期间新拉起的 Pod 若只配远端 xDS 会陷入空路由。边缘网关宜挂载经版本校验的本地文件快照（`path_config_source`）或启动只读快照边车，保障冷启动仍可加载存量路由。
+2. **网络层熔断备用保障应用超时漏配**：在 Envoy `Cluster` 中配置 `circuit_breakers`（`max_connections`、`max_pending_requests`、`max_requests`、`max_retries`），下游慢悬挂积压越限时由代理层直接快速失败返回 503，防止上游线程池耗尽[[15]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking)。
+3. **监控静默冻结**：静态稳定最大的副作用是控制面断联时业务 200 指标完全无感。需持续监控 `update_rejected`、`update_failure`、`connected_state`，并将 `/config_dump` 版本戳与控制面最新版本对账，确保 60 秒内暴露同步停滞（异常配置防护与 LKG 校验机制详见《SRE-Control》的 `CTL-13`）。
 
 ### 4.2 解析层静态稳定：NodeLocal DNSCache 与 CoreDNS RFC 8767 `serve_stale` 四计时器协同
 
-DNS 是破坏面最广的底层隐蔽单点。上游权威失联时，5–30 s 的短 TTL 会在数十秒内引发全集群解析雪崩。Kubernetes 解析层静态稳定由两级本地化构成。第一级是每节点 DaemonSet 运行 NodeLocal DNSCache，将查询拦截在节点本地链路地址（IPv4 `169.254.0.0/16` 或 IPv6 `fd00::/8`），跳过 iptables DNAT 并消除 UDP conntrack 竞争，同时将上连 CoreDNS 的查询升级为 TCP[[19]](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/)。第二级是在 CoreDNS `cache` 插件（默认 256 分片 × 39 条 = 9,984 条，最低 `MINTTL` 5 s）中配置符合 IETF RFC 8767 的 `serve_stale`[[17]](https://coredns.io/plugins/cache/)[[18]](https://www.rfc-editor.org/rfc/rfc8767)。
+DNS 是破坏面最广的底层隐蔽单点。上游权威失联时，5–30 s 的短 TTL 会在数十秒内引发全集群解析雪崩。Kubernetes 解析层静态稳定由两级本地化构成。第一级是每节点 DaemonSet 运行 NodeLocal DNSCache，将查询拦截在节点本地链路地址（IPv4 169.254.0.0/16 或 IPv6 `fd00::/8`），跳过 iptables DNAT 并消除 UDP conntrack 竞争，同时将上连 CoreDNS 的查询升级为 TCP[[19]](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/)。第二级是在 CoreDNS `cache` 插件（默认 256 分片 × 39 条 = 9,984 条，最低 `MINTTL` 5 s）中配置符合 IETF RFC 8767 的 `serve_stale`[[17]](https://coredns.io/plugins/cache/)[[18]](https://www.rfc-editor.org/rfc/rfc8767)。
 
 结合 CoreDNS PR `#5131`、`#8070`、`#8411` 补齐的参数[[23]](https://github.com/coredns/coredns/pull/5131)[[24]](https://github.com/coredns/coredns/pull/8070)[[25]](https://github.com/coredns/coredns/pull/8411)，推荐配置如下：
 
@@ -305,18 +305,18 @@ DNS 是破坏面最广的底层隐蔽单点。上游权威失联时，5–30 s �
 }
 ```
 
-四个参数各自堵死一类真实放大。`24h` 决定上游失联最大续服窗口。`verify 100ms`（PR `#5131` + `#8070`）在常态先用 100 ms 探测最新 IP，超时即返陈旧记录并在后台继续刷新，既避免 `immediate` 模式常态返回旧值，也避免无超时 `verify` 阻塞 1–2 s。首个 `30s`（PR `#8411`）按 RFC 8767 返回 30 s 正数 TTL，替代旧版硬编码 `TTL = 0` 引发的客户端高频重查。末尾 `30s`（PR `#8411`）按条目实施 `FAILURE_RECHECK` 冷却，压制后台无限重试风暴[[18]](https://www.rfc-editor.org/rfc/rfc8767)[[24]](https://github.com/coredns/coredns/pull/8070)[[25]](https://github.com/coredns/coredns/pull/8411)。
+四个参数各自堵死一类真实放大。24h 决定上游失联最大续服窗口。`verify 100ms`（PR `#5131` + `#8070`）在常态先用 100 ms 探测最新 IP，超时即返陈旧记录并在后台继续刷新，既避免 `immediate` 模式常态返回旧值，也避免无超时 `verify` 阻塞 1–2 s。首个 30s（PR `#8411`）按 RFC 8767 返回 30 s 正数 TTL，替代旧版硬编码 `TTL = 0` 引发的客户端高频重查。末尾 30s（PR `#8411`）按条目实施 `FAILURE_RECHECK` 冷却，压制后台无限重试风暴[[18]](https://www.rfc-editor.org/rfc/rfc8767)[[24]](https://github.com/coredns/coredns/pull/8070)[[25]](https://github.com/coredns/coredns/pull/8411)。
 
 ![控制面失联时数据面凭本地快照与 serve_stale 保持单模态服务](assets/18-dependency-mapping-hidden-couplings/fig-08.svg)
 
 ### 4.3 强弱依赖分级治理与特性降级策略表
 
-平台可将全部依赖纳入四级契约门禁[[7]](https://sre.google/sre-book/addressing-cascading-failures/)[[9]](https://www.usenix.org/conference/osdi23/presentation/meza)：
+平台可将全部依赖纳入四级约定校验机制[[7]](https://sre.google/sre-book/addressing-cascading-failures/)[[9]](https://www.usenix.org/conference/osdi23/presentation/meza)：
 
 | 依赖等级 | 典型组件 | 调用形态 | 超时与熔断基线 | 控制面失联行为 | 黑洞演练频次 |
 |---|---|---|---|---|---|
 | Tier-0 强核心 | 主账务库、本地公钥验签 | 同 AZ 优先、多 AZ 预置静态冗余 | 严控 Deadline 传播，禁无界重试 | 凭本地快照与预置节点 100% 续服 | 季度单 AZ 切流 |
-| Tier-1 可降级 | 个性化推荐、增强风控 | 短超时同步或本地预推快照 | 超时 ≤50 ms + Envoy 熔断 + 静态兜底 | Fail-Open 切静态默认值，主链路 200 | 每月 1%–5% 灰度黑洞 |
+| Tier-1 可降级 | 个性化推荐、增强风控 | 短超时同步或本地预推快照 | 超时 ≤50 ms + Envoy 熔断 + 静态备用保障 | Fail-Open 切静态默认值，主链路 200 | 每月 1%–5% 灰度黑洞 |
 | Tier-2 异步旁路 | 合规审计、营销积分、三方 Webhook | 仅允许本地事务 Outbox / 消息队列 | 主链路 0 ms 同步阻塞 | 本地队列缓冲，恢复后限速追平 | 每月出口黑洞验零阻塞 |
 | Tier-3 控制观测 | 配置下发、策略推送、日志/Trace | 异步拉推 + 磁盘 LKG + 有界缓冲 | 缓冲满丢弃遥测，绝不反压主线程 | 冻结变更与遥测，现存流量零影响 | 季度控制面断连演练 |
 
@@ -367,7 +367,7 @@ Google 事后提出的七项整改包含五项核心架构措施：将 `Service 
 某 3 AZ 在线结算平台主链路串联 5 个目标 99.99% 的核心微服务，峰值需求 120 单位，单实例稳态 500 req/s（200 线程池，基础耗时 45.0 ms）。季度演练前平台启动四级审计：
 1. **清册与 Trace 对账**：CMDB 仅录 140 条边；接入 10% 采样 OTel `service_graph` 一周检出 158/200 条（79.0%），暴露订单路由同步调用仅部署在单 AZ、可用率 99.5% 的推荐评分服务 `risk-reco`。
 2. **eBPF 全量抓流**：Cilium Hubble 抓流 48 小时将覆盖率推至 190/200（95.0%），新查出 32 条未插桩边。其中包括网关每请求同步查单区策略控制面（`TTL = 0`）、每日触发 20 次的外部税务 SaaS Webhook（旧 1% 采样 Trace 单日漏检率 81.79%），以及未开启陈旧续服的跨区 DNS 边。
-3. **灰度黑洞证伪**：对 `risk-reco` 施加 1% 5 s 延迟与 1% 503 中止后 18 秒即触发中止门禁。SDK 默认 30,000 ms 超时按 Little 定律产生 15,022.5 线程并发需求（75.11× 池容量），且 503 降级分支因空字段缺陷出现 10% 失败（对应年停机 525.42 min）。
+3. **灰度黑洞证伪**：对 `risk-reco` 施加 1% 5 s 延迟与 1% 503 中止后 18 秒即触发中止校验机制。SDK 默认 30,000 ms 超时按 Little 定律产生 15,022.5 线程并发需求（75.11× 池容量），且 503 降级分支因空字段缺陷出现 10% 失败（对应年停机 525.42 min）。
 4. **静态稳定收口**：先将 `risk-reco` 改为 50 ms 超时 + Envoy 熔断 + 常态演练静态默认值（缺陷率 0.2%），最坏线程占 47.5（23.75%），主链路可用率从 99.45026% 升至 99.94901%，年停机由 2,889.43 min 压至 268.00 min。税务 Webhook 迁入 Outbox 异步解耦后，100.00% 恢复至 262.75 min。策略控制面改为本地磁盘 24 h LKG 快照 + `serve_stale`，并配 CoreDNS `serve_stale 24h verify 100ms 30s 30s`；后续 2 小时控制面全断演练中，现存流量可用率从 0.00%（120.00 min 停机）跃升至 100.00%（计入 0.05% 新策略冻结为 99.95%）。3 AZ 预置由每区 40 单位（单区断连 150.0% 过载）扩至每区 60 单位（共 180 单位，+50.0% 冗余），并移除最后 1 个 99.9% 单区日志阻塞边，多 AZ 理论年停机由 527.17 min 兑现至 1.58 min（降低 334.6 倍）。
 
 ---
@@ -396,15 +396,15 @@ Google 事后提出的七项整改包含五项核心架构措施：将 `Service 
 ### 本书相关篇章
 - [PLT-05｜交付与自依赖｜CI/CD 流水线可用性与自依赖破局：当发布系统挂在事故同一条船上](./05-cicd-pipeline-resilience.md)
 - [PLT-08｜交付与自依赖｜应急变更通道与 Break-Glass 工程：离线回滚、静态配置逃生与事后状态回填](./08-break-glass-emergency-delivery.md)
-- [PLT-17｜混沌与冷启动｜混沌工程实验设计与安全护栏：稳态假说、故障注入层次、自动中止与演练真效度](./17-chaos-engineering-game-days.md)
+- [PLT-17｜混沌与冷启动｜混沌工程实验设计与安全保护：稳态假说、故障注入层次、自动中止与演练真效度](./17-chaos-engineering-game-days.md)
 - [PLT-19｜混沌与冷启动｜云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md)
 - [PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md)
 
 ### 兄弟书相关篇章
 - [SRE-15｜韧性｜依赖治理：超时、重试预算、熔断、降级与亚稳态故障](https://zyaochen.github.io/sre-runbook/15-dependency-governance/)
-- [CTL-13｜变更控制｜配置秒级推送与毒丸防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
+- [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
 - [CTL-16｜变更控制｜功能开关与熔断开关：评估一致性、开关依赖、过期开关清理与开关系统自身故障](https://zyaochen.github.io/sre-control/16-feature-flags-kill-switch/)
-- [OBS-04｜信号与采集｜eBPF 零侵入遥测工程：Socket/uprobe 协议解析、RingBuf 吞吐边界、TLS 明文捕获与探针开销门禁](https://zyaochen.github.io/sre-observability/04-ebpf-zero-code-telemetry/)
+- [OBS-04｜信号与采集｜eBPF 零侵入遥测工程：Socket/uprobe 协议解析、RingBuf 吞吐边界、TLS 明文捕获与探针开销校验机制](https://zyaochen.github.io/sre-observability/04-ebpf-zero-code-telemetry/)
 - [OBS-05｜信号与采集｜观测系统自身的独立故障域：Dead Man's Switch 心跳、带外控制面解耦、断网逃生通道与公开监控失明复盘](https://zyaochen.github.io/sre-observability/05-meta-monitoring-plane/)
 - [OBS-12｜日志与链路｜分布式链路追踪与尾部采样：Head vs Tail Sampling 架构、按 TraceID 哈希汇聚与慢错请求 100% 留存算术](https://zyaochen.github.io/sre-observability/12-distributed-tracing-sampling/)
 - [FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/)
@@ -467,4 +467,4 @@ Google 事后提出的七项整改包含五项核心架构措施：将 `Service 
 
 ---
 
-上一篇：[PLT-17｜混沌与冷启动｜混沌工程实验设计与安全护栏：稳态假说、故障注入层次、自动中止与演练真效度](./17-chaos-engineering-game-days.md) · [目录](./README.md) · 下一篇：[PLT-19｜混沌与冷启动｜云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md)
+上一篇：[PLT-17｜混沌与冷启动｜混沌工程实验设计与安全保护：稳态假说、故障注入层次、自动中止与演练真效度](./17-chaos-engineering-game-days.md) · [目录](./README.md) · 下一篇：[PLT-19｜混沌与冷启动｜云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md)

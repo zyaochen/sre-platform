@@ -12,7 +12,7 @@
 
 本篇是全书「容量与经济性」维度的起点。平台工程在前三阶段解决声明式基础层边界、交付自依赖与多集群隔离之后，随之面对的核心命题是在物理资源约束与云账单压力之间建立可复算的容量模型。后续的生产压测（`PLT-14`）、云配额枯竭治理（`PLT-15`）与 FinOps 单位成本优化（`PLT-16`），均以此处的资源映射、安全库存公式与瓶颈木桶模型为基础。
 
-![容量规划分五层闭环，任一硬配额都是全链路木桶](assets/13-capacity-modeling-demand-forecast/fig-01.svg)
+![容量规划分五层完整链路，任一硬配额都是全链路木桶](assets/13-capacity-modeling-demand-forecast/fig-01.svg)
 
 | 章节 | 回答的线上问题 | 核心机制 | 首选工具 |
 |---|---|---|---|
@@ -189,7 +189,7 @@ $$\text{desiredReplicas} = \left\lceil \text{currentReplicas} \times \frac{\text
 3. 容器镜像拉取解压（并发风暴见 `PLT-06`）：45 s；
 4. 应用冷启动、建连池与缓存预热：45 s。
 
-四段合计 $`T_{\text{scale}} = 240\text{ s}`$（4.00 min）。若开场流量在 20,000 req/s 基线上以 $`R_{\text{ramp}} = 1{,}500\text{ req/s/min}`$ 爬坡，在首批冷机就绪前的 4.00 分钟空白窗内，存量实例需独自吸收 $`\Delta Q = 6{,}000\text{ req/s}`$ 增量，所需静态缓冲 Headroom 下限高达 30.0%（远超常态 15%）。改用预测式预置加预热池（节点 15 s 激活、镜像预置 0 s 拉取、指标 30 s、暖机 30 s）后，总延迟压至 $`T_{\text{warm}} = 75\text{ s}`$（1.25 min），窗口增量降至 1,875 req/s，最小 Headroom 同步压低至 9.4%。预测式托底配动态式兜底的控制环动力学详见兄弟书 `CTL-09` 与 `CTL-10`。
+四段合计 $`T_{\text{scale}} = 240\text{ s}`$（4.00 min）。若开场流量在 20,000 req/s 基线上以 $`R_{\text{ramp}} = 1{,}500\text{ req/s/min}`$ 爬坡，在首批冷机就绪前的 4.00 分钟空白窗内，存量实例需独自吸收 $`\Delta Q = 6{,}000\text{ req/s}`$ 增量，所需静态缓冲 Headroom 下限高达 30.0%（远超常态 15%）。改用预测式预置加预热池（节点 15 s 激活、镜像预置 0 s 拉取、指标 30 s、暖机 30 s）后，总延迟压至 $`T_{\text{warm}} = 75\text{ s}`$（1.25 min），窗口增量降至 1,875 req/s，最小 Headroom 同步压低至 9.4%。预测式托底配动态式备用保障的控制环动力学详见兄弟书 `CTL-09` 与 `CTL-10`。
 
 ---
 
@@ -239,7 +239,7 @@ $$\text{Cost}(K) = B_{\text{base}} \cdot \frac{K}{K - 1} + K \cdot F_{\text{az}}
 | 中规模（60,000 USD/month） | 123,600 USD | 95,400 USD | 87,200 USD | 84,000 USD | 82,800 USD | 8,200 USD | 3,200 USD |
 | 大规模（240,000 USD/month） | 483,600 USD | 365,400 USD | 327,200 USD | 309,000 USD | 298,800 USD | 38,200 USD | 18,200 USD |
 
-![固定底座摊薄决定多 AZ 拐点：小规模 5 AZ 反增 800 美元/月](assets/13-capacity-modeling-demand-forecast/fig-06.svg)
+![固定基础设施摊薄决定多 AZ 拐点：小规模 5 AZ 反增 800 美元/月](assets/13-capacity-modeling-demand-forecast/fig-06.svg)
 
 令 $`\text{Cost}(K) - \text{Cost}(K+1) > 0`$，即得从 $`K`$ 个 AZ 扩至 $`K+1`$ 个 AZ 在成本上净省钱的解析门槛：
 
@@ -268,12 +268,12 @@ $`K/(K-1)`$ 公式适用于无状态池与均匀分片层（例如 Google Workbo
 
 设日常入口基线 $`Q_0 = 10{,}000\text{ req/s}`$，大促目标为 3.00×（30,000 req/s）。大促前各团队分散扩容：L1 按 3× 加 N+1 扩到 90 副本；L2 扩到 150 副本（仅达 3×、零 N+1）；L3 受预算制约只扩到 200 副本。同时链路隐含两道未核验的云端硬上限：
 
-1. **隐蔽木桶 A — Amazon RDS PostgreSQL 默认连接上限**：L3 共用一台 32 GiB 内存主库。AWS RDS 官方文档规定 PostgreSQL 默认 `max_connections` 为 `LEAST({DBInstanceClassMemory/9531392}, 5000)`[[16]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)，实际实例中 `DBInstanceClassMemory` 会先扣除 OS 与 RDS 管理进程预留内存，略小于标称规格。按 32 GiB（$`34{,}359{,}738{,}368\text{ bytes}`$）标称上限折算为 `3,604` 连接（实际默认值略低）。以 PostgreSQL 15 及以下默认扣除 5 个保留槽位计（3 个 `superuser_reserved_connections` 加 2 个 `rds.rds_superuser_reserved_connections`，PostgreSQL 16+ 改由原生 `reserved_connections` 管理），业务可用至多 3,599 连接。按每 L3 副本连接池 20 条计算，最多挂载 $`\lfloor 3{,}599 / 20 \rfloor = 179`$ 个 L3 副本，超出即拒连。即使紧急升配至 128 GiB（除法原始值 14,419），仍被 5,000 默认硬帽封顶（可用 4,995），依旧低于 300 副本 × 20 所需的 6,000 连接。
+1. **隐蔽木桶 A — Amazon RDS PostgreSQL 默认连接上限**：L3 共用一台 32 GiB 内存主库。AWS RDS 官方文档规定 PostgreSQL 默认 `max_connections` 为 `LEAST({DBInstanceClassMemory/9531392}, 5000)`[[16]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)，实际实例中 `DBInstanceClassMemory` 会先扣除 OS 与 RDS 管理进程预留内存，略小于标称规格。按 32 GiB（$`34{,}359{,}738{,}368\text{ bytes}`$）标称上限折算为 3,604 连接（实际默认值略低）。以 PostgreSQL 15 及以下默认扣除 5 个保留槽位计（3 个 `superuser_reserved_connections` 加 2 个 `rds.rds_superuser_reserved_connections`，PostgreSQL 16+ 改由原生 `reserved_connections` 管理），业务可用至多 3,599 连接。按每 L3 副本连接池 20 条计算，最多挂载 $`\lfloor 3{,}599 / 20 \rfloor = 179`$ 个 L3 副本，超出即拒连。即使紧急升配至 128 GiB（除法原始值 14,419），仍被 5,000 默认硬帽封顶（可用 4,995），依旧低于 300 副本 × 20 所需的 6,000 连接。
 2. **隐蔽木桶 B — AWS VPC NAT 网关端口分配上限**：L2 折合每次入口请求向单一外部支付/反欺诈端点（固定 `IP:443/TCP`）发起 1.5 次出口调用，全部经由绑定 1 个主 EIP 的公有 NAT 网关出网。AWS VPC 文档说明，NAT 网关每个 IPv4 地址对每个唯一目标（目标 IP + 端口 + 协议三元组）最多支持 55,000 并发连接[[14]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)[[15]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html)。若单次调用含握手、RTT 与端口回收的平均驻留时间 $`W = 2.4\text{ s}`$，由 Little 定律 $`L = \lambda W`$ 得最大外部吞吐：
 
 $$\lambda_{\text{ext,max}} = \frac{55{,}000}{2.4} = 22{,}916.7\text{ req/s}$$
 
-   除以 1.5 次外部调用/入口请求，入口仅冲至 15,278 req/s（1.53× 基线）即撞穿 55,000 端口上限，触发 `ErrorPortAllocation` 丢包。
+   除以 1.5 次外部调用/入口请求，入口仅冲至 15,278 req/s（1.53× 基线）即超出 55,000 端口上限，触发 `ErrorPortAllocation` 丢包。
 
 运行 `python3 calc/13.py`，将三层应用与两处硬配额全部折算回最大入口承载倍数：
 
@@ -299,8 +299,8 @@ AWS Well-Architected `REL01` 强调，服务配额旨在防止误开通与接口
 
 1. **出口 NAT 端口与跨 VPC 网关**：AWS 公有 NAT 网关带宽由 5 Gbps 自动扩至 100 Gbps、包转发由 100 万 pps 扩至 1,000 万 pps，却对单 IPv4 单目的地硬卡 55,000 并发连接[[14]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)。跨 VPC 的 Transit Gateway 同样存在突发爬坡速度上限，陡峭回归高峰可能超越其自动扩容速率[[23]](https://slack.engineering/slacks-outage-on-january-4th-2021/)。
 2. **数据库连接公式与静态重启约束**：除 PostgreSQL 的 `LEAST({DBInstanceClassMemory/9531392}, 5000)` 外，RDS MariaDB 10.5+ 采用 `LEAST({DBInstanceClassMemory/25165760}, 12000)`[[16]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)；且 RDS PostgreSQL 的 `max_connections` 属静态参数，调整需重启主库，临阵无法热改。
-3. **负载均衡器 Target 与规则配额**：AWS ALB 官方配额为单 ALB 默认 1,000 Targets（可申请调高）与 100 Target Groups（不可调高）[[17]](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html)。Kubernetes 采用 `ip` 模式将海量细粒度 Pod 直接注册到 ALB 时，大促扩容容易撞穿 1,000 Targets 软上限。
-4. **操作系统内核句柄、线程与端口表**：含 `nofile`、`kernel.threads-max`、`pids.max`、`net.ipv4.ip_local_port_range` 与 `nf_conntrack_max`。第 5.1 节 Slack `provision-service` 撞穿 Linux open files[[23]](https://slack.engineering/slacks-outage-on-january-4th-2021/) 与第 5.2 节 Kinesis 撞穿 OS 线程上限[[24]](https://aws.amazon.com/message/11201/) 均落在此类。
+3. **负载均衡器 Target 与规则配额**：AWS ALB 官方配额为单 ALB 默认 1,000 Targets（可申请调高）与 100 Target Groups（不可调高）[[17]](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html)。Kubernetes 采用 `ip` 模式将海量细粒度 Pod 直接注册到 ALB 时，大促扩容容易超出 1,000 Targets 软上限。
+4. **操作系统内核句柄、线程与端口表**：含 `nofile`、`kernel.threads-max`、`pids.max`、`net.ipv4.ip_local_port_range` 与 `nf_conntrack_max`。第 5.1 节 Slack `provision-service` 超出 Linux open files[[23]](https://slack.engineering/slacks-outage-on-january-4th-2021/) 与第 5.2 节 Kinesis 超出 OS 线程上限[[24]](https://aws.amazon.com/message/11201/) 均落在此类。
 5. **共享网络地址与解析配额**：VPC 子网剩余 IPv4 决定 Pod 扩容硬上限（前缀碎片化见 `PLT-09`）；此外 CoreDNS/VPC Resolver 吞吐、KMS 加解密 QPS 与遥测上报管线均会在翻倍扩容时同步承压。
 
 ### 4.3 从电子表格到意图驱动容量规划（Auxon 与 NALSD）
@@ -311,7 +311,7 @@ AWS Well-Architected `REL01` 强调，服务配额旨在防止误开通与接口
 - **线性规划自动装箱**：Auxon 将全站服务意图、需求预测、供给与单价编译为混合整数规划或线性规划问题（MILP/LP），由求解器自动产出全局资源分配计划[[1]](https://sre.google/sre-book/software-engineering-in-sre/)。
 - **依赖图自动传播**：任一上游调整增长预期或新增调用边，系统自动沿依赖图重算所有下游副本与配额缺口。
 
-中小平台可将这一思想落地为版本化的 `capacity.yaml` 契约：每个服务登记单实例压测容量、依赖扇出与绑定的 RDS/NAT/ALB 配额引用，CI 定期运行 DAG 传播脚本自动暴露最短木桶，再交由 `PLT-14` 生产压测做实证核验。
+中小平台可将这一思想落地为版本化的 `capacity.yaml` 约定：每个服务登记单实例压测容量、依赖扇出与绑定的 RDS/NAT/ALB 配额引用，CI 定期运行 DAG 传播脚本自动暴露最短木桶，再交由 `PLT-14` 生产压测做实证核验。
 
 ---
 
@@ -327,7 +327,7 @@ AWS Well-Architected `REL01` 强调，服务配额旨在防止误开通与接口
 
 1. **06:57 PST — 成功率下滑与观测中断**：消息发送成功率降至 99%（常态高于 99.999%），同时依赖同一网络的监控看板不可用，值班团队丧失实时视图。
 2. **07:00 PST 前后 — 低 CPU 假象触发误缩容**：网络丢包令 Web 层 Apache 工作线程大量阻塞等待，服务器 CPU 利用率不升反降；基于 CPU 的自动伸缩误判流量回落，竟在高峰前夕触发缩容（downscale），砍掉在线实例并掐断了排障工程师的 SSH 会话。
-3. **07:01–07:15 PST — 急扩 1,200 台撞穿隐藏上限**：07:00 PST 整点流量涌入后可用工作线程耗尽，系统在 14 分钟内试图紧急新增 1,200 台 Web 实例；但负责初始化的 `provision-service` 同样跑在受损网络上，连续撞穿 Linux 打开文件描述符上限（open files limit）与一项 AWS 账户配额，大批半成品实例既无法接流又占满扩容额度。
+3. **07:01–07:15 PST — 急扩 1,200 台超出隐藏上限**：07:00 PST 整点流量涌入后可用工作线程耗尽，系统在 14 分钟内试图紧急新增 1,200 台 Web 实例；但负责初始化的 `provision-service` 同样跑在受损网络上，连续超出 Linux 打开文件描述符上限（open files limit）与一项 AWS 账户配额，大批半成品实例既无法接流又占满扩容额度。
 4. **08:15–10:40 PST — 供给恢复、Panic Mode 与手动扩 TGW**：约 08:15 PST `provision-service` 恢复；09:15 PST 尽管健康检查仍大面积失败，负载均衡开启 panic mode（忽略摘除把流量均摊至全部节点）配合重试与熔断拉回降级服务；最终 AWS 手动调大 TGW 容量，至 10:40 PST 变更在全部 AZ 生效，延迟与错误率恢复正常。
 
 ![Slack 2021 事故因 TGW 过载与误缩容持续近 4 小时](assets/13-capacity-modeling-demand-forecast/fig-09.svg)
@@ -359,7 +359,7 @@ AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用�
 
 某在线零售平台备战 3.00× 大促（日常 10,000 req/s → 目标 30,000 req/s）。各团队各自扩容：L1 前端扩至 90 副本（4.50×），L2 中层扩至 150 副本（3.00×、零 N+1），L3 底层仅扩至 200 副本（2.00×），且仅对 L1 做了 Mock 下游的单层压测。零点开售第 40 秒，入口流量刚达 15,278 req/s（1.53×），L1 CPU 利用率仅 34%，外部支付成功率便骤降：L2 折合 1.5× 外部出口调用在 2.4 s 平均驻留时间下很快占满单 EIP NAT 网关 55,000 端口上限，CloudWatch `ErrorPortAllocation` 陡增。
 
-随后 L2 未设预算的 2 次超时重试（共 3 次尝试）把 L3 有效扇出从 15× 拉高至 45×，底层随即涌入 687,500 req/s（超出 200 副本容量 2.29×）。自动伸缩急拉新 L3 副本，但第 180 个副本启动即撞穿 32 GiB RDS PostgreSQL 默认 3,599 可用连接上限（1.79× 入口等价天花板），下单链路停摆 35 分钟。若提前执行第 6 章清单，为 NAT 网关增绑第 2 个 EIP 并启用连接复用（出口天花板升至 3.06×），在 L3 前部署 PgBouncer 池化连接，按 1:3:5 扇出配齐 L2/L3 的 N+1 副本（225 与 450 副本）并锁定重试预算 ≤10%，系统即可平稳渡过 30,000 req/s 叠加单 AZ 故障的双重考验。
+随后 L2 未设预算的 2 次超时重试（共 3 次尝试）把 L3 有效扇出从 15× 拉高至 45×，底层随即涌入 687,500 req/s（超出 200 副本容量 2.29×）。自动伸缩急拉新 L3 副本，但第 180 个副本启动即超出 32 GiB RDS PostgreSQL 默认 3,599 可用连接上限（1.79× 入口等价天花板），下单链路停摆 35 分钟。若提前执行第 6 章清单，为 NAT 网关增绑第 2 个 EIP 并启用连接复用（出口天花板升至 3.06×），在 L3 前部署 PgBouncer 池化连接，按 1:3:5 扇出配齐 L2/L3 的 N+1 副本（225 与 450 副本）并锁定重试预算 ≤10%，系统即可平稳渡过 30,000 req/s 叠加单 AZ 故障的双重考验。
 
 ---
 
@@ -408,7 +408,7 @@ AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用�
 
 本书相邻与进阶篇目：
 
-- 上一篇内部开发者平台的抽象与准入边界：[PLT-12｜多集群平台｜内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助护栏](./12-internal-developer-platform-golden-paths.md)
+- 上一篇内部开发者平台的抽象与准入边界：[PLT-12｜多集群平台｜内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助保护机制](./12-internal-developer-platform-golden-paths.md)
 - 下一篇用生产流量校验本文单机容量与瓶颈木桶：[PLT-14｜容量与经济性｜全链路生产压测与流量回放：影子流量隔离、写操作染色防污染与真实拐点探测](./14-production-load-testing-shadowing.md)
 - 云配额枯竭、API 限流与实例族替代策略：[PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md)
 - 跨 AZ 流量费、预留承诺与单位业务成本优化：[PLT-16｜容量与经济性｜云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md)
@@ -417,7 +417,7 @@ AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用�
 兄弟书目交叉对照：
 
 - 容量与过载保护方法论导论：[SRE-10｜地基｜容量与过载：排队论、利用率与压测](https://zyaochen.github.io/sre-runbook/10-capacity-overload/)
-- 排队论拐点与自动扩缩控制动力学：[CTL-02｜控制论底座｜排队论给控制器的约束：利特尔定律、利用率拐点、尾延迟放大与滞后信号](https://zyaochen.github.io/sre-control/02-queueing-for-controllers/)、[CTL-09｜伸缩与编排｜自动扩缩控制环：HPA 算法与稳定窗口、KEDA 事件驱动、节点扩缩时延与冷启动](https://zyaochen.github.io/sre-control/09-autoscaling-loops/) 与 [CTL-10｜伸缩与编排｜预测式扩缩与容量缓冲：预测误差、提前量、缓冲量算术与预测失效时的回退](https://zyaochen.github.io/sre-control/10-predictive-scaling-headroom/)
+- 排队论拐点与自动扩缩控制动力学：[CTL-02｜控制论基础｜排队论给控制器的约束：利特尔定律、利用率拐点、尾延迟放大与滞后信号](https://zyaochen.github.io/sre-control/02-queueing-for-controllers/)、[CTL-09｜伸缩与编排｜自动扩缩控制环：HPA 算法与稳定窗口、KEDA 事件驱动、节点扩缩时延与冷启动](https://zyaochen.github.io/sre-control/09-autoscaling-loops/) 与 [CTL-10｜伸缩与编排｜预测式扩缩与容量缓冲：预测误差、提前量、缓冲量算术与预测失效时的回退](https://zyaochen.github.io/sre-control/10-predictive-scaling-headroom/)
 - 数据库连接池 Little 定律算术：[DATA-04｜存储引擎｜连接池、执行计划与雪崩保护：Little 定律算池容量、统计失真、计划跳变与 SQL 熔断](https://zyaochen.github.io/sre-data/04-pool-slowquery-overload/)
 - 物理故障域与超长供应链电力/GPU 容量规划：[FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/)、[FAC-19｜AI 设施｜电力容量与供应链：电网接入、交付周期、选址约束与容量规划提前量](https://zyaochen.github.io/sre-facility/19-power-capacity-supply-chain/) 与 [AI-20｜Agent 与 AI 经济性｜GPU 机群容量规划与多区域容灾：交付周期、配额枯竭、跨区流量切换与架构演进](https://zyaochen.github.io/sre-ai-infra/20-gpu-fleet-capacity-planning/)
 - 同城多活与跨地域流量逃逸：[NET-12｜多数据中心｜多活与跨地域网络：光速时延下限、同城双活、异地单元化与流量逃逸](https://zyaochen.github.io/sre-network/12-multi-dc-ha/)
@@ -478,4 +478,4 @@ AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用�
 
 ---
 
-上一篇：[PLT-12｜多集群平台｜内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助护栏](./12-internal-developer-platform-golden-paths.md) · [目录](./README.md) · 下一篇：[PLT-14｜容量与经济性｜全链路生产压测与流量回放：影子流量隔离、写操作染色防污染与真实拐点探测](./14-production-load-testing-shadowing.md)
+上一篇：[PLT-12｜多集群平台｜内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助保护机制](./12-internal-developer-platform-golden-paths.md) · [目录](./README.md) · 下一篇：[PLT-14｜容量与经济性｜全链路生产压测与流量回放：影子流量隔离、写操作染色防污染与真实拐点探测](./14-production-load-testing-shadowing.md)

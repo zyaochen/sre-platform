@@ -30,7 +30,7 @@
       "note": "9/12 阻塞"
     },
     {
-      "label": "T0-DNS→T1-IAM（底座反挂）",
+      "label": "T0-DNS→T1-IAM（基础设施反挂）",
       "value": 83.3,
       "tone": "risk",
       "note": "10/12 阻塞"

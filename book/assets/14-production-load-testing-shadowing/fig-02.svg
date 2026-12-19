@@ -4,42 +4,42 @@
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">为何实验室压测绿灯上线后仍会在高峰触发雪崩</text>
 <rect x="40" y="128" width="948" height="88" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="178.3" font-size="18" fill="#D83931" font-weight="bold">流量模型层</text>
-<rect x="217.6" y="144" width="371.2" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
-<text x="403.2" y="167" font-size="14" fill="#1F2329" text-anchor="middle">闭环协同遗漏</text>
-<text x="403.2" y="187" font-size="12" fill="#646A73" text-anchor="middle">等待响应掩盖停顿</text>
-<rect x="600.8" y="144" width="371.2" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
-<text x="786.4" y="167" font-size="14" fill="#1F2329" text-anchor="middle">均匀键分布</text>
-<text x="786.4" y="187" font-size="12" fill="#646A73" text-anchor="middle">缺失 Zipf 热点倾斜</text>
+<rect x="260.8" y="144" width="349.6" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
+<text x="435.6" y="167" font-size="14" fill="#1F2329" text-anchor="middle">完整链路协同遗漏</text>
+<text x="435.6" y="187" font-size="12" fill="#646A73" text-anchor="middle">等待响应掩盖停顿</text>
+<rect x="622.4" y="144" width="349.6" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
+<text x="797.2" y="167" font-size="14" fill="#1F2329" text-anchor="middle">均匀键分布</text>
+<text x="797.2" y="187" font-size="12" fill="#646A73" text-anchor="middle">缺失 Zipf 热点倾斜</text>
 <polyline points="514,219 514,231" fill="none" stroke="#8F959E" stroke-width="1.5"/>
 <polygon points="508,231 514,241 520,231" fill="#8F959E"/>
 <rect x="40" y="244" width="948" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="294.3" font-size="18" fill="#D46B08" font-weight="bold">接入代理层</text>
-<rect x="217.6" y="260" width="371.2" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="403.2" y="283" font-size="14" fill="#1F2329" text-anchor="middle">连接基数失真</text>
-<text x="403.2" y="303" font-size="12" fill="#646A73" text-anchor="middle">少长连接掩盖海量建连</text>
-<rect x="600.8" y="260" width="371.2" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
-<text x="786.4" y="283" font-size="14" fill="#1F2329" text-anchor="middle">Sidecar 配额</text>
-<text x="786.4" y="303" font-size="12" fill="#646A73" text-anchor="middle">忽略代理并发上限</text>
+<rect x="260.8" y="260" width="349.6" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="435.6" y="283" font-size="14" fill="#1F2329" text-anchor="middle">连接基数失真</text>
+<text x="435.6" y="303" font-size="12" fill="#646A73" text-anchor="middle">少长连接掩盖海量建连</text>
+<rect x="622.4" y="260" width="349.6" height="56" rx="8" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="layer-chip"/>
+<text x="797.2" y="283" font-size="14" fill="#1F2329" text-anchor="middle">Sidecar 配额</text>
+<text x="797.2" y="303" font-size="12" fill="#646A73" text-anchor="middle">忽略代理并发上限</text>
 <polyline points="514,335 514,347" fill="none" stroke="#8F959E" stroke-width="1.5"/>
 <polygon points="508,347 514,357 520,347" fill="#8F959E"/>
 <rect x="40" y="360" width="948" height="88" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="410.3" font-size="18" fill="#646A73" font-weight="bold">缓存与中间层</text>
-<rect x="217.6" y="376" width="371.2" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
-<text x="403.2" y="399" font-size="14" fill="#1F2329" text-anchor="middle">人工热缓存</text>
-<text x="403.2" y="419" font-size="12" fill="#646A73" text-anchor="middle">命中率远高于生产</text>
-<rect x="600.8" y="376" width="371.2" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
-<text x="786.4" y="399" font-size="14" fill="#1F2329" text-anchor="middle">独立队列</text>
-<text x="786.4" y="419" font-size="12" fill="#646A73" text-anchor="middle">缺失跨业务消费积压</text>
+<rect x="260.8" y="376" width="349.6" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="435.6" y="399" font-size="14" fill="#1F2329" text-anchor="middle">人工热缓存</text>
+<text x="435.6" y="419" font-size="12" fill="#646A73" text-anchor="middle">命中率远高于生产</text>
+<rect x="622.4" y="376" width="349.6" height="56" rx="8" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1" data-role="layer-chip"/>
+<text x="797.2" y="399" font-size="14" fill="#1F2329" text-anchor="middle">独立队列</text>
+<text x="797.2" y="419" font-size="12" fill="#646A73" text-anchor="middle">缺失跨业务消费积压</text>
 <polyline points="514,451 514,463" fill="none" stroke="#8F959E" stroke-width="1.5"/>
 <polygon points="508,463 514,473 520,463" fill="#8F959E"/>
 <rect x="40" y="476" width="948" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
-<text x="60" y="526.3" font-size="18" fill="#245BDB" font-weight="bold">共享存储底座</text>
-<rect x="217.6" y="492" width="371.2" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="403.2" y="515" font-size="14" fill="#1F2329" text-anchor="middle">锁竞争与连接池</text>
-<text x="403.2" y="535" font-size="12" fill="#646A73" text-anchor="middle">少核机器复现不了争用</text>
-<rect x="600.8" y="492" width="371.2" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="786.4" y="515" font-size="14" fill="#1F2329" text-anchor="middle">跨 AZ 网络拓扑</text>
-<text x="786.4" y="535" font-size="12" fill="#646A73" text-anchor="middle">低估尾延迟与带宽墙</text>
+<text x="60" y="526.3" font-size="18" fill="#245BDB" font-weight="bold">共享存储基础设施</text>
+<rect x="260.8" y="492" width="349.6" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="435.6" y="515" font-size="14" fill="#1F2329" text-anchor="middle">锁竞争与连接池</text>
+<text x="435.6" y="535" font-size="12" fill="#646A73" text-anchor="middle">少核机器复现不了争用</text>
+<rect x="622.4" y="492" width="349.6" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
+<text x="797.2" y="515" font-size="14" fill="#1F2329" text-anchor="middle">跨 AZ 网络拓扑</text>
+<text x="797.2" y="535" font-size="12" fill="#646A73" text-anchor="middle">低估尾延迟与带宽墙</text>
 <rect x="1000" y="128" width="160" height="436" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="side"/>
 <text x="1080" y="162" font-size="18" fill="#D83931" font-weight="bold" text-anchor="middle">保真度落差</text>
 <rect x="1016" y="184" width="128" height="44" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1"/>

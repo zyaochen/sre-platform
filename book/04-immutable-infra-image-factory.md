@@ -1,4 +1,4 @@
-# PLT-04｜声明式底座｜不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡
+# PLT-04｜声明式基础设施｜不可变基础设施与镜像工厂：Golden Image 流水线、内核升级波次与配置烘焙权衡
 
 > 允许 SSH 登录并对生产宿主机在线打补丁，会在数周内把同构集群分裂成雪花节点，让回滚与突发扩容失去确定性。本篇给出离线 Golden Image 分层工厂、200 台扩容的 Bake/Boot 与 EBS FSR 积分算术，以及千节点渐进检查点升级与 CVE 暴露窗口的量化控制（公开资料核对于 2026 年 12 月）。
 
@@ -12,7 +12,7 @@
 
 本篇落在「状态与漂移」维度的收官位置，承接 `PLT-01` 至 `PLT-03` 的云资源状态治理并衔接 `PLT-05` 的交付与自依赖。镜像工厂把计算节点内部的 OS、内核与运行时同样收敛为可哈希、可回滚的不可变制品。
 
-![镜像工厂把宿主机变更前移为构建、扫描、金丝雀与波次替换闭环](assets/04-immutable-infra-image-factory/fig-01.svg)
+![镜像工厂把宿主机变更前移为构建、扫描、金丝雀与波次替换完整链路](assets/04-immutable-infra-image-factory/fig-01.svg)
 
 | 章节 | 回答的线上问题 | 核心机制 | 首选工具 |
 |---|---|---|---|
@@ -60,8 +60,8 @@ Martin Fowler 同日（2012 年 7 月 10 日）撰写《Phoenix Server》（由 
 落地不可变服务器需要三项配套改造：
 
 - **有状态数据完全外置**：宿主机根盘只放只读镜像层与可丢弃临时缓存；日志流式外推，持久化数据落入独立数据库、对象存储或可重挂云数据卷[[3]](https://martinfowler.com/bliki/ImmutableServer.html)。
-- **验证前移到实机镜像门禁**：所有节点共享同一只读镜像哈希，金丝雀区跑通的启动链路与内核 ABI 与生产第 1,000 台完全同源，避免可变环境下每台机器撞出不同包依赖冲突。
-- **回滚重获确定性**：回滚只需将启动模板或节点池切回上一份编号健康的只读镜像并替换实例，不再需要在活体主机上运行逆向卸载脚本并面对不可控中间态。
+- **验证前移到实机镜像校验机制**：所有节点共享同一只读镜像哈希，金丝雀区跑通的启动链路与内核 ABI 与生产第 1,000 台完全同源，避免可变环境下每台机器撞出不同包依赖冲突。
+- **回滚重获确定性**：回滚只需将启动模板或节点池切回上一份编号健康的只读镜像并替换实例，不再需要在在线真实主机上运行逆向卸载脚本并面对不可控中间态。
 
 ### 1.3 不可变节点 OS 的内核级约束：Bottlerocket 与 Talos Linux 架构对比
 
@@ -93,7 +93,7 @@ Martin Fowler 同日（2012 年 7 月 10 日）撰写《Phoenix Server》（由 
 - **HashiCorp Packer + HCP Packer**：跨云开源镜像构建工具，通过单一 HCL2 配置并行产出 AWS AMI、Azure、GCP、VMware 等多平台一致镜像[[4]](https://developer.hashicorp.com/packer/docs/intro)。其 `amazon-ebs` 构建器会启动临时构建 EC2 实例、顺序执行 Provisioner 完成补丁与加固、关机对根卷打快照并注册为 EBS-backed AMI，最后清理临时资源[[5]](https://developer.hashicorp.com/packer/integrations/hashicorp/amazon/latest/components/builder/ebs)。配合 HCP Packer 元数据注册表，平台可集中追踪每个产物的创建时间、关联 Git Commit 与频道指针，并在高危漏洞披露时调度版本撤销[[6]](https://developer.hashicorp.com/hcp/docs/packer)。
 - **AWS EC2 Image Builder**：全托管云原生服务，将流水线抽象为 Recipe（基础镜像与构建/测试 Component）、Workflow（构建与测试编排）、Infrastructure Configuration（构建实例规格、私有子网、IAM 角色与失败处理）以及 Distribution Settings（多区复制、KMS 加密与跨账号共享）。该服务在流水线配置阶段原生集成定时触发与漏洞扫描[[7]](https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html)。
 
-一条生产级 Golden Image 流水线包含六个串联门禁（见 `fig-01`）：
+一条生产级 Golden Image 流水线包含六个串联校验机制（见 `fig-01`）：
 
 1. **基线拉取**：锁定发行版官方账号 ID（Owner）与最小基础镜像，拒绝未校验的公开社区 AMI。
 2. **离线烘焙**：在无公网入向端口的隔离构建子网内，经受控私有软件包镜像缓存完成 OS 补丁、内核参数固化（`/etc/sysctl.d/`）、`containerd`/`kubelet` 安装、核心系统容器镜像预拉（`pause`、CNI、CSI、日志/监控代理）与 CIS 加固。构建末清理临时凭证、SSH 主机密钥、`/etc/machine-id` 与 `/var/lib/cloud/instances`。
@@ -360,7 +360,7 @@ aws autoscaling start-instance-refresh \
 设镜像定时构建周期为 $`T_{\text{build}}`$，节点被动过期 TTL 为 $`T_{\text{ttl}}`$（Karpenter 默认 `expireAfter: 720h`，即 30 天）[[20]](https://karpenter.sh/docs/concepts/disruption/)，全舰队 5% 波次滚动耗时 $`T_{\text{roll}} = 6.42\text{ h} \approx 0.27\text{ 天}`$：
 
 - **机制 A（仅靠被动 TTL，无构建后主动 AMI Drift）**：第 29.9 天启动的新节点携带着 29.9 天旧的镜像，随后再活满 30 天才到期。单节点最大存活年龄虽为 $`T_{\text{ttl}} = 30.00\text{ 天}`$，但内核与包最大年龄及最坏 CVE 暴露达到 $`T_{\text{build}} + T_{\text{ttl}} = 60.00\text{ 天}`$，平均暴露 $`30.00\text{ 天}`$。
-- **机制 B（定时构建后触发主动 AMI Drift 波次推进）**：新镜像过门禁后立刻更新 `EC2NodeClass` 或 Launch Template，并经波次替换存量节点。单节点最大年龄、包最大年龄与最坏常规 CVE 暴露同步收敛至 $`T_{\text{build}} + T_{\text{roll}} = 30.27\text{ 天}`$（平均 15.27 天）。
+- **机制 B（定时构建后触发主动 AMI Drift 波次推进）**：新镜像过校验机制后立刻更新 `EC2NodeClass` 或 Launch Template，并经波次替换存量节点。单节点最大年龄、包最大年龄与最坏常规 CVE 暴露同步收敛至 $`T_{\text{build}} + T_{\text{roll}} = 30.27\text{ 天}`$（平均 15.27 天）。
 - **机制 C（事件驱动高危 CVE 紧急通道）**：面对 CVSS ≥ 9.0 或已被野外利用的漏洞，安全通告 Webhook 立即触发离线烘焙、扫描与金丝雀验收（2.00 h），随后进入 1,000 节点 5% 波次（6.42 h；渐进检查点仅 2.68 h），全舰队暴露压缩至 8.42 h（0.35 天）。
 
 | 重建与退服策略 | 镜像周期 | 单节点最大年龄 | 内核/包最大年龄 | 最坏 CVE 暴露 | 平均 CVE 暴露 |
@@ -381,7 +381,7 @@ aws autoscaling start-instance-refresh \
 
 在 Kubernetes 集群中使用 Karpenter 落地节点定期回收，需留意其 v1 官方《Disruption》文档明确写明的强制语义[[20]](https://karpenter.sh/docs/concepts/disruption/)：
 
-- **`expireAfter` 属于强制驱逐，绕过 `NodePool` 预算**：节点存活超过 `spec.expireAfter`（默认 `720h` 即 30 天）即刻开始排空；`spec.disruption.budgets`（默认 10%）仅限速 Drift、Consolidation、Emptiness 等自愿驱逐，不阻挡已到期节点的强制回收。
+- **`expireAfter` 属于强制驱逐，绕过 `NodePool` 预算**：节点存活超过 `spec.expireAfter`（默认 720h 即 30 天）即刻开始排空；`spec.disruption.budgets`（默认 10%）仅限速 Drift、Consolidation、Emptiness 等自愿驱逐，不阻挡已到期节点的强制回收。
 - **`do-not-disrupt` 与 PDB 死锁警告**：官方文档警示，配置不当的 PDB 或 `karpenter.sh/do-not-disrupt` 注解可能无限期卡住过期节点排空，因此在设置 `expireAfter` 时应配套声明 `terminationGracePeriod` 作为最终排空超时上限[[20]](https://karpenter.sh/docs/concepts/disruption/)。
 - **双轨解耦防同步过期潮**：若大促 1 小时内扩出 200 台节点，30 天后同一小时这 200 台会同步过期。稳妥设计是让受维护窗口预算精细限速的 AMI Drift 承担日常周度/双周换血，而把 `expireAfter: 720h` 叠配 `terminationGracePeriod: 24h` 仅作防遗漏天花板。
 
@@ -410,8 +410,8 @@ aws autoscaling start-instance-refresh \
 
 不可变 OS 同样存在特有的升级失稳模式。以下三份经 GitHub API 核实的一手 Bottlerocket 缺陷记录覆盖了未锁版本、长寿节点跨代升级与双更新模式混用三类陷阱：
 
-- **Bottlerocket `1.21.0` 配置序列化回归致新节点启动失败**：该议题为 `bottlerocket-os/bottlerocket#4135`（2024 年 8 月，已修复关闭）。2024 年 8 月 9 日，社区报告追踪最新镜像的节点升级至 `1.21.0` 后启动失败，`early-boot-config` 向本地 API 执行 `PATCH /settings?tx=bottlerocket-launch` 返回 `Status 500: Error serializing Settings: 'unit' not allowed by Serializer`，同版本 `pluto` 解析 `settings.network.no-proxy` 也出现反序列化类型不匹配[[23]](https://github.com/bottlerocket-os/bottlerocket/issues/4135)。维护者定位为 `CredentialProvider` 可选字段缺 `skip_serializing_if = "Option::is_none"`（`bottlerocket-settings-sdk#51` 于 2024-08-09 合并），并于 2024 年 8 月 26 日发布 `v1.21.1` 修复、8 月 28 日验证关闭[[23]](https://github.com/bottlerocket-os/bottlerocket/issues/4135)。即便采用不可变 OS，Launch Template 直接追踪上游 `latest` 而不经过自有金丝雀实机启动门禁，依然会被小版本回归阻断扩容。
-- **跨过多代原地更新打满配置分区**：该议题为 `bottlerocket-os/bottlerocket#2589`（2022 年 11–12 月，已修复关闭）。用户将旧版 Bottlerocket（`1.0.5`/`1.0.6` 或 EKS `1.7.2`）直接跨代原地更新至 `1.10.1`/`1.11.0` 时，即便根盘扩至 50 GB 仍报磁盘耗尽、节点失联[[24]](https://github.com/bottlerocket-os/bottlerocket/issues/2589)。维护者确认跨版迁移器（`migrator`）在容量受限的 `/var/lib/bottlerocket` 分区持续堆积历史数据存储副本，修复合入 `v1.12.0`（完成跃迁后无法降级回旧版）。2025 年 8 月仍有用户反馈从 `1.32` 持续原地更新至 `1.44` 后，35 MB 的 `/var/lib/bottlerocket` 分区已用至 85%[[24]](https://github.com/bottlerocket-os/bottlerocket/issues/2589)。这说明 A/B 原地更新无法替代周期性整机 Phoenix 重建。
+- **Bottlerocket 1.21.0 配置序列化回归致新节点启动失败**：该议题为 `bottlerocket-os/bottlerocket#4135`（2024 年 8 月，已修复关闭）。2024 年 8 月 9 日，社区报告追踪最新镜像的节点升级至 1.21.0 后启动失败，`early-boot-config` 向本地 API 执行 `PATCH /settings?tx=bottlerocket-launch` 返回 `Status 500: Error serializing Settings: 'unit' not allowed by Serializer`，同版本 `pluto` 解析 `settings.network.no-proxy` 也出现反序列化类型不匹配[[23]](https://github.com/bottlerocket-os/bottlerocket/issues/4135)。维护者定位为 `CredentialProvider` 可选字段缺 `skip_serializing_if = "Option::is_none"`（`bottlerocket-settings-sdk#51` 于 2024-08-09 合并），并于 2024 年 8 月 26 日发布 `v1.21.1` 修复、8 月 28 日验证关闭[[23]](https://github.com/bottlerocket-os/bottlerocket/issues/4135)。即便采用不可变 OS，Launch Template 直接追踪上游 `latest` 而不经过自有金丝雀实机启动校验机制，依然会被小版本回归阻断扩容。
+- **跨过多代原地更新打满配置分区**：该议题为 `bottlerocket-os/bottlerocket#2589`（2022 年 11–12 月，已修复关闭）。用户将旧版 Bottlerocket（1.0.5/1.0.6 或 EKS 1.7.2）直接跨代原地更新至 1.10.1/1.11.0 时，即便根盘扩至 50 GB 仍报磁盘耗尽、节点失联[[24]](https://github.com/bottlerocket-os/bottlerocket/issues/2589)。维护者确认跨版迁移器（`migrator`）在容量受限的 `/var/lib/bottlerocket` 分区持续堆积历史数据存储副本，修复合入 `v1.12.0`（完成跃迁后无法降级回旧版）。2025 年 8 月仍有用户反馈从 1.32 持续原地更新至 1.44 后，35 MB 的 `/var/lib/bottlerocket` 分区已用至 85%[[24]](https://github.com/bottlerocket-os/bottlerocket/issues/2589)。这说明 A/B 原地更新无法替代周期性整机 Phoenix 重建。
 - **EKS Managed Node Group 与 Brupop 混用引发更新模式冲突**：该议题为 `bottlerocket-os/bottlerocket-update-operator#705`（2024 年 12 月提交，截至 2026 年 12 月仍为 `open`）。在 MNG 上叠加部署 Brupop 后，存量节点就地升至新版，但 MNG 绑定的旧 AMI 导致每次突发扩容拉起的新节点回退旧版，而更新 MNG AMI 又触发全量重启[[25]](https://github.com/bottlerocket-os/bottlerocket-update-operator/issues/705)。维护者 `KCSesh` 于 2024-12-20 明确表态：MNG 面向节点替换，Brupop 面向原地更新，两种机制互斥，官方不建议混用[[25]](https://github.com/bottlerocket-os/bottlerocket-update-operator/issues/705)。
 
 ### 5.3 【公开事件·审计报告】CentOS Linux 7 软件源停服（2024 年 6 月）与 Karpenter v1 `expireAfter` 强制过期争议（#1750）
@@ -432,7 +432,7 @@ aws autoscaling start-instance-refresh \
 
 ---
 
-## 第 6 章 · Runbook：镜像工厂门禁、扩容冷启动排障与 OS 波次升级操作清单
+## 第 6 章 · Runbook：镜像工厂校验机制、扩容冷启动排障与 OS 波次升级操作清单
 
 值班排障或月度审计按以下 12 项执行，算例复算统一运行 `python3 calc/04.py`。
 
@@ -440,7 +440,7 @@ aws autoscaling start-instance-refresh \
 - [ ] **核验 `user-data` 体积与外部包源零依赖**：执行 `aws ec2 describe-launch-template-versions --launch-template-name <LT_NAME> --versions '$Latest' --query 'LaunchTemplateVersions[0].LaunchTemplateData.UserData' --output text | base64 -d | grep -nE 'apt-get|apt |yum |dnf |pip install|curl .*sh'`。阈值：原始字节超 12 KB（上限 16 KB）或命中外部包安装命令，将安装迁回离线 Packer/Image Builder 烘焙。
 - [ ] **复算 200 台突发扩容耗时**：带入实测单机启动耗时运行 `python3 calc/04.py` 核对首波全成率与 100% 完工期望时间。阈值：突发扩容核心节点组单机启动超 120 s 或存在外部源依赖，在大促前完成全烘焙。
 - [ ] **核查根卷容量与 EBS FSR 积分余量**：执行 `aws ec2 describe-images --image-ids <AMI_ID> --query 'Images[0].BlockDeviceMappings[*].[DeviceName,Ebs.VolumeSize,Ebs.SnapshotId]'`，再跑 `aws ec2 describe-fast-snapshot-restores --filters Name=state,Values=enabled,optimizing`。阈值：根快照超 64 GiB 需瘦身；单区 FSR 开启数达 4/5 立即清理旧快照；齐扩超 30 台的节点组叠配 100–300 MiB/s 预置初始化速率或 Warm Pools。
-- [ ] **校验 CVE 阻断门禁与官方基线锁定**：核对 Packer `source_ami_filter.owners` 或 Image Builder Recipe 基础镜像 ARN 锁定官方账号 ID，抽查近 3 次构建的 Inspector/Trivy 扫描与 SBOM 归档。阈值：存在未阻断 Critical CVE 的流水线暂停分发至生产账号。
+- [ ] **校验 CVE 阻断校验机制与官方基线锁定**：核对 Packer `source_ami_filter.owners` 或 Image Builder Recipe 基础镜像 ARN 锁定官方账号 ID，抽查近 3 次构建的 Inspector/Trivy 扫描与 SBOM 归档。阈值：存在未阻断 Critical CVE 的流水线暂停分发至生产账号。
 - [ ] **检查 ASG 模板编号锁定与自动回滚**：执行 `aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names <ASG_NAME> --query 'AutoScalingGroups[*].[AutoScalingGroupName,LaunchTemplate.Version]'`。阈值：绑定 `$Latest` 或 `$Default` 会废掉自动回滚，改为明确整数版本号并在刷新参数中显式开启 `AutoRollback: true`、`MinHealthyPercentage: 100` 与 CloudWatch 告警。
 - [ ] **排查 Bottlerocket 更新模式冲突与小分区空间**：经控制容器执行 `apiclient get settings.updates`，并通过管理容器（`enter-admin-container`）执行 `df -h /.bottlerocket/rootfs/var/lib/bottlerocket`，同时核对 EKS MNG 是否装了 `brupop`。阈值：MNG 与 Brupop 共存立即停用其一；`/var/lib/bottlerocket` 超 75% 停止跨代原地升级，改走新 AMI 整机替换。
 - [ ] **定位 `cloud-init` 首启慢或退化**：对启动超 120 s 实例执行 `aws ec2 get-console-output --instance-id <ID> --latest`，或在隔离机跑 `cloud-init status --long` 与 `cloud-init analyze blame`。阈值：单模块超 30 s 或状态 `degraded done`（退出码非 0），剥离对应启动期模块。
@@ -455,7 +455,7 @@ aws autoscaling start-instance-refresh \
 
 本书相邻与进阶篇目：
 
-- 上一篇持续声明式控制循环与 CRD 代价：[PLT-03｜声明式底座｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)
+- 上一篇持续声明式控制循环与 CRD 代价：[PLT-03｜声明式基础设施｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)
 - 下一篇交付流水线与控制面自依赖破局：[PLT-05｜交付与自依赖｜CI/CD 流水线可用性与自依赖破局：当发布系统挂在事故同一条船上](./05-cicd-pipeline-resilience.md)
 - 业务容器层镜像分发与拉取风暴：[PLT-06｜交付与自依赖｜制品库、镜像分发与大规模拉取风暴：OCI Registry 高可用、限流熔断与 P2P 加速](./06-artifact-registry-image-distribution.md)
 - Kubernetes 舰队升级、排空与 PDB 死锁：[PLT-10｜多集群平台｜Kubernetes 舰队升级与 API 弃用治理：原地升级 vs 蓝绿重建、节点滚动排空与 PDB 死锁](./10-k8s-fleet-upgrades-lifecycle.md)
@@ -526,4 +526,4 @@ aws autoscaling start-instance-refresh \
 
 ---
 
-上一篇：[PLT-03｜声明式底座｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md) · [目录](./README.md) · 下一篇：[PLT-05｜交付与自依赖｜CI/CD 流水线可用性与自依赖破局：当发布系统挂在事故同一条船上](./05-cicd-pipeline-resilience.md)
+上一篇：[PLT-03｜声明式基础设施｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md) · [目录](./README.md) · 下一篇：[PLT-05｜交付与自依赖｜CI/CD 流水线可用性与自依赖破局：当发布系统挂在事故同一条船上](./05-cicd-pipeline-resilience.md)

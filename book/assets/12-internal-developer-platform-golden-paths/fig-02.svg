@@ -29,7 +29,7 @@
 <text x="144" y="237.6" font-size="12" fill="#646A73" text-anchor="middle">仅 20 行高层输入</text>
 <rect x="40" y="274.9" width="208" height="65" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="node"/>
 <text x="144" y="302.8" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">开发者心智</text>
-<text x="144" y="322.6" font-size="12" fill="#646A73" text-anchor="middle">以为平台已兜底</text>
+<text x="144" y="322.6" font-size="12" fill="#646A73" text-anchor="middle">以为平台已备用保障</text>
 <rect x="344" y="200.5" width="208" height="65" rx="8" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="node"/>
 <text x="448" y="228.4" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Library Chart</text>
 <text x="448" y="248.2" font-size="12" fill="#646A73" text-anchor="middle">硬编码默认模板</text>

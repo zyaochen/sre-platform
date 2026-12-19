@@ -3,7 +3,13 @@
   "title": "代理缓存须同时覆盖容器镜像与语言包并启用元数据校验",
   "subtitle": "四类主流本地代理缓存方案在上游限流防护、刷新策略与覆盖生态上的对照",
   "source": "来源：Harbor、Amazon ECR、AWS CodeArtifact 与 Google Artifact Registry 官方文档",
-  "columns": ["代理方案", "覆盖制品类型", "防限流 / 刷新机制", "上游故障兜底", "适用场景"],
+  "columns": [
+    "代理方案",
+    "覆盖制品类型",
+    "防限流 / 刷新机制",
+    "上游故障备用保障",
+    "适用场景"
+  ],
   "highlight_row": 3,
   "tone": "main",
   "rows": [
@@ -29,10 +35,13 @@
       "AWS 账号内语言包统一"
     ],
     [
-      {"text": "GCP Artifact Registry", "bold": true},
+      {
+        "text": "GCP Artifact Registry",
+        "bold": true
+      },
       "OCI + npm/PyPI/Maven",
       "Remote 仓库按需缓存 + Virtual 聚合",
-      "官方明确支持上游中断兜底",
+      "官方明确支持上游中断备用保障",
       "单平台统一多格式缓存"
     ]
   ],

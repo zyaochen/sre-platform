@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 564" width="1200" height="564">
 <rect x="0" y="0" width="1200" height="564" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">门户表单与集群准入双重门禁把配置误逃逸从 12% 压到 1%</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">门户表单与集群准入双重校验机制把配置误逃逸从 12% 压到 1%</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">门户层只做友好提示，真正的冗余与成本底线必须下沉到 CI 与 kube-apiserver 准入控制面</text>
 <rect x="40" y="128" width="336" height="158" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
 <circle cx="352" cy="154" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
@@ -19,7 +19,7 @@
 <rect x="824" y="128" width="336" height="158" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
 <circle cx="1136" cy="154" r="13" fill="#FFF1E0" stroke="#FF8800" stroke-width="2"/>
 <text x="1136" y="158.5" font-size="13" fill="#D46B08" font-weight="bold" text-anchor="middle">3</text>
-<text x="844" y="168.3" font-size="18" fill="#1F2329" font-weight="bold">OPA 成本门禁</text>
+<text x="844" y="168.3" font-size="18" fill="#1F2329" font-weight="bold">OPA 成本校验机制</text>
 <text x="844" y="205.1" font-size="26" fill="#D46B08" font-weight="bold">省 24,930 USD/月</text>
 <text x="844" y="237.9" font-size="14" fill="#646A73">非生产 DB 上限</text>
 <text x="844" y="259.9" font-size="14" fill="#646A73">超标需 FinOps 豁免</text>

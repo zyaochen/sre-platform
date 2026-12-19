@@ -1,7 +1,7 @@
 {
   "type": "layers",
-  "title": "黄金路径以四层契约隔离认知负荷并锁住平台爆炸半径",
-  "subtitle": "平台不是黑盒包办层，而是带版本锁定、策略门禁与受控逃生舱的分层产品契约",
+  "title": "黄金路径以四层约定隔离认知负荷并锁住平台爆炸半径",
+  "subtitle": "平台不是黑盒包办层，而是带版本锁定、策略校验机制与受控逃生舱的分层产品约定",
   "source": "来源：CNCF Platforms White Paper、Spotify Golden Paths 与 Team Topologies",
   "arrows": true,
   "layers": [
@@ -25,7 +25,7 @@
       ]
     },
     {
-      "name": "L2 模板契约",
+      "name": "L2 模板约定",
       "note": "锁定 SemVer",
       "tone": "good",
       "items": [
@@ -44,7 +44,7 @@
       ]
     },
     {
-      "name": "L1 策略门禁",
+      "name": "L1 策略校验机制",
       "note": "控制面强制",
       "tone": "contrast",
       "items": [
@@ -53,7 +53,7 @@
           "sub": "PDB 与跨 AZ 强制"
         },
         {
-          "label": "OPA / FinOps 门禁",
+          "label": "OPA / FinOps 校验机制",
           "sub": "非生产实例规格上限"
         },
         {
@@ -63,7 +63,7 @@
       ]
     },
     {
-      "name": "L0 底座资源",
+      "name": "L0 基础设施资源",
       "note": "多集群与云",
       "tone": "base",
       "items": [
@@ -88,7 +88,7 @@
     "items": [
       "禁止隐匿关键参数",
       "禁止浮动跟踪主干",
-      "护栏下沉至准入层",
+      "保护机制下沉至准入层",
       "逃生舱受限可审计"
     ]
   }

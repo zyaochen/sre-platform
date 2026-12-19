@@ -1,25 +1,25 @@
-# PLT-12｜多集群平台｜内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助护栏
+# PLT-12｜多集群平台｜内部开发者平台（IDP）的可靠性边界：黄金路径抽象泄漏、模板升级爆炸与自助保护机制
 
-> 内部开发者平台（IDP）与黄金路径通过收敛重复基础设施决策降低业务认知负荷，但把运行时参数藏进黑盒、让数百个服务浮动跟踪同一模板，或仅在门户表单做校验，会把分散失误放大成同步波及全站的系统性故障。可落地的工程边界在于：用三层参数契约配受控逃生舱、以精确语义化版本叠加 72 小时分波次冷静期，并将冗余与成本底线下沉至 `kube-apiserver` CEL 准入与 IaC 策略门禁。
+> 内部开发者平台（IDP）与黄金路径通过收敛重复基础设施决策降低业务认知负荷，但把运行时参数藏进黑盒、让数百个服务浮动跟踪同一模板，或仅在门户表单做校验，会把分散失误放大成同步波及全站的系统性故障。可落地的工程边界在于：用三层参数约定配受控逃生舱、以精确语义化版本叠加 72 小时分波次冷静期，并将冗余与成本底线下沉至 `kube-apiserver` CEL 准入与 IaC 策略校验机制。
 
 ## 核心结论
 
 - **IDP 效率提升与稳定性下滑可以并存**：CNCF Platforms White Paper 将平台定义为围绕用户需求编排的能力集合，旨在降低产品团队认知负荷并增强韧性[[1]](https://tag-app-delivery.cncf.io/whitepapers/platforms/)。DORA 2024 报告则表明，IDP 在改善个人与组织绩效的同时，也可能拉低变更稳定性与吞吐量，需要以开发者独立性为落地前提[[7]](https://dora.dev/research/2024/dora-report/)。
-- **黑盒抽象把单服务参数微调拉成 270 分钟跨团队事故**：按抽象泄漏定律，非平凡封装会在超时、连接池、PodDisruptionBudget（PDB）与跨 AZ 散布边界泄漏[[4]](https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/)[[18]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[19]](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)。`calc/12.py` 算例显示，黑盒模板将故障修复拉长至 270 min（4.50 h，为 99.9% 月度错误预算 43.2 min 的 6.25 倍）。引入三层契约与受控逃生舱后，MTTR 压至 35 min（0.58 h，占月预算 0.81 倍），提速 7.7 倍。
+- **黑盒抽象把单服务参数微调拉成 270 分钟跨团队事故**：按抽象泄漏定律，非平凡封装会在超时、连接池、PodDisruptionBudget（PDB）与跨 AZ 散布边界泄漏[[4]](https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/)[[18]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[19]](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)。`calc/12.py` 算例显示，黑盒模板将故障修复拉长至 270 min（4.50 h，为 99.9% 月度错误预算 43.2 min 的 6.25 倍）。引入三层约定与受控逃生舱后，MTTR 压至 35 min（0.58 h，占月预算 0.81 倍），提速 7.7 倍。
 - **仅锁版本号挡不住模板升级爆炸，72 小时冷静期与分波次才是刹车**：面向 200 个共享模板服务，主干浮动（`ref=main`，5 分钟同步）在缺陷引入 5 分钟内波及 200 服务（100.0%），年全局事故率（≥40 服务）达 69.9%、年中断 360.0 服务小时。锁定版本但开启无冷静期自动合入（40 PR/h）时，4 小时即波及 160.0 服务（80.0%），年全局事故率仍达 45.1%。叠加 5 服务金丝雀环（2.5%）、Renovate `minimumReleaseAge = 72 h` 与 `prConcurrentLimit = 10` 后[[15]](https://docs.renovatebot.com/configuration-options/)[[16]](https://docs.renovatebot.com/noise-reduction/)，72 小时内爆炸半径控制在 5.0 服务，年全局事故率降至 5.8%，年中断压至 8.9 服务小时（降幅 40.4 倍）。
-- **无校验自助门户只把工单负载换成了救火负载**：4 名平台工程师（160 工时/周）对应 Google SRE 50% Toil 红线（80 工时/周）[[5]](https://sre.google/sre-book/eliminating-toil/)。工单模式在 100.0 服务触线，200 服务时 Toil 达 87.50%、提前期 8.92 h，225 服务跳至 29.81 h。无校验自助虽将提前期压到 0.82 h，却因 12% 误配率在 200 服务每周制造 3.06 起救火，400 服务时 Toil 升至 56.62%（336.3 服务越线）。将门禁下沉至 Helm `values.schema.json`[[13]](https://helm.sh/docs/topics/charts/) 与 Kubernetes v1.30+ 原生 CEL `ValidatingAdmissionPolicy`[[17]](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/) 后，误配降至 1%，200 服务 Toil 稳在 21.05%、提前期 0.62 h，可承压 1,157.6 个服务（即 1157 个完整服务），并拦截非生产超大数据库自建，每月减少约 24,930 USD（年计 299,160 USD，示意单价）账单浪费。
+- **无校验自助门户只把工单负载换成了救火负载**：4 名平台工程师（160 工时/周）对应 Google SRE 50% Toil 红线（80 工时/周）[[5]](https://sre.google/sre-book/eliminating-toil/)。工单模式在 100.0 服务触线，200 服务时 Toil 达 87.50%、提前期 8.92 h，225 服务跳至 29.81 h。无校验自助虽将提前期压到 0.82 h，却因 12% 误配率在 200 服务每周制造 3.06 起救火，400 服务时 Toil 升至 56.62%（336.3 服务越线）。将校验机制下沉至 Helm `values.schema.json`[[13]](https://helm.sh/docs/topics/charts/) 与 Kubernetes v1.30+ 原生 CEL `ValidatingAdmissionPolicy`[[17]](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/) 后，误配降至 1%，200 服务 Toil 稳在 21.05%、提前期 0.62 h，可承压 1,157.6 个服务（即 1157 个完整服务），并拦截非生产超大数据库自建，每月减少约 24,930 USD（年计 299,160 USD，示意单价）账单浪费。
 - **可用性与鉴权底线不能只停在门户层**：Backstage Scaffolder 2026 年披露的 `CVE-2026-106501`（`GHSA-g2v8-7jhw-pp8p`，CVSS 9.6）与条件策略数组类型绕过 `GHSA-pwpw-w423-mv45` 表明[[25]](https://github.com/backstage/backstage/security/advisories/GHSA-g2v8-7jhw-pp8p)[[26]](https://github.com/backstage/backstage/security/advisories/GHSA-pwpw-w423-mv45)，门户高权限聚合层本身会失效，可用性与成本底线需由目标控制面独立裁决。
 
 本篇收束全书「多集群平台」阶段，承接 [PLT-07](./07-gitops-at-scale.md) 的 GitOps 协调工具链与 [PLT-11](./11-multi-tenancy-noisy-neighbors.md) 的多租户集群隔离。底层 Cell 化与 APF 建得再扎实，若架在其上的 IDP 抽象层叠加上隐蔽默认值、全局浮动模板和薄弱自助入口，一次中心模板改动仍可同步突破所有集群隔离边界。
 
-![黄金路径以四层契约隔离认知负荷并锁住平台爆炸半径](assets/12-internal-developer-platform-golden-paths/fig-01.svg)
+![黄金路径以四层约定隔离认知负荷并锁住平台爆炸半径](assets/12-internal-developer-platform-golden-paths/fig-01.svg)
 
 | 章节 | 回答的线上问题 | 核心机制 | 首选工具 |
 |---|---|---|---|
 | 第 1 章 | 黄金路径为何把简单参数修改拖成 4.5 小时事故？ | 抽象泄漏定律、隐性默认值、渲染盲区、MTTR 分解 | `helm template`、`kubectl diff`、`calc/12.py` |
 | 第 2 章 | 共享模板改一行默认配置为何同步打垮 200 服务？ | 主干浮动、范围漂移、无冷静期 PR 风暴、72h 分波次环 | Helm OCI、`Chart.lock`、Renovate、`calc/12.py` |
-| 第 3 章 | 自助门户为何省了工单却多出救火与云成本泄漏？ | Erlang-C 排队、50% Toil 红线、CEL 准入与 OPA 成本门禁 | `ValidatingAdmissionPolicy`、`values.schema.json`、OPA |
-| 第 4 章 | 既降认知负荷又防平台失控的契约怎么设计？ | TVP 最小平台、三层参数契约、带期逃生舱、Golden State | Backstage `v1beta3`、Catalog、合成探针 |
+| 第 3 章 | 自助门户为何省了工单却多出救火与云成本泄漏？ | Erlang-C 排队、50% Toil 红线、CEL 准入与 OPA 成本校验机制 | `ValidatingAdmissionPolicy`、`values.schema.json`、OPA |
+| 第 4 章 | 既降认知负荷又防平台失控的约定怎么设计？ | TVP 最小平台、三层参数约定、带期逃生舱、Golden State | Backstage `v1beta3`、Catalog、合成探针 |
 | 第 5 章 | 自助配置、上游目录退场与门户缺陷怎样酿成事故？ | 合法自助触发潜伏缺陷、目录断供与 SemVer 失约、门户越权 | Fastly / Bitnami / Helm / Backstage 公开资料 |
 | 第 6 章 | 模板爆炸、渲染报错或门户越权时值班如何止血？ | 12 项量化阈值、Renovate/GitOps 熔断、私有源切回与逃生 | `helm`、`kubectl`、`opa`、`python3 calc/12.py` |
 
@@ -53,7 +53,7 @@ Joel Spolsky 在 2002 年提出的抽象泄漏定律指出：所有非平凡抽�
 Helm 3（`apiVersion: v2`）引入 `type: library` 的 Library Chart，官方文档说明其不可独立安装（`helm install` 报错 `Error: library charts are not installable`），专用于向应用 Chart 提供共享命名模板[[12]](https://helm.sh/docs/topics/library_charts/)。其机制带来两处排障盲区：
 
 1. **命名模板按调用方上下文求值**：应用仓库的 `templates/deployment.yaml` 仅剩一行 `{{- include "platform-lib.deployment" . }}`，全部探针、安全上下文与拓扑规则藏在 `charts/platform-lib-2.4.0.tgz` 的 `_*.tpl` 内，PR 评审难以察觉最终清单的结构突变。
-2. **深度合并下的拼写静默回落**：模板常见 `{{ .Values.probes.readiness.timeoutSeconds | default 1 }}`。若业务把键名错写成 `probe.readiness` 且 Chart 缺少带 `additionalProperties: false` 的 `values.schema.json`[[13]](https://helm.sh/docs/topics/charts/)，渲染不会报错，而是静默沿用 `1 s` 默认值上线。
+2. **深度合并下的拼写静默回落**：模板常见 `{{ .Values.probes.readiness.timeoutSeconds | default 1 }}`。若业务把键名错写成 `probe.readiness` 且 Chart 缺少带 `additionalProperties: false` 的 `values.schema.json`[[13]](https://helm.sh/docs/topics/charts/)，渲染不会报错，而是静默沿用 1 s 默认值上线。
 
 破除盲区的第一步，是让业务在本地和 PR 评论里直接展开并比对真实运行态差异，而不是把 `helm template` 锁在私有 CI 黑盒里：
 
@@ -75,11 +75,11 @@ $$B_{99.9\%} = 43{,}200 \times (1 - 0.999) = 43.2\text{ min}$$
 |---|---:|---:|---:|---:|---:|---:|
 | 黑盒模板（无本地还原、无逃生舱） | 45 min | 120 min | 90 min | 15 min | 270 min（4.50 h） | 6.25× |
 | 半透明模板（可本地渲染、需中心发版） | 15 min | 60 min | 45 min | 15 min | 135 min（2.25 h） | 3.12× |
-| 三层契约 + 受控逃生舱（边界内覆盖） | 10 min | 15 min | 0 min | 10 min | 35 min（0.58 h） | 0.81× |
+| 三层约定 + 受控逃生舱（边界内覆盖） | 10 min | 15 min | 0 min | 10 min | 35 min（0.58 h） | 0.81× |
 
-![三层契约加受控逃生舱把抽象泄漏修复从 270 分压到 35 分](assets/12-internal-developer-platform-golden-paths/fig-03.svg)
+![三层约定加受控逃生舱把抽象泄漏修复从 270 分压到 35 分](assets/12-internal-developer-platform-golden-paths/fig-03.svg)
 
-黑盒模式下，业务耗时 45 min 才定位到 Library Chart 硬编码参数。因无覆盖入口，团队只能提工单等平台排期（120 min）再走中心回归与发版（90 min），最终 MTTR 达 270 min（4.50 h），单次烧掉 6.25 倍月度预算。即便开放本地渲染（半透明），只要参数改动仍卡在中心发版，MTTR 仍有 135 min（2.25 h，3.12× 预算）。引入三层参数契约加受控逃生舱后，业务可在准入安全区间内直接提 PR 覆盖（$`T_{\text{release}} = 0`$），MTTR 压到 35 min（0.58 h，0.81× 月预算），比黑盒模式快 7.7 倍。
+黑盒模式下，业务耗时 45 min 才定位到 Library Chart 硬编码参数。因无覆盖入口，团队只能提工单等平台排期（120 min）再走中心回归与发版（90 min），最终 MTTR 达 270 min（4.50 h），单次烧掉 6.25 倍月度预算。即便开放本地渲染（半透明），只要参数改动仍卡在中心发版，MTTR 仍有 135 min（2.25 h，3.12× 预算）。引入三层参数约定加受控逃生舱后，业务可在准入安全区间内直接提 PR 覆盖（$`T_{\text{release}} = 0`$），MTTR 压到 35 min（0.58 h，0.81× 月预算），比黑盒模式快 7.7 倍。
 
 ---
 
@@ -92,24 +92,24 @@ $$B_{99.9\%} = 43{,}200 \times (1 - 0.999) = 43.2\text{ min}$$
 为解决 200 个业务仓库里分散十几个模板旧版本的治理难题，平台常滑向三种高危捷径：
 
 - **主干浮动同步（`ref=main` / `targetRevision: HEAD`）**：ArgoCD 多源应用或 Terraform Git 模块直接指向主干分支[[14]](https://developer.hashicorp.com/terraform/language/modules/configuration)，合入后 3–5 分钟内全站集群同步拉新。
-- **补丁/次版本范围浮动（`~2.4.0` / `~> 2.4`）**：Helm 依赖支持 SemVer 范围[[13]](https://helm.sh/docs/topics/charts/)，Terraform Registry 支持版本约束（含悲观约束 `~>`）[[14]](https://developer.hashicorp.com/terraform/language/modules/configuration)。Helm 仓库若未提交 `Chart.lock`，每次业务常规发版重建都会静默拉入新模板。Terraform 的 `.terraform.lock.hcl` 仅锁定 Provider 依赖、不记录远程 Module 版本，只要模块使用范围约束，每次全新初始化仍会拉取最新匹配模块，造成同一时刻线上版本混杂。
-- **精确锁定叠加无冷静期高速自动合入**：虽然改写了精确版本 `2.4.3`，却给 Renovate 配上 `"automerge": true` 且不设 `minimumReleaseAge` 与低并发上限[[15]](https://docs.renovatebot.com/configuration-options/)，新模板发布几小时内就向 200 个仓库批量合入完毕。
+- **补丁/次版本范围浮动（~2.4.0 / `~> 2.4`）**：Helm 依赖支持 SemVer 范围[[13]](https://helm.sh/docs/topics/charts/)，Terraform Registry 支持版本约束（含悲观约束 `~>`）[[14]](https://developer.hashicorp.com/terraform/language/modules/configuration)。Helm 仓库若未提交 `Chart.lock`，每次业务常规发版重建都会静默拉入新模板。Terraform 的 `.terraform.lock.hcl` 仅锁定 Provider 依赖、不记录远程 Module 版本，只要模块使用范围约束，每次全新初始化仍会拉取最新匹配模块，造成同一时刻线上版本混杂。
+- **精确锁定叠加无冷静期高速自动合入**：虽然改写了精确版本 2.4.3，却给 Renovate 配上 `"automerge": true` 且不设 `minimumReleaseAge` 与低并发上限[[15]](https://docs.renovatebot.com/configuration-options/)，新模板发布几小时内就向 200 个仓库批量合入完毕。
 
-现实生态已多次证明 SemVer 不是机器强约束：`kubernetes/ingress-nginx#12622` 报告 Chart `4.12.0` 次版本升级捆绑了控制器 `v1.12.0` 的破坏性变更[[22]](https://github.com/kubernetes/ingress-nginx/issues/12622)。Helm `v4.3.3` 与 `v3.22.2` 在补丁版中为修复 `GHSA-93vf-7wpc-3qjq` 直接禁止 `values.schema.json` 外部 `$ref` 解析，导致依赖远端 Schema 的 Chart 立即报错（`helm/helm#33046`）[[23]](https://github.com/helm/helm/security/advisories/GHSA-93vf-7wpc-3qjq)[[24]](https://github.com/helm/helm/issues/33046)。任何赌「补丁/次版本绝不破坏下游」的自动同步方案都在透支全站韧性。
+现实生态已多次证明 SemVer 不是机器强约束：`kubernetes/ingress-nginx#12622` 报告 Chart 4.12.0 次版本升级捆绑了控制器 `v1.12.0` 的破坏性变更[[22]](https://github.com/kubernetes/ingress-nginx/issues/12622)。Helm `v4.3.3` 与 `v3.22.2` 在补丁版中为修复 `GHSA-93vf-7wpc-3qjq` 直接禁止 `values.schema.json` 外部 `$ref` 解析，导致依赖远端 Schema 的 Chart 立即报错（`helm/helm#33046`）[[23]](https://github.com/helm/helm/security/advisories/GHSA-93vf-7wpc-3qjq)[[24]](https://github.com/helm/helm/issues/33046)。任何赌「补丁/次版本绝不破坏下游」的自动同步方案都在透支全站韧性。
 
 ### 2.2 四种模板分发模式的同步故障算术（200 服务车队）
 
 在 `calc/12.py` Model 1 中，设 $`N = 200`$ 个在线服务共享黄金路径模板。$`t = 0`$ 时新版本引入逃过静态检查的潜伏缺陷，对比四种分发模式在检测时延 $`t`$ 小时内被感染的期望服务数 $`E[A(t)]`$：
 
 1. **主干浮动（`ref=main`，5 分钟 GitOps 同步）**：5 分钟即覆盖全站，$`t \ge 0.5\text{ h}`$ 时恒为 $`200.0`$（100.0%）。
-2. **补丁范围浮动（`~2.4.0`，CI 重建拉新）**：单服务日均部署 1.2 次（泊松率 $`\lambda_{\text{CI}} = 0.05\text{ /h}`$），则：
+2. **补丁范围浮动（~2.4.0，CI 重建拉新）**：单服务日均部署 1.2 次（泊松率 $`\lambda_{\text{CI}} = 0.05\text{ /h}`$），则：
 $$E[A_{\text{patch}}(t)] = N \cdot \left(1 - e^{-\lambda_{\text{CI}} t}\right)$$
 3. **锁定+无冷静期自动 PR（`prHourlyLimit = 40`）**：无冷静期全速合入，$`E[A_{\text{uncap}}(t)] = \min(N,\ 40 t)`$。
 4. **锁定+72h 冷静期+分波次**：Ring 0 金丝雀占 5 个服务（2.5%），配置 `minimumReleaseAge = 72 h`；冷静期后以 `prConcurrentLimit = 10` 按 10 服务/h 推进并配自动熔断，前 72 小时仅 5 个金丝雀服务暴露。
 
 运行 `python3 calc/12.py` 得出前 96 小时演化表：
 
-| 缺陷检测时延 $`t`$ | 主干浮动（`ref=main`） | 补丁范围浮动（`~2.4.0`） | 锁定+无冷静期自动 PR（40/h） | 锁定+72h 冷静期+分波次（Ring 0=5） |
+| 缺陷检测时延 $`t`$ | 主干浮动（`ref=main`） | 补丁范围浮动（~2.4.0） | 锁定+无冷静期自动 PR（40/h） | 锁定+72h 冷静期+分波次（Ring 0=5） |
 |---:|---:|---:|---:|---:|
 | 0.5 h | 200.0（100.0%） | 4.9（2.5%） | 20.0（10.0%） | 5.0（2.5%） |
 | 2.0 h | 200.0（100.0%） | 19.0（9.5%） | 80.0（40.0%） | 5.0（2.5%） |
@@ -131,7 +131,7 @@ $$E[A_{\text{patch}}(t)] = N \cdot \left(1 - e^{-\lambda_{\text{CI}} t}\right)$$
 |---|---:|---:|---:|---:|---:|
 | 主干浮动（`ref=main`） | 200.0 服务 | 1.200 次/年 | 69.9% | 360.0 h/年 | 1.0× |
 | 锁定+无冷静期自动 PR | 98.0 服务 | 0.600 次/年 | 45.1% | 141.1 h/年 | 2.6× |
-| 补丁范围浮动（`~2.4.0`） | 44.2 服务 | 0.240 次/年 | 21.3% | 106.1 h/年 | 3.4× |
+| 补丁范围浮动（~2.4.0） | 44.2 服务 | 0.240 次/年 | 21.3% | 106.1 h/年 | 3.4× |
 | 锁定+72h 冷静期+分波次 | 14.8 服务 | 0.060 次/年 | 5.8% | 8.9 h/年 | 40.4× |
 
 ![版本锁定叠加 72 小时冷静期把年全局事故率从 69.9% 压到 5.8%](assets/12-internal-developer-platform-golden-paths/fig-05.svg)
@@ -177,7 +177,7 @@ $$E[A_{\text{patch}}(t)] = N \cdot \left(1 - e^{-\lambda_{\text{CI}} t}\right)$$
 
 ---
 
-## 第 3 章 · 自助入口的队列经济学与多层门禁：从工单积压到准入控制
+## 第 3 章 · 自助入口的队列经济学与多层校验机制：从工单积压到准入控制
 
 缺乏自助能力时，线性增长的工单会迅速把平台团队推过 50% Toil 红线；而缺乏控制面校验的自助门户只是把「代填配置工单」换成了「半夜救火和清理云账单」，服务规模上来后同样越线。
 
@@ -189,7 +189,7 @@ Google SRE Book 第 5 章将 Toil 界定为手工、重复、可自动化、中�
 
 - **工单审批（TicketOps）**：100% 手工处理（4.0 h/单），基础运维 Toil 20 h/周，净可用工单池 140 h/周（每人 35 h/周，极限 233.3 服务）。
 - **无校验自助门户**：85% 自助（0.25 h），15% 升级工单（4.0 h），12% 自助变更引入生产误配（每起救火 5.0 h）；基础与门户运维 Toil 24 h/周（净池每人 34 h/周）。
-- **带策略门禁的黄金路径**：90% 黄金路径自助（0.35 h 含 CI 与准入校验），10% 逃生舱/定制评审（3.0 h），准入约束把误配逃逸率压至 1.0%（单起修复 2.5 h）；基础运维同为 24 h/周。
+- **带策略校验机制的黄金路径**：90% 黄金路径自助（0.35 h 含 CI 与准入校验），10% 逃生舱/定制评审（3.0 h），准入约束把误配逃逸率压至 1.0%（单起修复 2.5 h）；基础运维同为 24 h/周。
 
 | 服务规模 | 周需求 | 工单 Toil% | 工单排队 $`W_q`$ | 工单提前期 | 无校验 Toil% | 无校验误配/周 | 无校验提前期 | 受控 Toil% | 受控误配/周 | 受控提前期 |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -202,21 +202,21 @@ Google SRE Book 第 5 章将 Toil 界定为手工、重复、可自动化、中�
 | 300 | 45.0 | 125.00% | ∞ | ∞ | 46.22% | 4.59 | 0.83 h | 24.07% | 0.41 | 0.62 h |
 | 400 | 60.0 | 162.50% | ∞ | ∞ | 56.62% | 6.12 | 0.87 h | 27.09% | 0.54 | 0.62 h |
 
-![工单模式在 100 服务撞破 50% 红线而护栏路径可承压 1157 个](assets/12-internal-developer-platform-golden-paths/fig-06.svg)
+![工单模式在 100 服务撞破 50% 红线而保护机制路径可承压 1157 个](assets/12-internal-developer-platform-golden-paths/fig-06.svg)
 
-三处拐点清晰划定了平台承载力。工单模式在 100.0 服务触及 50.00% 红线，200 服务时 Toil 飙至 87.50%、提前期 8.92 h，225 服务进入队列拥塞拐点（排队 25.81 h、总提前期 29.81 h），250 服务发散。无校验门户虽将提前期压到 0.82 h，却在 200 服务每周产生 3.06 起生产误配救火，到 336.3 服务再次越过 50% 红线（400 服务时 6.12 起/周、Toil 56.62%）。带策略门禁的黄金路径在 200 服务时 Toil 仅 21.05%、提前期 0.62 h（比工单快 14.4 倍）、误配仅 0.27 起/周（降幅 11.3 倍），在 50% 红线内可支撑 1,157.6 个服务（即 1157 个完整服务），达工单模式的 11.6 倍、无校验模式的 3.4 倍。
+三处拐点清晰划定了平台承载力。工单模式在 100.0 服务触及 50.00% 红线，200 服务时 Toil 飙至 87.50%、提前期 8.92 h，225 服务进入队列拥塞拐点（排队 25.81 h、总提前期 29.81 h），250 服务发散。无校验门户虽将提前期压到 0.82 h，却在 200 服务每周产生 3.06 起生产误配救火，到 336.3 服务再次越过 50% 红线（400 服务时 6.12 起/周、Toil 56.62%）。带策略校验机制的黄金路径在 200 服务时 Toil 仅 21.05%、提前期 0.62 h（比工单快 14.4 倍）、误配仅 0.27 起/周（降幅 11.3 倍），在 50% 红线内可支撑 1,157.6 个服务（即 1157 个完整服务），达工单模式的 11.6 倍、无校验模式的 3.4 倍。
 
-### 3.2 为何门户表单校验挡不住绕过：门禁下沉到集群与云控制面
+### 3.2 为何门户表单校验挡不住绕过：校验机制下沉到集群与云控制面
 
 Backstage Software Templates 的 `spec.parameters` JSONSchema 只在「第 0 天建仓」生效[[10]](https://backstage.io/docs/features/software-templates/writing-templates/)。第 2 天之后，开发者可以直接提 Git PR 删掉 `pdb.yaml` 或改大数据库规格，值班人员可能直接 `kubectl apply` 绕过门户，甚至门户自身的策略引擎也会出现类型绕过漏洞（如第 5 章的 `GHSA-pwpw-w423-mv45`）[[26]](https://github.com/backstage/backstage/security/advisories/GHSA-pwpw-w423-mv45)。
 
-纵深防御将职责明确切分：门户表单与 Helm `values.schema.json` 负责左移友好提示；具备最终否决权的底线门禁部署在 Kubernetes v1.30+ 原生稳定的 `ValidatingAdmissionPolicy` 与 Terraform Plan OPA 门禁中。原生 CEL 在 `kube-apiserver` 进程内求值，避免外置 Webhook 故障锁死集群，且规范禁止策略匹配自身定义资源[[17]](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)；Webhook 防死锁细节见兄弟书 [SEC-15｜云原生与供应链｜准入控制护栏与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)。
+纵深防御将职责明确切分：门户表单与 Helm `values.schema.json` 负责左移友好提示；具备最终否决权的底线校验机制部署在 Kubernetes v1.30+ 原生稳定的 `ValidatingAdmissionPolicy` 与 Terraform Plan OPA 校验机制中。原生 CEL 在 `kube-apiserver` 进程内求值，避免外置 Webhook 故障锁死集群，且规范禁止策略匹配自身定义资源[[17]](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)；Webhook 防死锁细节见兄弟书 [SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)。
 
-![门户表单与集群准入双重门禁把配置误逃逸从 12% 压到 1%](assets/12-internal-developer-platform-golden-paths/fig-07.svg)
+![门户表单与集群准入双重校验机制把配置误逃逸从 12% 压到 1%](assets/12-internal-developer-platform-golden-paths/fig-07.svg)
 
-### 3.3 三道强制门禁配置：内联 Schema、Kubernetes CEL 准入与 OPA 成本门禁
+### 3.3 三道强制校验配置：内联 Schema、Kubernetes CEL 准入与 OPA 成本校验机制
 
-第一道门禁采用随 Chart 打包的内联 `values.schema.json`，不写外部 `http(s)://` `$ref` 以规避 `GHSA-93vf-7wpc-3qjq` 与 Helm `v4.3.3`/`v3.22.2` 拦截[[23]](https://github.com/helm/helm/security/advisories/GHSA-93vf-7wpc-3qjq)[[24]](https://github.com/helm/helm/issues/33046)，并以 `additionalProperties: false` 拦截字段拼写错误：
+第一道校验机制采用随 Chart 打包的内联 `values.schema.json`，不写外部 `http(s)://` `$ref` 以规避 `GHSA-93vf-7wpc-3qjq` 与 Helm `v4.3.3`/`v3.22.2` 拦截[[23]](https://github.com/helm/helm/security/advisories/GHSA-93vf-7wpc-3qjq)[[24]](https://github.com/helm/helm/issues/33046)，并以 `additionalProperties: false` 拦截字段拼写错误：
 
 ```json
 {
@@ -240,7 +240,7 @@ Backstage Software Templates 的 `spec.parameters` JSONSchema 只在「第 0 天
 }
 ```
 
-第二道门禁使用 Kubernetes 原生 CEL `ValidatingAdmissionPolicy`，在 `kube-apiserver` 层对 Tier-1 生产 Namespace 强制校验多副本与跨 AZ 硬散布[[17]](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)[[19]](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)：
+第二道校验机制使用 Kubernetes 原生 CEL `ValidatingAdmissionPolicy`，在 `kube-apiserver` 层对 Tier-1 生产 Namespace 强制校验多副本与跨 AZ 硬散布[[17]](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)[[19]](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)：
 
 ```yaml
 apiVersion: admissionregistration.k8s.io/v1
@@ -279,20 +279,20 @@ spec:
         platform.internal/tier: tier-1
 ```
 
-跨资源关系（如校验多副本生产 Deployment 存在匹配 `PodDisruptionBudget`）在 CI 渲染整单阶段由 `opa eval` 检验，并由集群 Golden State 控制器每 5 分钟复核。第三道门禁是在 IaC 流水线对 `terraform show -json tfplan.binary` 跑 OPA FinOps 策略，拦截非生产环境无豁免申领高配数据库。
+跨资源关系（如校验多副本生产 Deployment 存在匹配 `PodDisruptionBudget`）在 CI 渲染整单阶段由 `opa eval` 检验，并由集群 Golden State 控制器每 5 分钟复核。第三道校验机制是在 IaC 流水线对 `terraform show -json tfplan.binary` 跑 OPA FinOps 策略，拦截非生产环境无豁免申领高配数据库。
 
 ### 3.4 准入约束的可用性与 FinOps 成本收益对账
 
 `calc/12.py` Model 4 对 200 个在线服务（60 个 Tier-1、140 个 Tier-2）核算了准入策略的真实收益。云单价标注为示意基线，参照 2026 年 12 月主流托管 PostgreSQL 按需报价区间：
 
-- **拦截无冗余配置**：无校验时 15% 服务（30 个）漏配 PDB、20% Tier-1 服务（12 个）漏配硬性 3-AZ `topologySpreadConstraints`。年内 1 次 60 分钟单 AZ 故障即让这 12 个核心服务全断，累计损失 $`12 \times 60 = 720\text{ service-minutes/year}`$，单服务一次就吃掉 99.9% 月度预算（43.2 min）的 1.39 倍。上线 CEL 与 CI 整单门禁后，两类漏配逃逸降至 0%。
-- **拦截非生产超大数据库泄漏**：设标准非生产 DB（`2 vCPU / 4 GiB`，示意）65 USD/month，误选高配 DB（`16 vCPU / 128 GiB`，示意）1,450 USD/month，单实例月差额 1,385 USD/month。10% 服务（20 个）超配每月浪费 27,700 USD/month（年计 332,400 USD/year）。OPA 成本门禁阻断 90% 非必要超配，仅留 2 个带期 FinOps 豁免压测库（残余 2,770 USD/month），直接挽回 24,930 USD/month（年计 299,160 USD/year）。
+- **拦截无冗余配置**：无校验时 15% 服务（30 个）漏配 PDB、20% Tier-1 服务（12 个）漏配硬性 3-AZ `topologySpreadConstraints`。年内 1 次 60 分钟单 AZ 故障即让这 12 个核心服务全断，累计损失 $`12 \times 60 = 720\text{ service-minutes/year}`$，单服务一次就吃掉 99.9% 月度预算（43.2 min）的 1.39 倍。上线 CEL 与 CI 整单校验机制后，两类漏配逃逸降至 0%。
+- **拦截非生产超大数据库泄漏**：设标准非生产 DB（`2 vCPU / 4 GiB`，示意）65 USD/month，误选高配 DB（`16 vCPU / 128 GiB`，示意）1,450 USD/month，单实例月差额 1,385 USD/month。10% 服务（20 个）超配每月浪费 27,700 USD/month（年计 332,400 USD/year）。OPA 成本校验机制阻断 90% 非必要超配，仅留 2 个带期 FinOps 豁免压测库（残余 2,770 USD/month），直接挽回 24,930 USD/month（年计 299,160 USD/year）。
 
 ---
 
-## 第 4 章 · 可靠的黄金路径产品设计：TVP 契约、受控逃生舱与平台 SLO
+## 第 4 章 · 可靠的黄金路径产品设计：TVP 约定、受控逃生舱与平台 SLO
 
-将 IDP 当作带版本契约、可度量 SLO 与逃生接口的内部产品来运营，才能同时稳住低认知负荷与低爆炸半径。
+将 IDP 当作带版本约定、可度量 SLO 与逃生接口的内部产品来运营，才能同时稳住低认知负荷与低爆炸半径。
 
 ### 4.1 TVP 边界与 Backstage 控制面解耦
 
@@ -303,17 +303,17 @@ Backstage 架构分为 Core、App 与 Plugins 三层[[8]](https://backstage.io/d
 - **门户只做意图生成器，不入生产执行关键路径**：Backstage Software Templates（`apiVersion: scaffolder.backstage.io/v1beta3`，`kind: Template`）通过 `spec.parameters` 与 `spec.steps`（如 `fetch:template`、`publish:github:pull-request`）产出 Git 仓库或 PR 并注册 `catalog-info.yaml`[[9]](https://backstage.io/docs/features/software-templates/)[[10]](https://backstage.io/docs/features/software-templates/writing-templates/)。实际同步、发布与回滚交由 Git、CI 与 GitOps 执行，避免制造 [PLT-05](./05-cicd-pipeline-resilience.md) 与 [PLT-08](./08-break-glass-emergency-delivery.md) 剖析的控制面自依赖。哪怕 Backstage 宕机 4 小时，线上发布与紧急回滚仍可通过 Git 与 CLI 独立完成。
 - **实体归属（Owner）与合规路由绑定**：每个 `Component` 在 `catalog-info.yaml` 写明 `spec.owner`、`spec.lifecycle` 与服务等级注解，使模板安全补丁 PR 与 Golden State 偏离告警能精准路由到责任团队，消除无人认领的孤儿服务。
 
-### 4.2 三层参数契约与受控逃生舱
+### 4.2 三层参数约定与受控逃生舱
 
-针对第 1 章的抽象泄漏，黄金路径模板把全部配置清晰划为三层契约：
+针对第 1 章的抽象泄漏，黄金路径模板把全部配置清晰划为三层约定：
 
-- **Tier-0（必填契约，无默认值）**：`serviceName`、`owner`、`serviceTier`、`image.repository`、`image.digest` 与基础 `resources.requests`，强制业务建仓即明确归属与容量基线。
+- **Tier-0（必填约定，无默认值）**：`serviceName`、`owner`、`serviceTier`、`image.repository`、`image.digest` 与基础 `resources.requests`，强制业务建仓即明确归属与容量基线。
 - **Tier-1（显式安全默认值，区间内自助覆盖）**：包含 `replicas`（Tier-1 下限 3）、`terminationGracePeriodSeconds`（默认 45 s，区间 30–300 s）、`preStopSleepSeconds`（默认 10 s，区间 5–60 s）、探针超时、`maxUnavailable`（默认 25%）与连接池上限。全部默认值明文落盘且支持 `helm template` 本地展开，区间内调整走业务自身 PR，35 min 内完成生效。
-- **Tier-2（受控逃生舱，底线兜底 + 到期回收）**：面向约 10% 合法非标需求提供结构化 `extraManifests` / `podSpecPatch` / Kustomize Post-Renderer 接口，免于业务私自 Fork 脱离平台版本体系。逃生覆盖受三项约束：仍须通过集群 CEL 与 OPA 冗余及安全底线；需附带 `platform.internal/escape-ticket` 与 `platform.internal/escape-expires`（最长 30–90 天）注解；同一字段被 ≥5 个服务重复逃生时，作为产品信号吸纳进下一版 Tier-1 契约。
+- **Tier-2（受控逃生舱，底线备用保障 + 到期回收）**：面向约 10% 合法非标需求提供结构化 `extraManifests` / `podSpecPatch` / Kustomize Post-Renderer 接口，免于业务私自 Fork 脱离平台版本体系。逃生覆盖受三项约束：仍须通过集群 CEL 与 OPA 冗余及安全底线；需附带 `platform.internal/escape-ticket` 与 `platform.internal/escape-expires`（最长 30–90 天）注解；同一字段被 ≥5 个服务重复逃生时，作为产品信号吸纳进下一版 Tier-1 约定。
 
-![三层参数契约让 90% 常规变更自助且 10% 定制可审计逃生](assets/12-internal-developer-platform-golden-paths/fig-08.svg)
+![三层参数约定让 90% 常规变更自助且 10% 定制可审计逃生](assets/12-internal-developer-platform-golden-paths/fig-08.svg)
 
-对照图 8，无校验自由路径虽可让资深人员在 35–60 min 内自行改 YAML 救急，却带来 12% 误配率与 336 服务越线。黑盒封闭虽表面统一，却把故障 MTTR 拖到 270 min（6.25× 月预算）并催生私自 Fork。分级契约加受控逃生舱兼得 90% 常规自助、35 min MTTR（0.81× 月预算）与 1% 误配率下承压 1157 服务的稳态。
+对照图 8，无校验自由路径虽可让资深人员在 35–60 min 内自行改 YAML 救急，却带来 12% 误配率与 336 服务越线。黑盒封闭虽表面统一，却把故障 MTTR 拖到 270 min（6.25× 月预算）并催生私自 Fork。分级约定加受控逃生舱兼得 90% 常规自助、35 min MTTR（0.81× 月预算）与 1% 误配率下承压 1157 服务的稳态。
 
 ### 4.3 版本生命周期、合成金丝雀探针与平台 SLO
 
@@ -348,14 +348,14 @@ Backstage 架构分为 Core、App 与 Plugins 三层[[8]](https://backstage.io/d
   - `10:36`：禁用该配置后服务开始恢复（官方披露 49 分钟内 95% 网络恢复正常）。
   - `11:00`：多数服务恢复；`12:35` 事故缓解，`12:44` 状态页关闭；`17:25` 开始全网推送永久补丁[[20]](https://www.fastly.com/blog/summary-of-june-8-outage)。
 
-Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前预判并加速向 WebAssembly / Compute@Edge 等强隔离运行时演进[[20]](https://www.fastly.com/blog/summary-of-june-8-outage)。对内部 IDP 而言，这起事故给出最直接的警示：静态校验「合法」绝不等于运行时安全。若数百个业务共用同一套平台模板与同步分发管道而缺乏按故障域/租户环的分阶段推送，单业务一次合法自助提交就足以引爆平台层潜伏的全局共因故障。配置分阶段推送与毒丸防护详见兄弟书 [CTL-13｜变更控制｜配置秒级推送与毒丸防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)。
+Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前预判并加速向 WebAssembly / Compute@Edge 等强隔离运行时演进[[20]](https://www.fastly.com/blog/summary-of-june-8-outage)。对内部 IDP 而言，这起事故给出最直接的警示：静态校验「合法」绝不等于运行时安全。若数百个业务共用同一套平台模板与同步分发管道而缺乏按故障域/租户环的分阶段推送，单业务一次合法自助提交就足以引爆平台层潜伏的全局共因故障。配置分阶段推送与异常载荷防护详见兄弟书 [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)。
 
 ### 5.2 【厂商公告】Bitnami 公共目录退场（#35164）、ingress-nginx 次版本违约（#12622）与 Helm 补丁禁用外部 Schema 引用（GHSA-93vf-7wpc-3qjq / #33046）
 
-2025 至 2026 年间 Helm 生态接连出现的三起公开事件，从上游目录与版本契约两面击碎了「公网直连 + 信赖宽松 SemVer 范围」的假设：
+2025 至 2026 年间 Helm 生态接连出现的三起公开事件，从上游目录与版本约定两面击碎了「公网直连 + 信赖宽松 SemVer 范围」的假设：
 
 - **Bitnami 公共目录退场（`bitnami/charts#35164`，2025 年 7–9 月）**：Bitnami 于 2025 年 7 月 16 日通告，自 2025 年 8 月 28 日起停止向 Docker Hub 发布新的 OCI 容器镜像与 Helm Chart。受社区反馈影响，官方将 `docker.io/bitnami` 公共目录删除推迟至 2025 年 9 月 29 日，并于 8 月 28–29 日、9 月 2–3 日、9 月 17–19 日安排三轮 24 小时断流演练（每轮临时下架 10 个镜像）[[21]](https://github.com/bitnami/charts/issues/35164)。黄金路径 Chart 若直接引用 `bitnami/*` 或 `docker.io/bitnami` 而未做私有 OCI 镜像同步，一旦节点替换或 Pod 重调度便同步触发 `ImagePullBackOff`。
-- **ingress-nginx Chart 次版本夹带破坏性改动（`kubernetes/ingress-nginx#12622`，2025 年 1 月）**：社区于 2025 年 1 月 2 日报告，Chart `4.12.0`（次版本 Minor Bump）捆绑了底层控制器 `v1.12.0` 的破坏性变更，违背 Changelog 声明的 SemVer 语义[[22]](https://github.com/kubernetes/ingress-nginx/issues/12622)。该 Issue 次日被引导至关联讨论后关闭（`closed`）。这印证了第 2 章结论：对上游 Chart 开启浮动次版本或自动合入 Minor 更新会把维护者的版本口径偏差直接传导至生产。
+- **ingress-nginx Chart 次版本夹带破坏性改动（`kubernetes/ingress-nginx#12622`，2025 年 1 月）**：社区于 2025 年 1 月 2 日报告，Chart 4.12.0（次版本 Minor Bump）捆绑了底层控制器 `v1.12.0` 的破坏性变更，违背 Changelog 声明的 SemVer 语义[[22]](https://github.com/kubernetes/ingress-nginx/issues/12622)。该 Issue 次日被引导至关联讨论后关闭（`closed`）。这印证了第 2 章结论：对上游 Chart 开启浮动次版本或自动合入 Minor 更新会把维护者的版本口径偏差直接传导至生产。
 - **Helm 安全补丁禁用外部 Schema `$ref`（`GHSA-93vf-7wpc-3qjq` / `helm/helm#33046`，2026 年 12 月）**：2026 年 12 月 6 日，Helm 发布公告 `GHSA-93vf-7wpc-3qjq`（Medium），指出 Helm `v4.0.0–v4.3.2` 与 `<= v3.22.1` 的默认 JSON Schema 校验会通过无体积上限的 `http`/`https`/`file` 加载器解析 `values.schema.json` 中的 `$ref`，造成内存耗尽与有限盲 SSRF。远端 Schema 也不受 Chart 版本、Digest 或签名保护，随时可能变更失效[[23]](https://github.com/helm/helm/security/advisories/GHSA-93vf-7wpc-3qjq)。补丁版 `v4.3.3` 与 `v3.22.2` 直接拒绝全部外部 `$ref`；2026 年 12 月 10 日社区在 `helm/helm#33046`（核对时仍为 `open`）反馈，原正常通过的公私 Chart 升级补丁后即报 `external schema $ref resolution is not supported`，除 `--skip-schema-validation` 关校验或内联 Schema 外无平滑过渡开关[[24]](https://github.com/helm/helm/issues/33046)。
 
 三起事件共同指向同一条供应链边界：内部黄金路径的 Chart、镜像与 `values.schema.json` 均需自包含固化在私有 OCI 仓库，CI Runner 上的 `helm`/`terraform` CLI 版本同样需要精确锁定并经金丝雀验证。
@@ -367,19 +367,19 @@ Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前�
 - **跨用户读取任务暴露外部凭据（`CVE-2026-106501` / `GHSA-g2v8-7jhw-pp8p`，Critical，CVSS 9.6，2026 年 8 月 28 日）**：有权读取他人 Scaffolder 任务的已认证 Backstage 用户可能拿到任务内部执行数据；当数据含外部服务凭据时，可造成凭据泄露与外部系统未授权变更[[25]](https://github.com/backstage/backstage/security/advisories/GHSA-g2v8-7jhw-pp8p)。官方在 `@backstage/plugin-scaffolder-backend@4.1.0` 修复，缓解措施是为 `scaffolder.task.read` 配置 `isTaskOwner` 条件并限制高危工作流权限[[25]](https://github.com/backstage/backstage/security/advisories/GHSA-g2v8-7jhw-pp8p)。
 - **数组类型输入静默绕过条件拒绝策略（`GHSA-pwpw-w423-mv45`，Medium，2026 年 11 月 27 日）**：Scaffolder 条件动作规则（如 `HAS_STRING_PROPERTY`）遇到类型不匹配的数组输入时求值为 `false`。用 `not` 取反构造的拒绝名单会将 `false` 翻转为允许，使禁令完全失效，且任务执行器对数组类型的集成标识输入跳过二次校验[[26]](https://github.com/backstage/backstage/security/advisories/GHSA-pwpw-w423-mv45)。
 
-教训清晰明确：门户后端不存放全组织静态管理员密钥，改用按调用者签发的短效 OIDC 令牌；所有冗余、成本与目标组隔离红线在 Git 分支保护、OPA Plan 门禁与 Kubernetes `ValidatingAdmissionPolicy` 侧独立以 Allow-List 强制执行。
+教训清晰明确：门户后端不存放全组织静态管理员密钥，改用按调用者签发的短效 OIDC 令牌；所有冗余、成本与目标组隔离红线在 Git 分支保护、OPA Plan 校验机制与 Kubernetes `ValidatingAdmissionPolicy` 侧独立以 Allow-List 强制执行。
 
 ### 5.4 【示意】200 服务共享浮动黄金路径 Chart 的隐性默认值连锁中断推演
 
 以下为按机制构造的示意场景，数字为算例（完全对齐 `calc/12.py`）。
 
-某技术组织由 4 名平台工程师支撑 200 个多集群在线服务（60 个 Tier-1、140 个 Tier-2），统一使用共享 Library Chart `app-base`（v2.x）。平台团队为消除版本碎片做了三项失当选择：服务仓库采用补丁浮动 `~2.4.0` 且不提交 `Chart.lock`（部分集群 GitOps 直连 `main`）；模板隐藏 `terminationGracePeriodSeconds`、`preStop` 与 PDB 参数；仅做门户表单校验，未在集群部署 CEL 准入。
+某技术组织由 4 名平台工程师支撑 200 个多集群在线服务（60 个 Tier-1、140 个 Tier-2），统一使用共享 Library Chart `app-base`（v2.x）。平台团队为消除版本碎片做了三项失当选择：服务仓库采用补丁浮动 ~2.4.0 且不提交 `Chart.lock`（部分集群 GitOps 直连 `main`）；模板隐藏 `terminationGracePeriodSeconds`、`preStop` 与 PDB 参数；仅做门户表单校验，未在集群部署 CEL 准入。
 
-周二 10:00，平台推送补丁 `2.4.4` 将默认 `terminationGracePeriodSeconds` 降至 15 s 并把 `preStop` 条件写反，静态 `helm lint` 顺利通过：
+周二 10:00，平台推送补丁 2.4.4 将默认 `terminationGracePeriodSeconds` 降至 15 s 并把 `preStop` 条件写反，静态 `helm lint` 顺利通过：
 
 - **主干浮动对照**：GitOps 跟踪 `main`（5 分钟同步）于 10:05 同步覆盖全部 200 服务，滚动发布期间大面积 502，全站回退耗时 1.5 h，消耗 300 服务小时。
-- **补丁范围 `~2.4.0` 静默感染**：在日均 1.2 次部署（$`\lambda = 0.05\text{ /h}`$）下，0.5 h 波及 4.9 服务，4 h 扩至 36.3 服务。业务排查黑盒模板无逃生入口，单服务定界与等中心发版需 270 min（4.50 h，6.25× 月预算）；24 h 高峰确诊时已有 139.8 服务（69.9%）被污染，逐一强制重建耗时 2.0 h。
-- **重构后稳态**：全站改用精确 SemVer、私有 OCI Digest、Renovate `minimumReleaseAge = 72 h` 与 5 服务 Ring 0 金丝雀后，72 小时内爆炸半径锁在 5.0 服务（2.5%）。年全局事故率由 69.9% 降至 5.8%，年中断由 360.0 h 降至 8.9 h；开放三层契约与受控逃生舱把单服务 MTTR 从 270 min 压至 35 min。上线 CEL 准入与 OPA 成本门禁后，4 人团队在 200 服务时 Toil 稳在 21.05%、提前期 0.62 h，并每月挽回约 24,930 USD 非生产数据库浪费。
+- **补丁范围 ~2.4.0 静默感染**：在日均 1.2 次部署（$`\lambda = 0.05\text{ /h}`$）下，0.5 h 波及 4.9 服务，4 h 扩至 36.3 服务。业务排查黑盒模板无逃生入口，单服务定界与等中心发版需 270 min（4.50 h，6.25× 月预算）；24 h 高峰确诊时已有 139.8 服务（69.9%）被污染，逐一强制重建耗时 2.0 h。
+- **重构后稳态**：全站改用精确 SemVer、私有 OCI Digest、Renovate `minimumReleaseAge = 72 h` 与 5 服务 Ring 0 金丝雀后，72 小时内爆炸半径锁在 5.0 服务（2.5%）。年全局事故率由 69.9% 降至 5.8%，年中断由 360.0 h 降至 8.9 h；开放三层约定与受控逃生舱把单服务 MTTR 从 270 min 压至 35 min。上线 CEL 准入与 OPA 成本校验机制后，4 人团队在 200 服务时 Toil 稳在 21.05%、提前期 0.62 h，并每月挽回约 24,930 USD 非生产数据库浪费。
 
 ![共享模板与自助门户异常时的五步定位与熔断分流](assets/12-internal-developer-platform-golden-paths/fig-09.svg)
 
@@ -394,7 +394,7 @@ Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前�
   grep -rnE 'version:\s*["'\'']?[~^*>]|ref=(main|master|HEAD)|targetRevision:\s*(HEAD|main|master)' ./services/
   find ./services -name Chart.yaml -exec sh -c 'test -f "$(dirname "$1")/Chart.lock" || echo "MISSING Chart.lock: $1"' _ {} \;
   ```
-  量化阈值：生产服务浮动引用 > 0 或缺失 lockfile > 0 则阻断合并；处置：改写为精确 SemVer（如 `2.4.3`）并提交 lockfile 与私有 OCI Digest。
+  量化阈值：生产服务浮动引用 > 0 或缺失 lockfile > 0 则阻断合并；处置：改写为精确 SemVer（如 2.4.3）并提交 lockfile 与私有 OCI Digest。
 
 - [ ] **检查项 2 · 紧急熔断异常模板升级波次（5 分钟内止血）**：30 分钟内 ≥ 3 个刚升级模板的业务同步报 502、OOM 或启动失败时立即冻结同步。
   ```bash
@@ -453,7 +453,7 @@ Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前�
   ```
   量化阈值：Tier-1 缺 PDB > 0、单 AZ 占比 > 50% 或 `minAvailable >= replicas` 则阻断；处置：补齐 `maxUnavailable: 25%` 与硬性 `DoNotSchedule` 跨区散布。
 
-- [ ] **检查项 9 · 验收 Terraform Plan OPA FinOps 门禁**：阻断非生产超大数据库长期空转。
+- [ ] **检查项 9 · 验收 Terraform Plan OPA FinOps 校验机制**：阻断非生产超大数据库长期空转。
   ```bash
   terraform plan -out=tfplan.binary && terraform show -json tfplan.binary > tfplan.json
   opa eval --fail-defined -d ./policies/finops.rego -i tfplan.json "data.platform.finops.deny"
@@ -465,7 +465,7 @@ Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前�
   jq -r '.dependencies["@backstage/plugin-scaffolder-backend"] // empty' packages/backend/package.json
   grep -rnE 'HAS_STRING_PROPERTY|scaffolder\.task\.read' packages/backend/src/
   ```
-  量化阈值：`plugin-scaffolder-backend` 低于 `4.3.1`、缺 `isTaskOwner`、用 `not` 取反保护高危动作或存长效 PAT 则整改（`CVE-2026-106501` 修于 `4.1.0`，`GHSA-pwpw-w423-mv45` 修于 `4.3.1`）；处置：升级补丁、改 Allow-List 并切短效 OIDC 令牌。
+  量化阈值：`plugin-scaffolder-backend` 低于 4.3.1、缺 `isTaskOwner`、用 `not` 取反保护高危动作或存长效 PAT 则整改（`CVE-2026-106501` 修于 4.1.0，`GHSA-pwpw-w423-mv45` 修于 4.3.1）；处置：升级补丁、改 Allow-List 并切短效 OIDC 令牌。
 
 - [ ] **检查项 11 · 审计 Tier-2 逃生舱占比与到期回收**：防止受控逃生演化成永久脱管 Fork。
   ```bash
@@ -473,7 +473,7 @@ Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前�
     '.items[] | select(.metadata.annotations["platform.internal/escape-expires"] != null)
     | "\(.metadata.namespace)/\(.metadata.name)\t\(.metadata.annotations["platform.internal/escape-expires"])"'
   ```
-  量化阈值：逃生服务 > 15%、超期 > 0 或同字段 ≥ 5 服务重复逃生则评审；处置：将高频正当参数升入 Tier-1 契约并回收过期补丁。
+  量化阈值：逃生服务 > 15%、超期 > 0 或同字段 ≥ 5 服务重复逃生则评审；处置：将高频正当参数升入 Tier-1 约定并回收过期补丁。
 
 - [ ] **检查项 12 · 月度复算平台 Toil、提前期与爆炸半径基线**：提前识别越过 50% Toil 红线的拐点。
   ```bash
@@ -487,8 +487,8 @@ Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前�
 
 ### 本书相邻与相关篇章
 
-- [PLT-01｜声明式底座｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)：共享 Terraform 模块下沉至状态切分、锁排队与四道防误删防线的基础算术。
-- [PLT-03｜声明式底座｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)：以 Crossplane 构建 IDP 声明式抽象时 CRD 膨胀的控制面代价。
+- [PLT-01｜声明式基础设施｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)：共享 Terraform 模块下沉至状态切分、锁排队与四道防误删防线的基础算术。
+- [PLT-03｜声明式基础设施｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)：以 Crossplane 构建 IDP 声明式抽象时 CRD 膨胀的控制面代价。
 - [PLT-07｜交付与自依赖｜大规模 GitOps 协调运维：ArgoCD/Flux 同步瓶颈、仓库结构与防全局错配](./07-gitops-at-scale.md)：模板渲染产物进入 GitOps 同步环后的扩展瓶颈与防误删机制。
 - [PLT-10｜多集群平台｜Kubernetes 舰队升级与 API 弃用治理：原地升级 vs 蓝绿重建、节点滚动排空与 PDB 死锁](./10-k8s-fleet-upgrades-lifecycle.md)：黄金路径中 PDB 默认值错配如何导致集群滚动排空死锁。
 - [PLT-11｜多集群平台｜多租户平台隔离与噪声邻居治理：APF 优先级公平、配额超卖、Namespace 边界与虚拟集群](./11-multi-tenancy-noisy-neighbors.md)：多租户共享集群的控制面公平性与隔离机制。
@@ -498,8 +498,8 @@ Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前�
 
 - [SRE-20｜云原生｜一切即代码：IaC、GitOps、策略即代码与平台工程](https://zyaochen.github.io/sre-runbook/20-everything-as-code/)：Everything as Code 与平台工程的方法论总览。
 - [SRE-09｜地基｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/)：分阶段灰度、冷静期与回滚的通用变更原则。
-- [CTL-13｜变更控制｜配置秒级推送与毒丸防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)：应对类似 Fastly 2021 合法配置触发潜伏缺陷的配置分阶段推送设计。
-- [SEC-15｜云原生与供应链｜准入控制护栏与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)：CEL 原生准入与外置 Webhook `failurePolicy` 的防集群自锁细节。
+- [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)：应对类似 Fastly 2021 合法配置触发潜伏缺陷的配置分阶段推送设计。
+- [SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)：CEL 原生准入与外置 Webhook `failurePolicy` 的防集群自锁细节。
 - [SEC-16｜云原生与供应链｜软件供应链安全：依赖投毒路径、SLSA 构建等级、SBOM 漏洞定界、Sigstore 无密钥签名与部署验签](https://zyaochen.github.io/sre-security/16-supply-chain-slsa-sigstore/)：黄金路径私有 OCI 制品的签名验签与供应链定界。
 
 ---

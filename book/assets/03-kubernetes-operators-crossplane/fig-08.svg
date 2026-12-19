@@ -11,7 +11,7 @@
 <polyline points="415.4,157.5 495.4,157.5" fill="none" stroke="#C9CDD4" stroke-width="1.5"/>
 <rect x="495.4" y="128" width="231.2" height="59" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="node"/>
 <text x="611" y="152.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">A. 默认 Delete</text>
-<text x="611" y="172.7" font-size="12" fill="#646A73" text-anchor="middle">无护栏，直接级联删除</text>
+<text x="611" y="172.7" font-size="12" fill="#646A73" text-anchor="middle">无保护机制，直接级联删除</text>
 <polyline points="726.6,157.5 806.6,157.5" fill="none" stroke="#C9CDD4" stroke-width="1.5"/>
 <polyline points="806.6,157.5 886.6,157.5" fill="none" stroke="#C9CDD4" stroke-width="1.5"/>
 <rect x="886.6" y="128" width="218" height="59" rx="8" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="node"/>
@@ -29,7 +29,7 @@
 <polyline points="415.4,299.5 495.4,299.5" fill="none" stroke="#C9CDD4" stroke-width="1.5"/>
 <rect x="495.4" y="270" width="231.2" height="59" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1" data-role="node"/>
 <text x="611" y="294.9" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">C. Orphan+Usage+VAP</text>
-<text x="611" y="314.7" font-size="12" fill="#646A73" text-anchor="middle">准入拦截 + 策略兜底</text>
+<text x="611" y="314.7" font-size="12" fill="#646A73" text-anchor="middle">准入拦截 + 策略备用保障</text>
 <polyline points="726.6,299.5 806.6,299.5" fill="none" stroke="#C9CDD4" stroke-width="1.5"/>
 <polyline points="806.6,299.5 886.6,299.5" fill="none" stroke="#C9CDD4" stroke-width="1.5"/>
 <rect x="886.6" y="270" width="218" height="59" rx="8" fill="#E4FAE1" stroke="#34C724" stroke-width="2" data-role="node"/>

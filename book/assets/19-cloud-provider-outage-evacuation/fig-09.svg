@@ -32,6 +32,6 @@
 <text x="839.3" y="230.6" font-size="13" fill="#646A73">Spanner 秒级全球复制触发空指针崩溃</text>
 <text x="839.3" y="250.6" font-size="13" fill="#646A73">所有区域同时 503，us-central1 耗时 2 h</text>
 <text x="839.3" y="270.6" font-size="13" fill="#646A73">40 m</text>
-<text x="839.3" y="290.6" font-size="13" fill="#646A73">暴露单云多区无法抵御全局控制面毒丸</text>
+<text x="839.3" y="290.6" font-size="13" fill="#646A73">暴露单云多区无法抵御全局控制面异常载荷</text>
 <text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：Google Cloud Service Health 与 AWS 官方事件总结</text>
 </svg>

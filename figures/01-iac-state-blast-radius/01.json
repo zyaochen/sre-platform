@@ -1,7 +1,7 @@
 {
   "type": "layers",
   "title": "按生命周期与故障域切分 State 并叠加四道误删防线",
-  "subtitle": "越靠近底层的状态变更频次越低、爆炸半径越大，需要更严格的锁隔离与删除护栏",
+  "subtitle": "越靠近底层的状态变更频次越低、爆炸半径越大，需要更严格的锁隔离与删除保护机制",
   "source": "来源：HashiCorp Terraform/OpenTofu 文档与本文 4 层×3 区域切分算例",
   "arrows": true,
   "layers": [
@@ -86,8 +86,8 @@
     "title": "四道误删防线",
     "tone": "main",
     "items": [
-      "1. HCL 声明护栏",
-      "2. OPA 评分门禁",
+      "1. HCL 声明保护机制",
+      "2. OPA 评分校验机制",
       "3. 签名 Plan + 双审",
       "4. 云端禁删与快照"
     ]

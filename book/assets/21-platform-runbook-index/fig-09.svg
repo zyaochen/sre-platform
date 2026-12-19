@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 455" width="1200" height="455">
 <rect x="0" y="0" width="1200" height="455" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">将276项清单落为机械门禁与季度真演练才能守住MTTR</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">将276项清单落为自动校验与季度真演练才能守住MTTR</text>
 <text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">对照「纸面清单」与「机械化验证+真演练」在漂移发现、容量对账与应急切换上的真实差距</text>
 <rect x="40" y="128" width="548" height="263" rx="12" fill="#FFFFFF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
 <rect x="457" y="148" width="111" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
@@ -19,7 +19,7 @@
 <text x="60" y="323" font-size="14" fill="#646A73">破窗通道</text>
 <text x="568" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">从未实测、凭据常年过期</text>
 <line x1="60" y1="337" x2="568" y2="337" stroke="#EFF0F1" stroke-width="1"/>
-<text x="60" y="361" font-size="14" fill="#646A73">演练闭环</text>
+<text x="60" y="361" font-size="14" fill="#646A73">演练完整链路</text>
 <text x="568" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">桌面推演、无残留验收</text>
 <rect x="612" y="128" width="548" height="263" rx="12" fill="#F0F4FF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
 <rect x="624" y="127" width="524" height="3" rx="1.5" fill="#3370FF" data-role="colorline"/>
@@ -27,8 +27,8 @@
 <text x="1078.1" y="164.2" font-size="12" fill="#245BDB" text-anchor="middle" data-role="pill">生产平台推荐基线</text>
 <circle cx="643" cy="157" r="11" fill="#FFFFFF" stroke="#3370FF" stroke-width="2" data-role="card-id"/>
 <text x="643" y="162" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">②</text>
-<text x="662" y="168.5" font-size="20" fill="#245BDB" font-weight="bold" data-role="card-title">✓ 机械门禁 + 季度真演练</text>
-<text x="662" y="191.6" font-size="13" fill="#646A73">脚本门禁与活流量验证结合</text>
+<text x="662" y="168.5" font-size="20" fill="#245BDB" font-weight="bold" data-role="card-title">✓ 自动校验 + 季度真演练</text>
+<text x="662" y="191.6" font-size="13" fill="#646A73">脚本校验机制与活流量验证结合</text>
 <line x1="632" y1="213" x2="1140" y2="213" stroke="#EFF0F1" stroke-width="1"/>
 <text x="632" y="247" font-size="14" fill="#646A73">漂移发现</text>
 <text x="1140" y="247" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">日检 + CloudTrail 事件触发</text>
@@ -39,7 +39,7 @@
 <text x="632" y="323" font-size="14" fill="#646A73">破窗通道</text>
 <text x="1140" y="323" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">每季实测 ≤ 2 min 不可变回滚</text>
 <line x1="632" y1="337" x2="1140" y2="337" stroke="#EFF0F1" stroke-width="1"/>
-<text x="632" y="361" font-size="14" fill="#646A73">演练闭环</text>
+<text x="632" y="361" font-size="14" fill="#646A73">演练完整链路</text>
 <text x="1140" y="361" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">零残留验收 + 72h 写回 CI</text>
 <text x="40" y="431" font-size="12" fill="#646A73" data-role="source">来源：本书第 6 章平台治理 Runbook 与仓库校验工具链（check_book / arith）</text>
 </svg>

@@ -6,13 +6,22 @@
   "arrows": true,
   "layers": [
     {
-      "name": "声明式底座",
+      "name": "声明式基础设施",
       "note": "PLT-01..04（6 式）",
       "tone": "base",
       "items": [
-        {"label": "state_plan / lock_queue", "sub": "刷新耗时与锁排队"},
-        {"label": "blast_ccf / drift_risk", "sub": "共因误删与漂移潜伏"},
-        {"label": "crd_poll / image_wave", "sub": "控制器轮询与镜像波次"}
+        {
+          "label": "state_plan / lock_queue",
+          "sub": "刷新耗时与锁排队"
+        },
+        {
+          "label": "blast_ccf / drift_risk",
+          "sub": "共因误删与漂移潜伏"
+        },
+        {
+          "label": "crd_poll / image_wave",
+          "sub": "控制器轮询与镜像波次"
+        }
       ]
     },
     {
@@ -20,9 +29,18 @@
       "note": "PLT-05..08（6 式）",
       "tone": "base",
       "items": [
-        {"label": "pipeline_avail / rollback", "sub": "串行可用性与回滚预算"},
-        {"label": "pull_storm / gitops_poll", "sub": "拉取风暴与 Git 轮询"},
-        {"label": "wave_blast / breakglass", "sub": "渐进波次与破窗预算"}
+        {
+          "label": "pipeline_avail / rollback",
+          "sub": "串行可用性与回滚预算"
+        },
+        {
+          "label": "pull_storm / gitops_poll",
+          "sub": "拉取风暴与 Git 轮询"
+        },
+        {
+          "label": "wave_blast / breakglass",
+          "sub": "渐进波次与破窗预算"
+        }
       ]
     },
     {
@@ -30,9 +48,18 @@
       "note": "PLT-09..12（6 式）",
       "tone": "main",
       "items": [
-        {"label": "cell_count / cidr_nodes", "sub": "Cell 数量与 CIDR 上限"},
-        {"label": "upgrade_drain / apf_seats", "sub": "排空窗口与 APF 席位"},
-        {"label": "mem_overcommit / template", "sub": "内存超卖与模板波及"}
+        {
+          "label": "cell_count / cidr_nodes",
+          "sub": "Cell 数量与 CIDR 上限"
+        },
+        {
+          "label": "upgrade_drain / apf_seats",
+          "sub": "排空窗口与 APF 席位"
+        },
+        {
+          "label": "mem_overcommit / template",
+          "sub": "内存超卖与模板波及"
+        }
       ]
     },
     {
@@ -40,9 +67,18 @@
       "note": "PLT-13..16（7 式）",
       "tone": "base",
       "items": [
-        {"label": "az_redundancy / cap_stock", "sub": "N+1 冗余与安全库存"},
-        {"label": "drain_stress / subnet_pods", "sub": "撤离倍增与子网 IP"},
-        {"label": "fallback / cross_az / ri", "sub": "替代池、跨区税与报童"}
+        {
+          "label": "az_redundancy / cap_stock",
+          "sub": "N+1 冗余与安全库存"
+        },
+        {
+          "label": "drain_stress / subnet_pods",
+          "sub": "撤离倍增与子网 IP"
+        },
+        {
+          "label": "fallback / cross_az / ri",
+          "sub": "替代池、跨区税与报童"
+        }
       ]
     },
     {
@@ -50,9 +86,18 @@
       "note": "PLT-17..20, 23（5 式）",
       "tone": "base",
       "items": [
-        {"label": "chaos_budget / static_stab", "sub": "混沌误差预算与弱依赖降级"},
-        {"label": "cold_cache", "sub": "冷缓存源库放大"},
-        {"label": "mig_catchup / overlap_payback", "sub": "迁移追平窗口与双跑回本"}
+        {
+          "label": "chaos_budget / static_stab",
+          "sub": "混沌误差预算与弱依赖降级"
+        },
+        {
+          "label": "cold_cache",
+          "sub": "冷缓存源库放大"
+        },
+        {
+          "label": "mig_catchup / overlap_payback",
+          "sub": "迁移追平窗口与双跑回本"
+        }
       ]
     }
   ],

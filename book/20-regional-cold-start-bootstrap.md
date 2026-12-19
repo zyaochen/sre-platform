@@ -87,7 +87,7 @@
 Tier 0 是在无外部云控制面、无在线数据库与身份中心时，仅凭物理设备本地磁盘与离线安全媒介即可点亮的最小信任根，其设计法则是把一切动态发现降维为静态确定性：
 
 - **物理网络与静态路由种子（`T0-NET`）**：与机房机电侧（`FAC-02`）完成供电稳压交接后，先点亮 TOR/Leaf-Spine 交换机与带外管理网（OOB）。边界路由器保持公网 BGP 路由撤销态以挡住外部流量，仅用静态路由打通控制面内部管理 VLAN，不依赖容器内 SDN 控制器[[5]](https://www.usenix.org/conference/nsdi24/presentation/liu-bingzhe)。
-- **最小本地权威 DNS 与静态解析种子（`T0-DNS`）**：核心基础设施域名（KMS、etcd 对等节点、本地种子镜像库）在 Tier 0 专用主机上通过只读静态区文件解析，并在 Tier 0/1 主机 `/etc/hosts` 烘焙静态 IP 作为零跳兜底，不依赖动态服务发现集群。
+- **最小本地权威 DNS 与静态解析种子（`T0-DNS`）**：核心基础设施域名（KMS、etcd 对等节点、本地种子镜像库）在 Tier 0 专用主机上通过只读静态区文件解析，并在 Tier 0/1 主机 `/etc/hosts` 烘焙静态 IP 作为零跳备用保障，不依赖动态服务发现集群。
 - **离线根 CA、Shamir 门限解封与本地引导镜像（`T0-PKI`）**：以 HashiCorp Vault 为例，服务冷启动后默认处于密封（Sealed）状态，内存中没有明文根密钥[[17]](https://developer.hashicorp.com/vault/docs/concepts/seal)。若区域 Vault 依赖本区另一套在线 KMS 做 Auto-unseal，冷启动时会立即陷入死锁。Tier 0 保留离线根 CA 与基于 Shamir 秘密共享切分的门限解封分片（如 5 份取 3 份）或独立跨区 HSM 恢复密钥，无须任何区域在线身份服务即可完成 `T1-KMS` 解封[[17]](https://developer.hashicorp.com/vault/docs/concepts/seal)。同时，引导主机本地磁盘预置拉起 Tier 1 与 `T2-K8S` 所需的最小核心容器镜像包（OCI tarball），完全脱离在线制品库。
 - **Static Pod 打破容器控制面自依赖**：Kubernetes `kubeadm` 引导机制展示了最经典的零依赖破环：Static Pod 直接由单机 `kubelet` 读取本地 `/etc/kubernetes/manifests/` 静态清单拉起并监护，全程无须 `kube-apiserver` 观察或调度[[13]](https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/)[[14]](https://kubernetes.io/docs/concepts/workloads/pods/)。`kubeadm init` 先生成证书，再写出 `etcd.yaml` 与三个控制面静态清单，待法定多数派就绪后再交由常规 API 对象接管上层工作负载[[13]](https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/)。
 - **共识存储多数派重建与底层信任锚**：当 `etcd` 永久丧失超过 $`(N-1)/2`$ 个成员而不可逆丢 Quorum 时，原地重启无法自愈[[3]](https://sre.google/sre-book/managing-critical-state/)[[15]](https://etcd.io/docs/v3.5/op-guide/recovery/)，需以离线校验好的加密快照执行 `etcdutl snapshot restore`（配新 `--initial-cluster-token`）重建干净集群[[15]](https://etcd.io/docs/v3.5/op-guide/recovery/)。工作负载身份根（如 SPIRE Server）依托底层主机硬件或 TPM 的 Node Attestation 建立信任锚，持久化卷绑定宿主本地盘或集群外原生云盘，绝不挂载受自身 mTLS 策略拦截的上层软件定义存储[[19]](https://spiffe.io/docs/latest/spire-about/spire-concepts/)[[23]](https://github.com/cilium/cilium/issues/46392)。
@@ -171,7 +171,7 @@ spec:
 
 - **两阶段降级启动（Bootstrap Mode）**：参照 AWS 静态稳定性原则，允许边界核心服务在 `BOOTSTRAP_MODE=true` 下受限启动。KMS 先将审计日志写入本地加密环形缓冲而不阻塞等待 `T2-OBS`，IAM 先凭离线种子签发系统凭证，待全区就绪再切回常规模式[[8]](https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones)。同时遵循 AWS *Avoiding fallback in distributed systems* 的警示，把降级引导模式纳入定期演练，避免未经测试的回退路径在事故中引发新故障[[9]](https://builder.aws.com/content/3EuS9Sakq7L3VLQIF3qzfMfke1Y/avoiding-fallback-in-distributed-systems)。
 - **专用跳启动工具箱（Jumpstart Recovery Kit）**：Meta 在 2026 年公开的 Twrko（Twine Recovery Kit）专用于在意外死锁时外部「点亮驱动 Twine 自身的 Twine 服务」[[12]](https://engineering.fb.com/2026/06/03/data-center-engineering/lights-out-systems-on-validating-instant-power-loss-readiness/)。通用平台对应维护一份离线打包、定期演练的 Break-Glass 急救包（参见 `PLT-08`），内置静态 `etcdutl`/`kubectl`/`vault`/`crictl` 二进制、静态 Pod 模板与一键撤销异常 Webhook 脚本。
-- **配置字节级版本锁与防毒丸回退**：Google BSRS 第 9 章指出，若崩溃本就源于损坏配置或安全漏洞，恢复链需具备硬编码拒绝列表（Deny List）与最小安全版本号，防止冷启动把毒丸配置重新拉回线上[[1]](https://google.github.io/building-secure-and-reliable-systems/raw/ch09.html)。
+- **配置字节级版本锁与防异常载荷回退**：Google BSRS 第 9 章指出，若崩溃本就源于损坏配置或安全漏洞，恢复链需具备硬编码拒绝列表（Deny List）与最小安全版本号，防止冷启动把异常配置重新拉回线上[[1]](https://google.github.io/building-secure-and-reliable-systems/raw/ch09.html)。
 
 ---
 
@@ -215,7 +215,7 @@ $$h(V) = h_0 \cdot \left(1 - e^{-V / V_0}\right), \quad Q_{\text{db,peak},k} = f
 | Step 4 | 70.0% | 70,000 | 3.0 min | 28.0 min | 89.5% | 93.4% | 7,347（7.35k） | 61.2% | 4,591 | 安全 |
 | Step 5 | 100.0% | 100,000 | 2.0 min | 30.0 min | 93.4% | 94.5% | 6,559（6.56k） | 54.7% | 5,469（5.47k） | 安全 |
 
-![5 步渐进预热把数据库峰值稳控在 10,000 QPS 护栏之下](assets/20-regional-cold-start-bootstrap/fig-06.svg)
+![5 步渐进预热把数据库峰值稳控在 10,000 QPS 保护机制之下](assets/20-regional-cold-start-bootstrap/fig-06.svg)
 
 预热节奏呈前慢后快特征：前 20.0 min 只放到 20% 流量以温和积累前 76.8% 命中率，后 10.0 min 则可顺畅推满 100% 且 DB 峰值一路下行。图 6 红色曲线给出过早跳档反例：若在 Step 1 仅驻留 6.0 min（命中率仅 28.7%）便急于直跳 50% 流量，数据库会立刻冲上 35,640 QPS（35.64k，达额定容量 297.0%）并触发二次过载，与第 5 章 Slack 2022 事故中首次放宽限流步幅过大的教训一致[[22]](https://slack.engineering/slacks-incident-on-2-22-22/)。若需压缩预热时长，可在开放外网前增加 Step 0 离线热点预加载：从只读副本按 Top-K 热键清单把初始命中率预热至 60.0%，开闸第一步即可开放 25.0%（25,000 QPS）且 DB 峰值仍控在 10,000 QPS，直接省去最慢的前 12.5 min。
 
@@ -282,17 +282,17 @@ clusters:
 - **L3 · 最小生产区 / 新开区带载冷启动（季度 / 半年）**：在新区域上线接全量流量前或流量可由邻区完整承接的边缘生产区，切孤岛执行真实全量重启，在真实硬件 ACL 与密钥体系下检验跳启动工具箱实效[[12]](https://engineering.fb.com/2026/06/03/data-center-engineering/lights-out-systems-on-validating-instant-power-loss-readiness/)。
 - **L4 · 生产大区瞬时断电风暴（年度常态）**：仅在 L1–L3 持续全绿且具备跨区冗余与机柜级电池/Power Loss Siren 保护内存落盘后实施；演练前不做人为预先排空，直接注入故障校验真实 MTTR 与全局调度自动摘除能力[[12]](https://engineering.fb.com/2026/06/03/data-center-engineering/lights-out-systems-on-validating-instant-power-loss-readiness/)。
 
-### 4.2 容忍边界表、验收 PromQL 与跨层交接契约
+### 4.2 容忍边界表、验收 PromQL 与跨层交接约定
 
 开展 L2–L4 演练前，平台与业务需提前对齐「不可越红线」与「可容忍降级」，避免为了追求零瞬态报错而过度设计出高误报系统[[12]](https://engineering.fb.com/2026/06/03/data-center-engineering/lights-out-systems-on-validating-instant-power-loss-readiness/)：
 
 | 边界分类 | 具体工程指标 | 判定与处置 |
 |---|---|---|
 | 绝对底线（零容忍） | 已提交存储/数据库数据丢失（RPO > 0）；机房机电硬件损伤；单区演练波及健康邻区引发持续跨区中断 | 立即中止演练并按事故复盘 |
-| 门禁不变量（必过项） | Kahn 阻塞数为 0；离线根密钥 15 min 内解封；`T2-K8S` 脱离公网镜像库拉起；5 步放量全程 DB 利用率 ≤ 85% | 任一项不达标即判定失败并限期整改 |
+| 校验机制不变量（必过项） | Kahn 阻塞数为 0；离线根密钥 15 min 内解封；`T2-K8S` 脱离公网镜像库拉起；5 步放量全程 DB 利用率 ≤ 85% | 任一项不达标即判定失败并限期整改 |
 | 可容忍降级（合理代价） | 切换时秒级可控 5xx 抖动；单机柜故障率在阈值内；异步路由收敛与不可用探测存在有界陈旧窗口 | 记入趋势基线，不做过度工程化 |
 
-放量与演练自动化门禁可直接嵌入以下两条 Prometheus 查询（严格区分 Counter `_total` 与 Histogram `_bucket`）：
+放量与演练自动化校验可直接嵌入以下两条 Prometheus 查询（严格区分 Counter `_total` 与 Histogram `_bucket`）：
 
 ```promql
 # 1. 放量步进门禁：实时缓存命中率低于下一档门槛时冻结 GSLB 提权
@@ -335,7 +335,7 @@ histogram_quantile(0.99,
 
 - **案例 A：`cilium/cilium#46392` — SPIRE 信任根存储卷与自身 mTLS 互锁（状态：`closed`，未修复关闭，2026 年 6 月–7 月）**[[23]](https://github.com/cilium/cilium/issues/46392)。开启全集群强制双向认证（`authentication.mode: required`）后，`spire-server` 是全部 Pod 间数据面的认证根，但默认 `dataStorage.enabled=true` 将其 PVC 绑定到集群默认 `StorageClass`。若底层是集群内部网络存储（如 Longhorn，其 CSI 控制面走 Pod 间通信），冷重启时 `spire-server` 等 PVC 挂载，Longhorn 挂载通信又等 `spire-server` 签发 SVID，形成死锁。维护者于 2026 年 7 月 17 日因 Cilium v1.20 弃用该 Mutual Auth 实现（`#47132`）直接关闭未做修复；报告方将 SPIRE 存储钉死到集群外云盘 CSI（Hetzner `hcloud` StorageClass）才破环[[23]](https://github.com/cilium/cilium/issues/46392)。
 - **案例 B：`hashicorp/vault-k8s#258` 与 `hashicorp/vault-helm#736` — 注入 Webhook 拦截自身启动（状态：`closed`，已合入修复，2021 年 5 月–2022 年 5 月）**[[24]](https://github.com/hashicorp/vault-k8s/issues/258)[[25]](https://github.com/hashicorp/vault-helm/pull/736)。默认 `MutatingWebhookConfiguration` 缺少排除自身 Pod 的选择器；开启 `failurePolicy: Fail` 后，全集群冷启重建第一个 `vault-agent-injector` Pod 时会回调尚未存在的自身端点而被拒建，锁死全集群 Pod 创建。该缺陷由 `hashicorp/vault-helm#736`（2022 年 5 月 24 日 `merged: true`）与 `vault-k8s#351` 补齐 `objectSelector` 修复[[25]](https://github.com/hashicorp/vault-helm/pull/736)。
-- **案例 C：`etcd-io/etcd#22326` — `etcd` 标准输出日志管道阻塞触发 RKE2 无限引导重连（状态：上游 `open`，PR `#22385` 未合入；下游 K3s `#14628` 于 2026 年 9 月 15 日合入）**[[26]](https://github.com/etcd-io/etcd/issues/22326)。当 containerd 停止排空 `etcd` 的 `stdout`/`stderr` 日志管道，`etcd` 在同步写日志路径永久挂死却仍监听 `2379` 端口，导致 RKE2（`#11056`）冷启引导连接本地 `2379` 超时并陷入无限重启死循环，需人工强杀 `etcd` 才能脱困[[26]](https://github.com/etcd-io/etcd/issues/22326)。这表明即便底层共识进程，也会因「同步写日志反向依赖上层日志排空」在冷启时卡死。
+- **案例 C：`etcd-io/etcd#22326` — `etcd` 标准输出日志管道阻塞触发 RKE2 无限引导重连（状态：上游 `open`，PR `#22385` 未合入；下游 K3s `#14628` 于 2026 年 9 月 15 日合入）**[[26]](https://github.com/etcd-io/etcd/issues/22326)。当 containerd 停止排空 `etcd` 的 `stdout`/`stderr` 日志管道，`etcd` 在同步写日志路径永久挂死却仍监听 2379 端口，导致 RKE2（`#11056`）冷启引导连接本地 2379 超时并陷入无限重启死循环，需人工强杀 `etcd` 才能脱困[[26]](https://github.com/etcd-io/etcd/issues/22326)。这表明即便底层共识进程，也会因「同步写日志反向依赖上层日志排空」在冷启时卡死。
 
 ### 5.4 【示意】全区失电后 1 条审计反向边与全冷直开入口的叠加灾难推演
 
@@ -346,23 +346,23 @@ histogram_quantile(0.99,
 1. **第一重死锁**：第 9.0 min 时 Tier 0 全部就绪，但 `T1-KMS` 苦等 `T2-OBS`、`T2-OBS` 等 `T2-K8S`、`T2-K8S` 等 `T1-IAM`、`T1-IAM` 等 `T1-KMS`，9/12（75.0%）组件冻结。排查定位并手改参数关闭同步审计空耗 42 分钟，随后手工顺序拉起剩余 9 个组件再耗 73.0 min（12 组件全串行基线为 84.0 min，已就绪的 Tier 0 占 11.0 min）。
 2. **第二重雪崩**：中断已超 2 小时，指挥官见 `T3-APP` 全绿便直接把 GSLB 切回 100% 并启动积压逾 60 分钟（7.20M 条消息）的异步消费组。全冷缓存把 100,000 QPS（20.0× 稳态、8.33× 容量）直灌 `T1-DB`，叠加 2 次自动重试放大到 300,000 QPS（25.00× 容量）与积压消费者抢连接池，主库 90 秒内全线超时假死，中断被迫再拉长近 2 小时。
 
-若提前落实本文四项防线，结果截然不同。CI 阶段 Kahn/Tarjan 门禁会提前拦下 `T1-KMS → T2-OBS` 反向边，改为本地缓冲异步上报。细粒度 CPM 编排配合 `T2-K8S` 本地 Static Pod `etcd` 可在 54.0 min 内点亮全部 12 组件。随后冻结异步消费，用 5 步渐进预热在 30.0 min 内安全推满 100%（DB 峰值全程 ≤ 10,000 QPS）。最后旁路隔离积压叠加 15 min TTL 剪枝与 2× 消费扩容，15.0 min 排空历史消息，避免二次瘫痪。
+若提前落实本文四项防线，结果截然不同。CI 阶段 Kahn/Tarjan 校验机制会提前拦下 `T1-KMS → T2-OBS` 反向边，改为本地缓冲异步上报。细粒度 CPM 编排配合 `T2-K8S` 本地 Static Pod `etcd` 可在 54.0 min 内点亮全部 12 组件。随后冻结异步消费，用 5 步渐进预热在 30.0 min 内安全推满 100%（DB 峰值全程 ≤ 10,000 QPS）。最后旁路隔离积压叠加 15 min TTL 剪枝与 2× 消费扩容，15.0 min 排空历史消息，避免二次瘫痪。
 
 ---
 
-## 第 6 章 · Runbook：区域级冷启动编排、验环门禁与复活放量检查清单
+## 第 6 章 · Runbook：区域级冷启动编排、验环校验机制与复活放量检查清单
 
 - [ ] **1. 复算区域冷启动 DAG 关键路径与放量基线**：运行 `python3 calc/20.py`，核对当前 4 层组件的 CPM RTO、各节点松弛度与 5 步预热 DB 峰值。阈值：关键路径 RTO 超出业务 SLA 85%，或任一步预热峰值超过 $`C_{\text{safe}}`$（85% 容量）。处置：拆分 Slack = 0 的关键路径耦合边（如独立控制面 `etcd`），重算驻留时长或启用 Step 0 热键预加载。
-- [ ] **2. CI 强制执行 Kahn 与 Tarjan 无环及分层单调检查**：在平台依赖清单仓库 PR 门禁跑 `calc/20.py` 同款 Kahn/Tarjan 检测，校验全部启动期强依赖边满足 $`\text{Tier}(p) \le \text{Tier}(u)`$。阈值：存在任意 1 个强连通分量（`len(sccs) > 0`）或阻塞组件数 > 0。处置：自动阻断合并，将反向依赖降级为启动期本地缓冲/种子模式或下沉服务层级。
+- [ ] **2. CI 强制执行 Kahn 与 Tarjan 无环及分层单调检查**：在平台依赖清单仓库 PR 校验跑 `calc/20.py` 同款 Kahn/Tarjan 检测，校验全部启动期强依赖边满足 $`\text{Tier}(p) \le \text{Tier}(u)`$。阈值：存在任意 1 个强连通分量（`len(sccs) > 0`）或阻塞组件数 > 0。处置：自动阻断合并，将反向依赖降级为启动期本地缓冲/种子模式或下沉服务层级。
 - [ ] **3. 审计 Kubernetes 动态准入 Webhook 防自锁选择器**：运行 `kubectl get mutatingwebhookconfigurations,validatingwebhookconfigurations -o json | jq '.items[] | {name:.metadata.name, webhooks:[.webhooks[] | {name:.name, policy:.failurePolicy, ns:.namespaceSelector, obj:.objectSelector}]}'`。阈值：存在 `failurePolicy == "Fail"` 且未排除控制面命名空间与自身标签的条目（≥ 1 条）。处置：补齐 `namespaceSelector`/`objectSelector`（参照 `vault-helm#736`），并在 Tier-0 急救包内置离线清理脚本。
 - [ ] **4. 核验密钥与身份根存储卷无集群内循环挂载**：运行 `kubectl get pvc -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,SC:.spec.storageClassName | grep -E '^(NS|vault|spire|cilium-spire)\b'`。阈值：任意 Tier-1 信任根（Vault、SPIRE Server）挂载在受集群内部网络策略或自身 mTLS 管控的软件定义存储上。处置：迁移至宿主本地 NVMe 或集群外原生云盘 CSI，切断 `cilium#46392` 类死锁。
 - [ ] **5. 校验 Tier-0 离线引导镜像与 Shamir 根密钥鲜度**：在离线引导机运行 `ctr -n k8s.io images ls -q | grep -E 'kube-apiserver|etcd|coredns|pause'` 与 `sha256sum -c /opt/tier0-bootstrap/SHA256SUMS`，核对离线根 CA 与 Shamir 分片持有人。阈值：引导镜像落后线上超 1 个次版本、校验失败，或根 CA 剩余 < 180 天、可用持有人 < 门限值 $`t + 1`$。处置：重建签名离线引导包并轮换分片持有人。
 - [ ] **6. 定期验证 `etcd` 加密快照离线还原能力**：在隔离节点运行 `etcdutl snapshot status /var/backups/etcd/latest.db --write-out=table` 及 `etcdutl snapshot restore /var/backups/etcd/latest.db --name=seed --data-dir=/tmp/etcd-verify --initial-cluster=seed=https://127.0.0.1:2380 --initial-advertise-peer-urls=https://127.0.0.1:2380 --initial-cluster-token=verify-cold-start`。阈值：快照滞后超 RPO（> 30 min）、校验失败或单节点还原 > 5 min。处置：修复异桶跨区备份链并核验存储物理正交性。
-- [ ] **7. 点亮 Tier 0 前确认物理供电稳压与外部入口黑洞**：核对设施侧供电与制冷交接单，并在 GSLB 执行 `dig +short @<gslb-ns> api.example.com` 确认故障区公网权重为 `0`、边界 BGP 前缀已撤销。阈值：故障区权重 > 0% 或仍有 > 1% 外网流量渗入。处置：先在 GSLB 与边界路由完全切净入站流量再点亮 `T0-NET`。
+- [ ] **7. 点亮 Tier 0 前确认物理供电稳压与外部入口黑洞**：核对设施侧供电与制冷交接单，并在 GSLB 执行 `dig +short @<gslb-ns> api.example.com` 确认故障区公网权重为 0、边界 BGP 前缀已撤销。阈值：故障区权重 > 0% 或仍有 > 1% 外网流量渗入。处置：先在 GSLB 与边界路由完全切净入站流量再点亮 `T0-NET`。
 - [ ] **8. 检查控制面 Static Pod 清单与非阻塞日志配置**：运行 `ls -la /etc/kubernetes/manifests/` 核实 `etcd` 与控制面三大组件均为 Static Pod，且确认 `etcd` 日志具备文件轮转或非阻塞模式（防 `etcd#22326` 管道阻塞）。阈值：缺失 Static Pod 清单或存在阻塞日志写风险。处置：补齐静态清单并用 `crictl ps -a` 验证离线拉起。
-- [ ] **9. 按细粒度 DAG 推进 Tier 0–3 并用本地探针验收**：每层通过本机 `/healthz`、`vault status`、`etcdctl endpoint health` 验收（不依赖尚未启动的 `T2-OBS` 大盘）后再解锁后继。阈值：任一关键路径节点耗时超过基线 `1.5×`（如 `T1-KMS` > 9.0 min 或 `T2-K8S` > 15.0 min）。处置：立即排查隐蔽反向边，必要时启用 `BOOTSTRAP_MODE=true` 或离线跳启动工具箱破环。
+- [ ] **9. 按细粒度 DAG 推进 Tier 0–3 并用本地探针验收**：每层通过本机 `/healthz`、`vault status`、`etcdctl endpoint health` 验收（不依赖尚未启动的 `T2-OBS` 大盘）后再解锁后继。阈值：任一关键路径节点耗时超过基线 1.5×（如 `T1-KMS` > 9.0 min 或 `T2-K8S` > 15.0 min）。处置：立即排查隐蔽反向边，必要时启用 `BOOTSTRAP_MODE=true` 或离线跳启动工具箱破环。
 - [ ] **10. 开闸前冻结异步消费组并执行 Step-0 热键预加载**：`T3-APP` 全绿后先执行 `kubectl scale deploy -n app-workers --all --replicas=0` 暂停异步积压消费，按 Top-K 清单受控预热 `T3-CACHE`。阈值：缓存命中率 < 85% 时异步消费组提前启动，或预热期 DB 连接占比 > 70%。处置：重新冻结异步消费组，优先保障在线读路径。
-- [ ] **11. 执行 5 步渐进放量并绑定自动门禁**：按 `10% → 20% → 40% → 70% → 100%` 步进调整 GSLB 权重，每步核验缓存命中率达标（50% / 75% / 89% / 93% 以上）再进下一档。阈值：DB 利用率 > 85%（本算例 10,200 QPS）、核心 SQL P99 > 150 ms 或 5xx > 0.5%。处置：立即冻结提权或回退一档，返回 `x-cold-start-no-retry: 1` 掐断重试，待命中率爬升后小步推进。
+- [ ] **11. 执行 5 步渐进放量并绑定自动校验**：按 `10% → 20% → 40% → 70% → 100%` 步进调整 GSLB 权重，每步核验缓存命中率达标（50% / 75% / 89% / 93% 以上）再进下一档。阈值：DB 利用率 > 85%（本算例 10,200 QPS）、核心 SQL P99 > 150 ms 或 5xx > 0.5%。处置：立即冻结提权或回退一档，返回 `x-cold-start-no-retry: 1` 掐断重试，待命中率爬升后小步推进。
 - [ ] **12. 旁路隔离积压队列、TTL 剪枝与 72 小时演练收口**：实时入口稳定在 100% 且命中率 > 93% 后，按 15 min TTL 清理过时非持久消息，将持久化积压旁路导入独立 Spillover 队列并按独立限速池（2× 扩容）回放。阈值：积压回放致主库延迟升幅 > 20% 或预计排空 $`T_{\text{drain}}`$ > 60 min。处置：下调回放并发、扩容回放消费组，并在 72 小时内将暴露的新依赖边写入 L1 CI 验环清单。
 
 ---
@@ -380,8 +380,8 @@ histogram_quantile(0.99,
 兄弟书稿相关篇章：
 - [FAC-02｜供电｜UPS 与柴油发电机：电池放电时长、柴发启动带载、燃料储备与切换失败](https://zyaochen.github.io/sre-facility/02-ups-generator/)
 - [FAC-08｜制冷｜制冷中断后的热时间常数：升温速率、蓄冷、温度告警阈值与有序关机次序](https://zyaochen.github.io/sre-facility/08-thermal-ride-through/)
-- [CTL-03｜控制论底座｜亚稳态故障：触发与维持效应、迟滞环、重试放大与恢复所需的降载深度](https://zyaochen.github.io/sre-control/03-metastable-failures/)
-- [CTL-20｜算力与流量护栏｜全局切流作为控制器：切流速率、缓存冷启动、惊群与切回的迟滞](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)
+- [CTL-03｜控制论基础｜亚稳态故障：触发与维持效应、迟滞环、重试放大与恢复所需的降载深度](https://zyaochen.github.io/sre-control/03-metastable-failures/)
+- [CTL-20｜算力与流量保护｜全局切流作为控制器：切流速率、缓存冷启动、惊群与切回的迟滞](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)
 - [DATA-08｜共识与协调｜元数据控制面高可用：etcd BoltDB 配额锁死、碎片压缩、Watch 内存风暴与 ZooKeeper 会话闪断](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)
 - [SEC-07｜身份与机密｜零信任网络与工作负载身份：BeyondCorp 去边界架构、SPIFFE/SPIRE 短周期签发与跨集群身份联邦](https://zyaochen.github.io/sre-security/07-spiffe-zero-trust/)
 - [SRE-16｜韧性｜演练与混沌工程：从 game day 到持续验证](https://zyaochen.github.io/sre-runbook/16-chaos-drills/)

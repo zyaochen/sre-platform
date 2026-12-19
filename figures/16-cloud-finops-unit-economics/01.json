@@ -1,6 +1,6 @@
 {
   "type": "layers",
-  "title": "云平台 FinOps 用四层闭环把可靠性与单位成本放进同一套算术",
+  "title": "云平台 FinOps 用四层完整链路把可靠性与单位成本放进同一套算术",
   "subtitle": "从业务单位经济指标自顶向下约束网络路由、计算承诺与存储生命周期，守住 N+1 容灾红线",
   "source": "来源：FinOps Foundation Framework、AWS 官方定价与本文算例",
   "arrows": true,
@@ -79,7 +79,7 @@
     }
   ],
   "side": {
-    "title": "SLO 与容灾护栏",
+    "title": "SLO 与容灾保护机制",
     "tone": "good",
     "items": [
       "3-AZ N+1 50% 余量",

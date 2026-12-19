@@ -13,7 +13,7 @@
 <circle cx="263.1" cy="287" r="3" fill="#34C724"/>
 <text x="275.1" y="291.9" font-size="14" fill="#1F2329">按报童分位集中购入 Compute SP</text>
 <rect x="705.6" y="152" width="454.4" height="166" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="quadrant"/>
-<text x="725.6" y="192.3" font-size="18" fill="#245BDB" font-weight="bold">第二优先级：带护栏灰度</text>
+<text x="725.6" y="192.3" font-size="18" fill="#245BDB" font-weight="bold">第二优先级：带保护机制灰度</text>
 <circle cx="729.6" cy="221" r="3" fill="#3370FF"/>
 <text x="741.6" y="225.9" font-size="14" fill="#1F2329">开启 PreferSameZone + 单 AZ 偏斜告警</text>
 <circle cx="729.6" cy="243" r="3" fill="#3370FF"/>

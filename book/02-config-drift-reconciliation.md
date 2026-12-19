@@ -1,12 +1,12 @@
-# PLT-02｜声明式底座｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理
+# PLT-02｜声明式基础设施｜基础设施漂移、手动急救与状态对账：Drift 检测、盲目回写灾难与导入治理
 
 > 线上值班绕过 IaC 在云控制台手改安全组、WAF 或路由止血（ClickOps）后，若未及时回填代码与状态，下一次例行 `terraform apply` 会无声抹除急救规则并导致旧故障复发。本篇给出事件驱动增量只读巡检、按合法急救占比划定的分级纠偏边界，以及 `import`/`moved`/`removed` 声明式纳管的算术模型与落地步骤（公开资料核对于 2026 年 12 月）。
 
 ## 核心结论
 
-- **周检拦不住盲目回写，高频发现与变更前门禁缺一不可**：在急救漂移速率 $`\lambda_d = 0.10\text{ 次/天}`$（年均 36.5 次）、例行发布速率 $`\lambda_{\text{rel}} = 0.50\text{ 次/天}`$ 下，周检（168 h）平均潜伏期达 84.0 h，单次漂移在巡检前被例行发布无声覆盖的概率高达 72.29%（年均 26.39 次回归）。提速至日检（24 h）后碰撞率降至 21.31%（7.78 次/年）；叠加每 1 小时事件驱动检测与 85% 拦截率的变更前 `resource_drift` 门禁，年均盲目回写压低至 0.06 次（年度概率 5.51%）。
-- **高频全量轮询撞穿云 API 限流墙，事件驱动混合模式降耗 93.8%**：锚定 Amazon EC2 单账户单区域令牌桶稳态读速率 20 req/s（日上限 1,728,000 次/天，即 172.8 万次/天）[[22]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)，大型 15,000 资源（60 State）平台跑每小时全量扫描日耗 1,440,000 次（144.0 万次/天，占日配额 83.33%），整点惊群峰值 200.0 req/s 会把单次扫描拉长至 69.90 min 导致追尾。改用「CloudTrail 事件增量触发（每小时重扫 2% 变动资源）+ 每日 1 次全量兜底」，日调用降至 88,800 次（8.88 万次/天），直降 93.8%。
-- **只读巡检不可单靠退出码 `2`，直接解析 Plan JSON 的 `resource_drift` 才可靠**：Terraform v0.15.4 引入 `-refresh-only` 替代已弃用的 `terraform refresh`[[6]](https://developer.hashicorp.com/terraform/cli/commands/refresh)[[10]](https://github.com/hashicorp/terraform/releases/tag/v0.15.4)，配合 `-detailed-exitcode` 区分无变更（`0`）、错误（`1`）与有变更（`2`）[[5]](https://developer.hashicorp.com/terraform/cli/commands/plan)。但社区议题 `opentofu/opentofu#3107` 实证，`-refresh-only` 模式下部分版本对真实带外漂移仍返回退出码 `0`[[20]](https://github.com/opentofu/opentofu/issues/3107)。生产巡检需直接以 `show -json` 解析 `resource_drift` 非空作为判据[[8]](https://developer.hashicorp.com/terraform/internals/json-format)。
+- **周检拦不住盲目回写，高频发现与变更前校验机制缺一不可**：在急救漂移速率 $`\lambda_d = 0.10\text{ 次/天}`$（年均 36.5 次）、例行发布速率 $`\lambda_{\text{rel}} = 0.50\text{ 次/天}`$ 下，周检（168 h）平均潜伏期达 84.0 h，单次漂移在巡检前被例行发布无声覆盖的概率高达 72.29%（年均 26.39 次回归）。提速至日检（24 h）后碰撞率降至 21.31%（7.78 次/年）；叠加每 1 小时事件驱动检测与 85% 拦截率的变更前 `resource_drift` 校验机制，年均盲目回写压低至 0.06 次（年度概率 5.51%）。
+- **高频全量轮询超出云 API 限流墙，事件驱动混合模式降耗 93.8%**：锚定 Amazon EC2 单账户单区域令牌桶稳态读速率 20 req/s（日上限 1,728,000 次/天，即 172.8 万次/天）[[22]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)，大型 15,000 资源（60 State）平台跑每小时全量扫描日耗 1,440,000 次（144.0 万次/天，占日配额 83.33%），整点惊群峰值 200.0 req/s 会把单次扫描拉长至 69.90 min 导致追尾。改用「CloudTrail 事件增量触发（每小时重扫 2% 变动资源）+ 每日 1 次全量备用保障」，日调用降至 88,800 次（8.88 万次/天），直降 93.8%。
+- **只读巡检不可单靠退出码 2，直接解析 Plan JSON 的 `resource_drift` 才可靠**：Terraform v0.15.4 引入 `-refresh-only` 替代已弃用的 `terraform refresh`[[6]](https://developer.hashicorp.com/terraform/cli/commands/refresh)[[10]](https://github.com/hashicorp/terraform/releases/tag/v0.15.4)，配合 `-detailed-exitcode` 区分无变更（0）、错误（1）与有变更（2）[[5]](https://developer.hashicorp.com/terraform/cli/commands/plan)。但社区议题 `opentofu/opentofu#3107` 实证，`-refresh-only` 模式下部分版本对真实带外漂移仍返回退出码 0[[20]](https://github.com/opentofu/opentofu/issues/3107)。生产巡检需直接以 `show -json` 解析 `resource_drift` 非空作为判据[[8]](https://developer.hashicorp.com/terraform/internals/json-format)。
 - **自动纠偏的净收益边界由合法急救占比 $`q`$ 决定**：仅当 $`q < q^*`$ 时自动回写优于人工审批。合规基线（Tier A，$`q = 2.0\% < q^* = 82.40\%`$）自动纠偏期望损失 10.0 USD，适合白名单自动恢复。网络入口（Tier C，$`q = 45.0\% > q^* = 5.89\%`$）与有状态/身份根基（Tier D，$`q = 30.0\% > q^* = 4.16\%`$）开启自动回写会把单次期望损失推高至 22,500.0 USD 与 36,000.0 USD，只适合告警转人工审批。动态弹性参数（Tier B，$`q = 90.0\%`$）则经 `lifecycle { ignore_changes }` 移交外部控制器[[7]](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle)。
 - **声明式 `import`、`moved` 与 `removed` 块取代命令式 State 手术**：Terraform v1.1 `moved`、v1.5 `import` 与 `-generate-config-out`、v1.7 `removed`（OpenTofu v1.7 同版本落地）把存量纳管与跨状态迁移纳入 PR 评审[[1]](https://developer.hashicorp.com/terraform/language/import)[[3]](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)[[4]](https://developer.hashicorp.com/terraform/language/state/remove)[[19]](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)。对 120 个存量 ClickOps 资源分 6 批纳管，工时从 40.80 h 压缩至 7.40 h（提速 5.51 倍、省时 81.86%），并在 Plan 阶段验收零 `ForceNew` 重建。
 
@@ -69,11 +69,11 @@
    $$P_{\text{avg}}(\lambda_d, T_d) = \frac{1}{T_d} \int_0^{T_d} \left(1 - e^{-\lambda_d t}\right) dt = 1 - \frac{1 - e^{-\lambda_d T_d}}{\lambda_d T_d}$$
 3. **巡检前发布碰撞概率 $`P_{\text{collide}}`$**：某急救漂移距下一次巡检的剩余等待时间 $`R \sim \text{Uniform}(0, T_d)`$，期间至少到达一次例行发布的条件概率为 $`1 - e^{-\lambda_{\text{rel}} R}`$，求期望得：
    $$P_{\text{collide}}(\lambda_{\text{rel}}, T_d) = \frac{1}{T_d} \int_0^{T_d} \left(1 - e^{-\lambda_{\text{rel}} r}\right) dr = 1 - \frac{1 - e^{-\lambda_{\text{rel}} T_d}}{\lambda_{\text{rel}} T_d}$$
-4. **年均回归次数与年度故障概率**：无门禁时期望回归 $`\Lambda_{\text{reg}} = 365\lambda_d \cdot P_{\text{collide}}`$。叠加变更前 `resource_drift` 拦截门禁（拦截率 $`\eta_{\text{gate}} = 85\%`$）后，回归期望降至 $`\Lambda_{\text{gated}} = \Lambda_{\text{reg}}(1 - \eta_{\text{gate}})`$；年度至少发生一次回归的概率为 $`P_{\text{yr}} = 1 - e^{-\Lambda}`$。
+4. **年均回归次数与年度故障概率**：无校验机制时期望回归 $`\Lambda_{\text{reg}} = 365\lambda_d \cdot P_{\text{collide}}`$。叠加变更前 `resource_drift` 拦截校验机制（拦截率 $`\eta_{\text{gate}} = 85\%`$）后，回归期望降至 $`\Lambda_{\text{gated}} = \Lambda_{\text{reg}}(1 - \eta_{\text{gate}})`$；年度至少发生一次回归的概率为 $`P_{\text{yr}} = 1 - e^{-\Lambda}`$。
 
 运行 `python3 calc/02.py` 得到 7 档巡检周期的对照结果：
 
-| 巡检周期 | 周期 $`T_c`$ | 平均潜伏期 $`T_c/2`$ | 窗口末漂移概率 $`P_{\text{end}}`$ | 任意时刻漂移概率 $`P_{\text{avg}}`$ | 发布碰撞概率 $`P_{\text{collide}}`$ | 无门禁年均回归 | 无门禁年度概率 | 叠加 85% 门禁年均回归 | 叠加 85% 门禁年度概率 |
+| 巡检周期 | 周期 $`T_c`$ | 平均潜伏期 $`T_c/2`$ | 窗口末漂移概率 $`P_{\text{end}}`$ | 任意时刻漂移概率 $`P_{\text{avg}}`$ | 发布碰撞概率 $`P_{\text{collide}}`$ | 无校验机制年均回归 | 无校验机制年度概率 | 叠加 85% 校验机制年均回归 | 叠加 85% 校验机制年度概率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 每 1 小时 | 1 h | 0.5 h | 0.42% | 0.21% | 1.03% | 0.38 次/年 | 31.45% | 0.06 次/年 | 5.51% |
 | 每 4 小时 | 4 h | 2.0 h | 1.65% | 0.83% | 4.05% | 1.48 次/年 | 77.22% | 0.22 次/年 | 19.90% |
@@ -85,11 +85,11 @@
 
 ![周检让单次急救漂移的发布碰撞概率高达 72.29%](assets/02-config-drift-reconciliation/fig-03.svg)
 
-对照表打破了两个常见误判。第一，周检 84.0 h（3.5 天）的平均潜伏期远超 48 h 的平均发布间隔，导致 72.29% 的带外急救等不到周五巡检就被例行发布冲毁，月检碰撞率更是高达 93.33%。第二，即便提速至行业常见的日检（24 h，也是 HCP Terraform 默认健康检查的典型间隔[[9]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)），碰撞率仍有 21.31%（无门禁年均 7.78 次回归，年度概率 99.96%）。只有把缩短发现周期（≤1–4 h 或事件驱动）与变更前 `resource_drift` 85% 拦截门禁串联起来，年均盲目回写才能压低到 0.06–0.22 次。
+对照表打破了两个常见误判。第一，周检 84.0 h（3.5 天）的平均潜伏期远超 48 h 的平均发布间隔，导致 72.29% 的带外急救等不到周五巡检就被例行发布冲毁，月检碰撞率更是高达 93.33%。第二，即便提速至行业常见的日检（24 h，也是 HCP Terraform 默认健康检查的典型间隔[[9]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)），碰撞率仍有 21.31%（无校验机制年均 7.78 次回归，年度概率 99.96%）。只有把缩短发现周期（≤1–4 h 或事件驱动）与变更前 `resource_drift` 85% 拦截校验机制串联起来，年均盲目回写才能压低到 0.06–0.22 次。
 
 ### 1.4 灵敏度分析：放任 ClickOps 频次会让高频巡检失效
 
-保持例行发布速率 $`\lambda_{\text{rel}} = 0.50\text{ 次/天}`$ 不变，`calc/02.py` 给出 5 档不同 ClickOps 频率下（无门禁）的年均盲目回写次数：
+保持例行发布速率 $`\lambda_{\text{rel}} = 0.50\text{ 次/天}`$ 不变，`calc/02.py` 给出 5 档不同 ClickOps 频率下（无校验机制）的年均盲目回写次数：
 
 | 漂移产生速率 $`\lambda_d`$ | 年均漂移总数 | 每 4 小时巡检（年均回归） | 日检 24 h（年均回归） | 周检 168 h（年均回归） |
 |---|---:|---:|---:|---:|
@@ -99,7 +99,7 @@
 | 1.50 次/周（宽松控制台权限） | 78.0 次/年 | 3.16 次/年 | 16.62 次/年 | 56.39 次/年 |
 | 3.00 次/周（频繁 ClickOps） | 156.0 次/年 | 6.32 次/年 | 33.24 次/年 | 112.77 次/年 |
 
-当生产控制台长期敞开导致每周出现 3.00 次手改（156.0 次/年），哪怕每 4 小时扫一次，年均依然会撞出 6.32 次盲目回写。压低风险需同时收紧入口：以 IAM 与 AWS SCP 回收日常写权限，仅经带工单与时效的 Break-Glass 通道放行急救（详见 [PLT-08](./08-break-glass-emergency-delivery.md)），再由高频巡检兜底。
+当生产控制台长期敞开导致每周出现 3.00 次手改（156.0 次/年），哪怕每 4 小时扫一次，年均依然会撞出 6.32 次盲目回写。压低风险需同时收紧入口：以 IAM 与 AWS SCP 回收日常写权限，仅经带工单与时效的 Break-Glass 通道放行急救（详见 [PLT-08](./08-break-glass-emergency-delivery.md)），再由高频巡检备用保障。
 
 ---
 
@@ -117,7 +117,7 @@
 - **`apply -refresh-only`**：仅在人工审阅确认「接受带外变更入 State」后执行，只更新状态文件与根模块输出，不向云端发送写请求；它不会改写 `.tf` 源码，仍需配套提交 HCL PR 对齐配置。
 - **禁用 `-refresh=false` 提速反模式**：官方 `plan` 文档明确指出，关闭刷新会跳过远端校验，令引擎对带外漂移完全失明；提速正途是按 [PLT-01](./01-iac-state-blast-radius.md) 切分状态域。
 
-把 `-refresh-only` 接入 CI 定时告警时，有一个极易踩中的退出码盲区。按 CLI 文档，`-detailed-exitcode` 将退出码分为 `0`（无差异）、`1`（报错）、`2`（非空 Diff），许多模板因此只靠 `$? -eq 2` 触发告警。但开源社区 `opentofu/opentofu#3107` 记录了 `-refresh-only -detailed-exitcode` 在部分场景下对带外漂移仍静默返回 `0` 的问题；该议题于 2025 年 8 月 6 日在 OpenTofu v1.10.5 报告，截至 2026 年 12 月仍处于 `open` 状态[[20]](https://github.com/opentofu/opentofu/issues/3107)。维护者已于 2026 年 2 月 17 日接受该改进需求，复核源码后指出 `Plan.CanApply` 已尝试比对刷新前后状态，疑因特定路径返回空计划等边界条件未触发退出码 `2`；其中 `#3595` 退出码层重构仅标为潜在代码冲突提示而非硬阻塞，目前仍在排查复现、尚未合入修复。
+把 `-refresh-only` 接入 CI 定时告警时，有一个极易踩中的退出码盲区。按 CLI 文档，`-detailed-exitcode` 将退出码分为 0（无差异）、1（报错）、2（非空 Diff），许多模板因此只靠 `$? -eq 2` 触发告警。但开源社区 `opentofu/opentofu#3107` 记录了 `-refresh-only -detailed-exitcode` 在部分场景下对带外漂移仍静默返回 0 的问题；该议题于 2025 年 8 月 6 日在 OpenTofu v1.10.5 报告，截至 2026 年 12 月仍处于 `open` 状态[[20]](https://github.com/opentofu/opentofu/issues/3107)。维护者已于 2026 年 2 月 17 日接受该改进需求，复核源码后指出 `Plan.CanApply` 已尝试比对刷新前后状态，疑因特定路径返回空计划等边界条件未触发退出码 2；其中 `#3595` 退出码层重构仅标为潜在代码冲突提示而非硬阻塞，目前仍在排查复现、尚未合入修复。
 
 工程上更可靠的判据是直接导出并解析稳定的 Plan JSON 格式[[8]](https://developer.hashicorp.com/terraform/internals/json-format)。规范在顶层明确分离了 `resource_drift`（最新远端状态与上次保存状态的带外差异）与 `resource_changes`（为对齐 HCL 而拟议的变更动作）两个数组。
 
@@ -175,11 +175,11 @@ AWS CloudFormation Drift Detection 的两条文档约束尤为关键：若某项
 
 第 1 章证明高频检测能把碰撞风险从 72.29% 压低到 1.03%，但资源规模放大后，高频全量轮询会直接耗尽云厂商账户级 API 令牌桶，把正常发布与弹性扩容拖入 `RequestLimitExceeded`。
 
-沿用 [PLT-01](./01-iac-state-blast-radius.md) 与 AWS EC2 官方限流文档一致的令牌桶算例基线（源码见 `calc/02.py` 的 `api_quota_budget` 函数）[[22]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)：单资源刷新平均发出 $`k = 4`$ 次读调用，单账户单区域稳态读补充速率 $`R = 20\text{ req/s}`$（如 `DescribeHosts` 桶容量 $`B = 100\text{ tokens}`$、补充速率 20 tokens/s[[22]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)），对应理论日上限 $`C_{\text{ceiling}} = 20 \times 86{,}400 = 1{,}728{,}000\text{ 次/天}`$（172.8 万次/天）。若全部状态域在同一整点 5 分钟（300 s）内并发触发，整点惊群需求为 $`r_{\text{herd}} = kN / 300`$，在退避开销系数 $`\alpha = 0.40`$ 下单次并发扫描被拉长至 $`T_{\text{wall}}`$。对照方案采用「CloudTrail 事件驱动增量（每小时仅重扫 2% 变动资源）+ 每日 1 次错峰全量兜底」，日消耗仅为 $`C_{\text{hybrid}} = 1.48\,kN`$。
+沿用 [PLT-01](./01-iac-state-blast-radius.md) 与 AWS EC2 官方限流文档一致的令牌桶算例基线（源码见 `calc/02.py` 的 `api_quota_budget` 函数）[[22]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)：单资源刷新平均发出 $`k = 4`$ 次读调用，单账户单区域稳态读补充速率 $`R = 20\text{ req/s}`$（如 `DescribeHosts` 桶容量 $`B = 100\text{ tokens}`$、补充速率 20 tokens/s[[22]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)），对应理论日上限 $`C_{\text{ceiling}} = 20 \times 86{,}400 = 1{,}728{,}000\text{ 次/天}`$（172.8 万次/天）。若全部状态域在同一整点 5 分钟（300 s）内并发触发，整点惊群需求为 $`r_{\text{herd}} = kN / 300`$，在退避开销系数 $`\alpha = 0.40`$ 下单次并发扫描被拉长至 $`T_{\text{wall}}`$。对照方案采用「CloudTrail 事件驱动增量（每小时仅重扫 2% 变动资源）+ 每日 1 次错峰全量备用保障」，日消耗仅为 $`C_{\text{hybrid}} = 1.48\,kN`$。
 
 运行 `python3 calc/02.py` 得出 5 档规模的预算表：
 
-| 平台规模（250 资源/State） | 总资源数 $`N`$ | 单次全量调用 | 每日 1 次全量（占日上限） | 每 4 小时全量（6 次/天） | 每小时全量（24 次/天，占日上限） | 事件增量+日兜底（较小时全量降幅） | 整点 5 min 惊群峰值（倍 $`R`$） | 单区整点限流耗时 |
+| 平台规模（250 资源/State） | 总资源数 $`N`$ | 单次全量调用 | 每日 1 次全量（占日上限） | 每 4 小时全量（6 次/天） | 每小时全量（24 次/天，占日上限） | 事件增量+日备用保障（较小时全量降幅） | 整点 5 min 惊群峰值（倍 $`R`$） | 单区整点限流耗时 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 小型（2 State） | 500 | 2,000 | 2,000（0.12%） | 12,000 | 48,000（2.78%） | 2,960（-93.8%） | 6.7 req/s（0.3x） | 2.24 min |
 | 中型（12 State） | 3,000 | 12,000 | 12,000（0.69%） | 72,000 | 288,000（16.67%） | 17,760（-93.8%） | 40.0 req/s（2.0x） | 13.90 min |
@@ -194,7 +194,7 @@ AWS CloudFormation Drift Detection 的两条文档约束尤为关键：若某项
 1. **中型（3,000 资源）即触发整点惊群限流**：虽然日检仅占日上限 0.69%，每小时全量占 16.67%，但 12 个 State 若共用 `0 * * * *` 整点 Cron，5 分钟内瞬时峰值达 40.0 req/s（2.0 倍桶速），实际执行被限流拉长至 13.90 min 并挤压同区发布。所有定时巡检需配置确定性哈希抖动（Jitter）与单区并发信号量（≤3 State）。
 2. **大型（15,000 资源）起，每小时全量轮询不可持续**：每小时全量日耗 144.0 万次（1,440,000 次），吞掉单区 172.8 万次日上限的 83.33%；即便退回到每 4 小时全量，36.0 万次/天也占掉单区日上限的 20.83%。整点并发 200.0 req/s（10.0 倍桶速）会把单次扫描拖成 69.90 min，超过 60 分钟周期本身并形成无限追尾。超大型（277.78%）与舰队级（1,111.11%）则物理不可行，这也印证了多账户多区域隔离的配额价值（详见 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md)）。
 
-切换到「CloudTrail 事件驱动增量 + 每日低峰 1 次错峰全量兜底」后，15,000 资源平台的日消耗从 144.0 万次降至 8.88 万次（88,800 次）。该方案较小时全量压缩 93.8%，仅比 6.0 万次/天的纯日检多出 2.88 万次，同时把告警延迟压进分钟级。
+切换到「CloudTrail 事件驱动增量 + 每日低峰 1 次错峰全量备用保障」后，15,000 资源平台的日消耗从 144.0 万次降至 8.88 万次（88,800 次）。该方案较小时全量压缩 93.8%，仅比 6.0 万次/天的纯日检多出 2.88 万次，同时把告警延迟压进分钟级。
 
 ### 2.4 事件驱动增量检测的四个轻量构件
 
@@ -203,7 +203,7 @@ AWS CloudFormation Drift Detection 的两条文档约束尤为关键：若某项
 1. **EventBridge 写事件过滤**：订阅 CloudTrail Management Events，排除只读动作，仅放行 `userIdentity.arn` 不在受信任 CI 执行角色白名单中的写操作，5 秒内捕获人工 ClickOps 或未知脚本改动。
 2. **标准状态标签反查**：借助 Provider `default_tags` 为所有受管资源注入 `iac_state_key` 标签，事件处理器按资源 ARN/Tag 精准定位单个受影响 State，避免误扫无关目录。
 3. **180 秒防抖合批**：值班急救常在 3–5 分钟内连续调整多条安全组或 WAF 规则；按 `iac_state_key` 做 180 秒聚合窗口，窗口闭合后仅触发 1 次定向只读 `plan -refresh-only`。
-4. **低峰错峰兜底日检**：针对不产生用户写事件的后台属性变更（如托管证书自动续期、云端小版本升级）与未贴标影子资源，保留每日凌晨 03:00–05:00 错峰全量只读扫描兜底。
+4. **低峰错峰备用保障日检**：针对不产生用户写事件的后台属性变更（如托管证书自动续期、云端小版本升级）与未贴标影子资源，保留每日凌晨 03:00–05:00 错峰全量只读扫描备用保障。
 
 ---
 
@@ -280,11 +280,11 @@ resource "aws_autoscaling_group" "api_fleet" {
 
 工程落地需守住三条纪律[[7]](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle)。其一，避免写 `ignore_changes = all`，文档明确说明 `all` 会在首次创建后屏蔽该资源的全部属性比对，对安全组、RDS 或 IAM 写 `all` 等同于关闭漂移监控。其二，只精确列出外部控制器合法接管的子字段，例如 RDS 仅忽略 `allocated_storage`，仍强管控 `max_allocated_storage` 与 `deletion_protection`。其三，按季度审计仓库中所有 `ignore_changes`，及时清理已下线控制器的陈旧豁免。
 
-### 3.4 变更前 `resource_drift` 门禁与急救回填 SLA 机制
+### 3.4 变更前 `resource_drift` 校验机制与急救回填 SLA 机制
 
 把巡检真正变成防复发防线，还需在 CI 合并前与值班流程里补上两环：
 
-- **Pre-Apply 漂移交集门禁**：每次常规业务 PR 生成 `tfplan.json` 后，计算 `resource_drift` 非 `no-op` 地址集合 $`D`$ 与 `resource_changes` 非 `no-op` 地址集合 $`C`$ 的交集。只要 $`D \cap C \neq \emptyset`$，说明本次业务发布将顺手覆盖一条尚未回填的带外漂移，CI 直接阻断自动放行，要求发版人先核对 CloudTrail 操作者记录并完成对账。这正是第 1 章算例中 85% 碰撞拦截率的落地形态。
+- **Pre-Apply 漂移交集校验机制**：每次常规业务 PR 生成 `tfplan.json` 后，计算 `resource_drift` 非 `no-op` 地址集合 $`D`$ 与 `resource_changes` 非 `no-op` 地址集合 $`C`$ 的交集。只要 $`D \cap C \neq \emptyset`$，说明本次业务发布将顺手覆盖一条尚未回填的带外漂移，CI 直接阻断自动放行，要求发版人先核对 CloudTrail 操作者记录并完成对账。这正是第 1 章算例中 85% 碰撞拦截率的落地形态。
 - **Break-Glass 绑定回填 SLA**：参考 Cloudflare 检出漂移即自动向归属团队创建带分级 SLA 工单的实践[[26]](https://blog.cloudflare.com/shift-left-enterprise-scale/)，可在申请生产控制台 Break-Glass 临时写权限时同步生成回填工单（建议常规 24 小时 SLA，高危网络/WAF 8 小时 SLA）。事件驱动巡检捕到带外变动后，把 `resource_drift` 明细自动贴进工单并生成草稿 PR（提供「固化进 HCL」或「确认撤销」二选一），由值班者审阅合入后方能结单，从流程上封堵「明天再补 PR」的遗忘漏洞。
 
 ---
@@ -367,7 +367,7 @@ removed {
 
 实战中需留意两条限制。第一，`removed.from` 不允许写单实例键（如 `aws_s3_bucket.data["legacy"]` 或 `[0]`），`hashicorp/terraform#34439`（2023 年 12 月提出，2026 年 7 月 17 日关闭）记录了这一长期限制[[16]](https://github.com/hashicorp/terraform/issues/34439)。在未升级至资源级 `lifecycle { destroy = false }` 的环境里，若仅需移出 `for_each` 中单个实例，声明式绕法是先用 `moved` 将该单实例迁至临时独立地址，再对该地址写 `removed`（或经受审窗口执行 `state rm`）。第二，`removed` 运行于标准 `plan` 刷新周期，若远端 API 已不可达或账户已注销导致刷新报错，仍需降级用 `state rm` 清理僵尸记录。
 
-### 4.4 纳管工时与批量门禁算术：120 个存量 ClickOps 资源的收编对比
+### 4.4 纳管工时与批量校验机制算术：120 个存量 ClickOps 资源的收编对比
 
 针对 120 个存量 ClickOps 资源的纳管项目，`calc/02.py` 的 `legacy_import_effort` 函数给出两种路径的示意工程算例对比：
 
@@ -376,7 +376,7 @@ removed {
 
 ![声明式 Import 块把 120 个存量资源的纳管工时压缩 81.86%](assets/02-config-drift-reconciliation/fig-08.svg)
 
-分批纳管的底线硬验收门禁，是在 `apply` 前对 Plan JSON 运行机械断言：`resource_changes` 中任何包含 `"delete"`（含 `ForceNew` `["delete", "create"]`）的条目计数严格为 `0`。
+分批纳管的底线硬验收校验机制，是在 `apply` 前对 Plan JSON 运行机械断言：`resource_changes` 中任何包含 `"delete"`（含 `ForceNew` `["delete", "create"]`）的条目计数严格为 0。
 
 ---
 
@@ -407,17 +407,17 @@ CircleCI 几乎所有基础设施（含前端 AWS WAF）均由 Terraform 托管�
 
 据 GitLab Infrastructure 团队公开的事故评审 `#15999`：
 
-- **根因**：2023 年 7 月 7 日 16:10 UTC，一条 3 周前为生产数据库升级准备的过时 Terraform 流水线（`config-mgmt` pipeline `2020162`）被重启执行。评审明确指出，在这 3 周间隔内生产环境持续积累了环境漂移（environmental drifts），使这份旧配置计划与线上真实环境严重失步；执行过时计划后，引擎判定多项现役生产服务不在旧蓝图预期内，开始批量移除并替换生产资源。
+- **根因**：2023 年 7 月 7 日 16:10 UTC，一条 3 周前为生产数据库升级准备的过时 Terraform 流水线（`config-mgmt` pipeline 2020162）被重启执行。评审明确指出，在这 3 周间隔内生产环境持续积累了环境漂移（environmental drifts），使这份旧配置计划与线上真实环境严重失步；执行过时计划后，引擎判定多项现役生产服务不在旧蓝图预期内，开始批量移除并替换生产资源。
 - **爆发与处置**：16:15 UTC（开跑仅 5 分钟）值班工程师（EOC）收到黑盒探测告警；16:18 UTC 声明 S2，16:20 UTC 因大面积 5xx 升为 S1。直到 18:25 UTC，一名 DBRE 注意到运行中的 Terraform apply 作业。18:28 UTC 初看关联 Merge Request 看似无害，但 18:30 UTC 检查流水线实际 Plan 才发现其中列出了 617 个待销毁的生产资源。18:31 UTC 紧急中止作业，18:34 UTC 跑本地 Plan 盘点丢失资产。
 - **影响与自依赖阻力**：GitLab.com Web 与 API 自 16:25 UTC 至 18:42 UTC 返回 503（2 小时 17 分钟不可用）。关联事故单 `#15997` 另记录 Sidekiq 降级至 19:00 UTC，Container Registry 对无本地 DNS 缓存用户不可用至 19:36 UTC（16:15–19:36 UTC 实际历时 201 分钟，原事故单摘要笔误记为 231 分钟）；15:55–16:17 UTC 少量 git push 需由客户本地重推。由于 Rails Console 与 Teleport 等排障工具本身也依赖恢复干净的 Terraform 状态，团队被迫拆成两个会议室并行抢修：一路绕过 Terraform 恢复业务，一路修复状态与云资源[[25]](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)（控制面自依赖详见 [PLT-05](./05-cicd-pipeline-resilience.md) 与 [PLT-08](./08-break-glass-emergency-delivery.md)）。
 
-GitLab `#15999` 留下两条硬教训。第一，Plan 与流水线的时效性需要强门禁锁死，禁止重启超过短窗口的旧计划，执行前强校验当前 Git HEAD 与最新 State Serial。第二，表面无害的 MR 绝不等同无害的 Apply；在累积数周漂移后，唯有第 3.4 节的 `resource_drift` 交集拦截与 [PLT-01](./01-iac-state-blast-radius.md) 的 OPA 爆炸半径门禁才能拦住 617 个 `delete` 动作。
+GitLab `#15999` 留下两条硬教训。第一，Plan 与流水线的时效性需要强校验机制锁死，禁止重启超过短窗口的旧计划，执行前强校验当前 Git HEAD 与最新 State Serial。第二，表面无害的 MR 绝不等同无害的 Apply；在累积数周漂移后，唯有第 3.4 节的 `resource_drift` 交集拦截与 [PLT-01](./01-iac-state-blast-radius.md) 的 OPA 爆炸半径校验机制才能拦住 617 个 `delete` 动作。
 
 ### 5.3 【公开事件·审计报告】OpenTofu `#3107` 退出码盲区与 Terraform `import`/`removed` 真实边界（2023–2026）
 
-以下三条经 GitHub API 核实的开源一手记录说明，引擎自身语义边界同样需要脚本层主动兜底：
+以下三条经 GitHub API 核实的开源一手记录说明，引擎自身语义边界同样需要脚本层主动备用保障：
 
-- **OpenTofu `#3107`（2025 年 8 月提出，截至 2026 年 12 月仍为 `open`）**：用户在 OpenTofu v1.10.5 报告运行 `tofu plan -refresh-only -detailed-exitcode` 检测带外漂移时静默返回 `0` 而非 `2`[[20]](https://github.com/opentofu/opentofu/issues/3107)。维护者 `@apparentlymart` 于 2026 年 2 月 17 日正式接受该需求，复核源码后指出 `Plan.CanApply` 已尝试在刷新前后状态存在差异时返回 `2`，问题可能出在特定场景返回 `nil` 计划或特定 Provider 行为。贡献者在主干常规路径测得可返回 `2`，维护者另标注该改动与 `#3595` 退出码层重构存在潜在合并冲突而非硬阻塞，目前仍待复现解决。生产巡检需统一解析 Plan JSON 的 `resource_drift` 数组。
+- **OpenTofu `#3107`（2025 年 8 月提出，截至 2026 年 12 月仍为 `open`）**：用户在 OpenTofu v1.10.5 报告运行 `tofu plan -refresh-only -detailed-exitcode` 检测带外漂移时静默返回 0 而非 2[[20]](https://github.com/opentofu/opentofu/issues/3107)。维护者 `@apparentlymart` 于 2026 年 2 月 17 日正式接受该需求，复核源码后指出 `Plan.CanApply` 已尝试在刷新前后状态存在差异时返回 2，问题可能出在特定场景返回 `nil` 计划或特定 Provider 行为。贡献者在主干常规路径测得可返回 2，维护者另标注该改动与 `#3595` 退出码层重构存在潜在合并冲突而非硬阻塞，目前仍待复现解决。生产巡检需统一解析 Plan JSON 的 `resource_drift` 数组。
 - **Terraform `#33505` 与 PR `#34625`（2024 年 2 月 7 日合入，随 v1.7.3 修复）**：当声明式 `import` 块传入空字符串 `id = ""` 时，v1.5–v1.7.2 规划期未给出友好报错而触发未定义行为，配合 `-generate-config-out` 时还会发生 Panic。PR `#34625` 在求值阶段补齐空 ID 校验，经回迁 PR `#34631` 随 v1.7.3 修复[[14]](https://github.com/hashicorp/terraform/issues/33505)[[15]](https://github.com/hashicorp/terraform/pull/34625)。
 - **Terraform `#34439`（2023 年 12 月提出，2026 年 7 月 17 日关闭）**：`removed` 块不允许在 `from` 中填写 `for_each`/`count` 实例键。团队需采用「`moved` 至独立地址 + `removed`」绕行，或升级后改用资源级 `lifecycle { destroy = false }`[[16]](https://github.com/hashicorp/terraform/issues/34439)。
 
@@ -425,11 +425,11 @@ GitLab `#15999` 留下两条硬教训。第一，Plan 与流水线的时效性�
 
 以下为按机制构造的示意场景，数字为算例。
 
-设某电商平台在 `us-east-1` 运行 12 个切分后的状态域（共 3,000 资源），其中 `l0-edge-security` 托管全站入口安全组与 WAF，例行发布速率 $`\lambda_{\text{rel}} = 0.50\text{ 次/天}`$。团队仅配置每周五 02:00 的全量周检（$`T_c = 168\text{ h}`$），未设变更前 `resource_drift` 拦截门禁。
+设某电商平台在 `us-east-1` 运行 12 个切分后的状态域（共 3,000 资源），其中 `l0-edge-security` 托管全站入口安全组与 WAF，例行发布速率 $`\lambda_{\text{rel}} = 0.50\text{ 次/天}`$。团队仅配置每周五 02:00 的全量周检（$`T_c = 168\text{ h}`$），未设变更前 `resource_drift` 拦截校验机制。
 
-周二凌晨 01:40，支付清算网关割接至备用网段 `203.0.113.0/24`，回调被入口安全组拒绝，支付成功率跌破 65%。值班 SRE 在控制台手工放行 `203.0.113.0/24:443`，01:46 业务恢复 99.98%，次日因忙于压测忘记回填 HCL。按第 1.3 节公式，周检下该条急救规则在周五巡检前被例行发布撞上的概率为 72.29%。果然，周四 15:00（距急救仅 61 小时），合规工程师在同一状态域提交仅新增 1 条内部监控端口的小 PR；CI 刷新出的 180 行输出中夹杂了 `- ingress 203.0.113.0/24:443`，评审扫过便合入。15:08 `apply` 落盘，支付回调再度中断，值班组排查新端口 35 分钟后才倒查出两天前的控制台手改记录。
+周二凌晨 01:40，支付清算网关割接至备用网段 203.0.113.0/24，回调被入口安全组拒绝，支付成功率跌破 65%。值班 SRE 在控制台手工放行 `203.0.113.0/24:443`，01:46 业务恢复 99.98%，次日因忙于压测忘记回填 HCL。按第 1.3 节公式，周检下该条急救规则在周五巡检前被例行发布撞上的概率为 72.29%。果然，周四 15:00（距急救仅 61 小时），合规工程师在同一状态域提交仅新增 1 条内部监控端口的小 PR；CI 刷新出的 180 行输出中夹杂了 `- ingress 203.0.113.0/24:443`，评审扫过便合入。15:08 `apply` 落盘，支付回调再度中断，值班组排查新端口 35 分钟后才倒查出两天前的控制台手改记录。
 
-若部署本篇防线，链路在三个节点被截断。首先，周二 01:40 手改触发 CloudTrail 规则，180 秒聚合后 01:43 定向跑只读 `plan -refresh-only`，并自动为值班 SRE 建出回填工单与草稿 PR，较周检 84.0 h 平均潜伏期压缩上千倍。其次，即便 PR 尚未合入，周四 15:00 Pre-Apply 门禁检出 `resource_drift` 与 `resource_changes` 在入口安全组存在非空交集，直接阻断合并并关联操作者 ARN。最后，安全组归属 Tier C（$`q = 45.0\% > q^* = 5.89\%`$），系统只告警、不自动纠偏，保障急救规则在人工裁决前不被抹除。
+若部署本篇防线，链路在三个节点被截断。首先，周二 01:40 手改触发 CloudTrail 规则，180 秒聚合后 01:43 定向跑只读 `plan -refresh-only`，并自动为值班 SRE 建出回填工单与草稿 PR，较周检 84.0 h 平均潜伏期压缩上千倍。其次，即便 PR 尚未合入，周四 15:00 Pre-Apply 校验机制检出 `resource_drift` 与 `resource_changes` 在入口安全组存在非空交集，直接阻断合并并关联操作者 ARN。最后，安全组归属 Tier C（$`q = 45.0\% > q^* = 5.89\%`$），系统只告警、不自动纠偏，保障急救规则在人工裁决前不被抹除。
 
 ---
 
@@ -437,12 +437,12 @@ GitLab `#15999` 留下两条硬教训。第一，Plan 与流水线的时效性�
 
 值班处置带外漂移或季度审计按以下 12 项逐条执行，本篇定量算例统一运行 `python3 calc/02.py` 复算。
 
-- [ ] **复算核心状态域碰撞概率并校准巡检周期**：统计近 90 天带外漂移速率 $`\lambda_d`$ 与例行发布速率 $`\lambda_{\text{rel}}`$，运行 `python3 calc/02.py` 核对 $`P_{\text{collide}}`$。阈值：核心状态域仍用周检（168 h）或 $`P_{\text{collide}} > 25\%`$ 时，立即切换为日检（24 h）兜底 + CloudTrail 事件驱动增量触发。
-- [ ] **核验只读巡检脚本已放弃脆弱退出码 `2` 依赖**：审计所有 Drift CI 作业，确认不再单靠 `$? -eq 2` 告警，改为 `show -json` 解析 `.resource_drift` 非 `no-op` 数组长度，以绕过 `opentofu/opentofu#3107` 静默返回 `0` 的盲区。同时配置 `trap` 在退出时擦除本地计划文件。
+- [ ] **复算核心状态域碰撞概率并校准巡检周期**：统计近 90 天带外漂移速率 $`\lambda_d`$ 与例行发布速率 $`\lambda_{\text{rel}}`$，运行 `python3 calc/02.py` 核对 $`P_{\text{collide}}`$。阈值：核心状态域仍用周检（168 h）或 $`P_{\text{collide}} > 25\%`$ 时，立即切换为日检（24 h）备用保障 + CloudTrail 事件驱动增量触发。
+- [ ] **核验只读巡检脚本已放弃脆弱退出码 2 依赖**：审计所有 Drift CI 作业，确认不再单靠 `$? -eq 2` 告警，改为 `show -json` 解析 `.resource_drift` 非 `no-op` 数组长度，以绕过 `opentofu/opentofu#3107` 静默返回 0 的盲区。同时配置 `trap` 在退出时擦除本地计划文件。
 - [ ] **审计巡检执行角色最小权限与无锁运行参数**：执行 `aws iam list-attached-role-policies --role-name <DRIFT_SCANNER_ROLE>`。阈值：巡检角色含任何云写权限或状态桶 `s3:PutObject` 权限即定为 P1 缺陷立即收口；命令统一携带 `-refresh-only -lock=false` 并对近 10 分钟活跃 `apply` 域静默去重。
 - [ ] **核对云 API 巡检配额占比与消除整点惊群**：运行 `python3 calc/02.py` 估算日调用量与峰值速率。阈值：单区巡检日消耗超过稳态读配额上限 15%（20 req/s 基准下超 26 万次/天）或存在多 State 同整点触发的，立即加确定性哈希抖动、单区并发信号量 ≤3，并在 ≥15,000 资源规模强制切入事件驱动增量模式。
 - [ ] **检查 CloudTrail 事件过滤白名单与 `iac_state_key` 标签覆盖率**：执行 `aws resourcegroupstaggingapi get-resources --tag-filters Key=iac_state_key` 抽检。阈值：标签覆盖率低于 98% 或 EventBridge 未排除合法 CI 角色 ARN 引发误报风暴的，当周经 Provider `default_tags` 补齐。
-- [ ] **启用常规业务 CI 的 Pre-Apply `resource_drift` 交集拦截门禁**：在业务 PR 生成 `tfplan.json` 后执行断言：
+- [ ] **启用常规业务 CI 的 Pre-Apply `resource_drift` 交集拦截校验机制**：在业务 PR 生成 `tfplan.json` 后执行断言：
   ```bash
   jq -e '
     ([.resource_drift // [] | .[] | select(.change.actions != ["no-op"]) | .address]) as $d |
@@ -454,9 +454,9 @@ GitLab `#15999` 留下两条硬教训。第一，Plan 与流水线的时效性�
 - [ ] **审计自动纠偏白名单并封堵 Tier C/D 自动回写**：盘点全部自动 `apply` 任务与 AWS Config Remediation 规则。阈值：凡作用于 Tier C（安全组、WAF、ALB、Route 53）或 Tier D（RDS、VPC、IAM、KMS）的自动纠偏任务立即禁用，仅保留经 $`q < q^*`$ 校验的 Tier A 合规基线。
 - [ ] **季度审计全仓 `lifecycle { ignore_changes }` 豁免清单**：执行 `grep -rn "ignore_changes" live/ modules/`。阈值：发现无评审记录的 `ignore_changes = all` 或忽略安全组/IAM/删除保护字段的，7 天内收窄至精确动态属性（如 `desired_capacity`、`allocated_storage`）。
 - [ ] **紧急 ClickOps 后的标准化零破坏回填流程**：止血后 8–24 小时 SLA 内，先跑只读 `terraform plan -refresh-only -out=chk.plan` 并经 `terraform show -json chk.plan | jq '.resource_drift'` 确认手改明细。若保留改动，先改 HCL 至与线上一致、跑常规 `plan` 确认 `0 to add, 0 to change, 0 to destroy`，再执行 `apply -refresh-only` 对齐 State 并合入 PR。若撤销改动，走标准 PR 审阅后执行 `apply`。
-- [ ] **建立过期 Plan 与重跑历史流水线的硬性时效门禁**：核查 GitLab CI / GitHub Actions / Atlantis 配置。阈值：超过 60 分钟或提交 SHA 落后主干的 Plan 自动作废；禁止对历史 Pipeline 直接点击「Retry Apply Job」跳过重算 Plan 与 OPA 爆炸半径评分（杜绝 GitLab `#15999` 复现）。
-- [ ] **存量 ClickOps 资源的声明式分批纳管验收**：每批 ≤20 个资源，前置校验 `import.id` 非空（防 `#33505`），跑 `plan -generate-config-out=gen_batch.tf` 生成初稿并人工精简。合入前执行 `jq '[.resource_changes[] | select(.change.actions | index("delete"))] | length'`，确认严格等于 `0`（零 `ForceNew`、零销毁）方可 `apply`。
-- [ ] **跨状态迁移与单实例移交的零停机验收**：先记录新旧两份 S3 状态桶基线 `VersionId`。新状态经 `import` 块零改动接管后，旧状态再提交 `removed { lifecycle { destroy = false } }`（单实例受限于 `#34439` 时先 `moved` 至独立地址再 `removed`）。双边 `plan -refresh-only` 均为 `0` 漂移后关闭迁移工单。
+- [ ] **建立过期 Plan 与重跑历史流水线的硬性时效校验机制**：核查 GitLab CI / GitHub Actions / Atlantis 配置。阈值：超过 60 分钟或提交 SHA 落后主干的 Plan 自动作废；禁止对历史 Pipeline 直接点击「Retry Apply Job」跳过重算 Plan 与 OPA 爆炸半径评分（杜绝 GitLab `#15999` 复现）。
+- [ ] **存量 ClickOps 资源的声明式分批纳管验收**：每批 ≤20 个资源，前置校验 `import.id` 非空（防 `#33505`），跑 `plan -generate-config-out=gen_batch.tf` 生成初稿并人工精简。合入前执行 `jq '[.resource_changes[] | select(.change.actions | index("delete"))] | length'`，确认严格等于 0（零 `ForceNew`、零销毁）方可 `apply`。
+- [ ] **跨状态迁移与单实例移交的零停机验收**：先记录新旧两份 S3 状态桶基线 `VersionId`。新状态经 `import` 块零改动接管后，旧状态再提交 `removed { lifecycle { destroy = false } }`（单实例受限于 `#34439` 时先 `moved` 至独立地址再 `removed`）。双边 `plan -refresh-only` 均为 0 漂移后关闭迁移工单。
 
 ---
 
@@ -464,8 +464,8 @@ GitLab `#15999` 留下两条硬教训。第一，Plan 与流水线的时效性�
 
 本书相邻与进阶篇目：
 
-- 上一篇状态切分与误删防线：[PLT-01｜声明式底座｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)
-- 从周期巡检演进到连续控制循环的代价：[PLT-03｜声明式底座｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)
+- 上一篇状态切分与误删防线：[PLT-01｜声明式基础设施｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md)
+- 从周期巡检演进到连续控制循环的代价：[PLT-03｜声明式基础设施｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)
 - GitOps 持续协调与大规模漂移收敛：[PLT-07｜交付与自依赖｜大规模 GitOps 协调运维：ArgoCD/Flux 同步瓶颈、仓库结构与防全局错配](./07-gitops-at-scale.md)
 - 受审计应急变更通道与事后状态回填：[PLT-08｜交付与自依赖｜应急变更通道与 Break-Glass 工程：离线回滚、静态配置逃生与事后状态回填](./08-break-glass-emergency-delivery.md)
 - 云厂商限流令牌桶与多账户配额体系：[PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md)
@@ -473,7 +473,7 @@ GitLab `#15999` 留下两条硬教训。第一，Plan 与流水线的时效性�
 兄弟书目交叉对照：
 
 - 变更治理与 IaC 方法论总览：[SRE-09｜地基｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/) 与 [SRE-20｜云原生｜一切即代码：IaC、GitOps、策略即代码与平台工程](https://zyaochen.github.io/sre-runbook/20-everything-as-code/)
-- 自动纠偏振荡、控制冲突与协调爆炸半径：[CTL-12｜伸缩与编排｜协调循环与自动化爆炸半径：选主、reconcile 风暴、级联驱逐与速率护栏](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/) 与 [CTL-13｜变更控制｜配置秒级推送与毒丸防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
+- 自动纠偏振荡、控制冲突与协调爆炸半径：[CTL-12｜伸缩与编排｜协调循环与自动化爆炸半径：选主、reconcile 风暴、级联驱逐与速率限制](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/) 与 [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
 - 封堵带外控制台写权限的云 IAM 与 SCP 最小权限模型：[SEC-08｜身份与机密｜细粒度授权与策略引擎：RBAC/ABAC/Zanzibar 关系模型、云 IAM 提权路径收敛与 OPA 评估延迟治理](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)
 
 ---
@@ -534,4 +534,4 @@ GitLab `#15999` 留下两条硬教训。第一，Plan 与流水线的时效性�
 
 ---
 
-上一篇：[PLT-01｜声明式底座｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md) · [目录](./README.md) · 下一篇：[PLT-03｜声明式底座｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)
+上一篇：[PLT-01｜声明式基础设施｜IaC 状态管理、锁与爆炸半径：Terraform/OpenTofu State 切分与误删防线](./01-iac-state-blast-radius.md) · [目录](./README.md) · 下一篇：[PLT-03｜声明式基础设施｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)
