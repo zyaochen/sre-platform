@@ -4,6 +4,8 @@
 
 正文在 [`book/`](book/README.md)，从总览 PLT-00 读起。在线阅读：<https://zyaochen.github.io/sre-platform/>，推送到 `main` 后自动发布；本地预览：`pip install -r docs-site/requirements.txt && mkdocs serve`。
 
+交互游乐场：<https://zyaochen.github.io/sre-platform/playground/>，纯浏览器绘制的手绘风格交互演示，把错误预算与不可变回滚、镜像拉取风暴 P2P、IaC 爆炸半径隔离、串行级联 SLA、容量三类构成、云承诺与 Spot 阶梯、双写迁移 90/10 七个平台工程问题做成可拖参数、可回放的实验，另有时间剧场当全书结构总览；附通关徽章与单副图存图。餐饮与电子书一致：免装依赖、深浅色初始化、分享链接直达具体实验。
+
 ## SRE 系列十二书
 
 本书是十二卷 SRE 工程电子书系列的平台工程与云交付卷，各卷分工如下：
