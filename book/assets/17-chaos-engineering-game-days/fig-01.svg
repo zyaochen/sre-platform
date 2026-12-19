@@ -1,50 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 420" width="1200" height="420">
 <rect x="0" y="0" width="1200" height="420" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">混沌实验五步闭环用稳态假说与自动中止锁定生产风险</text>
-<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">从可量化基线出发，经最小切片与自动止损，最终把次生效应沉淀为永久护栏</text>
-<rect x="40" y="147.2" width="179.2" height="180" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
-<circle cx="195.2" cy="173.2" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>
-<text x="195.2" y="177.7" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">1</text>
-<text x="60" y="187.5" font-size="18" fill="#1F2329" font-weight="bold">稳态假说</text>
-<text x="60" y="224.3" font-size="26" fill="#646A73" font-weight="bold">99.95%</text>
-<text x="60" y="257.1" font-size="14" fill="#646A73">锚定 SLI 与错误</text>
-<text x="60" y="279.1" font-size="14" fill="#646A73">预算</text>
-<text x="60" y="301.1" font-size="14" fill="#646A73">排除外部发布混淆</text>
-<rect x="275.2" y="147.2" width="179.2" height="180" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
-<circle cx="430.4" cy="173.2" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
-<text x="430.4" y="177.7" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">2</text>
-<text x="295.2" y="187.5" font-size="18" fill="#1F2329" font-weight="bold">对照切片</text>
-<text x="295.2" y="224.3" font-size="26" fill="#245BDB" font-weight="bold">1%–10%</text>
-<text x="295.2" y="257.1" font-size="14" fill="#646A73">实验组 vs 对照组</text>
-<text x="295.2" y="279.1" font-size="14" fill="#646A73">按样本量定观测窗</text>
-<rect x="510.4" y="147.2" width="179.2" height="180" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
-<circle cx="665.6" cy="173.2" r="13" fill="#FFF1E0" stroke="#FF8800" stroke-width="2"/>
-<text x="665.6" y="177.7" font-size="13" fill="#D46B08" font-weight="bold" text-anchor="middle">3</text>
-<text x="530.4" y="187.5" font-size="18" fill="#1F2329" font-weight="bold">阶梯注入</text>
-<text x="530.4" y="224.3" font-size="26" fill="#D46B08" font-weight="bold">Pod→AZ</text>
-<text x="530.4" y="257.1" font-size="14" fill="#646A73">Pod → 节点 → 单 AZ</text>
-<text x="530.4" y="279.1" font-size="14" fill="#646A73">先单因素后复合</text>
-<rect x="745.6" y="147.2" width="179.2" height="180" rx="12" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="step"/>
-<circle cx="900.8" cy="173.2" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
-<text x="900.8" y="177.7" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">4</text>
-<text x="765.6" y="187.5" font-size="18" fill="#1F2329" font-weight="bold">自动中止</text>
-<text x="765.6" y="224.3" font-size="26" fill="#D83931" font-weight="bold">30–60 s</text>
-<text x="765.6" y="257.1" font-size="14" fill="#646A73">越界自动撤回注入</text>
-<text x="765.6" y="279.1" font-size="14" fill="#646A73">叠加带外硬超时</text>
-<rect x="980.8" y="147.2" width="179.2" height="180" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
-<circle cx="1136" cy="173.2" r="13" fill="#E4FAE1" stroke="#34C724" stroke-width="2"/>
-<text x="1136" y="177.7" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">5</text>
-<text x="1000.8" y="187.5" font-size="18" fill="#1F2329" font-weight="bold">永久护栏</text>
-<text x="1000.8" y="224.3" font-size="26" fill="#2EA121" font-weight="bold">100% 闭环</text>
-<text x="1000.8" y="257.1" font-size="14" fill="#646A73">修复超时重试与依赖</text>
-<text x="1000.8" y="279.1" font-size="14" fill="#646A73">固化为持续回归</text>
-<polyline points="225.2,237.2 259.2,237.2" fill="none" stroke="#8F959E" stroke-width="2"/>
-<polygon points="259.2,231.2 269.2,237.2 259.2,243.2" fill="#8F959E"/>
-<polyline points="460.4,237.2 494.4,237.2" fill="none" stroke="#8F959E" stroke-width="2"/>
-<polygon points="494.4,231.2 504.4,237.2 494.4,243.2" fill="#8F959E"/>
-<polyline points="695.6,237.2 729.6,237.2" fill="none" stroke="#8F959E" stroke-width="2"/>
-<polygon points="729.6,231.2 739.6,237.2 729.6,243.2" fill="#8F959E"/>
-<polyline points="930.8,237.2 964.8,237.2" fill="none" stroke="#8F959E" stroke-width="2"/>
-<polygon points="964.8,231.2 974.8,237.2 964.8,243.2" fill="#8F959E"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">混沌实验五步完整链路用稳态假说与自动中止锁定生产风险</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">从可量化基线出发，经最小切片与自动止损，最终把次生效应沉淀为永久保护机制</text>
+<rect x="40" y="144.8" width="179.2" height="186" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<circle cx="195.2" cy="170.8" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>
+<text x="195.2" y="175.3" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">1</text>
+<text x="60" y="185.1" font-size="18" fill="#1F2329" font-weight="bold">稳态假说</text>
+<text x="60" y="221.9" font-size="26" fill="#646A73" font-weight="bold">99.95%</text>
+<text x="60" y="254.7" font-size="14" fill="#646A73">锚定 SLI 与错误</text>
+<text x="60" y="276.7" font-size="14" fill="#646A73">预算</text>
+<text x="60" y="298.7" font-size="14" fill="#646A73">排除外部发布混淆</text>
+<rect x="275.2" y="144.8" width="179.2" height="186" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<circle cx="430.4" cy="170.8" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
+<text x="430.4" y="175.3" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">2</text>
+<text x="295.2" y="185.1" font-size="18" fill="#1F2329" font-weight="bold">对照切片</text>
+<text x="295.2" y="221.9" font-size="26" fill="#245BDB" font-weight="bold">1%–10%</text>
+<text x="295.2" y="254.7" font-size="14" fill="#646A73">实验组 vs 对照组</text>
+<text x="295.2" y="276.7" font-size="14" fill="#646A73">按样本量定观测窗</text>
+<rect x="510.4" y="144.8" width="179.2" height="186" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<circle cx="665.6" cy="170.8" r="13" fill="#FFF1E0" stroke="#FF8800" stroke-width="2"/>
+<text x="665.6" y="175.3" font-size="13" fill="#D46B08" font-weight="bold" text-anchor="middle">3</text>
+<text x="530.4" y="185.1" font-size="18" fill="#1F2329" font-weight="bold">阶梯注入</text>
+<text x="530.4" y="221.9" font-size="26" fill="#D46B08" font-weight="bold">Pod→AZ</text>
+<text x="530.4" y="254.7" font-size="14" fill="#646A73">Pod → 节点 → 单 AZ</text>
+<text x="530.4" y="276.7" font-size="14" fill="#646A73">先单因素后复合</text>
+<rect x="745.6" y="144.8" width="179.2" height="186" rx="12" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="step"/>
+<circle cx="900.8" cy="170.8" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="900.8" y="175.3" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">4</text>
+<text x="765.6" y="185.1" font-size="18" fill="#1F2329" font-weight="bold">自动中止</text>
+<text x="765.6" y="221.9" font-size="26" fill="#D83931" font-weight="bold">30–60 s</text>
+<text x="765.6" y="254.7" font-size="14" fill="#646A73">越界自动撤回注入</text>
+<text x="765.6" y="276.7" font-size="14" fill="#646A73">叠加带外硬超时</text>
+<rect x="980.8" y="144.8" width="179.2" height="186" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<circle cx="1136" cy="170.8" r="13" fill="#E4FAE1" stroke="#34C724" stroke-width="2"/>
+<text x="1136" y="175.3" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">5</text>
+<text x="1000.8" y="185.1" font-size="18" fill="#1F2329" font-weight="bold">永久保护</text>
+<text x="1000.8" y="213.1" font-size="18" fill="#1F2329" font-weight="bold">机制</text>
+<text x="1000.8" y="249.9" font-size="26" fill="#2EA121" font-weight="bold">100% 收口</text>
+<text x="1000.8" y="282.7" font-size="14" fill="#646A73">修复超时重试与依赖</text>
+<text x="1000.8" y="304.7" font-size="14" fill="#646A73">固化为持续回归</text>
+<polyline points="225.2,237.8 259.2,237.8" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="259.2,231.8 269.2,237.8 259.2,243.8" fill="#8F959E"/>
+<polyline points="460.4,237.8 494.4,237.8" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="494.4,231.8 504.4,237.8 494.4,243.8" fill="#8F959E"/>
+<polyline points="695.6,237.8 729.6,237.8" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="729.6,231.8 739.6,237.8 729.6,243.8" fill="#8F959E"/>
+<polyline points="930.8,237.8 964.8,237.8" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="964.8,231.8 974.8,237.8 964.8,243.8" fill="#8F959E"/>
 <text x="40" y="396" font-size="12" fill="#646A73" data-role="source">来源：Principles of Chaos 与 AWS FIS 实践</text>
 </svg>
