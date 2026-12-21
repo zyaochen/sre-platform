@@ -4,11 +4,11 @@
 
 ## 核心结论
 
-- **预算约束把最坏风险锁在月度配额的几百分之一内**：按 99.95% 月度 SLO（30 天共 21.6 min = 1,296 s 错误预算）计算[[5]](https://sre.google/sre-book/service-level-objectives/)，在实验组 100% 失败、对照组正常的最坏假设下，若自动中止在 60 s 内生效，1%、5%、10% 实验流量对应的等效全站不可用耗时分别为 0.60 s、3.00 s 与 6.00 s。这仅占月度预算的 0.0463%（约 0.05%，即 1/2,160）、0.2315%（约 0.23%，即 1/432）与 0.4630%（约 0.46%，即 1/216）；若中止压缩至 30 s，三档降至 0.0231%（0.02%）、0.1157%（0.12%）与 0.2315%（0.23%）。相反，全量 100% 流量无自动中止、靠值班 600 s（10 min）人工恢复，单次最坏即耗去 46.30% 月度预算。
-- **延迟与丢包在多层串行 RPC 上存在相变式复合放大**：在 3 跳串行 RPC 链路（单跳基线 30 ms、总基线 90 ms、端到端超时 500 ms、Linux TCP 最小重传超时 200 ms）上，仅注入 5% 单向丢包时超时率仅 0.76%，仅注入每跳 +100 ms 延迟时超时率 0.00%（总耗时 390 ms）。两者叠加后剩余裕量从 410 ms 缩至 110 ms，小于单次 200 ms TCP RTO，任意一跳丢包即触发超时，超时率跳升至 14.26%（放大 18.80 倍），双向 5% 丢包时进一步升至 26.49%[[16]](https://man7.org/linux/man-pages/man8/tc-netem.8.html)[[17]](https://datatracker.ietf.org/doc/html/rfc6298)。
-- **自动中止的真实耗时由告警评估窗口与数据面收敛主导**：AWS FIS 支持每个模板绑定最多 5 条 Amazon CloudWatch Alarm 作为 Stop Conditions[[7]](https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html)[[11]](https://docs.aws.amazon.com/fis/latest/userguide/fis-quotas.html)，Prometheus 告警受 `evaluation_interval` 与 `for` 持续期制约[[22]](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/)。常规 `1 min × 2 点` 的 CloudWatch 告警配合 FIS 撤回端到端耗时约 150 s，`1 min × 3 点` 达 210 s。若注入切断了指标上报而未将 CloudWatch 缺失数据策略设为 `breaching`，告警会陷入 `INSUFFICIENT_DATA` 而静默跳过中止[[12]](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html)。
-- **故障注入器自身是高危控制面，清理与中止缺陷会把实验拖成事故**：`tc netem` 缺乏内置 TTL，异常退出会留下孤儿 qdisc；Chaos Mesh 靠 Finalizer 追踪恢复，强行剥离可能遗留底层规则[[20]](https://chaos-mesh.org/docs/clean-up-chaos-experiments/)。社区核实的两起缺陷印证了这一风险：PR `#4829` 修复前 `CrashLoopBackOff` Pod 会导致 `ipset`/`iptables`/`tc` 永久残留[[25]](https://github.com/chaos-mesh/chaos-mesh/pull/4829)；截至 2026 年 12 月仍处于 `open` 状态的 Issue `#5306` 导致 `StatusCheck` 在 `recordsHistoryLimit < failureThreshold` 时永不中止[[26]](https://github.com/chaos-mesh/chaos-mesh/issues/5306)。因此注入器需叠加独立带外超时与无残留巡检。
-- **高真效度演练的核心判据是真实条件与回归防护转化率**：Google DiRT 年度演练在生产系统施加可控中断以暴露未知弱点[[4]](https://sre.google/sre-book/lessons-learned/)，Wikimedia 每半年执行带提前 3 周 Dry Run 与 Live Test 的双中心活流量切换[[24]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。只挑无状态服务、事前扩容、低谷避开核心依赖的剧场式演练只会制造虚假安全感；演练的价值在于把暴露出的路径错配、超时失算与监控盲区固化为常态化回归测试[[1]](https://principlesofchaos.org/)[[23]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。
+- **预算约束把最坏风险锁在月度配额的几百分之一内**：按 99.95% 月度 SLO（30 天共 21.6 min = 1,296 s 错误预算）计算[[1]](https://sre.google/sre-book/service-level-objectives/)，在实验组 100% 失败、对照组正常的最坏假设下，若自动中止在 60 s 内生效，1%、5%、10% 实验流量对应的等效全站不可用耗时分别为 0.60 s、3.00 s 与 6.00 s。这仅占月度预算的 0.0463%（约 0.05%，即 1/2,160）、0.2315%（约 0.23%，即 1/432）与 0.4630%（约 0.46%，即 1/216）；若中止压缩至 30 s，三档降至 0.0231%（0.02%）、0.1157%（0.12%）与 0.2315%（0.23%）。相反，全量 100% 流量无自动中止、靠值班 600 s（10 min）人工恢复，单次最坏即耗去 46.30% 月度预算。
+- **延迟与丢包在多层串行 RPC 上存在相变式复合放大**：在 3 跳串行 RPC 链路（单跳基线 30 ms、总基线 90 ms、端到端超时 500 ms、Linux TCP 最小重传超时 200 ms）上，仅注入 5% 单向丢包时超时率仅 0.76%，仅注入每跳 +100 ms 延迟时超时率 0.00%（总耗时 390 ms）。两者叠加后剩余裕量从 410 ms 缩至 110 ms，小于单次 200 ms TCP RTO，任意一跳丢包即触发超时，超时率跳升至 14.26%（放大 18.80 倍），双向 5% 丢包时进一步升至 26.49%[[2]](https://man7.org/linux/man-pages/man8/tc-netem.8.html)[[3]](https://datatracker.ietf.org/doc/html/rfc6298)。
+- **自动中止的真实耗时由告警评估窗口与数据面收敛主导**：AWS FIS 支持每个模板绑定最多 5 条 Amazon CloudWatch Alarm 作为 Stop Conditions[[4]](https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html)[[5]](https://docs.aws.amazon.com/fis/latest/userguide/fis-quotas.html)，Prometheus 告警受 `evaluation_interval` 与 `for` 持续期制约[[6]](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/)。常规 `1 min × 2 点` 的 CloudWatch 告警配合 FIS 撤回端到端耗时约 150 s，`1 min × 3 点` 达 210 s。若注入切断了指标上报而未将 CloudWatch 缺失数据策略设为 `breaching`，告警会陷入 `INSUFFICIENT_DATA` 而静默跳过中止[[7]](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html)。
+- **故障注入器自身是高危控制面，清理与中止缺陷会把实验拖成事故**：`tc netem` 缺乏内置 TTL，异常退出会留下孤儿 qdisc；Chaos Mesh 靠 Finalizer 追踪恢复，强行剥离可能遗留底层规则[[8]](https://chaos-mesh.org/docs/clean-up-chaos-experiments/)。社区核实的两起缺陷印证了这一风险：PR `#4829` 修复前 `CrashLoopBackOff` Pod 会导致 `ipset`/`iptables`/`tc` 永久残留[[9]](https://github.com/chaos-mesh/chaos-mesh/pull/4829)；截至 2026 年 12 月仍处于 `open` 状态的 Issue `#5306` 导致 `StatusCheck` 在 `recordsHistoryLimit < failureThreshold` 时永不中止[[10]](https://github.com/chaos-mesh/chaos-mesh/issues/5306)。因此注入器需叠加独立带外超时与无残留巡检。
+- **高真效度演练的核心判据是真实条件与回归防护转化率**：Google DiRT 年度演练在生产系统施加可控中断以暴露未知弱点[[11]](https://sre.google/sre-book/lessons-learned/)，Wikimedia 每半年执行带提前 3 周 Dry Run 与 Live Test 的双中心活流量切换[[12]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。只挑无状态服务、事前扩容、低谷避开核心依赖的剧场式演练只会制造虚假安全感；演练的价值在于把暴露出的路径错配、超时失算与监控盲区固化为常态化回归测试[[13]](https://principlesofchaos.org/)[[14]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。
 
 本篇对应全书「验证与冷启动」维度的起点。前四个阶段已经建立起声明式 IaC 状态管理、抗自依赖交付流水线、多集群隔离舰队以及压测与 FinOps 容量模型，但任何未经真实故障扰动检验的冗余设计都只是静态假设，配置漂移与拓扑演进会悄然引入隐性单点与超时错配。混沌工程把「等真实事故验证架构」转变为「在错误预算可控边界内主动证伪冗余假说」，为后续 `PLT-18` 的隐蔽依赖发现、`PLT-19` 的云区域逃生与 `PLT-20` 的零依赖冷启动奠定验证基础。
 
@@ -27,15 +27,15 @@
 
 ## 第 1 章 · 稳态假说与受控实验设计：把混沌演练变成可证伪的科学实验
 
-直接往生产集群随机杀 Pod 或临时敲一条丢包命令，制造的是没有对照与止损线的破坏。Principles of Chaos Engineering 将混沌工程定义为：通过对系统开展受控实验，建立对系统在生产环境动荡条件下保持稳定的信心[[1]](https://principlesofchaos.org/)。Ali Basiri 等人在 2016 年 *IEEE Software* 论文中指出，面对高频持续发布的分布式微服务架构，仅靠静态代码审查与组件单测已无法推断全局涌现行为，唯有在系统边界开展经验探索，观测可量化的外部输出[[2]](https://arxiv.org/abs/1702.05843)。
+直接往生产集群随机杀 Pod 或临时敲一条丢包命令，制造的是没有对照与止损线的破坏。Principles of Chaos Engineering 将混沌工程定义为：通过对系统开展受控实验，建立对系统在生产环境动荡条件下保持稳定的信心[[13]](https://principlesofchaos.org/)。Ali Basiri 等人在 2016 年 *IEEE Software* 论文中指出，面对高频持续发布的分布式微服务架构，仅靠静态代码审查与组件单测已无法推断全局涌现行为，唯有在系统边界开展经验探索，观测可量化的外部输出[[15]](https://arxiv.org/abs/1702.05843)。
 
 ### 1.1 稳态假说（Steady-State Hypothesis）：看业务 SLI 而非内部 CPU
 
-混沌实验的常见误区是把「Pod 未重启」「CPU 低于 80%」当作通过标准。Principles of Chaos 强调，稳态假说锚定代表真实用户体验的可度量输出，而非内部属性[[1]](https://principlesofchaos.org/)。容器处于 `Running` 状态，不代表用户结算请求没有卡死在耗尽的数据库连接池里。一条可机器判定的稳态假说包含四个要素：
+混沌实验的常见误区是把「Pod 未重启」「CPU 低于 80%」当作通过标准。Principles of Chaos 强调，稳态假说锚定代表真实用户体验的可度量输出，而非内部属性[[13]](https://principlesofchaos.org/)。容器处于 `Running` 状态，不代表用户结算请求没有卡死在耗尽的数据库连接池里。一条可机器判定的稳态假说包含四个要素：
 
-1. **边界 SLI 口径**：选用调用方可见的黄金指标，包括业务口径有效成功率、端到端 p95/p99 延迟、核心吞吐（如 Netflix ChAP 追踪的每秒视频起播成功次数 SPS[[3]](https://arxiv.org/abs/1905.04648)）及数据一致性差值。
+1. **边界 SLI 口径**：选用调用方可见的黄金指标，包括业务口径有效成功率、端到端 p95/p99 延迟、核心吞吐（如 Netflix ChAP 追踪的每秒视频起播成功次数 SPS[[16]](https://arxiv.org/abs/1905.04648)）及数据一致性差值。
 2. **基线区间与证伪阈值**：明确同期稳态基线（如基线错误率 $`p_0 = 0.10\%`$、p99 延迟 180 ms）与越界判据（如实验组错误率高出对照组 +0.20% 或 p99 超 350 ms 持续 30 s）。
-3. **同期对照隔离**：避免仅做「实验前后时间对比」。线上流量受外部事件与发布波动干扰，Netflix ChAP 通过 Spinnaker 并行拉起同构的对照组（baseline）与实验组（canary）小型克隆集群，将小比例真实流量均分至两组实时比对 KPI，剥离时间漂移与流量成分混淆[[3]](https://arxiv.org/abs/1905.04648)。
+3. **同期对照隔离**：避免仅做「实验前后时间对比」。线上流量受外部事件与发布波动干扰，Netflix ChAP 通过 Spinnaker 并行拉起同构的对照组（baseline）与实验组（canary）小型克隆集群，将小比例真实流量均分至两组实时比对 KPI，剥离时间漂移与流量成分混淆[[16]](https://arxiv.org/abs/1905.04648)。
 4. **次生效应记录**：注入前写明预期容错行为（如单 AZ 缓存失联后 50 ms 内超时回源、数据库 CPU 升幅 ≤15 个百分点）。哪怕用户侧 SLI 侥幸未破红线，只要数据库 CPU 冲高 50 个百分点，即算发现高价值隐藏瓶颈。
 
 ### 1.2 统计功效与观测窗口算术：1% 流量在低 QPS 服务上为何得出假阴性
@@ -61,7 +61,7 @@ $$n = \left\lceil \frac{\left(z_{1-\alpha/2}\sqrt{2\bar{p}(1-\bar{p})} + z_{1-\b
 
 生产混沌按四级爆炸半径渐进推进：L1 请求染色切片（0.1%–1% 流量，零基建改动）→ L2 单 Pod / 隔离实验副本组（1%–5% 流量）→ L3 单节点 / 单子网（5%–15% 流量）→ L4 单 AZ 断电与跨区切流（25%–100% 区域流量）。
 
-用精确算术校验这套阶梯的预算安全边界（`calc/17.py` Model 1）。按 30 天标准月（43,200 min = 2,592,000 s），99.95% SLO 的月度错误预算为 $`B_{99.95} = 21.6\text{ min} = 1{,}296\text{ s}`$，99.99% SLO 为 $`B_{99.99} = 4.32\text{ min} = 259.2\text{ s}`$[[5]](https://sre.google/sre-book/service-level-objectives/)。取最坏假设：实验组流量占比 $`f`$ 在整个端到端中止耗时 $`T_{\text{abort}}`$ 内 100% 全部失败（$`e_{\text{exp}} = 1.0`$），对照组正常，则等效全站不可用耗时与预算占比为：
+用精确算术校验这套阶梯的预算安全边界（`calc/17.py` Model 1）。按 30 天标准月（43,200 min = 2,592,000 s），99.95% SLO 的月度错误预算为 $`B_{99.95} = 21.6\text{ min} = 1{,}296\text{ s}`$，99.99% SLO 为 $`B_{99.99} = 4.32\text{ min} = 259.2\text{ s}`$[[1]](https://sre.google/sre-book/service-level-objectives/)。取最坏假设：实验组流量占比 $`f`$ 在整个端到端中止耗时 $`T_{\text{abort}}`$ 内 100% 全部失败（$`e_{\text{exp}} = 1.0`$），对照组正常，则等效全站不可用耗时与预算占比为：
 
 $$\Delta B = f \cdot e_{\text{exp}} \cdot T_{\text{abort}}, \qquad \text{BudgetShare} = \frac{\Delta B}{B_{\text{month}}} \times 100\%$$
 
@@ -102,7 +102,7 @@ $$\Delta B = f \cdot e_{\text{exp}} \cdot T_{\text{abort}}, \qquad \text{BudgetS
 
 ### 2.1 内核与网络层：`tc netem` 的真实边界与孤儿规则风险
 
-Linux `iproute2` 中的 `tc netem`（Network Emulator）队列规则在内核收发路径上提供延迟、抖动、相关性、随机丢包、4 状态马尔可夫突发丢包、Gilbert-Elliot 模型、数据包损坏、重复、乱序与限速能力[[16]](https://man7.org/linux/man-pages/man8/tc-netem.8.html)。生产环境不直接在宿主机物理网卡裸跑，而是限定在目标容器独立的 network namespace 内并附带自动回滚定时器：
+Linux `iproute2` 中的 `tc netem`（Network Emulator）队列规则在内核收发路径上提供延迟、抖动、相关性、随机丢包、4 状态马尔可夫突发丢包、Gilbert-Elliot 模型、数据包损坏、重复、乱序与限速能力[[2]](https://man7.org/linux/man-pages/man8/tc-netem.8.html)。生产环境不直接在宿主机物理网卡裸跑，而是限定在目标容器独立的 network namespace 内并附带自动回滚定时器：
 
 ```bash
 # 在目标容器 netns 内注入单向 100 ms ± 10 ms（25% 相关性）延迟与 5% 随机丢包
@@ -116,20 +116,20 @@ nsenter -t "$TARGET_PID" -n tc -s qdisc show dev eth0
 nsenter -t "$TARGET_PID" -n tc qdisc del dev eth0 root
 ```
 
-`tc-netem(8)` 手册页记载了四条常见工程陷阱[[16]](https://man7.org/linux/man-pages/man8/tc-netem.8.html)：
-- **TSQ（TCP Small Queues）导致发送端出口注入失真**：内核 TSQ 会依据本机队列积压反压发送端；为测得逼真的 TCP 拥塞行为，`netem` 需挂载在接收端主机的入口（ingress，通常经 `ifb` 设备重定向），而非仅挂在发送端出口[[16]](https://man7.org/linux/man-pages/man8/tc-netem.8.html)。
-- **抖动隐式触发乱序**：`netem` 队列按发送时间戳出队，当抖动大于包间到达间隔时，后发包可能先出队，令 TCP 误判丢包并提前降窗[[16]](https://man7.org/linux/man-pages/man8/tc-netem.8.html)。
-- **qdisc 组合冲突与时钟精度**：`netem` 复用 `skb` 控制块存储延迟，与其他分层 qdisc 组合可能失效，且精度受限于内核时钟中断粒度[[16]](https://man7.org/linux/man-pages/man8/tc-netem.8.html)。
+`tc-netem(8)` 手册页记载了四条常见工程陷阱[[2]](https://man7.org/linux/man-pages/man8/tc-netem.8.html)：
+- **TSQ（TCP Small Queues）导致发送端出口注入失真**：内核 TSQ 会依据本机队列积压反压发送端；为测得逼真的 TCP 拥塞行为，`netem` 需挂载在接收端主机的入口（ingress，通常经 `ifb` 设备重定向），而非仅挂在发送端出口[[2]](https://man7.org/linux/man-pages/man8/tc-netem.8.html)。
+- **抖动隐式触发乱序**：`netem` 队列按发送时间戳出队，当抖动大于包间到达间隔时，后发包可能先出队，令 TCP 误判丢包并提前降窗[[2]](https://man7.org/linux/man-pages/man8/tc-netem.8.html)。
+- **qdisc 组合冲突与时钟精度**：`netem` 复用 `skb` 控制块存储延迟，与其他分层 qdisc 组合可能失效，且精度受限于内核时钟中断粒度[[2]](https://man7.org/linux/man-pages/man8/tc-netem.8.html)。
 - **无内置租约与特权面广**：需 `CAP_NET_ADMIN` 权限且无自动到期机制；若误施于 `hostNetwork: true` 容器或宿主根命名空间，会连带瘫痪 kubelet、节点 DNS 与同机全部租户。
 
 ### 2.2 进程与应用代理层：Envoy HTTP Fault Injection 的请求级切片
 
-验证上游超时、熔断与重试预算时，应用代理层比内核层更精准且可毫秒级撤回。Envoy 的 `type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault` 过滤器支持按目标 `upstream_cluster`、`downstream_nodes` 与 HTTP `headers` 精确匹配流量，注入延迟（`delay`）、HTTP/gRPC 错误中止（`abort`）与响应限速（`response_rate_limit`）[[14]](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)[[15]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto)。网格数据面细节见 [NET-16｜云原生｜南北网关与东西网格：Gateway API、Envoy、Sidecar 与 Ambient Mesh](https://zyaochen.github.io/sre-network/16-gateway-service-mesh/)。
+验证上游超时、熔断与重试预算时，应用代理层比内核层更精准且可毫秒级撤回。Envoy 的 `type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault` 过滤器支持按目标 `upstream_cluster`、`downstream_nodes` 与 HTTP `headers` 精确匹配流量，注入延迟（`delay`）、HTTP/gRPC 错误中止（`abort`）与响应限速（`response_rate_limit`）[[17]](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)[[18]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto)。网格数据面细节见 [NET-16｜云原生｜南北网关与东西网格：Gateway API、Envoy、Sidecar 与 Ambient Mesh](https://zyaochen.github.io/sre-network/16-gateway-service-mesh/)。
 
 使用 Envoy 故障过滤器有三条官方安全边界：
-1. **置于过滤器链最前端**：`envoy.filters.http.fault` 放在 router 等其他过滤器之前才能截获真实入口路径[[14]](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)。
-2. **用 `max_active_faults` 封顶并发故障并剥离外部不可信头**：开启头部动态控制（`x-envoy-fault-delay-request`、`x-envoy-fault-abort-request` 等）对不可信客户端暴露极具风险；官方建议配置 `max_active_faults` 限制最大并发活跃故障数，超额请求直接放行并递增 `faults_overflow` 计数[[14]](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)[[15]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto)。
-3. **留意 Dry-Run 跳过上限检查**：v3 Proto 的 Dry-Run 模式只记录 `aborts_dry_run` 与动态元数据而不真实中断请求，但它跳过 `max_active_faults` 校验，因此 Dry-Run 命中数可能高于真实强制执行时的中止数[[15]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto)。
+1. **置于过滤器链最前端**：`envoy.filters.http.fault` 放在 router 等其他过滤器之前才能截获真实入口路径[[17]](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)。
+2. **用 `max_active_faults` 封顶并发故障并剥离外部不可信头**：开启头部动态控制（`x-envoy-fault-delay-request`、`x-envoy-fault-abort-request` 等）对不可信客户端暴露极具风险；官方建议配置 `max_active_faults` 限制最大并发活跃故障数，超额请求直接放行并递增 `faults_overflow` 计数[[17]](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)[[18]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto)。
+3. **留意 Dry-Run 跳过上限检查**：v3 Proto 的 Dry-Run 模式只记录 `aborts_dry_run` 与动态元数据而不真实中断请求，但它跳过 `max_active_faults` 校验，因此 Dry-Run 命中数可能高于真实强制执行时的中止数[[18]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto)。
 
 ```yaml
 http_filters:
@@ -153,13 +153,13 @@ http_filters:
       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
 ```
 
-Envoy 无法模拟底层内核 TCP 半开连接耗尽、宿主机磁盘挂起或云控制面扩容拒绝，跨基础设施层的容灾检验需要交给集群与云控注入器[[14]](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)。
+Envoy 无法模拟底层内核 TCP 半开连接耗尽、宿主机磁盘挂起或云控制面扩容拒绝，跨基础设施层的容灾检验需要交给集群与云控注入器[[17]](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)。
 
 ### 2.3 集群与云控制面层：Chaos Mesh、LitmusChaos 与 AWS FIS 对比
 
-- **Chaos Mesh**：由 Controller Manager 与节点级特权 DaemonSet（`chaos-daemon`）组成。`NetworkChaos` 依赖内核 `NET_SCH_NETEM` 模块支持网络分区、延迟/丢包/乱序模拟与带宽限制[[18]](https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/)。官方文档明示前提：注入期间 Controller Manager 与 Chaos Daemon 之间的连接需要保持畅通，否则已注入的网络故障无法恢复[[18]](https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/)。工作流中通过 `StatusCheck` 执行 HTTP 健康探测并支持失败自动中止[[19]](https://chaos-mesh.org/docs/status-check-in-workflow/)，依赖 Kubernetes Finalizer 确保故障恢复后才删除 CRD[[20]](https://chaos-mesh.org/docs/clean-up-chaos-experiments/)。
+- **Chaos Mesh**：由 Controller Manager 与节点级特权 DaemonSet（`chaos-daemon`）组成。`NetworkChaos` 依赖内核 `NET_SCH_NETEM` 模块支持网络分区、延迟/丢包/乱序模拟与带宽限制[[19]](https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/)。官方文档明示前提：注入期间 Controller Manager 与 Chaos Daemon 之间的连接需要保持畅通，否则已注入的网络故障无法恢复[[19]](https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/)。工作流中通过 `StatusCheck` 执行 HTTP 健康探测并支持失败自动中止[[20]](https://chaos-mesh.org/docs/status-check-in-workflow/)，依赖 Kubernetes Finalizer 确保故障恢复后才删除 CRD[[8]](https://chaos-mesh.org/docs/clean-up-chaos-experiments/)。
 - **LitmusChaos**：核心差异在于可插拔 Resilience Probes（`httpProbe`、`promProbe`、`cmdProbe`、`k8sProbe`），支持 `SoT`、`EoT`、`Edge`、`Continuous` 与 `OnChaos`（仅在故障持续期内轮询）五种执行阶段，将各探针通过比例 `probeSuccessPercentage` 写入 `ChaosResult`，并以全部探针与内置准入/退出条件的逻辑与作为最终通过判据[[21]](https://docs.litmuschaos.io/docs/concepts/probes)。
-- **AWS Fault Injection Service（FIS）**：面向云基础设施层的托管注入平台。其官方场景库提供预构建的 AZ Availability: Power Interruption 场景，组合多项症状模拟单可用区断电[[10]](https://docs.aws.amazon.com/fis/latest/userguide/az-availability-scenario.html)。它通过 `aws:ec2:stop-instances` 停掉带 `AzImpairmentPower` 标签的实例（连带删除 EKS Pod、停止 ECS 任务），再通过 `aws:ec2:asg-insufficient-instance-capacity-error` 阻断坏区 Auto Scaling 扩容以检验静态稳定性[[13]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)，并同步叠加子网断联、RDS 与 ElastiCache 故障转移、EBS 卷无响应及 S3 Express One Zone 受损。默认先注入 30 min 断电症状，随后追加 30 min 模拟恢复期抖动[[10]](https://docs.aws.amazon.com/fis/latest/userguide/az-availability-scenario.html)。每个模板可配最多 5 条 Stop Conditions[[11]](https://docs.aws.amazon.com/fis/latest/userguide/fis-quotas.html)，且每账户每区域提供全局一键拉闸的 Safety Lever[[9]](https://docs.aws.amazon.com/fis/latest/userguide/safety-lever.html)。
+- **AWS Fault Injection Service（FIS）**：面向云基础设施层的托管注入平台。其官方场景库提供预构建的 AZ Availability: Power Interruption 场景，组合多项症状模拟单可用区断电[[22]](https://docs.aws.amazon.com/fis/latest/userguide/az-availability-scenario.html)。它通过 `aws:ec2:stop-instances` 停掉带 `AzImpairmentPower` 标签的实例（连带删除 EKS Pod、停止 ECS 任务），再通过 `aws:ec2:asg-insufficient-instance-capacity-error` 阻断坏区 Auto Scaling 扩容以检验静态稳定性[[23]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)，并同步叠加子网断联、RDS 与 ElastiCache 故障转移、EBS 卷无响应及 S3 Express One Zone 受损。默认先注入 30 min 断电症状，随后追加 30 min 模拟恢复期抖动[[22]](https://docs.aws.amazon.com/fis/latest/userguide/az-availability-scenario.html)。每个模板可配最多 5 条 Stop Conditions[[5]](https://docs.aws.amazon.com/fis/latest/userguide/fis-quotas.html)，且每账户每区域提供全局一键拉闸的 Safety Lever[[24]](https://docs.aws.amazon.com/fis/latest/userguide/safety-lever.html)。
 
 ![三层故障注入工具在粒度、权限面与清理风险上各划边界](assets/17-chaos-engineering-game-days/fig-04.svg)
 
@@ -167,7 +167,7 @@ Envoy 无法模拟底层内核 TCP 半开连接耗尽、宿主机磁盘挂起或
 
 真实生产退化常由「排队附加延迟」与「少量物理丢包」共同引发。用精确离散卷积模型（`calc/17.py` Model 2）可以算清为何两个单因素看似温和的故障叠加后会触发超时突变。
 
-设 3 层串行 RPC 调用链 $`A \to B \to C \to D`$（$`H = 3`$ 跳长连接）：单跳正常基线 $`t_0 = 30\text{ ms}`$（含处理与同机房集群网络 RTT，3 跳合计 90 ms），端到端截止时间 $`T_{\text{deadline}} = 500\text{ ms}`$（常态安全裕量 410 ms）。因短 RPC 载荷仅 1–2 个 MSS，丢包无法凑够 3 个 DupACK 触发快速重传，只能触发 TCP 重传超时（RTO）。RFC 6298 定义未测 RTT 前初始 RTO 为 1 s 及连续丢包指数退避[[17]](https://datatracker.ietf.org/doc/html/rfc6298)，已建长连接的 Linux 内核最小基线为 `TCP_RTO_MIN = 200 ms`。单次穿越丢包率 $`p`$ 的链路，经历 $`k`$ 次丢包（概率 $`p^k(1-p)`$）的额外重传耗时为 $`R(k) = \text{RTO}_1 \cdot (2^k - 1)`$（$`k=0 \to 0`$、$`k=1 \to 200\text{ ms}`$、$`k=2 \to 600\text{ ms}`$）。整条链路经 $`M`$ 次独立丢包口（单向 $`M=3`$，双向请求+响应 $`M=6`$）的精确卷积总耗时为：
+设 3 层串行 RPC 调用链 $`A \to B \to C \to D`$（$`H = 3`$ 跳长连接）：单跳正常基线 $`t_0 = 30\text{ ms}`$（含处理与同机房集群网络 RTT，3 跳合计 90 ms），端到端截止时间 $`T_{\text{deadline}} = 500\text{ ms}`$（常态安全裕量 410 ms）。因短 RPC 载荷仅 1–2 个 MSS，丢包无法凑够 3 个 DupACK 触发快速重传，只能触发 TCP 重传超时（RTO）。RFC 6298 定义未测 RTT 前初始 RTO 为 1 s 及连续丢包指数退避[[3]](https://datatracker.ietf.org/doc/html/rfc6298)，已建长连接的 Linux 内核最小基线为 `TCP_RTO_MIN = 200 ms`。单次穿越丢包率 $`p`$ 的链路，经历 $`k`$ 次丢包（概率 $`p^k(1-p)`$）的额外重传耗时为 $`R(k) = \text{RTO}_1 \cdot (2^k - 1)`$（$`k=0 \to 0`$、$`k=1 \to 200\text{ ms}`$、$`k=2 \to 600\text{ ms}`$）。整条链路经 $`M`$ 次独立丢包口（单向 $`M=3`$，双向请求+响应 $`M=6`$）的精确卷积总耗时为：
 
 $$T_{\text{total}} = H \cdot (t_0 + \Delta d) + \sum_{i=1}^{M} R(k_i), \qquad P_{\text{timeout}} = P(T_{\text{total}} > T_{\text{deadline}})$$
 
@@ -209,7 +209,7 @@ $$T_{\text{total}} = H \cdot (t_0 + \Delta d) + \sum_{i=1}^{M} R(k_i), \qquad P_
 
 ### 3.1 中止链路端到端延迟拆解：为何「30 秒止损」常变成 150 秒
 
-一次自动中止依次跨越四段串联耗时：$`T_{\text{abort}} = t_{\text{emit}} + t_{\text{eval}} + t_{\text{dispatch}} + t_{\text{converge}}`$。指标采集（$`t_{\text{emit}}`$）通常占 5–15 s；告警评估（$`t_{\text{eval}}`$）是最大耗时来源，Prometheus 受 `evaluation_interval` 与 `for` 持续窗口约束[[22]](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/)，CloudWatch 标准指标按 60 s 周期聚合，常规 `2 out of 2`（120 s）或 `3 out of 3`（180 s）直接把评估段推高至 2–3 分钟（长窗口稀释效应见 [OBS-09](https://zyaochen.github.io/sre-observability/09-promql-recording-burnrate/) 与 Google SRE Workbook[[6]](https://sre.google/workbook/alerting-on-slos/)）。控制面下发（$`t_{\text{dispatch}}`$）通常耗 2–10 s，其中 AWS FIS 在停止实验时会先完成当前动作尚未结束的 post-actions，且已停实验无法恢复[[8]](https://docs.aws.amazon.com/fis/latest/userguide/stop-experiment.html)。数据面收敛（$`t_{\text{converge}}`$）对 Envoy/`tc` 仅需 3–10 s，对实例重启或 BGP 边界路由重收敛则可达数十分钟[[23]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。
+一次自动中止依次跨越四段串联耗时：$`T_{\text{abort}} = t_{\text{emit}} + t_{\text{eval}} + t_{\text{dispatch}} + t_{\text{converge}}`$。指标采集（$`t_{\text{emit}}`$）通常占 5–15 s；告警评估（$`t_{\text{eval}}`$）是最大耗时来源，Prometheus 受 `evaluation_interval` 与 `for` 持续窗口约束[[6]](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/)，CloudWatch 标准指标按 60 s 周期聚合，常规 `2 out of 2`（120 s）或 `3 out of 3`（180 s）直接把评估段推高至 2–3 分钟（长窗口稀释效应见 [OBS-09](https://zyaochen.github.io/sre-observability/09-promql-recording-burnrate/) 与 Google SRE Workbook[[25]](https://sre.google/workbook/alerting-on-slos/)）。控制面下发（$`t_{\text{dispatch}}`$）通常耗 2–10 s，其中 AWS FIS 在停止实验时会先完成当前动作尚未结束的 post-actions，且已停实验无法恢复[[26]](https://docs.aws.amazon.com/fis/latest/userguide/stop-experiment.html)。数据面收敛（$`t_{\text{converge}}`$）对 Envoy/`tc` 仅需 3–10 s，对实例重启或 BGP 边界路由重收敛则可达数十分钟[[14]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。
 
 以单次实验最坏消耗不超过 99.95% 月度预算 0.5%（6.48 s 等效停机）为红线，`calc/17.py` Model 3 反推出六套架构对应的最大安全流量占比 $`f_{\max} = 6.48 / T_{\text{abort}}`$：
 
@@ -224,15 +224,15 @@ $$T_{\text{total}} = H \cdot (t_0 + \Delta d) + \sum_{i=1}^{M} R(k_i), \qquad P_
 
 ![纸面 30 秒中止常在采集、评估与收敛四段叠加下拖成 150 秒](assets/17-chaos-engineering-game-days/fig-06.svg)
 
-使用默认 `1 min × 2 点`（150 s）或 `1 min × 3 点`（210 s）CloudWatch 告警驱动 AWS FIS 时，0.5% 红线下的安全流量上限仅为 3%–4%。若要在 10% 流量下保持 60 s 级止损，需切换至 CloudWatch 10 s 高精度指标、Prometheus 专用短窗口规则（如 `rate(http_requests_total{status=~"5.."}[30s])` 配 `for: 15s`）或 Mantis 级实时流比对[[3]](https://arxiv.org/abs/1905.04648)。
+使用默认 `1 min × 2 点`（150 s）或 `1 min × 3 点`（210 s）CloudWatch 告警驱动 AWS FIS 时，0.5% 红线下的安全流量上限仅为 3%–4%。若要在 10% 流量下保持 60 s 级止损，需切换至 CloudWatch 10 s 高精度指标、Prometheus 专用短窗口规则（如 `rate(http_requests_total{status=~"5.."}[30s])` 配 `for: 15s`）或 Mantis 级实时流比对[[16]](https://arxiv.org/abs/1905.04648)。
 
 ### 3.2 Stop Conditions 与 StatusCheck 的三类静默盲区
 
-1. **指标断流掉进 `INSUFFICIENT_DATA`**：AWS FIS 仅在绑定告警进入 `ALARM` 状态时停止实验[[7]](https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html)。若网络分区切断指标上报，默认 `missing` 策略会让告警停在 `INSUFFICIENT_DATA` 而不触发中止。CloudWatch 官方文档明确指出，对于持续上报的回滚告警，可将 `TreatMissingData` 设为 `breaching`，把数据断流视同越界立即止损[[12]](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html)。
+1. **指标断流掉进 `INSUFFICIENT_DATA`**：AWS FIS 仅在绑定告警进入 `ALARM` 状态时停止实验[[4]](https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html)。若网络分区切断指标上报，默认 `missing` 策略会让告警停在 `INSUFFICIENT_DATA` 而不触发中止。CloudWatch 官方文档明确指出，对于持续上报的回滚告警，可将 `TreatMissingData` 设为 `breaching`，把数据断流视同越界立即止损[[7]](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html)。
 2. **监控自依赖**：若 Prometheus、Alertmanager 或 Chaos Controller 部署在被注入故障的同一可用区或 CNI 网段，实验引发的断网会同步失明中止通道（控制面自依赖详见 `PLT-05` 与 `PLT-08`）。中止观测平面需跨区物理隔离，并辅以区外黑盒合成拨测。
-3. **中止器自身逻辑缺陷与负测试缺失**：Chaos Mesh `StatusCheck` 依据连续失败数对比 `failureThreshold`[[19]](https://chaos-mesh.org/docs/status-check-in-workflow/)，但社区开放缺陷 `#5306` 暴露出当 `recordsHistoryLimit < failureThreshold` 时，裁剪后的记录永远无法达到阈值，导致 `abortWithStatusCheck` 静默失效[[26]](https://github.com/chaos-mesh/chaos-mesh/issues/5306)。因此任何自动中止链路进生产前都需执行一次「中止开关负测试」：临时设定必然越界的假阈值（如延迟 > 1 ms），实测系统在设计秒数内真实叫停实验。
+3. **中止器自身逻辑缺陷与负测试缺失**：Chaos Mesh `StatusCheck` 依据连续失败数对比 `failureThreshold`[[20]](https://chaos-mesh.org/docs/status-check-in-workflow/)，但社区开放缺陷 `#5306` 暴露出当 `recordsHistoryLimit < failureThreshold` 时，裁剪后的记录永远无法达到阈值，导致 `abortWithStatusCheck` 静默失效[[10]](https://github.com/chaos-mesh/chaos-mesh/issues/5306)。因此任何自动中止链路进生产前都需执行一次「中止开关负测试」：临时设定必然越界的假阈值（如延迟 > 1 ms），实测系统在设计秒数内真实叫停实验。
 
-在单实验约束之上，AWS FIS 为每账户每区域提供全局一键拉闸的 Safety Lever（默认 `disengaged`）；真实事故突发时切换为 `engaged` 即可立即停掉全部运行中实验并拒启新实验[[9]](https://docs.aws.amazon.com/fis/latest/userguide/safety-lever.html)。开关高可用设计详见 [CTL-16｜变更控制｜功能开关与熔断开关：评估一致性、开关依赖、过期开关清理与开关系统自身故障](https://zyaochen.github.io/sre-control/16-feature-flags-kill-switch/)：
+在单实验约束之上，AWS FIS 为每账户每区域提供全局一键拉闸的 Safety Lever（默认 `disengaged`）；真实事故突发时切换为 `engaged` 即可立即停掉全部运行中实验并拒启新实验[[24]](https://docs.aws.amazon.com/fis/latest/userguide/safety-lever.html)。开关高可用设计详见 [CTL-16｜变更控制｜功能开关与熔断开关：评估一致性、开关依赖、过期开关清理与开关系统自身故障](https://zyaochen.github.io/sre-control/16-feature-flags-kill-switch/)：
 
 ```bash
 aws fis update-safety-lever-state \
@@ -242,11 +242,11 @@ aws fis update-safety-lever-state \
 
 ### 3.3 不可逆动作边界、带外硬超时（TTL）与残留规则清理防线
 
-故障动作按可逆性分两类：可逆持续注入（`tc netem`、Envoy 中止、NACL 黑洞）可在中止后数秒撤回；不可逆瞬时破坏（停 EC2 实例、删 Pod、RDS 主备切换）一旦发出，Stop Condition 只能阻止工作流后续动作而无法把已停机实例立刻复原[[8]](https://docs.aws.amazon.com/fis/latest/userguide/stop-experiment.html)，需靠事前标签白名单与目标数上限锁死影响面。
+故障动作按可逆性分两类：可逆持续注入（`tc netem`、Envoy 中止、NACL 黑洞）可在中止后数秒撤回；不可逆瞬时破坏（停 EC2 实例、删 Pod、RDS 主备切换）一旦发出，Stop Condition 只能阻止工作流后续动作而无法把已停机实例立刻复原[[26]](https://docs.aws.amazon.com/fis/latest/userguide/stop-experiment.html)，需靠事前标签白名单与目标数上限锁死影响面。
 
 防备「控制面断联致底层规则永久残留」依靠三道防线：
 - **带外硬超时（Dead-Man's Switch）**：手工或脚本级 `tc netem` 注入前，先用节点本地独立定时器（如 `systemd-run --on-active=120s`）预埋清理任务，即使控制面完全失联也能按本地时钟自清。
-- **慎用 Finalizer 强删**：Chaos Mesh 官方文档警示，`chaos-mesh.chaos-mesh.org/cleanFinalizer=forced` 注解仅强制剥离卡死的 CRD Finalizer，可能在目标对象上遗留未恢复的底层规则[[20]](https://chaos-mesh.org/docs/clean-up-chaos-experiments/)；强删后需随即巡检节点网络命名空间或滚动重建目标 Pod。
+- **慎用 Finalizer 强删**：Chaos Mesh 官方文档警示，`chaos-mesh.chaos-mesh.org/cleanFinalizer=forced` 注解仅强制剥离卡死的 CRD Finalizer，可能在目标对象上遗留未恢复的底层规则[[8]](https://chaos-mesh.org/docs/clean-up-chaos-experiments/)；强删后需随即巡检节点网络命名空间或滚动重建目标 Pod。
 - **实验后零残留机械验收**：流水线末尾统一核查 `tc qdisc show`、`iptables-save`、`ipset list` 与 Envoy `config_dump`，并确认 SLI 在 3 分钟内回归基线。
 
 ---
@@ -258,7 +258,7 @@ aws fis update-safety-lever-state \
 ### 4.1 识别四种典型的「剧场式演练」反模式
 
 - **专挑无状态边缘服务**：反复杀挂着 CDN 的 20 副本无状态渲染 Pod，却以「太核心」为由永久豁免主从数据库切换、分布式锁与认证中心，让最脆弱的有状态链路零验证裸奔。
-- **事前秘密扩容与手工预热**：季度单 AZ 撤离前悄悄把另两区副本翻倍、调大连接池并派人盯屏秒级手救，演练完再缩回原样；这种作弊演练无法检验真实凌晨故障时的常态静态稳定性[[13]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)（跨区容量预置见 `PLT-19`）。
+- **事前秘密扩容与手工预热**：季度单 AZ 撤离前悄悄把另两区副本翻倍、调大连接池并派人盯屏秒级手救，演练完再缩回原样；这种作弊演练无法检验真实凌晨故障时的常态静态稳定性[[23]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)（跨区容量预置见 `PLT-19`）。
 - **永远选凌晨低谷并绕开核心依赖**：在峰值 10% 的低流量下做断网，既不触发连接池竞争与重试风暴，也撞不上云扩容 API 限流。
 - **只留报告不落回归**：演练发现了缺少超时、告警迟到与 Runbook 过期，复盘记下待办便归档关单，既不跟踪修复也不原样重跑，半年后同款缺陷在真实事故中爆发。
 
@@ -268,9 +268,9 @@ aws fis update-safety-lever-state \
 
 两套公开长期运行的高真效度体系为平台团队提供了可参照标尺：
 
-- **Google DiRT（Disaster Recovery Testing）**：Google SRE 书第 33 章记载，年度 DiRT 主动把生产系统推向极限并制造可控真实中断，目标明确指向三件事：验证系统反应符合预期、发现意外弱点、加固系统以防失控事故[[4]](https://sre.google/sre-book/lessons-learned/)。该章亦将灾备演练（Preparedness and Disaster Testing）与无指责复盘文化（Postmortem Culture）并列为高可靠行业共有的核心实践，强调通过系统性调查与纠正预防措施防止同类故障复发[[4]](https://sre.google/sre-book/lessons-learned/)。
-- **Wikimedia 半年期活流量数据中心切换**：`Switch_Datacenter` 规范规定主备双中心（`eqiad` 与 `codfw`）每半年互换且不立刻切回[[24]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。正式切换前 10 周公告，前 3 周对 `sre.switchdc.mediawiki` 与 `sre.discovery.datacenter` 执行 `--dry-run`、并对 `sre.switchdc.mediawiki` 执行 `--live-test` 扫描脚本回归。正式切换分 8 天推进：Day 1 流量与基础服务排空 → Day 2 短时只读窗口完成 MediaWiki 数据库主从锁写切换 → Day 3 部署服务与特殊任务 → Day 8 重新合池[[24]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。切过去要真实承接半年全球流量，从机制上堵死了临时扩容作弊空间。
-- **Netflix ChAP 持续微实验**：将延迟与故障注入嵌入 Spinnaker 流水线，以真实流量小切片常态化比对基线与实验组，把单次演练发现沉淀为持续回归检测[[3]](https://arxiv.org/abs/1905.04648)。
+- **Google DiRT（Disaster Recovery Testing）**：Google SRE 书第 33 章记载，年度 DiRT 主动把生产系统推向极限并制造可控真实中断，目标明确指向三件事：验证系统反应符合预期、发现意外弱点、加固系统以防失控事故[[11]](https://sre.google/sre-book/lessons-learned/)。该章亦将灾备演练（Preparedness and Disaster Testing）与无指责复盘文化（Postmortem Culture）并列为高可靠行业共有的核心实践，强调通过系统性调查与纠正预防措施防止同类故障复发[[11]](https://sre.google/sre-book/lessons-learned/)。
+- **Wikimedia 半年期活流量数据中心切换**：`Switch_Datacenter` 规范规定主备双中心（`eqiad` 与 `codfw`）每半年互换且不立刻切回[[12]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。正式切换前 10 周公告，前 3 周对 `sre.switchdc.mediawiki` 与 `sre.discovery.datacenter` 执行 `--dry-run`、并对 `sre.switchdc.mediawiki` 执行 `--live-test` 扫描脚本回归。正式切换分 8 天推进：Day 1 流量与基础服务排空 → Day 2 短时只读窗口完成 MediaWiki 数据库主从锁写切换 → Day 3 部署服务与特殊任务 → Day 8 重新合池[[12]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。切过去要真实承接半年全球流量，从机制上堵死了临时扩容作弊空间。
+- **Netflix ChAP 持续微实验**：将延迟与故障注入嵌入 Spinnaker 流水线，以真实流量小切片常态化比对基线与实验组，把单次演练发现沉淀为持续回归检测[[16]](https://arxiv.org/abs/1905.04648)。
 
 ### 4.3 演练真效度 5 维审计卡与四象限推进路线
 
@@ -296,9 +296,9 @@ aws fis update-safety-lever-state \
 
 ### 5.1 【公开事故】GitHub 互联网边缘机房活流量切流演练中断（2023 年 6 月）：HA 并行运行掩盖独立接管缺陷与 BGP 重收敛延迟
 
-2023 年 7 月 12 日，GitHub 官方博客发布《GitHub Availability Report: June 2023》，披露 2023 年 6 月 29 日一次计划内活流量故障转移演练引发约 32 分钟区域中断的经过[[23]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。
+2023 年 7 月 12 日，GitHub 官方博客发布《GitHub Availability Report: June 2023》，披露 2023 年 6 月 29 日一次计划内活流量故障转移演练引发约 32 分钟区域中断的经过[[14]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。
 
-为消除网络架构历史单点，GitHub 于 2023 年 1 月建成第二座互联网边缘接入设施，此后一直与第一座边缘设施在高可用（HA）架构下共同活跃转发生产流量[[23]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。6 月 29 日团队作为设施验收步骤执行活流量故障转移测试，验证主设施失效时副设施能否独立接管。自 17:39 UTC 起，测试暴露了副侧一处网络路径配置缺陷（network path configuration issue），使其无法正确承担主设施角色，导致北美部分地区（尤其是美国东海岸）与南美地区访问中断约 32 分钟[[23]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。监控立即告警，团队在接警 2 分钟内（within two minutes of being alerted）回滚变更并恢复主设施在线，但随后流量重平衡与边界路由器重收敛耗去大量额外时间，最终历时约 32 分钟才恢复公网连通[[23]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。
+为消除网络架构历史单点，GitHub 于 2023 年 1 月建成第二座互联网边缘接入设施，此后一直与第一座边缘设施在高可用（HA）架构下共同活跃转发生产流量[[14]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。6 月 29 日团队作为设施验收步骤执行活流量故障转移测试，验证主设施失效时副设施能否独立接管。自 17:39 UTC 起，测试暴露了副侧一处网络路径配置缺陷（network path configuration issue），使其无法正确承担主设施角色，导致北美部分地区（尤其是美国东海岸）与南美地区访问中断约 32 分钟[[14]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。监控立即告警，团队在接警 2 分钟内（within two minutes of being alerted）回滚变更并恢复主设施在线，但随后流量重平衡与边界路由器重收敛耗去大量额外时间，最终历时约 32 分钟才恢复公网连通[[14]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。
 
 这起事故印证了两项机制判断：其一，第二设施并行跑了五个月真实流量，却未暴露独立承接主角色的路由配置缺陷，证明只有真实切流演练能验出隐性单点；其二，指令回滚耗时（2 分钟）远不等于数据面物理收敛耗时（32 分钟，按全量等效算达 99.95% 月度预算的 148.15%），凡触及 BGP/DNS 的大半径演练需以物理收敛上限而非 API 回滚耗时评估爆炸半径。
 
@@ -307,13 +307,13 @@ aws fis update-safety-lever-state \
 两起经 GitHub API 源码级核实的 `chaos-mesh/chaos-mesh` 真实缺陷，分别击中了「清理残留」与「自动中止」两道防线：
 
 1. **NetworkChaos 目标容器进入 `CrashLoopBackOff` 致 `ipset`/`iptables`/`tc` 永久残留（Issue `#4827` / PR `#4829`，已于 2026-04-16 合入）**：
-   2026 年 2 月社区在 Chaos Mesh v2.7.x（Kubernetes v1.32.9-eks）上报告了一类清理死锁。当 `NetworkChaos` 分区阻断 Pod 的 liveness probe 使应用容器进入 `CrashLoopBackOff` 后，清理阶段 `chaos-daemon` 调用 `GetPidFromContainerID` 获取应用容器 PID 会失败（`"task not found"`），无法切入其 network namespace 刷除规则[[25]](https://github.com/chaos-mesh/chaos-mesh/pull/4829)。因 Pod 网络命名空间由持久存活的 pause/sandbox 容器持有，旧的 `iptables`、`ipset` 与 `tc` 规则永久滞留，把 Pod 锁死在无限重启循环里，即便删掉 CRD 也无法自愈。贡献者 `kklysenko` 提交的 PR `#4829`（2026-02-11 提交，2026-04-16 正式合入 `merged: true`）通过新增 `GetSandboxPidFromPodUID` 回退查询 pause 容器 PID 修复了该死锁[[25]](https://github.com/chaos-mesh/chaos-mesh/pull/4829)。
+   2026 年 2 月社区在 Chaos Mesh v2.7.x（Kubernetes v1.32.9-eks）上报告了一类清理死锁。当 `NetworkChaos` 分区阻断 Pod 的 liveness probe 使应用容器进入 `CrashLoopBackOff` 后，清理阶段 `chaos-daemon` 调用 `GetPidFromContainerID` 获取应用容器 PID 会失败（`"task not found"`），无法切入其 network namespace 刷除规则[[9]](https://github.com/chaos-mesh/chaos-mesh/pull/4829)。因 Pod 网络命名空间由持久存活的 pause/sandbox 容器持有，旧的 `iptables`、`ipset` 与 `tc` 规则永久滞留，把 Pod 锁死在无限重启循环里，即便删掉 CRD 也无法自愈。贡献者 `kklysenko` 提交的 PR `#4829`（2026-02-11 提交，2026-04-16 正式合入 `merged: true`）通过新增 `GetSandboxPidFromPodUID` 回退查询 pause 容器 PID 修复了该死锁[[9]](https://github.com/chaos-mesh/chaos-mesh/pull/4829)。
 2. **StatusCheck 记录上限低于阈值致自动中止静默失效（Issue `#5306` / PR `#5307`，截至 2026 年 12 月仍处于 `open` 状态，尚未合入）**：
-   2026 年 12 月 6 日披露的缺陷涉及 `StatusCheck` 的记录裁剪逻辑。当 `recordsHistoryLimit` 小于 `failureThreshold`（或 Synchronous 模式的 `successThreshold`）时，`controllers/statuscheck/worker.go` 自行计数达标后停机，但 `controllers/statuscheck/conditions.go` 却基于已被裁剪至 `recordsHistoryLimit` 长度的 `status.records` 计算连续失败数，导致 `isThresholdExceed` 恒为 `false`[[26]](https://github.com/chaos-mesh/chaos-mesh/issues/5306)。未设 `duration` 时节点永久挂起，设了 `duration` 则按 `DurationExceed` 而非 `FailureThresholdExceed` 结束，导致依赖 `abortWithStatusCheck` 的工作流完全跳过自动中止。截至 2026 年 12 月核对，Issue `#5306` 与修复 PR `#5307` 仍为 `open` 未合入状态[[26]](https://github.com/chaos-mesh/chaos-mesh/issues/5306)。
+   2026 年 12 月 6 日披露的缺陷涉及 `StatusCheck` 的记录裁剪逻辑。当 `recordsHistoryLimit` 小于 `failureThreshold`（或 Synchronous 模式的 `successThreshold`）时，`controllers/statuscheck/worker.go` 自行计数达标后停机，但 `controllers/statuscheck/conditions.go` 却基于已被裁剪至 `recordsHistoryLimit` 长度的 `status.records` 计算连续失败数，导致 `isThresholdExceed` 恒为 `false`[[10]](https://github.com/chaos-mesh/chaos-mesh/issues/5306)。未设 `duration` 时节点永久挂起，设了 `duration` 则按 `DurationExceed` 而非 `FailureThresholdExceed` 结束，导致依赖 `abortWithStatusCheck` 的工作流完全跳过自动中止。截至 2026 年 12 月核对，Issue `#5306` 与修复 PR `#5307` 仍为 `open` 未合入状态[[10]](https://github.com/chaos-mesh/chaos-mesh/issues/5306)。
 
 ### 5.3 【厂商公告】Wikimedia Foundation 半年期活流量切换与 Google DiRT 演练纪律
 
-Wikimedia 公开的 `Switch_Datacenter` 手册将双中心（`eqiad`/`codfw`）每半年一次的活流量切换固定为制度化交付：提前 10 周通知、提前 3 周用 `--dry-run` 与 Live Test 扫描剧本漂移、正式切换按 Day 1 流量排空 → Day 2 短时只读锁主切换 → Day 3 部署机迁移 → Day 8 合池推进，且切过去真实运行半年不回切，从机制上根除了事前临时扩容作弊[[24]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。Google SRE Book 第 33 章记录的年度 DiRT 演练与无指责复盘文化，则将「主动制造可控生产中断以验证系统响应、暴露未知弱点并加固系统」确立为常态化工程纪律[[4]](https://sre.google/sre-book/lessons-learned/)。
+Wikimedia 公开的 `Switch_Datacenter` 手册将双中心（`eqiad`/`codfw`）每半年一次的活流量切换固定为制度化交付：提前 10 周通知、提前 3 周用 `--dry-run` 与 Live Test 扫描剧本漂移、正式切换按 Day 1 流量排空 → Day 2 短时只读锁主切换 → Day 3 部署机迁移 → Day 8 合池推进，且切过去真实运行半年不回切，从机制上根除了事前临时扩容作弊[[12]](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)。Google SRE Book 第 33 章记录的年度 DiRT 演练与无指责复盘文化，则将「主动制造可控生产中断以验证系统响应、暴露未知弱点并加固系统」确立为常态化工程纪律[[11]](https://sre.google/sre-book/lessons-learned/)。
 
 ### 5.4 【示意】3 层串行 RPC 复合注入叠加监控自依赖导致的自动中止失灵推演
 
@@ -367,57 +367,57 @@ Wikimedia 公开的 `Switch_Datacenter` 手册将双中心（`eqiad`/`codfw`）�
 
 ## 参考文献
 
-[1] Principles of Chaos Community. Principles of Chaos Engineering (2019) [https://principlesofchaos.org/](https://principlesofchaos.org/)
+[1] Chris Jones, John Wilkes, Niall Murphy, Cody Smith (Google). Site Reliability Engineering — Chapter 4: Service Level Objectives (2016) [https://sre.google/sre-book/service-level-objectives/](https://sre.google/sre-book/service-level-objectives/)
 
-[2] Ali Basiri, Niosha Behnam, Ruud de Rooij, Lorin Hochstein, Luke Kosewski, Justin Reynolds, Casey Rosenthal. Chaos Engineering (IEEE Software 2016 / arXiv:1702.05843) [https://arxiv.org/abs/1702.05843](https://arxiv.org/abs/1702.05843)
+[2] Linux man-pages Project. tc-netem(8) — Network Emulator Manual Page (2026) [https://man7.org/linux/man-pages/man8/tc-netem.8.html](https://man7.org/linux/man-pages/man8/tc-netem.8.html)
 
-[3] Ali Basiri, Lorin Hochstein, Nora Jones, Haley Tucker. Automating Chaos Experiments in Production (IEEE/ACM ICSE-SEIP 2019 / arXiv:1905.04648) [https://arxiv.org/abs/1905.04648](https://arxiv.org/abs/1905.04648)
+[3] Vern Paxson, Mark Allman, Jerry Chu, Matt Sargent (IETF). RFC 6298: Computing TCP's Retransmission Timer (2011) [https://datatracker.ietf.org/doc/html/rfc6298](https://datatracker.ietf.org/doc/html/rfc6298)
 
-[4] Jennifer Petoff (Google). Site Reliability Engineering — Chapter 33: Lessons Learned from Other Industries (DiRT) (2016) [https://sre.google/sre-book/lessons-learned/](https://sre.google/sre-book/lessons-learned/)
+[4] Amazon Web Services. AWS Fault Injection Service User Guide: Stop conditions for AWS FIS (2026) [https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html](https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html)
 
-[5] Chris Jones, John Wilkes, Niall Murphy, Cody Smith (Google). Site Reliability Engineering — Chapter 4: Service Level Objectives (2016) [https://sre.google/sre-book/service-level-objectives/](https://sre.google/sre-book/service-level-objectives/)
+[5] Amazon Web Services. AWS Fault Injection Service User Guide: Quotas and limitations for AWS FIS (2026) [https://docs.aws.amazon.com/fis/latest/userguide/fis-quotas.html](https://docs.aws.amazon.com/fis/latest/userguide/fis-quotas.html)
 
-[6] Steven Thurgood, Jess Frame, Anthony Lenton, Carmela Quinito, Anton Tolchanov, Nejc Trdin (Google). The Site Reliability Workbook — Chapter 5: Alerting on SLOs (2018) [https://sre.google/workbook/alerting-on-slos/](https://sre.google/workbook/alerting-on-slos/)
+[6] Prometheus Authors (CNCF). Alerting rules Documentation (2026) [https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/)
 
-[7] Amazon Web Services. AWS Fault Injection Service User Guide: Stop conditions for AWS FIS (2026) [https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html](https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html)
+[7] Amazon Web Services. Amazon CloudWatch User Guide: Configuring how CloudWatch alarms treat missing data (2026) [https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html)
 
-[8] Amazon Web Services. AWS Fault Injection Service User Guide: Stop an experiment (2026) [https://docs.aws.amazon.com/fis/latest/userguide/stop-experiment.html](https://docs.aws.amazon.com/fis/latest/userguide/stop-experiment.html)
+[8] Chaos Mesh Authors (CNCF). Clean up Chaos Experiments (2026) [https://chaos-mesh.org/docs/clean-up-chaos-experiments/](https://chaos-mesh.org/docs/clean-up-chaos-experiments/)
 
-[9] Amazon Web Services. AWS Fault Injection Service User Guide: Safety Levers for AWS FIS (2026) [https://docs.aws.amazon.com/fis/latest/userguide/safety-lever.html](https://docs.aws.amazon.com/fis/latest/userguide/safety-lever.html)
+[9] Chaos Mesh Contributors (kklysenko). PR #4829: fix(chaosdaemon): use sandbox container for NetworkChaos recovery as fallback (merged 2026-04-16) [https://github.com/chaos-mesh/chaos-mesh/pull/4829](https://github.com/chaos-mesh/chaos-mesh/pull/4829)
 
-[10] Amazon Web Services. AWS Fault Injection Service User Guide: AZ Availability — Power Interruption Scenario (2026) [https://docs.aws.amazon.com/fis/latest/userguide/az-availability-scenario.html](https://docs.aws.amazon.com/fis/latest/userguide/az-availability-scenario.html)
+[10] Chaos Mesh Contributors. Issue #5306: StatusCheck never completes when recordsHistoryLimit is lower than the threshold (open, 2026-12-06) [https://github.com/chaos-mesh/chaos-mesh/issues/5306](https://github.com/chaos-mesh/chaos-mesh/issues/5306)
 
-[11] Amazon Web Services. AWS Fault Injection Service User Guide: Quotas and limitations for AWS FIS (2026) [https://docs.aws.amazon.com/fis/latest/userguide/fis-quotas.html](https://docs.aws.amazon.com/fis/latest/userguide/fis-quotas.html)
+[11] Jennifer Petoff (Google). Site Reliability Engineering — Chapter 33: Lessons Learned from Other Industries (DiRT) (2016) [https://sre.google/sre-book/lessons-learned/](https://sre.google/sre-book/lessons-learned/)
 
-[12] Amazon Web Services. Amazon CloudWatch User Guide: Configuring how CloudWatch alarms treat missing data (2026) [https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html)
+[12] Wikimedia Foundation SRE. Wikitech: Switch Datacenter (2026) [https://wikitech.wikimedia.org/wiki/Switch_Datacenter](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)
 
-[13] Mike Furr (AWS Builders' Library). Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
+[13] Principles of Chaos Community. Principles of Chaos Engineering (2019) [https://principlesofchaos.org/](https://principlesofchaos.org/)
 
-[14] Envoy Proxy Authors. Envoy Documentation: HTTP Fault Injection Filter (2026) [https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)
+[14] Jakub Oleksy (GitHub). GitHub Availability Report: June 2023 (2023) [https://github.blog/news-insights/company-news/github-availability-report-june-2023/](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)
 
-[15] Envoy Proxy Authors. Envoy v3 API Reference: Fault Injection Proto (2026) [https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto)
+[15] Ali Basiri, Niosha Behnam, Ruud de Rooij, Lorin Hochstein, Luke Kosewski, Justin Reynolds, Casey Rosenthal. Chaos Engineering (IEEE Software 2016 / arXiv:1702.05843) [https://arxiv.org/abs/1702.05843](https://arxiv.org/abs/1702.05843)
 
-[16] Linux man-pages Project. tc-netem(8) — Network Emulator Manual Page (2026) [https://man7.org/linux/man-pages/man8/tc-netem.8.html](https://man7.org/linux/man-pages/man8/tc-netem.8.html)
+[16] Ali Basiri, Lorin Hochstein, Nora Jones, Haley Tucker. Automating Chaos Experiments in Production (IEEE/ACM ICSE-SEIP 2019 / arXiv:1905.04648) [https://arxiv.org/abs/1905.04648](https://arxiv.org/abs/1905.04648)
 
-[17] Vern Paxson, Mark Allman, Jerry Chu, Matt Sargent (IETF). RFC 6298: Computing TCP's Retransmission Timer (2011) [https://datatracker.ietf.org/doc/html/rfc6298](https://datatracker.ietf.org/doc/html/rfc6298)
+[17] Envoy Proxy Authors. Envoy Documentation: HTTP Fault Injection Filter (2026) [https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)
 
-[18] Chaos Mesh Authors (CNCF). Simulate Network Faults on Kubernetes (2026) [https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/](https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/)
+[18] Envoy Proxy Authors. Envoy v3 API Reference: Fault Injection Proto (2026) [https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto)
 
-[19] Chaos Mesh Authors (CNCF). Status Check in Workflow (2026) [https://chaos-mesh.org/docs/status-check-in-workflow/](https://chaos-mesh.org/docs/status-check-in-workflow/)
+[19] Chaos Mesh Authors (CNCF). Simulate Network Faults on Kubernetes (2026) [https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/](https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/)
 
-[20] Chaos Mesh Authors (CNCF). Clean up Chaos Experiments (2026) [https://chaos-mesh.org/docs/clean-up-chaos-experiments/](https://chaos-mesh.org/docs/clean-up-chaos-experiments/)
+[20] Chaos Mesh Authors (CNCF). Status Check in Workflow (2026) [https://chaos-mesh.org/docs/status-check-in-workflow/](https://chaos-mesh.org/docs/status-check-in-workflow/)
 
 [21] LitmusChaos Authors (CNCF). Litmus Documentation: Resilience Probes (2026) [https://docs.litmuschaos.io/docs/concepts/probes](https://docs.litmuschaos.io/docs/concepts/probes)
 
-[22] Prometheus Authors (CNCF). Alerting rules Documentation (2026) [https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/)
+[22] Amazon Web Services. AWS Fault Injection Service User Guide: AZ Availability — Power Interruption Scenario (2026) [https://docs.aws.amazon.com/fis/latest/userguide/az-availability-scenario.html](https://docs.aws.amazon.com/fis/latest/userguide/az-availability-scenario.html)
 
-[23] Jakub Oleksy (GitHub). GitHub Availability Report: June 2023 (2023) [https://github.blog/news-insights/company-news/github-availability-report-june-2023/](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)
+[23] Mike Furr (AWS Builders' Library). Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
 
-[24] Wikimedia Foundation SRE. Wikitech: Switch Datacenter (2026) [https://wikitech.wikimedia.org/wiki/Switch_Datacenter](https://wikitech.wikimedia.org/wiki/Switch_Datacenter)
+[24] Amazon Web Services. AWS Fault Injection Service User Guide: Safety Levers for AWS FIS (2026) [https://docs.aws.amazon.com/fis/latest/userguide/safety-lever.html](https://docs.aws.amazon.com/fis/latest/userguide/safety-lever.html)
 
-[25] Chaos Mesh Contributors (kklysenko). PR #4829: fix(chaosdaemon): use sandbox container for NetworkChaos recovery as fallback (merged 2026-04-16) [https://github.com/chaos-mesh/chaos-mesh/pull/4829](https://github.com/chaos-mesh/chaos-mesh/pull/4829)
+[25] Steven Thurgood, Jess Frame, Anthony Lenton, Carmela Quinito, Anton Tolchanov, Nejc Trdin (Google). The Site Reliability Workbook — Chapter 5: Alerting on SLOs (2018) [https://sre.google/workbook/alerting-on-slos/](https://sre.google/workbook/alerting-on-slos/)
 
-[26] Chaos Mesh Contributors. Issue #5306: StatusCheck never completes when recordsHistoryLimit is lower than the threshold (open, 2026-12-06) [https://github.com/chaos-mesh/chaos-mesh/issues/5306](https://github.com/chaos-mesh/chaos-mesh/issues/5306)
+[26] Amazon Web Services. AWS Fault Injection Service User Guide: Stop an experiment (2026) [https://docs.aws.amazon.com/fis/latest/userguide/stop-experiment.html](https://docs.aws.amazon.com/fis/latest/userguide/stop-experiment.html)
 
 ---
 

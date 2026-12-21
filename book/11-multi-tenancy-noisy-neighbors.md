@@ -4,11 +4,11 @@
 
 ## 核心结论
 
-- **控制面隔离靠 APF 分池、系统零出借与借用上限**：默认 `kube-apiserver` 总并发预算为 `ServerCL = 600` 席（`--max-requests-inflight=400` 加 `--max-mutating-requests-inflight=200`）[[4]](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/)。默认配置下业务 ServiceAccount 全归入 `workload-low`（标称 245 席、借用无上限），空闲期可借走他层 123 席、最高占 368 席（61.3%）。将 `node-high`/`system`/`leader-election` 锁为零出借，为独立租户层 `tenant-standard`（标称 147 席）设 `borrowingLimitPercent: 25`（最多借 37 席），并配 128 选 6 Shuffle Sharding（单噪声租户全撞概率 $`1.844 \times 10^{-10}`$）。该组合可把未加固 `system` 层突发尾延迟从 9.00 s 压至 6.62 s，加固后系统层额外延迟归零[[1]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)。
-- **APF 管并发不管大 LIST 堆内存，需叠加流式传输与体量估席**：WatchList 把基准内存从 20 GB 压至 2 GB（10 倍），v1.33 流式编码把 10 并发 1 GB 列表从 70–80 GB 压至 3 GB（20 倍）。v1.34 默认开启 `SizeBasedListCostEstimate`，并经 PR #133034 把大 `LIST` 座椅上限从 10 提至 100[[5]](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)[[6]](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/)[[7]](https://kubernetes.io/blog/2025/05/09/kubernetes-v1-33-streaming-list-responses/)。
-- **内存超卖 1.50× 与峰值相关性是 OOM 驱逐拐点**：64 GiB 节点（硬驱逐点 63.90 GiB）混部 20 个 `Requests = 2.56 GiB` 的 Pod（承诺率 80%），单 Pod 以 P95 概率 5% 冲顶。超卖比从 1.25× 升至 1.50× 时，30 节点月度驱逐概率从 0.43% 跳至 99.92%（月均 7.11 次），2.00× 达 100.00%（月均 343.47 次）。叠加相关性 $`\rho = 0.30`$ 后，2.00× 下单窗口驱逐率达 9.87%（月均 2,131.2 次）[[12]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。
-- **本地临时盘（`ephemeral-storage`）驱逐绕过 PDB 且存在句柄漏计盲区**：200 GiB 根盘在余量 80 GiB 时，25 MiB/s 失控写日志只需 54.61 分钟即触及 `nodefs.available < 10%`[[11]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。受未关闭 Issue #83107 影响，已删但保持打开句柄的文件对 kubelet 不可见，会率先清退同机无辜邻居[[25]](https://github.com/kubernetes/kubernetes/issues/83107)。
-- **四级隔离梯度存在清晰的单租户经济拐点**：按 2026 年 12 月 AWS EKS / GKE 定价（标准 73.00 USD/month、扩展支持 438.00 USD/month），10 个中等租户（24 vCPU / 96 GiB）共享大集群月费 9,949.20 USD，vCluster 共享节点仅 10,229.52 USD（+2.82%），独立节点池 14,714.64 USD（+47.90%）。独立 10 集群标准支持为 15,396.00 USD（+54.75%）、扩展支持达 19,046.00 USD（+84.66%）；单租户达 96–144 vCPU 后，独立集群标准溢价收窄至 17.82%–9.94%[[19]](https://aws.amazon.com/eks/pricing/)[[20]](https://cloud.google.com/kubernetes-engine/pricing)。
+- **控制面隔离靠 APF 分池、系统零出借与借用上限**：默认 `kube-apiserver` 总并发预算为 `ServerCL = 600` 席（`--max-requests-inflight=400` 加 `--max-mutating-requests-inflight=200`）[[1]](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/)。默认配置下业务 ServiceAccount 全归入 `workload-low`（标称 245 席、借用无上限），空闲期可借走他层 123 席、最高占 368 席（61.3%）。将 `node-high`/`system`/`leader-election` 锁为零出借，为独立租户层 `tenant-standard`（标称 147 席）设 `borrowingLimitPercent: 25`（最多借 37 席），并配 128 选 6 Shuffle Sharding（单噪声租户全撞概率 $`1.844 \times 10^{-10}`$）。该组合可把未加固 `system` 层突发尾延迟从 9.00 s 压至 6.62 s，加固后系统层额外延迟归零[[2]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)。
+- **APF 管并发不管大 LIST 堆内存，需叠加流式传输与体量估席**：WatchList 把基准内存从 20 GB 压至 2 GB（10 倍），v1.33 流式编码把 10 并发 1 GB 列表从 70–80 GB 压至 3 GB（20 倍）。v1.34 默认开启 `SizeBasedListCostEstimate`，并经 PR #133034 把大 `LIST` 座椅上限从 10 提至 100[[3]](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)[[4]](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/)[[5]](https://kubernetes.io/blog/2025/05/09/kubernetes-v1-33-streaming-list-responses/)。
+- **内存超卖 1.50× 与峰值相关性是 OOM 驱逐拐点**：64 GiB 节点（硬驱逐点 63.90 GiB）混部 20 个 `Requests = 2.56 GiB` 的 Pod（承诺率 80%），单 Pod 以 P95 概率 5% 冲顶。超卖比从 1.25× 升至 1.50× 时，30 节点月度驱逐概率从 0.43% 跳至 99.92%（月均 7.11 次），2.00× 达 100.00%（月均 343.47 次）。叠加相关性 $`\rho = 0.30`$ 后，2.00× 下单窗口驱逐率达 9.87%（月均 2,131.2 次）[[6]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。
+- **本地临时盘（`ephemeral-storage`）驱逐绕过 PDB 且存在句柄漏计盲区**：200 GiB 根盘在余量 80 GiB 时，25 MiB/s 失控写日志只需 54.61 分钟即触及 `nodefs.available < 10%`[[7]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。受未关闭 Issue #83107 影响，已删但保持打开句柄的文件对 kubelet 不可见，会率先清退同机无辜邻居[[8]](https://github.com/kubernetes/kubernetes/issues/83107)。
+- **四级隔离梯度存在清晰的单租户经济拐点**：按 2026 年 12 月 AWS EKS / GKE 定价（标准 73.00 USD/month、扩展支持 438.00 USD/month），10 个中等租户（24 vCPU / 96 GiB）共享大集群月费 9,949.20 USD，vCluster 共享节点仅 10,229.52 USD（+2.82%），独立节点池 14,714.64 USD（+47.90%）。独立 10 集群标准支持为 15,396.00 USD（+54.75%）、扩展支持达 19,046.00 USD（+84.66%）；单租户达 96–144 vCPU 后，独立集群标准溢价收窄至 17.82%–9.94%[[9]](https://aws.amazon.com/eks/pricing/)[[10]](https://cloud.google.com/kubernetes-engine/pricing)。
 
 本篇衔接全书「多集群平台」爆炸半径与「容量与经济性」主线。[PLT-09](./09-multi-cluster-fleet-architecture.md) 与 [PLT-10](./10-k8s-fleet-upgrades-lifecycle.md) 讨论集群舰队拆分与升级，本篇深入单集群内部的多租户隔离边界。单机内核 cgroup/RDT 隔离见 `SYS-16`，认证鉴权与安全加固见 `SEC-14`，本篇聚焦平台层的 APF 控制面隔离、配额超卖概率与虚拟集群选型。
 
@@ -27,7 +27,7 @@
 
 ## 第 1 章 · 控制面噪声邻居：API 风暴、APF 座椅算术与流式 LIST 防线
 
-共享集群中跨命名空间传导最快、影响面最广的故障通道是 `kube-apiserver` 与底层 `etcd`。宿主机 CPU 或内存争用通常先困在单节点内，而控制面是全集群所有租户、kubelet 心跳与控制器选主租约的唯一汇聚点[[8]](https://kubernetes.io/docs/concepts/security/multi-tenancy/)。只要任一租户上线未做 Informer 缓存的轮询脚本或无分页全量 `LIST Pods` 控制器，全集群调度与管控就会在数十秒内停摆。
+共享集群中跨命名空间传导最快、影响面最广的故障通道是 `kube-apiserver` 与底层 `etcd`。宿主机 CPU 或内存争用通常先困在单节点内，而控制面是全集群所有租户、kubelet 心跳与控制器选主租约的唯一汇聚点[[11]](https://kubernetes.io/docs/concepts/security/multi-tenancy/)。只要任一租户上线未做 Informer 缓存的轮询脚本或无分页全量 `LIST Pods` 控制器，全集群调度与管控就会在数十秒内停摆。
 
 ### 1.1 全局并发上限的失灵与 APF 五步隔离管线
 
@@ -56,17 +56,17 @@ $$P_{\text{full}}(1) = \frac{1}{\binom{Q}{h}}, \qquad P_{\text{any}}(1) = 1 - \f
 | `(128, 6)` | `workload-low` / 租户层 | 5,423,611,200 | $`1.844 \times 10^{-10}`$ | 25.47% | $`2.567 \times 10^{-6}`$ | $`6.184 \times 10^{-5}`$ |
 | `(128, 8)` | 高并发自定义层 | 1,429,702,652,400 | $`6.994 \times 10^{-13}`$ | 41.23% | $`3.070 \times 10^{-7}`$ | $`1.937 \times 10^{-5}`$ |
 
-可见 `(128, 6)` 下单个噪声租户虽有 25.47% 概率与健康租户重叠 1 条队列，但健康租户永远选择 6 条中最短队列，全撞饿死概率低至 $`1.844 \times 10^{-10}`$；而若将多租户放进 `(16, 4)` 小池，3 个租户失控就会带来 8.83% 的全撞风险。同时，`queues * queueLengthLimit` 不宜盲目调大，否则排队请求长期驻留堆内存会诱发 `kube-apiserver` OOM[[1]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)。
+可见 `(128, 6)` 下单个噪声租户虽有 25.47% 概率与健康租户重叠 1 条队列，但健康租户永远选择 6 条中最短队列，全撞饿死概率低至 $`1.844 \times 10^{-10}`$；而若将多租户放进 `(16, 4)` 小池，3 个租户失控就会带来 8.83% 的全撞风险。同时，`queues * queueLengthLimit` 不宜盲目调大，否则排队请求长期驻留堆内存会诱发 `kube-apiserver` OOM[[2]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)。
 
 ### 1.2 600 席控制面算例：座椅借用重平衡与 `borrowingLimitPercent` 延迟边界
 
-跨优先级层的座椅借用与归还滞后是默认配置最隐蔽的连带受波及缺口。按 Kubernetes 上游源码 `bootstrap/default.go` 与 `apf_controller.go`，各层座椅配额严格按以下公式计算[[2]](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/apis/flowcontrol/bootstrap/default.go)[[3]](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/apf_controller.go)：
+跨优先级层的座椅借用与归还滞后是默认配置最隐蔽的连带受波及缺口。按 Kubernetes 上游源码 `bootstrap/default.go` 与 `apf_controller.go`，各层座椅配额严格按以下公式计算[[12]](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/apis/flowcontrol/bootstrap/default.go)[[13]](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/apf_controller.go)：
 
 $$\text{NominalCL}_i = \left\lceil \text{ServerCL} \cdot \frac{\text{NCS}_i}{\sum_k \text{NCS}_k} \right\rceil, \qquad \text{LendableCL}_i = \operatorname{round}\!\left(\text{NominalCL}_i \cdot \frac{\text{lendablePercent}_i}{100}\right)$$
 
 $$\text{minCL}_i = \text{NominalCL}_i - \text{LendableCL}_i, \qquad \text{BorrowingCL}_i = \begin{cases} \operatorname{round}\!\left(\text{NominalCL}_i \cdot \dfrac{\text{borrowingLimitPercent}_i}{100}\right), & \text{已配置} \\ \text{ServerCL}, & \text{未配置 (nil)} \end{cases}$$
 
-后台重平衡协程每 `borrowingAdjustmentPeriod = 10 s` 调整一次当前可用座椅（平滑衰减系数 `seatDemandSmoothingCoefficient = 0.977`）[[3]](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/apf_controller.go)。在 `ServerCL = 600` 下，默认 8 层配置（总份数 $`\sum \text{NCS} = 245`$）的精确展开如下（`calc/11.py`）：
+后台重平衡协程每 `borrowingAdjustmentPeriod = 10 s` 调整一次当前可用座椅（平滑衰减系数 `seatDemandSmoothingCoefficient = 0.977`）[[13]](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/apf_controller.go)。在 `ServerCL = 600` 下，默认 8 层配置（总份数 $`\sum \text{NCS} = 245`$）的精确展开如下（`calc/11.py`）：
 
 | 优先级层 | 默认份数 `NCS` | 默认 `lendablePercent` | 标称 `NominalCL` | 可借出 `LendableCL` | 保底 `minCL` | 默认 `borrowingLimitPercent` |
 |---|---:|---:|---:|---:|---:|---|
@@ -81,7 +81,7 @@ $$\text{minCL}_i = \text{NominalCL}_i - \text{LendableCL}_i, \qquad \text{Borrow
 
 默认配置有两个结构隐患。其一，所有未匹配自定义 `FlowSchema` 的租户 ServiceAccount 全部挤进 `workload-low`（245 席），且因未设 `borrowingLimitPercent`，空闲时可把其余层的 123 个可借座椅（25 + 24 + 49 + 25）全数借空，膨胀至 368 席（61.3%）。其二，`node-high` 出借 25%（25 席）、`system` 出借 33%（24 席），租户风暴长期借走这些席位后，一旦节点心跳或系统同步突发脉冲撞进 10 秒归还窗口，系统层被迫先压在 `minCL` 上排队。
 
-加固方案保持总份数 245 不变。先将 `node-high`、`system`、`leader-election` 的 `lendablePercent` 锁为 0%；编辑内建对象前需先加注解 `apf.kubernetes.io/autoupdate-spec: "false"` 防止被覆盖[[1]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)。再将 `workload-high` 出借降至 25%（25 席），并把原 `workload-low` 拆为平台池 `workload-low`（40 份，98 席）与业务租户池 `tenant-standard`（60 份，标称 147 席，`lendablePercent: 50%`，128 队×6 手牌×50 长度）。
+加固方案保持总份数 245 不变。先将 `node-high`、`system`、`leader-election` 的 `lendablePercent` 锁为 0%；编辑内建对象前需先加注解 `apf.kubernetes.io/autoupdate-spec: "false"` 防止被覆盖[[2]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)。再将 `workload-high` 出借降至 25%（25 席），并把原 `workload-low` 拆为平台池 `workload-low`（40 份，98 席）与业务租户池 `tenant-standard`（60 份，标称 147 席，`lendablePercent: 50%`，128 队×6 手牌×50 长度）。
 
 在 `calc/11.py` 中构造示意突发算例：租户风暴期，某噪声租户打满其 6 条队列共 300 个 `LIST` 请求（10 席 × 1.5 s = 4,500 seat-seconds）。同时 `node-high` 与 `workload-high` 突遇 1,200 次 0.50 s 脉冲（600 seat-seconds），`system` 突遇 900 次 0.50 s 脉冲（450 seat-seconds）。扫描 `tenant-standard` 的 `borrowingLimitPercent` 得到：
 
@@ -139,27 +139,27 @@ spec:
           namespaces: ["tenant-*"]
 ```
 
-配置时需规避优先级反转死锁：如果某个准入 Webhook 或聚合 `APIService` 在处理请求时反过来回调 `kube-apiserver`，且两者共享同一限流优先级层，高负载下可能互等锁死[[1]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)（Webhook 防自锁见 [SEC-15](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)）。
+配置时需规避优先级反转死锁：如果某个准入 Webhook 或聚合 `APIService` 在处理请求时反过来回调 `kube-apiserver`，且两者共享同一限流优先级层，高负载下可能互等锁死[[2]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)（Webhook 防自锁见 [SEC-15](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)）。
 
 ### 1.3 APF 拦不住的内存暗礁：WatchList、流式编码与大 LIST 估席
 
-并发座椅限制 CPU 与并发槽位，却挡不住大体积 `LIST` 引发的堆内存尖峰。传统路径先把整批对象在堆上组装并一次性序列化，客户端慢读会把数百 MB 响应钉在内存里；一台 `kube-apiserver` OOM 崩溃后，同样的大列表请求与客户端重连涌向高可用架构中的其他存活副本，可能触发多副本连续雪崩[[6]](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/)。Kubernetes 上游通过三项机制堵上了这条缺口：
+并发座椅限制 CPU 与并发槽位，却挡不住大体积 `LIST` 引发的堆内存尖峰。传统路径先把整批对象在堆上组装并一次性序列化，客户端慢读会把数百 MB 响应钉在内存里；一台 `kube-apiserver` OOM 崩溃后，同样的大列表请求与客户端重连涌向高可用架构中的其他存活副本，可能触发多副本连续雪崩[[4]](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/)。Kubernetes 上游通过三项机制堵上了这条缺口：
 
-- **WatchList 流式拉取（KEP-3157）**：将全量 `LIST` 转为基于 Watch 缓存的逐条流式推送。2024 年 12 月官方测试显示内存从约 20 GB 降至 2 GB（10 倍）[[6]](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/)；特性门控 `WatchList` 自 v1.34 起 Beta 默认开启，`WatchListClient` 自 v1.35 起默认开启[[5]](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)。
-- **服务端流式集合编码（v1.33）**：无须客户端改造，对 `*List` 与 `UnstructuredList` 逐项编码并流式写出；2025 年 5 月官方基准（10 并发 × 1 GB 列表）将堆内存从 70–80 GB 压至 3 GB（20 倍）[[7]](https://kubernetes.io/blog/2025/05/09/kubernetes-v1-33-streaming-list-responses/)。
-- **按对象体量估席与 100 席上限（v1.34）**：`SizeBasedListCostEstimate` 在 v1.34 默认开启，2025 年 7 月 17 日合入的 PR #133034 同步将大 `LIST` 座椅上限从 10 提至 100（指标直方图分桶扩至 `{1, 2, 4, 8, 16, 32, 64, 100}`），让昂贵全量列表在准入层付出对等席位[[5]](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)[[24]](https://github.com/kubernetes/kubernetes/pull/133034)。
+- **WatchList 流式拉取（KEP-3157）**：将全量 `LIST` 转为基于 Watch 缓存的逐条流式推送。2024 年 12 月官方测试显示内存从约 20 GB 降至 2 GB（10 倍）[[4]](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/)；特性门控 `WatchList` 自 v1.34 起 Beta 默认开启，`WatchListClient` 自 v1.35 起默认开启[[3]](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)。
+- **服务端流式集合编码（v1.33）**：无须客户端改造，对 `*List` 与 `UnstructuredList` 逐项编码并流式写出；2025 年 5 月官方基准（10 并发 × 1 GB 列表）将堆内存从 70–80 GB 压至 3 GB（20 倍）[[5]](https://kubernetes.io/blog/2025/05/09/kubernetes-v1-33-streaming-list-responses/)。
+- **按对象体量估席与 100 席上限（v1.34）**：`SizeBasedListCostEstimate` 在 v1.34 默认开启，2025 年 7 月 17 日合入的 PR #133034 同步将大 `LIST` 座椅上限从 10 提至 100（指标直方图分桶扩至 `{1, 2, 4, 8, 16, 32, 64, 100}`），让昂贵全量列表在准入层付出对等席位[[3]](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)[[14]](https://github.com/kubernetes/kubernetes/pull/133034)。
 
 ---
 
 ## 第 2 章 · 数据面噪声邻居：配额超卖的 OOM 概率模型与本地盘连带受波及雪崩
 
-控制面隔离完成后，同节点混部的租户依然共享物理内存、CPU 时间片、本地根盘、PID 表与网络 conntrack 表[[8]](https://kubernetes.io/docs/concepts/security/multi-tenancy/)。调度器仅在准入时检查 `sum(Requests) <= Allocatable`，不限制 `Limits` 超卖，也不在运行时为突增的内存或本地磁盘备用保障。
+控制面隔离完成后，同节点混部的租户依然共享物理内存、CPU 时间片、本地根盘、PID 表与网络 conntrack 表[[11]](https://kubernetes.io/docs/concepts/security/multi-tenancy/)。调度器仅在准入时检查 `sum(Requests) <= Allocatable`，不限制 `Limits` 超卖，也不在运行时为突增的内存或本地磁盘备用保障。
 
 ### 2.1 CPU 与内存的不对称及 kubelet 驱逐排序
 
-CPU 属于可压缩资源，触达 `Limits` 只会被内核节流；内存属于不可压缩资源，耗尽后只能由 `kubelet` 驱逐或 Linux OOM Killer 强杀[[11]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。Kubernetes 按资源声明将 Pod 分为 Guaranteed（每容器 CPU/内存 `Requests == Limits`）、Burstable（部分声明或 `Requests < Limits`）与 BestEffort（均未声明）三档 QoS[[13]](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/)。
+CPU 属于可压缩资源，触达 `Limits` 只会被内核节流；内存属于不可压缩资源，耗尽后只能由 `kubelet` 驱逐或 Linux OOM Killer 强杀[[7]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。Kubernetes 按资源声明将 Pod 分为 Guaranteed（每容器 CPU/内存 `Requests == Limits`）、Burstable（部分声明或 `Requests < Limits`）与 BestEffort（均未声明）三档 QoS[[15]](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/)。
 
-当节点可用内存逼近硬驱逐阈值时，`kubelet` 立即发起节点压力驱逐。Linux 默认阈值为 `memory.available < 100 MiB`，口径为 `node.status.capacity[memory] - node.stats.memory.workingSet`。硬驱逐既不遵守 `PodDisruptionBudget`（PDB），也不等待 `terminationGracePeriodSeconds`，而是 0 秒立即终止[[12]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。排序分两档：第一档优先清退实际用量超出 `Requests` 的 BestEffort 与 Burstable Pod，先按较低 `Priority`、再按超出幅度从大到小排序。仅当第一档清空仍不足时，才按 `Priority` 从低到高驱逐 Guaranteed 及未超 `Requests` 的 Burstable Pod[[12]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)（容器 OOM 归因细则见 [SYS-15](https://zyaochen.github.io/sre-system/15-kubelet-qos-eviction/)）。
+当节点可用内存逼近硬驱逐阈值时，`kubelet` 立即发起节点压力驱逐。Linux 默认阈值为 `memory.available < 100 MiB`，口径为 `node.status.capacity[memory] - node.stats.memory.workingSet`。硬驱逐既不遵守 `PodDisruptionBudget`（PDB），也不等待 `terminationGracePeriodSeconds`，而是 0 秒立即终止[[6]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。排序分两档：第一档优先清退实际用量超出 `Requests` 的 BestEffort 与 Burstable Pod，先按较低 `Priority`、再按超出幅度从大到小排序。仅当第一档清空仍不足时，才按 `Priority` 从低到高驱逐 Guaranteed 及未超 `Requests` 的 Burstable Pod[[6]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)（容器 OOM 归因细则见 [SYS-15](https://zyaochen.github.io/sre-system/15-kubelet-qos-eviction/)）。
 
 ### 2.2 节点内存超卖比算例：独立二项分布与相关性 Beta-Binomial 模型
 
@@ -181,17 +181,17 @@ $$P_{\text{win}}^{\text{corr}}(\rho) = \sum_{k=k^*}^{n} \binom{n}{k} \frac{\math
 
 ![内存超卖升至 2.0 倍且峰值相关时单窗口驱逐率达 9.87%](assets/11-multi-tenancy-noisy-neighbors/fig-04.svg)
 
-结果指向三条硬结论。第一，独立模型下 `1.25× → 1.50×` 是陡坡拐点，月度驱逐概率从 0.43% 跳至 99.92%（月均 7.11 次）；2.00× 时仅需 4 个 Pod 并发冲顶即爆节点（月均 343.47 次）。第二，一旦同节点业务共享整点批处理或大促高峰（$`\rho = 0.15\text{–}0.30`$），大数定律迅速失效，2.00× 单窗口驱逐概率达 9.87%（月均 2,131.2 次）。第三，即使 1.00×，由于硬驱逐线在 63.90 GiB 而非 64.0 GiB，强相关全满仍会触线（3.8 次/月）。通用共享池宜通过 `LimitRange` 的 `maxLimitRequestRatio` 约束单容器倍数，并把节点池总超卖比压在 1.25× 以内，核心在线交易租户采用 Guaranteed[[10]](https://kubernetes.io/docs/concepts/policy/limit-range/)。
+结果指向三条硬结论。第一，独立模型下 `1.25× → 1.50×` 是陡坡拐点，月度驱逐概率从 0.43% 跳至 99.92%（月均 7.11 次）；2.00× 时仅需 4 个 Pod 并发冲顶即爆节点（月均 343.47 次）。第二，一旦同节点业务共享整点批处理或大促高峰（$`\rho = 0.15\text{–}0.30`$），大数定律迅速失效，2.00× 单窗口驱逐概率达 9.87%（月均 2,131.2 次）。第三，即使 1.00×，由于硬驱逐线在 63.90 GiB 而非 64.0 GiB，强相关全满仍会触线（3.8 次/月）。通用共享池宜通过 `LimitRange` 的 `maxLimitRequestRatio` 约束单容器倍数，并把节点池总超卖比压在 1.25× 以内，核心在线交易租户采用 Guaranteed[[16]](https://kubernetes.io/docs/concepts/policy/limit-range/)。
 
 ### 2.3 本地临时存储写满与多节点级联 OOM 扩散
 
-节点本地临时存储（`ephemeral-storage`）同时承载容器可写层、`/var/log/pods` 标准输出日志与磁盘型 `emptyDir`（`tmpfs` 内存型 `emptyDir` 计入容器内存）[[11]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。默认 `kubelet` 依赖周期性扫描目录计量，基于 XFS/ext4 project quota 监控 `emptyDir` 卷的内核计量特性 `LocalStorageCapacityIsolationFSQuotaMonitoring` 在 v1.31 升为 Beta 后默认仍为 `false`（且不覆盖容器可写层与标准输出日志）[[5]](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)。
+节点本地临时存储（`ephemeral-storage`）同时承载容器可写层、`/var/log/pods` 标准输出日志与磁盘型 `emptyDir`（`tmpfs` 内存型 `emptyDir` 计入容器内存）[[7]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。默认 `kubelet` 依赖周期性扫描目录计量，基于 XFS/ext4 project quota 监控 `emptyDir` 卷的内核计量特性 `LocalStorageCapacityIsolationFSQuotaMonitoring` 在 v1.31 升为 Beta 后默认仍为 `false`（且不覆盖容器可写层与标准输出日志）[[3]](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)。
 
-沿用 30 节点集群基线：每节点 200 GiB 本地根盘、OS 与镜像已占 100 GiB，默认硬驱逐阈值为 `nodefs.available < 10%`（剩余 20 GiB），另含 `imagefs.available < 15%` 与 `nodefs.inodesFree < 5%`[[12]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。可用写入缓冲仅 80.0 GiB（81,920 MiB）。一个未设限额、以 25 MiB/s 狂写 debug 日志的 Pod 触达阈值只需：
+沿用 30 节点集群基线：每节点 200 GiB 本地根盘、OS 与镜像已占 100 GiB，默认硬驱逐阈值为 `nodefs.available < 10%`（剩余 20 GiB），另含 `imagefs.available < 15%` 与 `nodefs.inodesFree < 5%`[[6]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。可用写入缓冲仅 80.0 GiB（81,920 MiB）。一个未设限额、以 25 MiB/s 狂写 debug 日志的 Pod 触达阈值只需：
 
 $$T_{\text{DiskPressure}} = \frac{80.0 \times 1024}{25.0} = 3{,}276.8\text{ s} \approx 54.61\text{ min}$$
 
-触线后节点被打上 `node.kubernetes.io/disk-pressure:NoSchedule` 污点，kubelet 忽略 PDB 且不按 QoS 分级，优先驱逐实际磁盘用量超出 `requests.ephemeral-storage` 的 Pod（先按低优先级、再按超额量降序）。未声明 `requests.ephemeral-storage` 等价于请求为 0，只要有盘占用就会落入首批被逐的无辜邻居[[12]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。若失控多副本拖垮 $`d`$ 台节点，全集群 1,536 GiB 承诺内存涌向剩余 $`30 - d`$ 台存活节点（`calc/11.py`）：
+触线后节点被打上 `node.kubernetes.io/disk-pressure:NoSchedule` 污点，kubelet 忽略 PDB 且不按 QoS 分级，优先驱逐实际磁盘用量超出 `requests.ephemeral-storage` 的 Pod（先按低优先级、再按超额量降序）。未声明 `requests.ephemeral-storage` 等价于请求为 0，只要有盘占用就会落入首批被逐的无辜邻居[[6]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。若失控多副本拖垮 $`d`$ 台节点，全集群 1,536 GiB 承诺内存涌向剩余 $`30 - d`$ 台存活节点（`calc/11.py`）：
 
 | 失活节点数 $`d`$ | 存活节点数 | 存活节点平均内存承诺率 | 距 63.90 GiB 驱逐水位余量 | 集群状态 |
 |---:|---:|---:|---:|---|
@@ -209,14 +209,14 @@ $$T_{\text{DiskPressure}} = \frac{80.0 \times 1024}{25.0} = 3{,}276.8\text{ s} \
 
 ## 第 3 章 · Namespace 边界真相：原生配额策略、盲区与多命名空间治理
 
-裸 Namespace 只隔离对象命名空间与 RBAC 视图，不含算力、网络、对象量或 API QPS 限制[[8]](https://kubernetes.io/docs/concepts/security/multi-tenancy/)。将 Namespace 建设为可用的软多租户防线，需组合四类原生对象并补齐多命名空间治理工具。
+裸 Namespace 只隔离对象命名空间与 RBAC 视图，不含算力、网络、对象量或 API QPS 限制[[11]](https://kubernetes.io/docs/concepts/security/multi-tenancy/)。将 Namespace 建设为可用的软多租户防线，需组合四类原生对象并补齐多命名空间治理工具。
 
 ### 3.1 四类原生隔离策略的能力边界与落地顺序
 
-- **`ResourceQuota`（聚合配额）**：在准入时校验命名空间内 CPU、内存、`ephemeral-storage`、PVC 及对象总数（`count/pods`、`count/secrets`、`services.loadbalancers`），保护计算配额与 `etcd` 空间（见 [DATA-08](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)）。但它既不驱逐存量 Pod 也不限 API QPS，且启用后要求所有新 Pod 显式申报对应资源，否则准入报错[[9]](https://kubernetes.io/docs/concepts/policy/resource-quotas/)。
-- **`LimitRange`（单容器默认值与超卖锁）**：为未填资源的容器注入 `defaultRequest`/`default`，并以 `maxLimitRequestRatio` 封顶单容器 `Limit/Request` 倍数[[10]](https://kubernetes.io/docs/concepts/policy/limit-range/)。新建命名空间时需先下发 `LimitRange` 再下发 `ResourceQuota`，避免存量清单直接 `FailedCreate`。
-- **`PriorityClass` 作用域配额（防抢占越权）**：高优先级 Pod 在资源不足时可抢占踢出同机低优邻居[[14]](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)。官方文档要求通过带 `scopeSelector` 的 `ResourceQuota` 将普通租户使用系统级或平台高优类的 Pod 配额锁为 0[[14]](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)。
-- **`NetworkPolicy`（东西向默认拒绝）**：Kubernetes 默认允许跨命名空间任意互通；需自动注入默认拒绝 Ingress/Egress 的基线策略，再按白名单放行 DNS 与授权依赖[[15]](https://kubernetes.io/docs/concepts/services-networking/network-policies/)（CNI 需具备执行能力，排障见 [NET-17](https://zyaochen.github.io/sre-network/17-netpol-ebpf-observability/)）。
+- **`ResourceQuota`（聚合配额）**：在准入时校验命名空间内 CPU、内存、`ephemeral-storage`、PVC 及对象总数（`count/pods`、`count/secrets`、`services.loadbalancers`），保护计算配额与 `etcd` 空间（见 [DATA-08](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)）。但它既不驱逐存量 Pod 也不限 API QPS，且启用后要求所有新 Pod 显式申报对应资源，否则准入报错[[17]](https://kubernetes.io/docs/concepts/policy/resource-quotas/)。
+- **`LimitRange`（单容器默认值与超卖锁）**：为未填资源的容器注入 `defaultRequest`/`default`，并以 `maxLimitRequestRatio` 封顶单容器 `Limit/Request` 倍数[[16]](https://kubernetes.io/docs/concepts/policy/limit-range/)。新建命名空间时需先下发 `LimitRange` 再下发 `ResourceQuota`，避免存量清单直接 `FailedCreate`。
+- **`PriorityClass` 作用域配额（防抢占越权）**：高优先级 Pod 在资源不足时可抢占踢出同机低优邻居[[18]](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)。官方文档要求通过带 `scopeSelector` 的 `ResourceQuota` 将普通租户使用系统级或平台高优类的 Pod 配额锁为 0[[18]](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)。
+- **`NetworkPolicy`（东西向默认拒绝）**：Kubernetes 默认允许跨命名空间任意互通；需自动注入默认拒绝 Ingress/Egress 的基线策略，再按白名单放行 DNS 与授权依赖[[19]](https://kubernetes.io/docs/concepts/services-networking/network-policies/)（CNI 需具备执行能力，排障见 [NET-17](https://zyaochen.github.io/sre-network/17-netpol-ebpf-observability/)）。
 
 ![Namespace 仅隔离名称，须叠加四类原生保护机制才封住数据面](assets/11-multi-tenancy-noisy-neighbors/fig-06.svg)
 
@@ -271,28 +271,28 @@ spec:
 
 ### 3.2 多命名空间租户治理：HNC 退场与 Project Capsule
 
-业务团队通常需要按微服务域或环境自助创建多个 Namespace，但原生 `ResourceQuota` 无法跨命名空间汇总预算。早年的 Hierarchical Namespace Controller（HNC）已于 2025 年 4 月 17 日被官方正式归档为只读仓库（`kubernetes-retired/hierarchical-namespaces`）[[18]](https://github.com/kubernetes-retired/hierarchical-namespaces)，新平台不宜继续采用。
+业务团队通常需要按微服务域或环境自助创建多个 Namespace，但原生 `ResourceQuota` 无法跨命名空间汇总预算。早年的 Hierarchical Namespace Controller（HNC）已于 2025 年 4 月 17 日被官方正式归档为只读仓库（`kubernetes-retired/hierarchical-namespaces`）[[20]](https://github.com/kubernetes-retired/hierarchical-namespaces)，新平台不宜继续采用。
 
-CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方案。它通过集群级 `Tenant` CRD 把一个租户下辖的多个 Namespace 绑定在同一总预算下，租户 Owner 无须 `cluster-admin` 即可自助创建命名空间。Capsule Admission Webhook 实时校验总配额与命名空间数量上限，并自动继承 `LimitRange`、默认拒绝 `NetworkPolicy`、镜像白名单与节点选择器，辅以 Capsule Proxy 隔离 `kubectl get ns` 的集群列表视图[[17]](https://projectcapsule.dev/)。但 Capsule 仍共享宿主 `kube-apiserver`、etcd 与集群级 CRD；当租户需要独立 CRD 版本、租户级 Operator 或强合规边界时，需要沿隔离梯度继续升级。
+CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方案。它通过集群级 `Tenant` CRD 把一个租户下辖的多个 Namespace 绑定在同一总预算下，租户 Owner 无须 `cluster-admin` 即可自助创建命名空间。Capsule Admission Webhook 实时校验总配额与命名空间数量上限，并自动继承 `LimitRange`、默认拒绝 `NetworkPolicy`、镜像白名单与节点选择器，辅以 Capsule Proxy 隔离 `kubectl get ns` 的集群列表视图[[21]](https://projectcapsule.dev/)。但 Capsule 仍共享宿主 `kube-apiserver`、etcd 与集群级 CRD；当租户需要独立 CRD 版本、租户级 Operator 或强合规边界时，需要沿隔离梯度继续升级。
 
 ---
 
 ## 第 4 章 · 多租户隔离梯度模型与 10 租户经济性拐点
 
-把所有租户塞进单一大集群容易引发全局连带受波及，一刀切给每个团队建独立云集群又会被控制面固定费、节点碎片和舰队升级压垮（升级成本见 [PLT-10](./10-k8s-fleet-upgrades-lifecycle.md)）。合理的架构是以控制面与数据面两根正交轴划分四级梯度，按爆炸半径与 TCO 拐点分层承接[[8]](https://kubernetes.io/docs/concepts/security/multi-tenancy/)。
+把所有租户塞进单一大集群容易引发全局连带受波及，一刀切给每个团队建独立云集群又会被控制面固定费、节点碎片和舰队升级压垮（升级成本见 [PLT-10](./10-k8s-fleet-upgrades-lifecycle.md)）。合理的架构是以控制面与数据面两根正交轴划分四级梯度，按爆炸半径与 TCO 拐点分层承接[[11]](https://kubernetes.io/docs/concepts/security/multi-tenancy/)。
 
 ### 4.1 四级隔离梯度：从软隔离到虚拟控制面与硬集群
 
 1. **L1 软隔离（共享控制面 + 共享节点 + Namespace/APF/Capsule）**：成本最低、利用率最高，适用于同一组织内高度互信的无状态微服务、测试环境及小体量长尾租户（<12 vCPU）；无法解决同名 CRD 版本冲突、Webhook 全局波及或内核级干扰。
 2. **L2 强数据面隔离（共享控制面 + 独立节点池 + Taint/Toleration + NetworkPolicy）**：通过租户专属节点池与准入注入的 `nodeSelector`/容忍度，完全切断同机内存 OOM、磁盘写满与内核 cgroup 噪声。如需更强沙箱，可叠加 Kata/gVisor（见 [SYS-13](https://zyaochen.github.io/sre-system/13-sandbox-microvm/)），并天然支持按节点池分摊云账单。其代价是仍共享 API/etcd/CRD，且每个专池独立凑整与 N+1 冗余带来可观的碎片税。
-3. **L3 虚拟控制面隔离（vCluster：`L3a` 共享宿主节点 / `L3b` 独立节点池）**：Loft Labs 开源的 vCluster 在宿主集群租户命名空间内运行独立 `kube-apiserver`、Controller Manager 与存储。Syncer 把底层 Pod、PVC、Service 同步到宿主调度，而把 CRD、RBAC、Namespace 留在虚拟控制面内消化[[16]](https://www.vcluster.com/docs/vcluster/overview/architecture)。租户获得虚拟 `cluster-admin` 并隔离 API/CRD 爆炸半径；工作节点可选默认 Shared Nodes（L3a）或 Private Nodes（L3b，独立节点与独立 CNI/CSI）。宿主侧仍需为每个 Syncer ServiceAccount 配专属 APF `FlowSchema` 与宿主 `ResourceQuota`，防海量 Pod 同步反压宿主调度器。
+3. **L3 虚拟控制面隔离（vCluster：`L3a` 共享宿主节点 / `L3b` 独立节点池）**：Loft Labs 开源的 vCluster 在宿主集群租户命名空间内运行独立 `kube-apiserver`、Controller Manager 与存储。Syncer 把底层 Pod、PVC、Service 同步到宿主调度，而把 CRD、RBAC、Namespace 留在虚拟控制面内消化[[22]](https://www.vcluster.com/docs/vcluster/overview/architecture)。租户获得虚拟 `cluster-admin` 并隔离 API/CRD 爆炸半径；工作节点可选默认 Shared Nodes（L3a）或 Private Nodes（L3b，独立节点与独立 CNI/CSI）。宿主侧仍需为每个 Syncer ServiceAccount 配专属 APF `FlowSchema` 与宿主 `ResourceQuota`，防海量 Pod 同步反压宿主调度器。
 4. **L4 硬隔离（每租户独立云集群 / 独立云账户 / VPC）**：控制面、etcd、节点、网络、云配额与账单完全物理分离，面向金融/医疗合规、外部不可信 SaaS 客户、核心 Tier-0 业务及体量足以摊薄固定费用的大租户。
 
 ![四级隔离梯度在爆炸半径与节点碎片成本之间逐级折中](assets/11-multi-tenancy-noisy-neighbors/fig-07.svg)
 
 ### 4.2 10 租户 TCO 算例与单租户规模拐点
 
-云托管控制面定价锚定 2026 年 12 月官方文档：AWS EKS 与 Google GKE 标准支持管理费均为 `0.10 USD/cluster/hour`（730 h 折合 73.00 USD/month），版本过期进入扩展支持（Extended Support）后跃升 6 倍至 `0.60 USD/cluster/hour`（438.00 USD/month）[[19]](https://aws.amazon.com/eks/pricing/)[[20]](https://cloud.google.com/kubernetes-engine/pricing)。示意算例参数如下：8 vCPU / 32 GiB 节点按 `0.384 USD/hour`（280.32 USD/month）计，扣除单节点 DaemonSet（0.5 vCPU / 2 GiB）后净可用 7.5 vCPU / 30 GiB。每集群基础系统组件占 4 vCPU / 12 GiB，专属 NAT/LB 固定费取 65.00 USD/cluster/month，每套 vCluster 控制面占 1.0 vCPU / 2.5 GiB。
+云托管控制面定价锚定 2026 年 12 月官方文档：AWS EKS 与 Google GKE 标准支持管理费均为 `0.10 USD/cluster/hour`（730 h 折合 73.00 USD/month），版本过期进入扩展支持（Extended Support）后跃升 6 倍至 `0.60 USD/cluster/hour`（438.00 USD/month）[[9]](https://aws.amazon.com/eks/pricing/)[[10]](https://cloud.google.com/kubernetes-engine/pricing)。示意算例参数如下：8 vCPU / 32 GiB 节点按 `0.384 USD/hour`（280.32 USD/month）计，扣除单节点 DaemonSet（0.5 vCPU / 2 GiB）后净可用 7.5 vCPU / 30 GiB。每集群基础系统组件占 4 vCPU / 12 GiB，专属 NAT/LB 固定费取 65.00 USD/cluster/month，每套 vCluster 控制面占 1.0 vCPU / 2.5 GiB。
 
 基准场景设 10 个租户（每租户 24 vCPU / 96 GiB），共享集群留 N+2 冗余，独立池与独立集群各自留 N+1 冗余。运行 `python3 calc/11.py` 得出五档月费明细：
 
@@ -331,15 +331,15 @@ CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方�
 
 ### 5.1 【公开事故】Zalando 大规模多租户集群 Skipper Ingress 轮询压垮 etcd 与 API 控制面（2025-02 公开工程实践复盘）
 
-- **背景与规模**：Zalando 在约 200 个 Kubernetes 集群上用自研 HTTP 代理 Skipper 承载多租户 Ingress 与 RouteGroup 流量。该平台管理 15,000 个 Ingress 与 5,000 个 RouteGroup，峰值达 2,000,000 req/s（80%–90% 为服务间调用，日常 500,000–1,000,000 req/s）[[21]](https://engineering.zalando.com/posts/2025/02/scaling-beyond-limits-harnessing-route-server-for-a-stable-cluster.html)。
+- **背景与规模**：Zalando 在约 200 个 Kubernetes 集群上用自研 HTTP 代理 Skipper 承载多租户 Ingress 与 RouteGroup 流量。该平台管理 15,000 个 Ingress 与 5,000 个 RouteGroup，峰值达 2,000,000 req/s（80%–90% 为服务间调用，日常 500,000–1,000,000 req/s）[[23]](https://engineering.zalando.com/posts/2025/02/scaling-beyond-limits-harnessing-route-server-for-a-stable-cluster.html)。
 - **故障传导**：改造前每个 Skipper 实例直接向 `kube-apiserver` 轮询全量 Ingress 与 RouteGroup 并本地解析 Eskip 路由表。单集群 Skipper 增至约 180 实例时，并发轮询压垮底层 `etcd` 并引发严重 API CPU 节流，导致全集群无法正常调度新 Pod，存量 Pod 管理操作同步失败。
 - **架构治理与效果**：Zalando 在 Skipper 与 API Server 间引入聚合缓存代理 Route Server（RouteSRV），以 3 秒周期统一轮询 API 并预编译路由表与 HTTP `ETag`，Skipper 无变更时仅收 `HTTP 304 Not Modified`。经 Pre-Processing 模式逐集群比对 `skipper_routes.eskip` 与 `routesrv_routes.eskip` 一致后零停机切换、零 GMV 损失，单组 Route Server 稳承 100 req/s（约 300 个 Skipper 实例），HPA 上限扩至 300 副本。
 - **启示**：共享集群里最具破坏力的 API 噪声源常是随业务线性扩容的边缘代理或 DaemonSet；50+ 副本且读取全集群对象的组件应通过缓存代理或 WatchList 把 `O(N)` 轮询收敛为 `O(1)`。
 
 ### 5.2 【公开事件·审计报告】Kubernetes APF 座椅估算失真链：委托聚合 API 误计上限（#109106/#109188）与大 LIST 扩容（#98423/#133034）
 
-- **高估堵死同层容量（#109106 → #109188）**：2022 年 3 月报告（Issue #109106），客户端对聚合指标 API（`external.metrics.k8s.io/v1beta1`）发起 `LIST` 时，APF `listWorkEstimator` 因缺本地对象计数跌入异常分支，按 `maximumSeats`（10 席）顶格计费。重入阻塞 10 秒即霸占 10 席，挤压同层邻居[[22]](https://github.com/kubernetes/kubernetes/issues/109106)。核实 GitHub 状态，早期 PR `#109187` 未合入（`merged=false`），真正修复由 `wojtek-t` 于 2022 年 3 月 31 日合入的 PR #109188 完成[[23]](https://github.com/kubernetes/kubernetes/pull/109188)。
-- **低估放任大 LIST 诱发 OOM（#98423 → #133034）**：2021 年 1 月 Issue #98423 记录集群积压数千 Pending Pod 时扩容 +400 节点，诱发大量列表同步致 `kube-apiserver` 内存冲高至约 90 GB 并 OOMKill[[26]](https://github.com/kubernetes/kubernetes/issues/98423)。旧版 APF 每 100 对象计 1 席且封顶 10 席，拦不住大体积响应；直至 2025 年 7 月 17 日 `serathius` 合入 PR #133034 将 `MaximumListSeatsLimit` 从 10 提至 100，配合 v1.34 默认开启的 `SizeBasedListCostEstimate` 才拉开计费梯度[[24]](https://github.com/kubernetes/kubernetes/pull/133034)。
+- **高估堵死同层容量（#109106 → #109188）**：2022 年 3 月报告（Issue #109106），客户端对聚合指标 API（`external.metrics.k8s.io/v1beta1`）发起 `LIST` 时，APF `listWorkEstimator` 因缺本地对象计数跌入异常分支，按 `maximumSeats`（10 席）顶格计费。重入阻塞 10 秒即霸占 10 席，挤压同层邻居[[24]](https://github.com/kubernetes/kubernetes/issues/109106)。核实 GitHub 状态，早期 PR `#109187` 未合入（`merged=false`），真正修复由 `wojtek-t` 于 2022 年 3 月 31 日合入的 PR #109188 完成[[25]](https://github.com/kubernetes/kubernetes/pull/109188)。
+- **低估放任大 LIST 诱发 OOM（#98423 → #133034）**：2021 年 1 月 Issue #98423 记录集群积压数千 Pending Pod 时扩容 +400 节点，诱发大量列表同步致 `kube-apiserver` 内存冲高至约 90 GB 并 OOMKill[[26]](https://github.com/kubernetes/kubernetes/issues/98423)。旧版 APF 每 100 对象计 1 席且封顶 10 席，拦不住大体积响应；直至 2025 年 7 月 17 日 `serathius` 合入 PR #133034 将 `MaximumListSeatsLimit` 从 10 提至 100，配合 v1.34 默认开启的 `SizeBasedListCostEstimate` 才拉开计费梯度[[14]](https://github.com/kubernetes/kubernetes/pull/133034)。
 - **启示**：升级 v1.34+ 前需核查 `apiserver_flowcontrol_work_estimated_seats_bucket` 高分桶分布，防止合法大 `LIST` 在 100 席新上限下突遇 429。
 
 ### 5.3 【公开事件·审计报告】Kubernetes `ephemeral-storage` 漏计已删打开文件句柄缺陷（#83107，至今未关闭）
@@ -404,55 +404,55 @@ CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方�
 
 ## 参考文献
 
-[1] Kubernetes Authors. Kubernetes Documentation: API Priority and Fairness (2026) [https://kubernetes.io/docs/concepts/cluster-administration/flow-control/](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)
+[1] Kubernetes Authors. Kubernetes Reference: kube-apiserver Command-Line Tools Reference (2026) [https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/)
 
-[2] Kubernetes Authors. Kubernetes Source Code: APF Default PriorityLevelConfigurations — bootstrap/default.go (2026) [https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/apis/flowcontrol/bootstrap/default.go](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/apis/flowcontrol/bootstrap/default.go)
+[2] Kubernetes Authors. Kubernetes Documentation: API Priority and Fairness (2026) [https://kubernetes.io/docs/concepts/cluster-administration/flow-control/](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)
 
-[3] Kubernetes Authors. Kubernetes Source Code: APF Borrowing Rebalancing Controller — apf_controller.go (2026) [https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/apf_controller.go](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/apf_controller.go)
+[3] Kubernetes Authors. Kubernetes Reference: Feature Gates (2026) [https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)
 
-[4] Kubernetes Authors. Kubernetes Reference: kube-apiserver Command-Line Tools Reference (2026) [https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/)
+[4] Stefan Schimanski, Wojciech Tyczynski, Lukasz Szaszkiewicz (Kubernetes Blog). Enhancing Kubernetes API Server Efficiency with API Streaming (2024) [https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/)
 
-[5] Kubernetes Authors. Kubernetes Reference: Feature Gates (2026) [https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/)
+[5] Marek Siarkowicz, Wei Fu (Kubernetes Blog). Kubernetes v1.33: Streaming List responses (2025) [https://kubernetes.io/blog/2025/05/09/kubernetes-v1-33-streaming-list-responses/](https://kubernetes.io/blog/2025/05/09/kubernetes-v1-33-streaming-list-responses/)
 
-[6] Stefan Schimanski, Wojciech Tyczynski, Lukasz Szaszkiewicz (Kubernetes Blog). Enhancing Kubernetes API Server Efficiency with API Streaming (2024) [https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/)
+[6] Kubernetes Authors. Kubernetes Documentation: Node-pressure Eviction (2026) [https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)
 
-[7] Marek Siarkowicz, Wei Fu (Kubernetes Blog). Kubernetes v1.33: Streaming List responses (2025) [https://kubernetes.io/blog/2025/05/09/kubernetes-v1-33-streaming-list-responses/](https://kubernetes.io/blog/2025/05/09/kubernetes-v1-33-streaming-list-responses/)
+[7] Kubernetes Authors. Kubernetes Documentation: Resource Management for Pods and Containers (2026) [https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)
 
-[8] Kubernetes Authors. Kubernetes Documentation: Multi-tenancy (2026) [https://kubernetes.io/docs/concepts/security/multi-tenancy/](https://kubernetes.io/docs/concepts/security/multi-tenancy/)
+[8] Kubernetes Community (aermakov-zalando). Issue #83107: Ephemeral storage doesn't account for deleted files with open handles (open) (2019) [https://github.com/kubernetes/kubernetes/issues/83107](https://github.com/kubernetes/kubernetes/issues/83107)
 
-[9] Kubernetes Authors. Kubernetes Documentation: Resource Quotas (2026) [https://kubernetes.io/docs/concepts/policy/resource-quotas/](https://kubernetes.io/docs/concepts/policy/resource-quotas/)
+[9] Amazon Web Services. Amazon EKS Pricing (2026) [https://aws.amazon.com/eks/pricing/](https://aws.amazon.com/eks/pricing/)
 
-[10] Kubernetes Authors. Kubernetes Documentation: Limit Ranges (2026) [https://kubernetes.io/docs/concepts/policy/limit-range/](https://kubernetes.io/docs/concepts/policy/limit-range/)
+[10] Google Cloud. Google Kubernetes Engine (GKE) Pricing (2026) [https://cloud.google.com/kubernetes-engine/pricing](https://cloud.google.com/kubernetes-engine/pricing)
 
-[11] Kubernetes Authors. Kubernetes Documentation: Resource Management for Pods and Containers (2026) [https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)
+[11] Kubernetes Authors. Kubernetes Documentation: Multi-tenancy (2026) [https://kubernetes.io/docs/concepts/security/multi-tenancy/](https://kubernetes.io/docs/concepts/security/multi-tenancy/)
 
-[12] Kubernetes Authors. Kubernetes Documentation: Node-pressure Eviction (2026) [https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)
+[12] Kubernetes Authors. Kubernetes Source Code: APF Default PriorityLevelConfigurations — bootstrap/default.go (2026) [https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/apis/flowcontrol/bootstrap/default.go](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/apis/flowcontrol/bootstrap/default.go)
 
-[13] Kubernetes Authors. Kubernetes Documentation: Pod Quality of Service Classes (2026) [https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/)
+[13] Kubernetes Authors. Kubernetes Source Code: APF Borrowing Rebalancing Controller — apf_controller.go (2026) [https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/apf_controller.go](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/apf_controller.go)
 
-[14] Kubernetes Authors. Kubernetes Documentation: Pod Priority and Preemption (2026) [https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)
+[14] Kubernetes Contributors (serathius). Pull Request #133034: Increase maxSeats for List requests (merged 2025-07-17) (2025) [https://github.com/kubernetes/kubernetes/pull/133034](https://github.com/kubernetes/kubernetes/pull/133034)
 
-[15] Kubernetes Authors. Kubernetes Documentation: Network Policies (2026) [https://kubernetes.io/docs/concepts/services-networking/network-policies/](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+[15] Kubernetes Authors. Kubernetes Documentation: Pod Quality of Service Classes (2026) [https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/)
 
-[16] Loft Labs. vCluster Official Documentation: Architecture Overview (2026) [https://www.vcluster.com/docs/vcluster/overview/architecture](https://www.vcluster.com/docs/vcluster/overview/architecture)
+[16] Kubernetes Authors. Kubernetes Documentation: Limit Ranges (2026) [https://kubernetes.io/docs/concepts/policy/limit-range/](https://kubernetes.io/docs/concepts/policy/limit-range/)
 
-[17] Project Capsule (CNCF Sandbox). Capsule: Multi-Tenancy and Policy-Based Framework for Kubernetes (2026) [https://projectcapsule.dev/](https://projectcapsule.dev/)
+[17] Kubernetes Authors. Kubernetes Documentation: Resource Quotas (2026) [https://kubernetes.io/docs/concepts/policy/resource-quotas/](https://kubernetes.io/docs/concepts/policy/resource-quotas/)
 
-[18] Kubernetes SIG Multicluster. Hierarchical Namespace Controller (HNC) Repository — Archived Read-Only on Apr 17, 2025 (2025) [https://github.com/kubernetes-retired/hierarchical-namespaces](https://github.com/kubernetes-retired/hierarchical-namespaces)
+[18] Kubernetes Authors. Kubernetes Documentation: Pod Priority and Preemption (2026) [https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)
 
-[19] Amazon Web Services. Amazon EKS Pricing (2026) [https://aws.amazon.com/eks/pricing/](https://aws.amazon.com/eks/pricing/)
+[19] Kubernetes Authors. Kubernetes Documentation: Network Policies (2026) [https://kubernetes.io/docs/concepts/services-networking/network-policies/](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
 
-[20] Google Cloud. Google Kubernetes Engine (GKE) Pricing (2026) [https://cloud.google.com/kubernetes-engine/pricing](https://cloud.google.com/kubernetes-engine/pricing)
+[20] Kubernetes SIG Multicluster. Hierarchical Namespace Controller (HNC) Repository — Archived Read-Only on Apr 17, 2025 (2025) [https://github.com/kubernetes-retired/hierarchical-namespaces](https://github.com/kubernetes-retired/hierarchical-namespaces)
 
-[21] Mustafa Abdelrahman (Zalando Engineering). Scaling Beyond Limits: Harnessing Route Server for a Stable Cluster (2025) [https://engineering.zalando.com/posts/2025/02/scaling-beyond-limits-harnessing-route-server-for-a-stable-cluster.html](https://engineering.zalando.com/posts/2025/02/scaling-beyond-limits-harnessing-route-server-for-a-stable-cluster.html)
+[21] Project Capsule (CNCF Sandbox). Capsule: Multi-Tenancy and Policy-Based Framework for Kubernetes (2026) [https://projectcapsule.dev/](https://projectcapsule.dev/)
 
-[22] Kubernetes Community (mborsz). Issue #109106: APF improperly estimates cost for LIST aggregated calls (2022) [https://github.com/kubernetes/kubernetes/issues/109106](https://github.com/kubernetes/kubernetes/issues/109106)
+[22] Loft Labs. vCluster Official Documentation: Architecture Overview (2026) [https://www.vcluster.com/docs/vcluster/overview/architecture](https://www.vcluster.com/docs/vcluster/overview/architecture)
 
-[23] Kubernetes Contributors (wojtek-t). Pull Request #109188: Fix the overestimated cost of delegated API requests in P&F (merged 2022-03-31) (2022) [https://github.com/kubernetes/kubernetes/pull/109188](https://github.com/kubernetes/kubernetes/pull/109188)
+[23] Mustafa Abdelrahman (Zalando Engineering). Scaling Beyond Limits: Harnessing Route Server for a Stable Cluster (2025) [https://engineering.zalando.com/posts/2025/02/scaling-beyond-limits-harnessing-route-server-for-a-stable-cluster.html](https://engineering.zalando.com/posts/2025/02/scaling-beyond-limits-harnessing-route-server-for-a-stable-cluster.html)
 
-[24] Kubernetes Contributors (serathius). Pull Request #133034: Increase maxSeats for List requests (merged 2025-07-17) (2025) [https://github.com/kubernetes/kubernetes/pull/133034](https://github.com/kubernetes/kubernetes/pull/133034)
+[24] Kubernetes Community (mborsz). Issue #109106: APF improperly estimates cost for LIST aggregated calls (2022) [https://github.com/kubernetes/kubernetes/issues/109106](https://github.com/kubernetes/kubernetes/issues/109106)
 
-[25] Kubernetes Community (aermakov-zalando). Issue #83107: Ephemeral storage doesn't account for deleted files with open handles (open) (2019) [https://github.com/kubernetes/kubernetes/issues/83107](https://github.com/kubernetes/kubernetes/issues/83107)
+[25] Kubernetes Contributors (wojtek-t). Pull Request #109188: Fix the overestimated cost of delegated API requests in P&F (merged 2022-03-31) (2022) [https://github.com/kubernetes/kubernetes/pull/109188](https://github.com/kubernetes/kubernetes/pull/109188)
 
 [26] Kubernetes Community (alexcristi). Issue #98423: Kube-apiserver high memory usage on pending pods storm (2021) [https://github.com/kubernetes/kubernetes/issues/98423](https://github.com/kubernetes/kubernetes/issues/98423)
 

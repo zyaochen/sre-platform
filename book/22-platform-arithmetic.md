@@ -6,11 +6,11 @@
 
 ## 核心结论
 
-- **声明式基础设施受限于服务端令牌桶与锁排队**：3,000 资源刷新在 20 req/s 桶下需 867.2 s（14.45 min），并发从 10 调至 50 仅省 1.0 s[[2]](https://developer.hashicorp.com/terraform/cli/commands/plan)[[3]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。持锁 18.07 min 在 2.4 次/h 排队 29.45 min，切至 3.0 min 降至 0.26 min[[1]](https://developer.hashicorp.com/terraform/language/state/locking)；三层误删防线将共因 MTBF 从 5.0 年推至 2,222.2 年[[4]](https://www.openpolicyagent.org/docs/terraform)。
-- **交付自依赖与拉取风暴决定止损边界**：6 环节 99.9% 串行 CI/CD 年停 3,145.7 min[[8]](https://sre.google/sre-book/embracing-risk/)；99.99% 年度预算 52.56 min，Break-Glass 8 min 占 15.22%，受阻 CI 66 min 占 125.57%[[7]](https://sre.google/workbook/implementing-slos/)。500 节点拉 2.0 GiB 镜像中心需 16.84 min，P2P 9 跳仅 18.2 s（55.5 倍）[[9]](https://github.com/opencontainers/distribution-spec/blob/main/spec.md)[[10]](https://d7y.io/docs/next/)；三波同步把 200 集群坏变更波及降 93.9%[[12]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。
-- **多集群受五道硬边界约束**：80% 水位与 ≤10% 损失需 10 Cells[[13]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html)；`/16` 配 `/24` 硬顶 256 节点（254 IP/节点）[[14]](https://kubernetes.io/docs/setup/best-practices/cluster-large/)；500 节点并发 10 排空需 400.0 min（6.67 h）[[15]](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)。APF 600 席下 100 标称借 20% 封顶 120 席并保底 480 席[[16]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)；3.0x 内存超卖令 OOM 概率飙至 8.1688%[[17]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。
-- **多区冗余与 FinOps 有精确拐点**：N+1 开销 $`1/(M-1)`$ 由 2 AZ 的 100.00% 降至 3 AZ 50.00%、6 AZ 20.00%[[18]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)；AWS `/22` 子网余 1,019 IP，30 Pod/节点撑 32 节点[[20]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)。100 Gbps 66.67% 跨区月耗 432,022 USD，亲和压至 5% 仅 32,400 USD[[21]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)；40% 折扣报童最优覆盖 40.0%[[22]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)。
-- **混沌校验机制、冷缓存与迁移退服守住底线**：99.95% 月预算下 5% 流量 60 s 中止仅耗 3.00 s（0.231%）[[23]](https://principlesofchaos.org/)；1 条 99.5% 弱同步依赖年增 2,626.7 min 停机；95%/98% 冷缓存放大源库 20.00x/50.00x[[24]](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)；500 TB 在线迁移在 $`\rho=0.20`$ 下 86.81 h 收敛、$`\rho=0.90`$ 放大至 694.44 h，退服长尾拖延 6 个月会把 Day 0 回本从 14.5 个月推迟到 38.5 个月。
+- **声明式基础设施受限于服务端令牌桶与锁排队**：3,000 资源刷新在 20 req/s 桶下需 867.2 s（14.45 min），并发从 10 调至 50 仅省 1.0 s[[1]](https://developer.hashicorp.com/terraform/cli/commands/plan)[[2]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。持锁 18.07 min 在 2.4 次/h 排队 29.45 min，切至 3.0 min 降至 0.26 min[[3]](https://developer.hashicorp.com/terraform/language/state/locking)；三层误删防线将共因 MTBF 从 5.0 年推至 2,222.2 年[[4]](https://www.openpolicyagent.org/docs/terraform)。
+- **交付自依赖与拉取风暴决定止损边界**：6 环节 99.9% 串行 CI/CD 年停 3,145.7 min[[5]](https://sre.google/sre-book/embracing-risk/)；99.99% 年度预算 52.56 min，Break-Glass 8 min 占 15.22%，受阻 CI 66 min 占 125.57%[[6]](https://sre.google/workbook/implementing-slos/)。500 节点拉 2.0 GiB 镜像中心需 16.84 min，P2P 9 跳仅 18.2 s（55.5 倍）[[7]](https://github.com/opencontainers/distribution-spec/blob/main/spec.md)[[8]](https://d7y.io/docs/next/)；三波同步把 200 集群坏变更波及降 93.9%[[9]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。
+- **多集群受五道硬边界约束**：80% 水位与 ≤10% 损失需 10 Cells[[10]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html)；`/16` 配 `/24` 硬顶 256 节点（254 IP/节点）[[11]](https://kubernetes.io/docs/setup/best-practices/cluster-large/)；500 节点并发 10 排空需 400.0 min（6.67 h）[[12]](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)。APF 600 席下 100 标称借 20% 封顶 120 席并保底 480 席[[13]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)；3.0x 内存超卖令 OOM 概率飙至 8.1688%[[14]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。
+- **多区冗余与 FinOps 有精确拐点**：N+1 开销 $`1/(M-1)`$ 由 2 AZ 的 100.00% 降至 3 AZ 50.00%、6 AZ 20.00%[[15]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)；AWS `/22` 子网余 1,019 IP，30 Pod/节点撑 32 节点[[16]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)。100 Gbps 66.67% 跨区月耗 432,022 USD，亲和压至 5% 仅 32,400 USD[[17]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)；40% 折扣报童最优覆盖 40.0%[[18]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)。
+- **混沌校验机制、冷缓存与迁移退服守住底线**：99.95% 月预算下 5% 流量 60 s 中止仅耗 3.00 s（0.231%）[[19]](https://principlesofchaos.org/)；1 条 99.5% 弱同步依赖年增 2,626.7 min 停机；95%/98% 冷缓存放大源库 20.00x/50.00x[[20]](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)；500 TB 在线迁移在 $`\rho=0.20`$ 下 86.81 h 收敛、$`\rho=0.90`$ 放大至 694.44 h，退服长尾拖延 6 个月会把 Day 0 回本从 14.5 个月推迟到 38.5 个月。
 
 ## 第 1 章 · 平台工程算术体系与工具用法
 
@@ -31,7 +31,7 @@ arith.py selftest OK (30 formulas + chapter runner)
 | 4 · 容量与经济性 | [PLT-13](./13-capacity-modeling-demand-forecast.md)–[PLT-16](./16-cloud-finops-unit-economics.md) | `az_redundancy` `cap_stock` `drain_stress` `subnet_pods` `fallback_avail` `cross_az_cost` `newsvendor_ri` |
 | 5 · 混沌与冷启动 | [PLT-17](./17-chaos-engineering-game-days.md)–[PLT-20](./20-regional-cold-start-bootstrap.md)、[PLT-23](./23-large-scale-migration-decommissioning.md) | `chaos_budget` `static_stab` `cold_cache` `mig_catchup` `overlap_payback` |
 
-统一单位与记法：镜像容量用二进制 `GiB`（$`1024^3\text{ B}`$），链路带宽用十进制 `Gbps`，云账单流量用十进制 `GB`/`TB`（`pull_storm` 自动换算防 7.37% 口径差）。年度 SLO 按 365 天（$`525,600\text{ min}`$），月度 SLO 与跨区费用按 30 天（$`43,200\text{ min}`$）[[7]](https://sre.google/workbook/implementing-slos/)；行内数学严格用 `$`...`$`，块级公式用 `$$ ... $$`。
+统一单位与记法：镜像容量用二进制 `GiB`（$`1024^3\text{ B}`$），链路带宽用十进制 `Gbps`，云账单流量用十进制 `GB`/`TB`（`pull_storm` 自动换算防 7.37% 口径差）。年度 SLO 按 365 天（$`525,600\text{ min}`$），月度 SLO 与跨区费用按 30 天（$`43,200\text{ min}`$）[[6]](https://sre.google/workbook/implementing-slos/)；行内数学严格用 `$`...`$`，块级公式用 `$$ ... $$`。
 
 ## 第 2 章 · 阶段 1 公式速查：声明式基础设施（PLT-01..04）
 
@@ -41,7 +41,7 @@ arith.py selftest OK (30 formulas + chapter runner)
 
 $$C_{\text{api}} = N k, \qquad T_{\text{plan}} = \frac{\min(C_{\text{api}}, B)}{P / \text{RTT}} + \frac{\max(0, C_{\text{api}} - B)}{R}(1 + \alpha) + (3.0 + 0.01 N)$$
 
-物理含义：$`N`$ 个托管资源每次 `plan` 触发 $`k`$ 次只读云 API，前 $`B`$ 次走突发并发 $`P/\text{RTT}`$，超额调用受限于云端令牌桶补充速率 $`R`$（req/s）并叠加 $`\alpha`$ 退避税，加上本地图遍历开销 $`3.0+0.01N`$ s[[2]](https://developer.hashicorp.com/terraform/cli/commands/plan)[[3]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)（详见 [PLT-01](./01-iac-state-blast-radius.md)）。
+物理含义：$`N`$ 个托管资源每次 `plan` 触发 $`k`$ 次只读云 API，前 $`B`$ 次走突发并发 $`P/\text{RTT}`$，超额调用受限于云端令牌桶补充速率 $`R`$（req/s）并叠加 $`\alpha`$ 退避税，加上本地图遍历开销 $`3.0+0.01N`$ s[[1]](https://developer.hashicorp.com/terraform/cli/commands/plan)[[2]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)（详见 [PLT-01](./01-iac-state-blast-radius.md)）。
 
 适用边界与失效条件：适用于单账户共享读令牌桶的全量刷新；多条 CI 流水线并发刷同一账户时会瓜分 $`R`$ 导致耗时倍增，启用 `-refresh=false` 或跨独立令牌桶则耗时更低。
 
@@ -64,7 +64,7 @@ api_calls=12,000, plan=867.2 s (14.45 min)
 
 $$\rho = \lambda \cdot \frac{S}{60}, \qquad W_q = \frac{\rho S}{1 - \rho}\cdot\frac{1 + C_s^2}{2}, \qquad T_{\text{lead}} = W_q + S$$
 
-物理含义：Pollaczek-Khinchine 公式刻画单一远端状态锁（S3 条件写或 DynamoDB 锁表）的排队延迟[[1]](https://developer.hashicorp.com/terraform/language/state/locking)。变更到达率 $`\lambda`$（次/h）、平均持锁 $`S`$（min）、服务时间变异系数 $`C_s`$；$`\rho \ge 1`$ 时队列发散返回 `inf`（详见 [PLT-01](./01-iac-state-blast-radius.md)）。
+物理含义：Pollaczek-Khinchine 公式刻画单一远端状态锁（S3 条件写或 DynamoDB 锁表）的排队延迟[[3]](https://developer.hashicorp.com/terraform/language/state/locking)。变更到达率 $`\lambda`$（次/h）、平均持锁 $`S`$（min）、服务时间变异系数 $`C_s`$；$`\rho \ge 1`$ 时队列发散返回 `inf`（详见 [PLT-01](./01-iac-state-blast-radius.md)）。
 
 适用边界与失效条件：假定泊松独立到达且无锁抢占；发版窗口批量合入 PR 或误用 `force-unlock` 会放大真实等待与状态损坏风险。
 
@@ -133,7 +133,7 @@ P(drift)=100.00%, mean_dwell=84.0 h
 
 $$\text{QPS}_{\text{poll}} = \frac{M}{T_{\text{poll}}}, \qquad U_{\text{quota}} = \frac{\text{QPS}_{\text{poll}}}{Q_{\text{limit}}}$$
 
-物理含义：Crossplane / ACK 托管 $`M`$ 个外部资源按 $`T_{\text{poll}}`$（s）周期轮询的稳态读速率与云账户 API 持续配额 $`Q_{\text{limit}}`$（如 AWS RDS 12 req/s[[6]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)）之比[[5]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)（详见 [PLT-03](./03-kubernetes-operators-crossplane.md)）。
+物理含义：Crossplane / ACK 托管 $`M`$ 个外部资源按 $`T_{\text{poll}}`$（s）周期轮询的稳态读速率与云账户 API 持续配额 $`Q_{\text{limit}}`$（如 AWS RDS 12 req/s[[21]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)）之比[[22]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)（详见 [PLT-03](./03-kubernetes-operators-crossplane.md)）。
 
 适用边界与失效条件：不含控制器重启全量 Relist 突发及与其他工具共享账户的竞争，稳态 $`U_{\text{quota}}`$ 应严控在 40% 以内。
 
@@ -176,7 +176,7 @@ waves=20, total=400.0 min (6.67 h)
 
 $$A_{\text{joint}} = A_{\text{stage}}^{\,k}, \qquad D_{\text{yr}} = (1 - A_{\text{joint}}) \times 525,600\text{ min}$$
 
-物理含义：常规发布强依赖 $`k`$ 个串行环节（Git、SSO/IAM、CI Runner、制品库、扫描签名、CD 控制器），各环节独立可用性为 $`A_{\text{stage}}`$ 时的联合可用性与年度不可发布分钟数[[8]](https://sre.google/sre-book/embracing-risk/)（详见 [PLT-05](./05-cicd-pipeline-resilience.md)）。
+物理含义：常规发布强依赖 $`k`$ 个串行环节（Git、SSO/IAM、CI Runner、制品库、扫描签名、CD 控制器），各环节独立可用性为 $`A_{\text{stage}}`$ 时的联合可用性与年度不可发布分钟数[[5]](https://sre.google/sre-book/embracing-risk/)（详见 [PLT-05](./05-cicd-pipeline-resilience.md)）。
 
 适用边界与失效条件：独立失效仅是乐观基线；若流水线部署在受损生产集群内部（控制面自依赖），故障期条件不可用概率会远高于稳态均值。
 
@@ -197,7 +197,7 @@ joint_avail=99.4015%, annual_downtime=3145.7 min
 
 $$B_{\text{yr}} = \left(1 - \frac{\text{SLO}\%}{100}\right)\times 525,600, \qquad \text{Burn}_{\text{reb}} = \frac{T_{\text{reb}}}{B_{\text{yr}}}, \qquad \text{Burn}_{\text{imm}} = \frac{T_{\text{imm}}}{B_{\text{yr}}}$$
 
-物理含义：对比 `git revert` 重编打包（$`T_{\text{reb}}`$）与直接切回已签名不可变 Digest（$`T_{\text{imm}}`$）对年度错误预算的占用[[7]](https://sre.google/workbook/implementing-slos/)（详见 [PLT-05](./05-cicd-pipeline-resilience.md)）。
+物理含义：对比 `git revert` 重编打包（$`T_{\text{reb}}`$）与直接切回已签名不可变 Digest（$`T_{\text{imm}}`$）对年度错误预算的占用[[6]](https://sre.google/workbook/implementing-slos/)（详见 [PLT-05](./05-cicd-pipeline-resilience.md)）。
 
 适用边界与失效条件：按全量中断计；若重编时上游包仓库同步故障，$`T_{\text{reb}}`$ 将无界拉长。
 
@@ -216,7 +216,7 @@ annual_budget=262.80 min, rebuild=9.51%, immutable_rollback=0.76%
 
 $$S_{\text{Gb}} = S_{\text{GiB}} \cdot \frac{1024^3 \cdot 8}{10^9}, \qquad T_{\text{central}} = \frac{N S_{\text{Gb}}}{\text{BW}_c \eta}, \qquad T_{\text{p2p}} = \lceil \log_2 N \rceil \cdot \frac{S_{\text{Gb}}}{\text{BW}_{\text{node}} \eta}$$
 
-物理含义：$`N`$ 台节点并发拉取 $`S_{\text{GiB}}`$ 镜像时，中心 OCI Registry 受统一出口 $`\text{BW}_c`$ 制约呈 $`O(N)`$ 线性恶化[[9]](https://github.com/opencontainers/distribution-spec/blob/main/spec.md)；Dragonfly 等 P2P 树按节点带宽 $`\text{BW}_{\text{node}}`$（默认 10 Gbps）扩散仅需 $`\lceil \log_2 N \rceil`$ 跳，呈 $`O(\log_2 N)`$ 增长[[10]](https://d7y.io/docs/next/)（详见 [PLT-06](./06-artifact-registry-image-distribution.md)）。
+物理含义：$`N`$ 台节点并发拉取 $`S_{\text{GiB}}`$ 镜像时，中心 OCI Registry 受统一出口 $`\text{BW}_c`$ 制约呈 $`O(N)`$ 线性恶化[[7]](https://github.com/opencontainers/distribution-spec/blob/main/spec.md)；Dragonfly 等 P2P 树按节点带宽 $`\text{BW}_{\text{node}}`$（默认 10 Gbps）扩散仅需 $`\lceil \log_2 N \rceil`$ 跳，呈 $`O(\log_2 N)`$ 增长[[8]](https://d7y.io/docs/next/)（详见 [PLT-06](./06-artifact-registry-image-distribution.md)）。
 
 适用边界与失效条件：$`T_{\text{p2p}}`$ 为整包逐跳上界（分片流水线更快），未计入层解压 CPU/磁盘 I/O 及中心 429 退避雪崩。
 
@@ -241,7 +241,7 @@ total_vol=1,000.0 GiB, central=1010.6 s (16.84 min), p2p_hops=9, p2p_bound=18.2 
 
 $$\text{QPS}_{\text{git}} = \frac{A}{T_{\text{reconcile}}}, \qquad \text{Calls/h} = \text{QPS}_{\text{git}} \times 3600$$
 
-物理含义：Argo CD 对 $`A`$ 个 Application 按默认 180 s 轮询 Git 产生的稳态 QPS 与每小时调用量[[11]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)（详见 [PLT-07](./07-gitops-at-scale.md)）。
+物理含义：Argo CD 对 $`A`$ 个 Application 按默认 180 s 轮询 Git 产生的稳态 QPS 与每小时调用量[[23]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)（详见 [PLT-07](./07-gitops-at-scale.md)）。
 
 适用边界与失效条件：同仓同分支命中 repo-server 缓存时远端 Git 压力更低；多仓分散或无 Webhook 时极易触发 Git API 限流。
 
@@ -261,7 +261,7 @@ poll_QPS=11.11 req/s, calls_per_hour=40,000
 
 $$E_{\text{global}} = p N, \qquad E_{\text{prog}} = p\Big[c w_1 + (1-c)c(w_1+w_2) + (1-c)^2 N\Big]$$
 
-物理含义：Argo CD ApplicationSet Progressive Syncs 分三波（$`w_1`$ → $`w_2`$ → 余量）推送配置，前两波校验机制独立捕获率为 $`c`$ 时对缺陷率 $`p`$ 坏变更期望波及集群数的削减[[12]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)（详见 [PLT-07](./07-gitops-at-scale.md)）。
+物理含义：Argo CD ApplicationSet Progressive Syncs 分三波（$`w_1`$ → $`w_2`$ → 余量）推送配置，前两波校验机制独立捕获率为 $`c`$ 时对缺陷率 $`p`$ 坏变更期望波及集群数的削减[[9]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)（详见 [PLT-07](./07-gitops-at-scale.md)）。
 
 适用边界与失效条件：要求首批具备代表性流量且波间烘焙长于故障潜伏期；慢泄漏类缺陷会令 $`c \to 0`$。
 
@@ -283,7 +283,7 @@ global_E=2.00 clusters, progressive_E=0.12 clusters, reduction=93.9%
 
 $$\text{Burn}_{\text{bg}} = \frac{T_{\text{bg}}}{B_{\text{yr}}}, \qquad \text{Burn}_{\text{blk}} = \frac{T_{\text{blk}}}{B_{\text{yr}}}$$
 
-物理含义：当 CI/CD 与生产同船受损时，对比启用预演练的 Break-Glass 离线旁路（$`T_{\text{bg}}`$）与等待修复 CI（$`T_{\text{blk}}`$）占年度预算 $`B_{\text{yr}}`$ 的比例[[7]](https://sre.google/workbook/implementing-slos/)（详见 [PLT-08](./08-break-glass-emergency-delivery.md)）。
+物理含义：当 CI/CD 与生产同船受损时，对比启用预演练的 Break-Glass 离线旁路（$`T_{\text{bg}}`$）与等待修复 CI（$`T_{\text{blk}}`$）占年度预算 $`B_{\text{yr}}`$ 的比例[[6]](https://sre.google/workbook/implementing-slos/)（详见 [PLT-08](./08-break-glass-emergency-delivery.md)）。
 
 适用边界与失效条件：前提是破窗凭据定期轮换演练且事后有状态回填；未经演练的破窗工具反而可能放大事故。
 
@@ -308,7 +308,7 @@ annual_budget=52.56 min, breakglass=15.22%, blocked_CI=125.57%
 
 $$N_{\text{loss}} = \left\lceil \frac{1}{f_{\text{max}}} \right\rceil, \qquad N_{N-1} = \left\lceil \frac{1}{1 - U_{\text{max}}} \right\rceil, \qquad N_{\text{rec}} = \max(N_{\text{loss}}, N_{N-1})$$
 
-物理含义：同时满足单 Cell 故障最大损失比例 $`\le f_{\text{max}}`$ 以及失一 Cell 后余下 $`N-1`$ 个 Cell 不超安全利用率上限 $`U_{\text{max}}`$ 的最小对等 Cell 数[[13]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html)（详见 [PLT-09](./09-multi-cluster-fleet-architecture.md)）。
+物理含义：同时满足单 Cell 故障最大损失比例 $`\le f_{\text{max}}`$ 以及失一 Cell 后余下 $`N-1`$ 个 Cell 不超安全利用率上限 $`U_{\text{max}}`$ 的最小对等 Cell 数[[10]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html)（详见 [PLT-09](./09-multi-cluster-fleet-architecture.md)）。
 
 适用边界与失效条件：假定各 Cell 流量均等且路由可快速均摊；存在头部大租户偏斜或需 N-2 容灾时须提高切分数。
 
@@ -328,7 +328,7 @@ min_for_loss=10, min_for_N-1=6, recommended_cells=10
 
 $$N_{\text{max}} = 2^{\text{prefix}_{\text{node}} - \text{prefix}_{\text{vpc}}}, \qquad \text{IPs}_{\text{pod/node}} = 2^{32 - \text{prefix}_{\text{node}}} - 2$$
 
-物理含义：静态为每节点划分 `/node_prefix` Pod 网段时，集群总网段 `/vpc_prefix` 所锁死的最大节点数与单节点可用 Pod IP（扣网络号与广播地址 2 个）[[14]](https://kubernetes.io/docs/setup/best-practices/cluster-large/)（详见 [PLT-09](./09-multi-cluster-fleet-architecture.md)）。
+物理含义：静态为每节点划分 `/node_prefix` Pod 网段时，集群总网段 `/vpc_prefix` 所锁死的最大节点数与单节点可用 Pod IP（扣网络号与广播地址 2 个）[[11]](https://kubernetes.io/docs/setup/best-practices/cluster-large/)（详见 [PLT-09](./09-multi-cluster-fleet-architecture.md)）。
 
 适用边界与失效条件：适用于节点独占 CIDR 块模式；AWS VPC CNI 直接从子网池分配 IP 请用第 5.4 节 `subnet_pods`。
 
@@ -348,7 +348,7 @@ max_nodes=256, usable_pod_IPs_per_node=254
 
 $$B = \left\lceil \frac{N}{K} \right\rceil, \qquad T_{\text{total}} = B \cdot T_{\text{drain}}$$
 
-物理含义：$`N`$ 台节点按每批 `maxUnavailable` = $`K`$ 串行排空升级，每批耗时 $`T_{\text{drain}}`$ 分钟的总变更窗口[[15]](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)（详见 [PLT-10](./10-k8s-fleet-upgrades-lifecycle.md)）。
+物理含义：$`N`$ 台节点按每批 `maxUnavailable` = $`K`$ 串行排空升级，每批耗时 $`T_{\text{drain}}`$ 分钟的总变更窗口[[12]](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)（详见 [PLT-10](./10-k8s-fleet-upgrades-lifecycle.md)）。
 
 适用边界与失效条件：假定无误配 `maxUnavailable: 0` PDB 死锁；存在阻塞 PDB 时窗口趋于无穷，需改用蓝绿新节点池切换。
 
@@ -367,7 +367,7 @@ batches=50, total=400.0 min (6.67 h)
 
 $$S_{\text{max}} = \min\big(S_{\text{total}},\; \text{round}(S_{\text{nom}}(1+b))\big), \qquad S_{\text{prot}} = S_{\text{total}} - S_{\text{max}}$$
 
-物理含义：`kube-apiserver` 总并发席位 $`S_{\text{total}}`$（默认 600）下，单租户标称席位 $`S_{\text{nom}}`$ 配 `borrowingLimitPercent` = $`b`$ 后的最高可占席位与留给系统/他租户的保底席位[[16]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)（详见 [PLT-11](./11-multi-tenancy-noisy-neighbors.md)）。
+物理含义：`kube-apiserver` 总并发席位 $`S_{\text{total}}`$（默认 600）下，单租户标称席位 $`S_{\text{nom}}`$ 配 `borrowingLimitPercent` = $`b`$ 后的最高可占席位与留给系统/他租户的保底席位[[13]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)（详见 [PLT-11](./11-multi-tenancy-noisy-neighbors.md)）。
 
 适用边界与失效条件：APF 只限并发请求数，不防超大 `List` 序列化内存 OOM；不显式设 $`b`$ 时默认可借光全部空闲席位。
 
@@ -386,7 +386,7 @@ nominal=100, max_with_borrow=120, protected_other=480
 
 $$k_{\text{crit}} = \max\left(1,\left\lceil\frac{m}{r}\right\rceil\right), \qquad P_{\text{OOM}} = \sum_{j=k_{\text{crit}}}^{m}\binom{m}{j} p_{\text{peak}}^{\,j}(1-p_{\text{peak}})^{m-j}$$
 
-物理含义：单节点以超卖比 $`r`$ 混部 $`m`$ 个租户、单租户冲峰概率 $`p_{\text{peak}} = 1 - p_{\text{below}}`$ 时，至少 $`k_{\text{crit}}`$ 个租户同时达峰触发不可压缩内存 OOM 的概率[[17]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)（详见 [PLT-11](./11-multi-tenancy-noisy-neighbors.md)）。
+物理含义：单节点以超卖比 $`r`$ 混部 $`m`$ 个租户、单租户冲峰概率 $`p_{\text{peak}} = 1 - p_{\text{below}}`$ 时，至少 $`k_{\text{crit}}`$ 个租户同时达峰触发不可压缩内存 OOM 的概率[[14]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)（详见 [PLT-11](./11-multi-tenancy-noisy-neighbors.md)）。
 
 适用边界与失效条件：独立二项分布仅是乐观下界；整点任务或大促同步冲击具强正相关性，须用 `run 11` Beta-二项模型复核。
 
@@ -432,7 +432,7 @@ floating_E=4.00 svcs, pinned_canary_E=0.62 svcs, reduction=84.6%
 
 $$\text{Overhead}_{N+1} = \frac{1}{M - 1}, \qquad U_{\text{normal}} = \frac{M - 1}{M} \qquad (M \ge 2)$$
 
-物理含义：单 AZ 失联时不依赖控制面扩容（静态稳定）即可由余下 $`M-1`$ 个 AZ 完整接管峰值，常态需额外预置 $`1/(M-1)`$ 容量且单区水位严控在 $`(M-1)/M`$ 以内[[18]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)（详见 [PLT-13](./13-capacity-modeling-demand-forecast.md) 与 [PLT-18](./18-dependency-mapping-hidden-couplings.md)）。
+物理含义：单 AZ 失联时不依赖控制面扩容（静态稳定）即可由余下 $`M-1`$ 个 AZ 完整接管峰值，常态需额外预置 $`1/(M-1)`$ 容量且单区水位严控在 $`(M-1)/M`$ 以内[[15]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)（详见 [PLT-13](./13-capacity-modeling-demand-forecast.md) 与 [PLT-18](./18-dependency-mapping-hidden-couplings.md)）。
 
 适用边界与失效条件：要求跨 AZ 均摊且故障独立；超过 4–5 AZ 后计算冗余边际递减，但有状态副本同步开销上升。
 
@@ -452,7 +452,7 @@ N+1_overhead=50.00%, normal_cap_limit=66.67%
 
 $$D_{\text{proj}} = D_0 (1 + g)^L, \qquad S_{\text{safe}} = z \sigma \sqrt{L}, \qquad C_{\text{target}} = D_{\text{proj}} + S_{\text{safe}}$$
 
-物理含义：面对 $`L`$ 个月供应链/预留交付提前期，目标容量由月复合增速 $`g`$ 外推峰值加上应对独立月预测标准差 $`\sigma`$ 的统计安全库存构成（正态临界值 $`z=1.96`$ 对应上侧 97.5%，$`z=2.33`$ 对应 99%[[19]](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3671.htm)；详见 [PLT-13](./13-capacity-modeling-demand-forecast.md)）。
+物理含义：面对 $`L`$ 个月供应链/预留交付提前期，目标容量由月复合增速 $`g`$ 外推峰值加上应对独立月预测标准差 $`\sigma`$ 的统计安全库存构成（正态临界值 $`z=1.96`$ 对应上侧 97.5%，$`z=2.33`$ 对应 99%[[24]](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3671.htm)；详见 [PLT-13](./13-capacity-modeling-demand-forecast.md)）。
 
 适用边界与失效条件：不含突发阶跃流量与季节性大促，大促活动须在 $`D_{\text{proj}}`$ 上单独叠加营销倍率。
 
@@ -492,7 +492,7 @@ peer_load_mult=1.250x, peer_global_share=41.67%
 
 $$\text{IP}_{\text{usable}} = 2^{32 - \text{prefix}} - N_{\text{res}}, \qquad N_{\text{nodes}} = \left\lfloor \frac{\text{IP}_{\text{usable}}}{\text{pods\_per\_node} + 1} \right\rfloor$$
 
-物理含义：AWS VPC CNI 直接从子网分配 Pod IP 时，扣除每子网 5 个云保留 IP[[20]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)，按每节点 1 个宿主 IP 加 Pod 数向下取整得硬节点上限（详见 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md)）。
+物理含义：AWS VPC CNI 直接从子网分配 Pod IP 时，扣除每子网 5 个云保留 IP[[16]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)，按每节点 1 个宿主 IP 加 Pod 数向下取整得硬节点上限（详见 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md)）。
 
 适用边界与失效条件：未扣减 `WARM_IP_TARGET` 预热池、负载均衡器 IP 及 30 s 冷却期，实际可调度上限更紧；切换 IPv6 或 Prefix Delegation 可缓解。
 
@@ -530,7 +530,7 @@ P(acquire)=97.86%, P(exhaust)=2.14%
 
 $$\text{GB}_{\text{mo}} = \frac{\text{BW}_{\text{Gbps}} f_{\text{xaz}}}{8}\times 2,592,000, \qquad \text{Cost}_{\text{mo}} = \text{GB}_{\text{mo}} \cdot P_{\text{GB}}$$
 
-物理含义：3 AZ 集群未开启拓扑感知路由时约 66.67% 东西向流量跨区转发，按 AWS 双向 0.02 USD/GB 计价[[21]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)得 30 天标准月账单（详见 [PLT-16](./16-cloud-finops-unit-economics.md)）。
+物理含义：3 AZ 集群未开启拓扑感知路由时约 66.67% 东西向流量跨区转发，按 AWS 双向 0.02 USD/GB 计价[[17]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)得 30 天标准月账单（详见 [PLT-16](./16-cloud-finops-unit-economics.md)）。
 
 适用边界与失效条件：单向计价或企业折扣可调第 3 参数；开启 `PreferSameZone` 需配单区副本数均衡与过载回退防热点。
 
@@ -550,7 +550,7 @@ monthly_cross_AZ=21,601.1 TB, monthly_cost=$432,022
 
 $$q^* = F(C^*) = \frac{c_u}{c_u + c_o} = \frac{d P_{\text{od}}}{d P_{\text{od}} + (1 - d) P_{\text{od}}} = d, \qquad P(D > C^*) = 1 - d$$
 
-物理含义：由报童模型推导，Savings Plans / RI 相对按需折扣率为 $`d`$ 时[[22]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)，最优小时承诺 $`C^*`$ 恰好落在需求分布的第 $`d`$ 分位，刻意让 $`1-d`$ 高峰时段走按需溢出（详见 [PLT-16](./16-cloud-finops-unit-economics.md)）。
+物理含义：由报童模型推导，Savings Plans / RI 相对按需折扣率为 $`d`$ 时[[18]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)，最优小时承诺 $`C^*`$ 恰好落在需求分布的第 $`d`$ 分位，刻意让 $`1-d`$ 高峰时段走按需溢出（详见 [PLT-16](./16-cloud-finops-unit-economics.md)）。
 
 适用边界与失效条件：假定需求分布平稳；存在业务收缩或架构迁移风险时应下调有效 $`d`$。
 
@@ -568,7 +568,7 @@ optimal_coverage_quantile=40.0%, peak_exceedance_P(D>C*)=60.0%
 
 $$B_{\text{mo,s}} = \left(1 - \frac{\text{SLO}_{\text{mo}}\%}{100}\right)\times 2,592,000, \qquad T_{\text{burn}} = f_{\text{traffic}} \cdot T_{\text{abort}}$$
 
-物理含义：混沌故障注入圈定 $`f_{\text{traffic}}`$ 流量且可在 $`T_{\text{abort}}`$ 秒内自动撤除时，最坏 100% 失败情形下的等效全站中断秒数及月度预算占比[[23]](https://principlesofchaos.org/)（详见 [PLT-17](./17-chaos-engineering-game-days.md)）。
+物理含义：混沌故障注入圈定 $`f_{\text{traffic}}`$ 流量且可在 $`T_{\text{abort}}`$ 秒内自动撤除时，最坏 100% 失败情形下的等效全站中断秒数及月度预算占比[[19]](https://principlesofchaos.org/)（详见 [PLT-17](./17-chaos-engineering-game-days.md)）。
 
 适用边界与失效条件：要求故障不跨共享依赖溢出，且 $`T_{\text{abort}}`$ 必须含采集、判定与撤销端到端延迟。
 
@@ -587,7 +587,7 @@ monthly_budget=21.60 min, worst_burn=3.00 s (0.231% of monthly budget)
 
 $$A_{\text{core}} = A_0^{\,k}, \qquad A_{\text{coupled}} = A_{\text{core}} \cdot A_{\text{weak}}, \qquad \Delta D_{\text{yr}} = (A_{\text{core}} - A_{\text{coupled}})\times 525,600$$
 
-物理含义：$`k`$ 个 99.99% 核心服务串联主路径中若混入 1 个无降级备用保障的 $`A_{\text{weak}}`$ 同步弱依赖，整链可用性被短板拉低所多出的年度停机分钟数[[8]](https://sre.google/sre-book/embracing-risk/)[[18]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)（详见 [PLT-18](./18-dependency-mapping-hidden-couplings.md)）。
+物理含义：$`k`$ 个 99.99% 核心服务串联主路径中若混入 1 个无降级备用保障的 $`A_{\text{weak}}`$ 同步弱依赖，整链可用性被短板拉低所多出的年度停机分钟数[[5]](https://sre.google/sre-book/embracing-risk/)[[15]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)（详见 [PLT-18](./18-dependency-mapping-hidden-couplings.md)）。
 
 适用边界与失效条件：仅算独立返回失败；若弱依赖慢挂起占满调用方线程池，级联停机会成倍扩大。
 
@@ -607,7 +607,7 @@ core_avail=99.9500%, coupled_avail=99.4503%, extra_downtime=2626.7 min/yr
 
 $$\text{Amp} = \frac{1}{1 - h} \qquad (0 \le h < 1)$$
 
-物理含义：稳态命中率为 $`h`$ 的前端缓存归零失温时，后端数据库立刻承受的穿透 QPS 相对稳态 $`Q(1-h)`$ 的放大倍率[[24]](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)（详见 [PLT-19](./19-cloud-provider-outage-evacuation.md) 与 [PLT-20](./20-regional-cold-start-bootstrap.md)）。
+物理含义：稳态命中率为 $`h`$ 的前端缓存归零失温时，后端数据库立刻承受的穿透 QPS 相对稳态 $`Q(1-h)`$ 的放大倍率[[20]](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)（详见 [PLT-19](./19-cloud-provider-outage-evacuation.md) 与 [PLT-20](./20-regional-cold-start-bootstrap.md)）。
 
 适用边界与失效条件：未乘客户端超时重试倍率（2 次重试会再放大 3 倍）；命中率超过 90% 的业务严禁冷启直开 100% 入口。
 
@@ -777,53 +777,53 @@ origin_DB_amplification=50.00x
 
 ## 参考文献
 
-[1] HashiCorp. Terraform State Locking (2026) [https://developer.hashicorp.com/terraform/language/state/locking](https://developer.hashicorp.com/terraform/language/state/locking)
+[1] HashiCorp. Terraform CLI `plan` Command (2026) [https://developer.hashicorp.com/terraform/cli/commands/plan](https://developer.hashicorp.com/terraform/cli/commands/plan)
 
-[2] HashiCorp. Terraform CLI `plan` Command (2026) [https://developer.hashicorp.com/terraform/cli/commands/plan](https://developer.hashicorp.com/terraform/cli/commands/plan)
+[2] AWS. Amazon EC2 API Request Throttling (2026) [https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)
 
-[3] AWS. Amazon EC2 API Request Throttling (2026) [https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)
+[3] HashiCorp. Terraform State Locking (2026) [https://developer.hashicorp.com/terraform/language/state/locking](https://developer.hashicorp.com/terraform/language/state/locking)
 
 [4] Open Policy Agent. Using OPA with Terraform (2026) [https://www.openpolicyagent.org/docs/terraform](https://www.openpolicyagent.org/docs/terraform)
 
-[5] Crossplane. Managed Resources & Poll Interval (2026) [https://docs.crossplane.io/latest/managed-resources/managed-resources/](https://docs.crossplane.io/latest/managed-resources/managed-resources/)
+[5] Google. Site Reliability Engineering, Ch. 3: Embracing Risk (2016) [https://sre.google/sre-book/embracing-risk/](https://sre.google/sre-book/embracing-risk/)
 
-[6] AWS. Amazon RDS API Request Throttling (2026) [https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)
+[6] Google. The Site Reliability Workbook, Ch. 2: Implementing SLOs (2018) [https://sre.google/workbook/implementing-slos/](https://sre.google/workbook/implementing-slos/)
 
-[7] Google. The Site Reliability Workbook, Ch. 2: Implementing SLOs (2018) [https://sre.google/workbook/implementing-slos/](https://sre.google/workbook/implementing-slos/)
+[7] OCI. Distribution Specification (2026) [https://github.com/opencontainers/distribution-spec/blob/main/spec.md](https://github.com/opencontainers/distribution-spec/blob/main/spec.md)
 
-[8] Google. Site Reliability Engineering, Ch. 3: Embracing Risk (2016) [https://sre.google/sre-book/embracing-risk/](https://sre.google/sre-book/embracing-risk/)
+[8] CNCF Dragonfly. P2P-Based Image Distribution (2026) [https://d7y.io/docs/next/](https://d7y.io/docs/next/)
 
-[9] OCI. Distribution Specification (2026) [https://github.com/opencontainers/distribution-spec/blob/main/spec.md](https://github.com/opencontainers/distribution-spec/blob/main/spec.md)
+[9] Argo Project. ApplicationSet Progressive Syncs (2026) [https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)
 
-[10] CNCF Dragonfly. P2P-Based Image Distribution (2026) [https://d7y.io/docs/next/](https://d7y.io/docs/next/)
+[10] AWS. Reducing Scope of Impact with Cell-Based Architecture (2026) [https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html)
 
-[11] Argo Project. Argo CD High Availability & Polling (2026) [https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)
+[11] Kubernetes. Considerations for Large Clusters (2026) [https://kubernetes.io/docs/setup/best-practices/cluster-large/](https://kubernetes.io/docs/setup/best-practices/cluster-large/)
 
-[12] Argo Project. ApplicationSet Progressive Syncs (2026) [https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)
+[12] Kubernetes. Specifying a Disruption Budget (PDB) (2026) [https://kubernetes.io/docs/tasks/run-application/configure-pdb/](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)
 
-[13] AWS. Reducing Scope of Impact with Cell-Based Architecture (2026) [https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html)
+[13] Kubernetes. API Priority and Fairness (APF) (2026) [https://kubernetes.io/docs/concepts/cluster-administration/flow-control/](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)
 
-[14] Kubernetes. Considerations for Large Clusters (2026) [https://kubernetes.io/docs/setup/best-practices/cluster-large/](https://kubernetes.io/docs/setup/best-practices/cluster-large/)
+[14] Kubernetes. Resource Management for Pods and Containers (2026) [https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)
 
-[15] Kubernetes. Specifying a Disruption Budget (PDB) (2026) [https://kubernetes.io/docs/tasks/run-application/configure-pdb/](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)
+[15] AWS Builders' Library. Static Stability Using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
 
-[16] Kubernetes. API Priority and Fairness (APF) (2026) [https://kubernetes.io/docs/concepts/cluster-administration/flow-control/](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)
+[16] AWS. VPC Subnet Sizing and Reserved IPs (2026) [https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)
 
-[17] Kubernetes. Resource Management for Pods and Containers (2026) [https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)
+[17] AWS. Track Inter-AZ and NAT Gateway Traffic with EKS (2025) [https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)
 
-[18] AWS Builders' Library. Static Stability Using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
+[18] AWS. What Are Savings Plans? (2026) [https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)
 
-[19] NIST/SEMATECH. e-Handbook: Normal Distribution Critical Values (2012) [https://www.itl.nist.gov/div898/handbook/eda/section3/eda3671.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3671.htm)
+[19] Principles of Chaos Engineering (2019) [https://principlesofchaos.org/](https://principlesofchaos.org/)
 
-[20] AWS. VPC Subnet Sizing and Reserved IPs (2026) [https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)
+[20] AWS Builders' Library. Caching Challenges and Strategies (2019) [https://aws.amazon.com/builders-library/caching-challenges-and-strategies/](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)
 
-[21] AWS. Track Inter-AZ and NAT Gateway Traffic with EKS (2025) [https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)
+[21] AWS. Amazon RDS API Request Throttling (2026) [https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)
 
-[22] AWS. What Are Savings Plans? (2026) [https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)
+[22] Crossplane. Managed Resources & Poll Interval (2026) [https://docs.crossplane.io/latest/managed-resources/managed-resources/](https://docs.crossplane.io/latest/managed-resources/managed-resources/)
 
-[23] Principles of Chaos Engineering (2019) [https://principlesofchaos.org/](https://principlesofchaos.org/)
+[23] Argo Project. Argo CD High Availability & Polling (2026) [https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)
 
-[24] AWS Builders' Library. Caching Challenges and Strategies (2019) [https://aws.amazon.com/builders-library/caching-challenges-and-strategies/](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)
+[24] NIST/SEMATECH. e-Handbook: Normal Distribution Critical Values (2012) [https://www.itl.nist.gov/div898/handbook/eda/section3/eda3671.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3671.htm)
 
 ---
 

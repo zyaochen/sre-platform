@@ -4,11 +4,11 @@
 
 ## 核心结论
 
-- **持续协调把离线状态锁换成常驻控制面税**：推模式 IaC 仅在 CI 运行 `plan`/`apply` 时调用云 API；迁入 Kubernetes 控制器后，状态迁进 etcd，控制器周期轮询云端。三类方案默认漂移周期跨度达两个数量级：Crossplane 核心 `--poll-interval=1m`（60 s），Upjet AWS `--poll=10m`（600 s），GCP Config Connector 典型平均 600 s，AWS ACK 默认 10 小时（36,000 s）[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)[[10]](https://aws-controllers-k8s.github.io/community/docs/user-docs/drift-recovery/)[[13]](https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation)[[27]](https://docs.crossplane.io/latest/guides/pods/)。
-- **CRD 规模比实例数更早撞上控制面天花板**：Crossplane 官方估算每活跃 CRD 占约 3 MiB `kube-apiserver` 内存[[3]](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)。在 450 MiB 基础内存之上装 600 个 CRD，总内存即达 2,250 MiB（CRD 占 1,800 MiB、80.0%）；1,500 个 CRD 达 4,950 MiB（4.83 GiB）。启用 Crossplane v2 MRD + MRAP，从 1,200 个 MRD 仅激活 45 个生产 CRD，可将 CRD 内存从 3,600.0 MiB 压至 135.0 MiB（降 96.25%）[[4]](https://docs.crossplane.io/latest/managed-resources/managed-resource-activation-policies/)。
-- **单账号高频轮询会连带受波及挤死正常业务 API**：Amazon RDS 按单账号×单区域维护唯一共享令牌桶（突发 300 req、稳态 12 req/s）[[19]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)。2,000 个资源（含 400 个 RDS、业务基线 4.0 req/s）在 1 分钟轮询下产生 83.33 req/s 总读 QPS 与 13.33 req/s RDS QPS，叠加业务达 17.33 req/s（144.4%），56.25 s 即耗尽突发桶并报 `ThrottlingException`。将轮询调至 30 分钟后，总请求降至 4.44 req/s（37.0%），单账号安全上限从 132 个升至 3,960 个。
-- **物理防删与防卡死需四道纵深防线协同**：Crossplane v2 命名空间级 MR（`.m.`）移除 `deletionPolicy`，改为 `managementPolicies` 省略 `Delete`[[8]](https://github.com/crossplane/crossplane/releases/tag/v2.0.0)；ACK 用三级 `retain`[[9]](https://aws-controllers-k8s.github.io/docs/guides/deletion-policy/)；Config Connector 用 `abandon`[[12]](https://docs.cloud.google.com/config-connector/docs/how-to/managing-deleting-resources)。80 资源生产 Namespace 误删时，默认 `Delete` 留存 0/80（0.0%），分层留存保住 36/80（核心 12 库 100.0%），叠加 `Usage` 与 CEL VAP 守住 80/80（100.0%），但 Provider 宕机仍会致 Finalizer 卡死。
-- **三起社区缺陷揭示控制面真实失效路径**：2021 年 700+ CRD 引发 OpenAPI v2 20 分钟 CPU 饱和与 GKE 反复修复[[22]](https://github.com/kubernetes/kubernetes/issues/105932)。2026 年 `provider-kubernetes` 在 1,572 CRD 集群因每轮重建客户端，触发 614 + 614 次聚合发现与 2.8 倍内存回归[[24]](https://github.com/crossplane-contrib/provider-kubernetes/issues/541)。同年 Crossplane v2.4.2 仍存在自引用 `Usage` 遇 `Foreground` 删除双向死锁的开放议题[[26]](https://github.com/crossplane/crossplane/issues/7943)。
+- **持续协调把离线状态锁换成常驻控制面税**：推模式 IaC 仅在 CI 运行 `plan`/`apply` 时调用云 API；迁入 Kubernetes 控制器后，状态迁进 etcd，控制器周期轮询云端。三类方案默认漂移周期跨度达两个数量级：Crossplane 核心 `--poll-interval=1m`（60 s），Upjet AWS `--poll=10m`（600 s），GCP Config Connector 典型平均 600 s，AWS ACK 默认 10 小时（36,000 s）[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)[[2]](https://aws-controllers-k8s.github.io/community/docs/user-docs/drift-recovery/)[[3]](https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation)[[4]](https://docs.crossplane.io/latest/guides/pods/)。
+- **CRD 规模比实例数更早撞上控制面天花板**：Crossplane 官方估算每活跃 CRD 占约 3 MiB `kube-apiserver` 内存[[5]](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)。在 450 MiB 基础内存之上装 600 个 CRD，总内存即达 2,250 MiB（CRD 占 1,800 MiB、80.0%）；1,500 个 CRD 达 4,950 MiB（4.83 GiB）。启用 Crossplane v2 MRD + MRAP，从 1,200 个 MRD 仅激活 45 个生产 CRD，可将 CRD 内存从 3,600.0 MiB 压至 135.0 MiB（降 96.25%）[[6]](https://docs.crossplane.io/latest/managed-resources/managed-resource-activation-policies/)。
+- **单账号高频轮询会连带受波及挤死正常业务 API**：Amazon RDS 按单账号×单区域维护唯一共享令牌桶（突发 300 req、稳态 12 req/s）[[7]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)。2,000 个资源（含 400 个 RDS、业务基线 4.0 req/s）在 1 分钟轮询下产生 83.33 req/s 总读 QPS 与 13.33 req/s RDS QPS，叠加业务达 17.33 req/s（144.4%），56.25 s 即耗尽突发桶并报 `ThrottlingException`。将轮询调至 30 分钟后，总请求降至 4.44 req/s（37.0%），单账号安全上限从 132 个升至 3,960 个。
+- **物理防删与防卡死需四道纵深防线协同**：Crossplane v2 命名空间级 MR（`.m.`）移除 `deletionPolicy`，改为 `managementPolicies` 省略 `Delete`[[8]](https://github.com/crossplane/crossplane/releases/tag/v2.0.0)；ACK 用三级 `retain`[[9]](https://aws-controllers-k8s.github.io/docs/guides/deletion-policy/)；Config Connector 用 `abandon`[[10]](https://docs.cloud.google.com/config-connector/docs/how-to/managing-deleting-resources)。80 资源生产 Namespace 误删时，默认 `Delete` 留存 0/80（0.0%），分层留存保住 36/80（核心 12 库 100.0%），叠加 `Usage` 与 CEL VAP 守住 80/80（100.0%），但 Provider 宕机仍会致 Finalizer 卡死。
+- **三起社区缺陷揭示控制面真实失效路径**：2021 年 700+ CRD 引发 OpenAPI v2 20 分钟 CPU 饱和与 GKE 反复修复[[11]](https://github.com/kubernetes/kubernetes/issues/105932)。2026 年 `provider-kubernetes` 在 1,572 CRD 集群因每轮重建客户端，触发 614 + 614 次聚合发现与 2.8 倍内存回归[[12]](https://github.com/crossplane-contrib/provider-kubernetes/issues/541)。同年 Crossplane v2.4.2 仍存在自引用 `Usage` 遇 `Foreground` 删除双向死锁的开放议题[[13]](https://github.com/crossplane/crossplane/issues/7943)。
 
 本篇承接 `PLT-01` 与 `PLT-02`，位于「状态与漂移」维度的架构转折点。将云资源纳入 Kubernetes 控制循环虽支撑起 `PLT-07` GitOps 与 `PLT-12` 内部开发者平台，却把云 API 配额、CRD 发现与删除拓扑绑进了集群控制面核心故障域，算清这三笔代价并落实保护约束方能生产落地。
 
@@ -58,9 +58,9 @@ Kubernetes 云资源控制器通过 CustomResourceDefinition（CRD）把云端�
 
 生产落地声明式云资源控制器主要汇聚于三条路线，三者在 CRD 组织、默认轮询激进程度与删除保护语义上分化明显：
 
-- **Crossplane v2（含 Upjet Provider Families）**：CNCF 毕业级多云控制面，核心能力在于 `Composition` 与 Function 流水线，平台团队可将 RDS、子网组、KMS 与安全组封装为单一业务语义 Composite Resource（XR）[[6]](https://docs.crossplane.io/latest/composition/compositions/)。2025 年 8 月 14 日发布的 Crossplane v2.0.0 带来三项关键演进[[8]](https://github.com/crossplane/crossplane/releases/tag/v2.0.0)：一是原生推出命名空间级 MR（`.m.` API 组如 `rds.aws.m.upbound.io/v1beta1`）与命名空间级 XR，消除 v1 时代 Claim/XR 双对象割裂；二是推出 `ManagedResourceDefinition`（MRD）与 `ManagedResourceActivationPolicy`（MRAP）按需激活 CRD[[3]](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)[[4]](https://docs.crossplane.io/latest/managed-resources/managed-resource-activation-policies/)；三是在 v2 命名空间级 MR 中移除 `deletionPolicy`，统一收敛至 `managementPolicies`[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)。默认参数上，Crossplane 核心控制面采用 `--poll-interval=1m`、`--sync-interval=1h`、`--max-concurrent-reconciles=100`（别名 `--max-reconcile-rate`，v2 核心源码默认值），Upjet AWS Provider Families 默认 `--poll=10m`（带 5% 抖动），单资源可用 `crossplane.io/poll-interval` 注解覆盖[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)[[5]](https://docs.crossplane.io/latest/packages/providers/)[[27]](https://docs.crossplane.io/latest/guides/pods/)。
-- **AWS Controllers for Kubernetes（ACK）**：AWS 官方单云原生控制器，按单个 AWS 服务拆为独立 Helm Chart（如 `rds-controller`、`s3-controller`），只装所需服务故 CRD 极轻。漂移策略最克制：资源达到 `ACK.ResourceSynced = true` 后默认每 10 小时（36,000 s）才重新对账一次，可通过 `reconcile.defaultResyncPeriod` 或按 Kind 细分的 `reconcile.resourceResyncPeriods` 调整[[10]](https://aws-controllers-k8s.github.io/community/docs/user-docs/drift-recovery/)。同时原生支持 Cross-Account Resource Management（CARM），按 Namespace 映射不同 AWS 账号 IAM Role 切分限流桶[[11]](https://aws-controllers-k8s.github.io/docs/guides/cross-account/)。
-- **GCP Config Connector**：Google Cloud 官方控制器，默认按资源类型设定平均协调间隔（典型约 600 s，即 10 min 带抖动），支持单资源注解 `cnrm.cloud.google.com/reconcile-interval-in-seconds` 覆盖。该注解设为 `"0"` 时，资源达到 `UpToDate` 即停止周期轮询，仅响应 `spec` 变更[[13]](https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation)。失败重试独立采用指数退避，从 250 ms 起步至默认上限 2 分钟；v1.160.0+ 直连控制器支持通过 `cnrm.cloud.google.com/backoff-max-delay-in-seconds` 覆写退避上限[[13]](https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation)。
+- **Crossplane v2（含 Upjet Provider Families）**：CNCF 毕业级多云控制面，核心能力在于 `Composition` 与 Function 流水线，平台团队可将 RDS、子网组、KMS 与安全组封装为单一业务语义 Composite Resource（XR）[[15]](https://docs.crossplane.io/latest/composition/compositions/)。2025 年 8 月 14 日发布的 Crossplane v2.0.0 带来三项关键演进[[8]](https://github.com/crossplane/crossplane/releases/tag/v2.0.0)：一是原生推出命名空间级 MR（`.m.` API 组如 `rds.aws.m.upbound.io/v1beta1`）与命名空间级 XR，消除 v1 时代 Claim/XR 双对象割裂；二是推出 `ManagedResourceDefinition`（MRD）与 `ManagedResourceActivationPolicy`（MRAP）按需激活 CRD[[5]](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)[[6]](https://docs.crossplane.io/latest/managed-resources/managed-resource-activation-policies/)；三是在 v2 命名空间级 MR 中移除 `deletionPolicy`，统一收敛至 `managementPolicies`[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)。默认参数上，Crossplane 核心控制面采用 `--poll-interval=1m`、`--sync-interval=1h`、`--max-concurrent-reconciles=100`（别名 `--max-reconcile-rate`，v2 核心源码默认值），Upjet AWS Provider Families 默认 `--poll=10m`（带 5% 抖动），单资源可用 `crossplane.io/poll-interval` 注解覆盖[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)[[16]](https://docs.crossplane.io/latest/packages/providers/)[[4]](https://docs.crossplane.io/latest/guides/pods/)。
+- **AWS Controllers for Kubernetes（ACK）**：AWS 官方单云原生控制器，按单个 AWS 服务拆为独立 Helm Chart（如 `rds-controller`、`s3-controller`），只装所需服务故 CRD 极轻。漂移策略最克制：资源达到 `ACK.ResourceSynced = true` 后默认每 10 小时（36,000 s）才重新对账一次，可通过 `reconcile.defaultResyncPeriod` 或按 Kind 细分的 `reconcile.resourceResyncPeriods` 调整[[2]](https://aws-controllers-k8s.github.io/community/docs/user-docs/drift-recovery/)。同时原生支持 Cross-Account Resource Management（CARM），按 Namespace 映射不同 AWS 账号 IAM Role 切分限流桶[[17]](https://aws-controllers-k8s.github.io/docs/guides/cross-account/)。
+- **GCP Config Connector**：Google Cloud 官方控制器，默认按资源类型设定平均协调间隔（典型约 600 s，即 10 min 带抖动），支持单资源注解 `cnrm.cloud.google.com/reconcile-interval-in-seconds` 覆盖。该注解设为 `"0"` 时，资源达到 `UpToDate` 即停止周期轮询，仅响应 `spec` 变更[[3]](https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation)。失败重试独立采用指数退避，从 250 ms 起步至默认上限 2 分钟；v1.160.0+ 直连控制器支持通过 `cnrm.cloud.google.com/backoff-max-delay-in-seconds` 覆写退避上限[[3]](https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation)。
 
 | 对比维度 | Terraform / OpenTofu | Crossplane v2（含 Upjet Families） | AWS ACK | GCP Config Connector |
 |---|---|---|---|---|
@@ -81,7 +81,7 @@ Kubernetes 云资源控制器通过 CustomResourceDefinition（CRD）把云端�
 
 ### 2.1 为何单 CRD 消耗约 3 MiB 内存：600 与 1,500 CRD 算例
 
-每注册一个 CustomResourceDefinition，控制面就会在运行期动态分配 REST 路由、存储编解码器、Watch Cache 反射器与结构化 OpenAPI v3 Schema 校验树[[14]](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/)[[15]](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/)。Crossplane 官方在 `ManagedResourceDefinition` 文档中给出了明确基线：每个活跃 CRD 约消耗 3 MiB `kube-apiserver` 内存，大型 Provider 轻易吞掉 300 MiB 以上，并明显拖慢 `kubectl get managed` 等命令[[3]](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)。
+每注册一个 CustomResourceDefinition，控制面就会在运行期动态分配 REST 路由、存储编解码器、Watch Cache 反射器与结构化 OpenAPI v3 Schema 校验树[[14]](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/)[[18]](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/)。Crossplane 官方在 `ManagedResourceDefinition` 文档中给出了明确基线：每个活跃 CRD 约消耗 3 MiB `kube-apiserver` 内存，大型 Provider 轻易吞掉 300 MiB 以上，并明显拖慢 `kubectl get managed` 等命令[[5]](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)。
 
 `calc/03.py` 模型 2 量化了 CRD 从 50 增至 1,500 的逐级开销，其中单 CRD 3 MiB 锚定 Crossplane 官方文档，其余基础参数为工程示意基线。设内置 API 基础内存 $`M_{\text{base}} = 450\text{ MiB}`$、单 CRD 内存 $`m_{\text{crd}} = 3.0\text{ MiB}`$；聚合发现 `/apis` 基础体积 $`D_{\text{base}} = 0.35\text{ MiB}`$、单 CRD 元数据示意 $`d_{\text{crd}} = 1.8\text{ KiB}`$；OpenAPI Schema 基础规模 $`O_{\text{base}} = 4.2\text{ MiB}`$、单 CRD 示意 $`o_{\text{crd}} = 28.0\text{ KiB}`$：
 
@@ -104,13 +104,13 @@ $$M_{\text{apiserver}}(N_{\text{crd}}) = 450 + 3.0 \cdot N_{\text{crd}}, \quad D
 
 ### 2.2 OpenAPI 聚合与 Aggregated Discovery 的演进与反噬
 
-CRD 膨胀同步拖慢所有客户端的 API 发现。传统发现流程需先 `GET /apis` 再逐个 GroupVersion 串行探测，数百个云 API 组会直接触发 `kubectl` 客户端限流。早期 `/openapi/v2` 在每次注册 CRD 时全量重算 Swagger 文档，在并发安装 700+ CRD 时引发长达数十分钟的 CPU 饱和，直至 `kubernetes/kube-openapi#251`（2021 年 11 月 4 日合入）落地懒序列化才得以缓解[[22]](https://github.com/kubernetes/kubernetes/issues/105932)[[23]](https://github.com/kubernetes/kube-openapi/pull/251)。
+CRD 膨胀同步拖慢所有客户端的 API 发现。传统发现流程需先 `GET /apis` 再逐个 GroupVersion 串行探测，数百个云 API 组会直接触发 `kubectl` 客户端限流。早期 `/openapi/v2` 在每次注册 CRD 时全量重算 Swagger 文档，在并发安装 700+ CRD 时引发长达数十分钟的 CPU 饱和，直至 `kubernetes/kube-openapi#251`（2021 年 11 月 4 日合入）落地懒序列化才得以缓解[[11]](https://github.com/kubernetes/kubernetes/issues/105932)[[19]](https://github.com/kubernetes/kube-openapi/pull/251)。
 
-为消除上百次往返，Kubernetes 通过 KEP-3352 引入 Aggregated Discovery（自 1.27 Beta 默认开启），将发现合并为两次大包请求（`GET /api` 与 `GET /apis`）[[18]](https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3352-aggregated-discovery)。对启动期查询一次并复用缓存的控制器，这把发现往返从上百次压缩到 2 次；但若控制器在每次 reconcile 中误重建客户端与 `RESTMapper`，聚合发现反而会演变为反向放大器，导致每次调用都下载并反序列化上千个 CRD 的多 MB 载荷。
+为消除上百次往返，Kubernetes 通过 KEP-3352 引入 Aggregated Discovery（自 1.27 Beta 默认开启），将发现合并为两次大包请求（`GET /api` 与 `GET /apis`）[[20]](https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3352-aggregated-discovery)。对启动期查询一次并复用缓存的控制器，这把发现往返从上百次压缩到 2 次；但若控制器在每次 reconcile 中误重建客户端与 `RESTMapper`，聚合发现反而会演变为反向放大器，导致每次调用都下载并反序列化上千个 CRD 的多 MB 载荷。
 
 ![每次协调重建客户端会把聚合发现放大为数百次全量拉取](assets/03-kubernetes-operators-crossplane/fig-05.svg)
 
-2026 年 8 月 `crossplane-contrib/provider-kubernetes#541` 实证了这一路径。`controller-runtime >= v0.20.0` 将 `RESTMapper` 切至全量聚合发现后，每轮 `Connect` 重建客户端的 `provider-kubernetes` 在 1,572 个 CRD 集群上出现严重回归：300 个 `Object` 单轮协调触发 614 + 614 次聚合发现 `GET`（对比 `v1.2.1` 仅 3 + 3 次），`heap_sys` 峰值达 2,276 MiB，稳态内存升至 2.8 倍、CPU 约 5 倍。该问题直到 2026 年 9 月 2 日合入 PR `#543` 缓存客户端才得以修复[[24]](https://github.com/crossplane-contrib/provider-kubernetes/issues/541)[[25]](https://github.com/crossplane-contrib/provider-kubernetes/pull/543)。
+2026 年 8 月 `crossplane-contrib/provider-kubernetes#541` 实证了这一路径。`controller-runtime >= v0.20.0` 将 `RESTMapper` 切至全量聚合发现后，每轮 `Connect` 重建客户端的 `provider-kubernetes` 在 1,572 个 CRD 集群上出现严重回归：300 个 `Object` 单轮协调触发 614 + 614 次聚合发现 `GET`（对比 `v1.2.1` 仅 3 + 3 次），`heap_sys` 峰值达 2,276 MiB，稳态内存升至 2.8 倍、CPU 约 5 倍。该问题直到 2026 年 9 月 2 日合入 PR `#543` 缓存客户端才得以修复[[12]](https://github.com/crossplane-contrib/provider-kubernetes/issues/541)[[21]](https://github.com/crossplane-contrib/provider-kubernetes/pull/543)。
 
 ### 2.3 持续协调的 etcd 写放大：状态抖动如何耗尽 MVCC 配额
 
@@ -133,8 +133,8 @@ $$W_{\text{etcd}} = \frac{N \cdot \gamma}{T_{\text{poll}}}, \quad V_{\text{day}}
 
 压低控制面税遵循三条可落地路径：
 
-1. **按服务拆分 Provider**：淘汰 700–900+ CRD 的单体包，使用 Crossplane Provider Families 子包（如 `provider-aws-rds` 共享 `provider-family-aws`）或天然按服务分装的 AWS ACK[[5]](https://docs.crossplane.io/latest/packages/providers/)。
-2. **Crossplane v2 MRD + MRAP 选择性激活**：Crossplane v2.0+ 将 Provider CRD 自动转为轻量 `ManagedResourceDefinition`（默认 `Inactive` 不向 API Server 注册 CRD）[[3]](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)。生产安装先传 `--set provider.defaultActivations={}` 禁用全量 `default` MRAP，再用显式白名单按需激活[[4]](https://docs.crossplane.io/latest/managed-resources/managed-resource-activation-policies/)。按 `calc/03.py` 复算，1,200 个多云 MRD 仅激活 45 个生产所需 CRD 时，API Server CRD 内存从 3,600.0 MiB 降至 135.0 MiB，直降 96.25%（MRD 从 `Inactive` 转 `Active` 为单向，上线前收紧白名单）。
+1. **按服务拆分 Provider**：淘汰 700–900+ CRD 的单体包，使用 Crossplane Provider Families 子包（如 `provider-aws-rds` 共享 `provider-family-aws`）或天然按服务分装的 AWS ACK[[16]](https://docs.crossplane.io/latest/packages/providers/)。
+2. **Crossplane v2 MRD + MRAP 选择性激活**：Crossplane v2.0+ 将 Provider CRD 自动转为轻量 `ManagedResourceDefinition`（默认 `Inactive` 不向 API Server 注册 CRD）[[5]](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)。生产安装先传 `--set provider.defaultActivations={}` 禁用全量 `default` MRAP，再用显式白名单按需激活[[6]](https://docs.crossplane.io/latest/managed-resources/managed-resource-activation-policies/)。按 `calc/03.py` 复算，1,200 个多云 MRD 仅激活 45 个生产所需 CRD 时，API Server CRD 内存从 3,600.0 MiB 降至 135.0 MiB，直降 96.25%（MRD 从 `Inactive` 转 `Active` 为单向，上线前收紧白名单）。
 
 ```yaml
 # Crossplane v2：禁用 default 全量激活后，仅激活生产白名单内的命名空间级 MRD
@@ -151,7 +151,7 @@ spec:
     - "*.kms.aws.m.upbound.io"
 ```
 
-3. **APF 并发隔离**：通过 Kubernetes `FlowSchema` 与 `PriorityLevelConfiguration` 将 Provider ServiceAccount 划入独立低优先级配额（占总并发席位 10%–15%）[[17]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)，保证 Provider 重启 Relist 时不抢占节点心跳与调度器席位。
+3. **APF 并发隔离**：通过 Kubernetes `FlowSchema` 与 `PriorityLevelConfiguration` 将 Provider ServiceAccount 划入独立低优先级配额（占总并发席位 10%–15%）[[22]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)，保证 Provider 重启 Relist 时不抢占节点心跳与调度器席位。
 
 ---
 
@@ -161,9 +161,9 @@ spec:
 
 ### 3.1 AWS 与 GCP 账号级共享配额的真实规则
 
-- **Amazon RDS API（单账号×单区域单共享令牌桶）**：AWS 官方限流文档规定，每个 AWS 账号在每个 Region 仅有一个所有 RDS API 动作共享的令牌桶，涵盖 SDK、CLI、控制台与三方控制器。默认突发容量 300 req、稳态速率 12 req/s，超限返回 `ThrottlingException: Rate exceeded`[[19]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)。
-- **Amazon EC2 API（单账号×单区域分类令牌桶）**：EC2 按非变更读、变更写与资源密集型拆桶，超限返回 `RequestLimitExceeded`[[20]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。高频轮询上千个 VPC/安全组/子网同样会挤占同区 Cluster Autoscaler 与负载均衡控制器的读桶余量。
-- **Google Cloud Compute Engine API（单 Project×分钟同步重置窗口）**：按 Project 与方法组统计速率配额，在每分钟整点同步重置（如 `10:00:15` 耗尽需等到 `10:01:00` 恢复），超限返回 HTTP 403 与 `rateLimitExceeded`。此外，在 `list`/`aggregatedList` 过滤掉超 10,000 资源时还会触发额外配额扣减[[21]](https://docs.cloud.google.com/compute/api-quota)。
+- **Amazon RDS API（单账号×单区域单共享令牌桶）**：AWS 官方限流文档规定，每个 AWS 账号在每个 Region 仅有一个所有 RDS API 动作共享的令牌桶，涵盖 SDK、CLI、控制台与三方控制器。默认突发容量 300 req、稳态速率 12 req/s，超限返回 `ThrottlingException: Rate exceeded`[[7]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)。
+- **Amazon EC2 API（单账号×单区域分类令牌桶）**：EC2 按非变更读、变更写与资源密集型拆桶，超限返回 `RequestLimitExceeded`[[23]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。高频轮询上千个 VPC/安全组/子网同样会挤占同区 Cluster Autoscaler 与负载均衡控制器的读桶余量。
+- **Google Cloud Compute Engine API（单 Project×分钟同步重置窗口）**：按 Project 与方法组统计速率配额，在每分钟整点同步重置（如 `10:00:15` 耗尽需等到 `10:01:00` 恢复），超限返回 HTTP 403 与 `rateLimitExceeded`。此外，在 `list`/`aggregatedList` 过滤掉超 10,000 资源时还会触发额外配额扣减[[24]](https://docs.cloud.google.com/compute/api-quota)。
 
 ### 3.2 算例 1：2,000 个托管资源持续轮询 QPS 与 56.25 秒耗尽 RDS 桶
 
@@ -187,7 +187,7 @@ $$Q_{\text{ctrl}} = \frac{N \cdot k_{\text{avg}}}{T_{\text{poll}}}, \quad Q_{\te
 
 ### 3.3 四把工程手术刀：分级轮询、多账号分桶、清僵尸与事件驱动
 
-1. **按资源易变性分级设周期**：Crossplane Provider 在 `DeploymentRuntimeConfig` 中设 `--poll=30m` 与 `--max-reconcile-rate=10`（防重启惊群）[[5]](https://docs.crossplane.io/latest/packages/providers/)，极少数高频对象单独加注解 `crossplane.io/poll-interval: "2m"`[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)。ACK 保留 10 小时默认基线，并按 Kind 在 `reconcile.resourceResyncPeriods` 局部收紧[[10]](https://aws-controllers-k8s.github.io/community/docs/user-docs/drift-recovery/)。Config Connector 可将静态资源注解 `cnrm.cloud.google.com/reconcile-interval-in-seconds` 调至 `"3600"` 或 `"0"`；但要注意从 `"0"` 恢复周期对账时单改注解无效，需同时修改 `spec` 或先 `abandon` 再重建[[13]](https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation)。
+1. **按资源易变性分级设周期**：Crossplane Provider 在 `DeploymentRuntimeConfig` 中设 `--poll=30m` 与 `--max-reconcile-rate=10`（防重启惊群）[[16]](https://docs.crossplane.io/latest/packages/providers/)，极少数高频对象单独加注解 `crossplane.io/poll-interval: "2m"`[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)。ACK 保留 10 小时默认基线，并按 Kind 在 `reconcile.resourceResyncPeriods` 局部收紧[[2]](https://aws-controllers-k8s.github.io/community/docs/user-docs/drift-recovery/)。Config Connector 可将静态资源注解 `cnrm.cloud.google.com/reconcile-interval-in-seconds` 调至 `"3600"` 或 `"0"`；但要注意从 `"0"` 恢复周期对账时单改注解无效，需同时修改 `spec` 或先 `abandon` 再重建[[3]](https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation)。
 
 ```yaml
 # Crossplane v2 DeploymentRuntimeConfig：限制 Upjet AWS RDS Provider 轮询周期与并发速率
@@ -212,7 +212,7 @@ spec:
                 limits: { memory: 1Gi }
 ```
 
-2. **多 AWS Account / GCP Project 拆分令牌桶**：利用 Crossplane 多 `ProviderConfig`、ACK 的 Namespace 级 CARM[[11]](https://aws-controllers-k8s.github.io/docs/guides/cross-account/) 或 Config Connector Namespaced Mode 按业务线拆账号。以保留 30% 突发余量为安全红线（上限 8.4 req/s，扣除 4.0 req/s 业务基线后控制器净预算 4.4 req/s），`calc/03.py` 给出拆分与调优的组合对照：
+2. **多 AWS Account / GCP Project 拆分令牌桶**：利用 Crossplane 多 `ProviderConfig`、ACK 的 Namespace 级 CARM[[17]](https://aws-controllers-k8s.github.io/docs/guides/cross-account/) 或 Config Connector Namespaced Mode 按业务线拆账号。以保留 30% 突发余量为安全红线（上限 8.4 req/s，扣除 4.0 req/s 业务基线后控制器净预算 4.4 req/s），`calc/03.py` 给出拆分与调优的组合对照：
 
 | 治理策略 | 单账号 RDS 数 | RDS 控制器 QPS | 单账号总 QPS | 占 12 req/s 比例 | 单账号安全上限（70% 红线，4.4 req/s） |
 |---|---:|---:|---:|---:|---:|
@@ -228,7 +228,7 @@ spec:
 可见调大轮询的杠杆远高于单纯堆账号：8 账号跑 1 分钟轮询单账号仍占 47.2%，而调至 30 分钟后单账号即可压到 37.0% 并将安全上限扩至 3,960 个（为 1 分钟轮询的 30 倍）。生产基线为双管齐下：按业务故障域拆账号（详见 `PLT-15`），并将常驻控制器占比压在单账号限额的 15% 以下。
 
 3. **清理高频重试的僵尸报错对象**：长期 `Synced=False` 或 `ACK.Terminal=True` 的坏对象会持续落在指数退避重试队列里消耗配额，对一时无法修复的对象先设 Crossplane `managementPolicies: []` 暂停协调[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)。
-4. **用事件驱动替代盲目短轮询**：用 AWS CloudTrail + EventBridge（或 GCP Audit Logs）实时捕捉人工控制台修改，再对受影响对象打 `crossplane.io/reconcile-requested-at` 注解触发单点即时对账[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)[[19]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)。
+4. **用事件驱动替代盲目短轮询**：用 AWS CloudTrail + EventBridge（或 GCP Audit Logs）实时捕捉人工控制台修改，再对受影响对象打 `crossplane.io/reconcile-requested-at` 注解触发单点即时对账[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)[[7]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)。
 
 ---
 
@@ -238,19 +238,19 @@ spec:
 
 ### 4.1 级联删除传导链：Finalizer、`ownerReferences` 与 Namespace 扫荡
 
-Kubernetes 删除托管云资源遵循三条底层语义[[15]](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/)[[16]](https://kubernetes.io/docs/concepts/architecture/garbage-collection/)：
+Kubernetes 删除托管云资源遵循三条底层语义[[18]](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/)[[25]](https://kubernetes.io/docs/concepts/architecture/garbage-collection/)：
 
 - **Finalizer 拦截回收**：创建 MR 时控制器写入专属 Finalizer（如 `finalizer.managedresource.crossplane.io`）。`kubectl delete` 仅写入 `metadata.deletionTimestamp`，控制器 Watch 到时间戳后依据留存策略决定是否调用云端 `Delete*`，执行完毕才剥离 Finalizer 释放 etcd 对象。
-- **三种级联传播语义**：父 XR 通过 `ownerReferences` 关联子 MR。`Background`（kubectl/Helm 默认）立即删父 XR 并在后台异步删子 MR，子对象报错容易被掩盖。`Foreground` 给父 XR 挂 `foregroundDeletion` Finalizer，等待所有 `blockOwnerDeletion: true` 的子对象全部消失后再删父对象。`Orphan` 仅删父 XR 并保留子 MR，但这只作用于 K8s 对象层面，不改变子 MR 自身的云端删除策略[[16]](https://kubernetes.io/docs/concepts/architecture/garbage-collection/)。
+- **三种级联传播语义**：父 XR 通过 `ownerReferences` 关联子 MR。`Background`（kubectl/Helm 默认）立即删父 XR 并在后台异步删子 MR，子对象报错容易被掩盖。`Foreground` 给父 XR 挂 `foregroundDeletion` Finalizer，等待所有 `blockOwnerDeletion: true` 的子对象全部消失后再删父对象。`Orphan` 仅删父 XR 并保留子 MR，但这只作用于 K8s 对象层面，不改变子 MR 自身的云端删除策略[[25]](https://kubernetes.io/docs/concepts/architecture/garbage-collection/)。
 - **Namespace 删除的全局扫荡**：在 Crossplane v2（`.m.` 命名空间级 MR）、ACK 与 Config Connector Namespaced Mode 下，执行 `kubectl delete namespace <ns>` 会由 Namespace 控制器批量删除该命名空间内所有命名空间级资源。若无删除保护，这一命令等价于一键清空整条业务线的云资源。
 
 ### 4.2 三家控制器防删原语对照与 80 资源 Namespace 误删算例
 
 三大控制器的物理留存字段各不相同，跨平台混用极易遗漏：
 
-- **Crossplane v1 → v2 关键切换**：v1 集群级 MR 使用 `spec.deletionPolicy: Orphan`（默认 `Delete`）[[2]](https://docs.crossplane.io/v1.20/concepts/managed-resources/)；Crossplane v2 命名空间级（`.m.`）MR 已移除 `deletionPolicy`，改由 `spec.managementPolicies`（默认 `["*"]`）统一控制[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)[[8]](https://github.com/crossplane/crossplane/releases/tag/v2.0.0)。实现 `Orphan` 需显式省略 `"Delete"`，写成 `["Create", "Observe", "Update", "LateInitialize"]`（配合 `initProvider` 时同步省略 `"LateInitialize"`），只读纳管则写 `["Observe"]`。旧版集群级资源上，非默认 `managementPolicies` 优先于 `deletionPolicy`。
+- **Crossplane v1 → v2 关键切换**：v1 集群级 MR 使用 `spec.deletionPolicy: Orphan`（默认 `Delete`）[[26]](https://docs.crossplane.io/v1.20/concepts/managed-resources/)；Crossplane v2 命名空间级（`.m.`）MR 已移除 `deletionPolicy`，改由 `spec.managementPolicies`（默认 `["*"]`）统一控制[[1]](https://docs.crossplane.io/latest/managed-resources/managed-resources/)[[8]](https://github.com/crossplane/crossplane/releases/tag/v2.0.0)。实现 `Orphan` 需显式省略 `"Delete"`，写成 `["Create", "Observe", "Update", "LateInitialize"]`（配合 `initProvider` 时同步省略 `"LateInitialize"`），只读纳管则写 `["Observe"]`。旧版集群级资源上，非默认 `managementPolicies` 优先于 `deletionPolicy`。
 - **AWS ACK 三级优先级**：注解 `services.k8s.aws/deletion-policy: "retain"`（默认 `"delete"`）按三级顺序匹配：单资源注解优先于 Namespace 级注解（支持单服务 `{service}.services.k8s.aws/deletion-policy` 或全服务），再优先于控制器 Helm 默认值，先命中者生效[[9]](https://aws-controllers-k8s.github.io/docs/guides/deletion-policy/)。
-- **GCP Config Connector**：通过单资源注解 `cnrm.cloud.google.com/deletion-policy: "abandon"`（未设置或 `"delete"` 时默认删除底层资源）保留底层 GCP 资源，也常用于跨 Namespace 无损迁移[[12]](https://docs.cloud.google.com/config-connector/docs/how-to/managing-deleting-resources)。
+- **GCP Config Connector**：通过单资源注解 `cnrm.cloud.google.com/deletion-policy: "abandon"`（未设置或 `"delete"` 时默认删除底层资源）保留底层 GCP 资源，也常用于跨 Namespace 无损迁移[[10]](https://docs.cloud.google.com/config-connector/docs/how-to/managing-deleting-resources)。
 
 以 `calc/03.py` 模型 4 评估生产命名空间 `prod-payments` 遭遇误删时的留存边界。该命名空间包含 80 个云资源：12 个核心有状态存储（RDS/S3/KMS）、24 个网络与身份基座（VPC/Subnet/IAM）与 44 个无状态外围资源（SQS/Alarm/TargetGroup）：
 
@@ -263,7 +263,7 @@ Kubernetes 删除托管云资源遵循三条底层语义[[15]](https://kubernete
 
 ![误删 Namespace 时仅靠单点策略无法同时保住数据与防卡死](assets/03-kubernetes-operators-crossplane/fig-08.svg)
 
-方案 D 揭示了最常被忽视的边界：所有留存策略均依赖活跃的控制器进程读取策略并主动剥离 Finalizer[[16]](https://kubernetes.io/docs/concepts/architecture/garbage-collection/)。一旦误删恰逢 Provider 宕机、升级期旧 ServiceAccount 权限吊销，或 `ProviderConfig`/凭据 Secret 先一步被删，80 个云资源虽物理幸存，整个命名空间却会永久滞留 `Terminating`，阻断同名恢复。
+方案 D 揭示了最常被忽视的边界：所有留存策略均依赖活跃的控制器进程读取策略并主动剥离 Finalizer[[25]](https://kubernetes.io/docs/concepts/architecture/garbage-collection/)。一旦误删恰逢 Provider 宕机、升级期旧 ServiceAccount 权限吊销，或 `ProviderConfig`/凭据 Secret 先一步被删，80 个云资源虽物理幸存，整个命名空间却会永久滞留 `Terminating`，阻断同名恢复。
 
 ### 4.3 四道纵深防删架构与无损解卡流程
 
@@ -294,7 +294,7 @@ spec:
       message: "Refusing DELETE on protected production resource; remove label via approved change first."
 ```
 
-2. **控制器留存策略与 `Usage` 依赖锁（事中备用保障）**：Composition 模板为所有核心存储与网络层默认注入无 `Delete` 的 `managementPolicies`，在 ACK 或 Config Connector 侧则对应 Namespace 级 `retain` 与 `abandon`。对应用依赖集群、RDS 依赖子网组这类跨资源拓扑依赖，使用 Crossplane `protection.crossplane.io/v1beta1` `Usage` 保序防误删，配合 `spec.reason` 或 `spec.by`、`spec.of` 与 `replayDeletion: true` 生效[[7]](https://docs.crossplane.io/latest/managed-resources/usages/)，同时避开第 5.3 节的自引用 `Foreground` 死锁拓扑。
+2. **控制器留存策略与 `Usage` 依赖锁（事中备用保障）**：Composition 模板为所有核心存储与网络层默认注入无 `Delete` 的 `managementPolicies`，在 ACK 或 Config Connector 侧则对应 Namespace 级 `retain` 与 `abandon`。对应用依赖集群、RDS 依赖子网组这类跨资源拓扑依赖，使用 Crossplane `protection.crossplane.io/v1beta1` `Usage` 保序防误删，配合 `spec.reason` 或 `spec.by`、`spec.of` 与 `replayDeletion: true` 生效[[27]](https://docs.crossplane.io/latest/managed-resources/usages/)，同时避开第 5.3 节的自引用 `Foreground` 死锁拓扑。
 3. **Provider IAM 最小权限禁删**：日常协调角色显式 `Deny rds:DeleteDBInstance`、`rds:DeleteDBCluster`、`ec2:DeleteVpc`，计划内退服走受审计 Break-Glass 临时角色（参见 `PLT-08`）。
 4. **云端原生保护与正交备份**：数据库开启 `DeletionProtection`，最终可恢复快照落入脱离控制器生命周期的独立 Backup Vault（开启 Vault Lock）或跨账号归档桶。
 
@@ -308,29 +308,29 @@ spec:
 
 ### 5.1 【公开事件·审计报告】Crossplane 安装 700+ CRD 触发 kube-apiserver OpenAPI 饱和与 GKE 反复修复（2021 年 9–11 月）
 
-2021 年 9–10 月，Crossplane 与 Terrajet（后演进为 Upjet）维护者在批量生成全量云厂商 CRD 时，系统复现并披露了控制面过载瓶颈（见上游 `kubernetes/kubernetes#105932` 及关联实验记录）[[22]](https://github.com/kubernetes/kubernetes/issues/105932)。
+2021 年 9–10 月，Crossplane 与 Terrajet（后演进为 Upjet）维护者在批量生成全量云厂商 CRD 时，系统复现并披露了控制面过载瓶颈（见上游 `kubernetes/kubernetes#105932` 及关联实验记录）[[11]](https://github.com/kubernetes/kubernetes/issues/105932)。
 
-实测记录显示：全量生成的 `provider-tf-aws` 含 765 个 CRD，`provider-tf-azure` 含 658 个 CRD。在 8 核 arm64 本地控制面上集中提交 750+ 个 CRD 时，`kube-apiserver` 因后台 `/openapi/v2` 聚合发布任务进入长达约 20 分钟的高 CPU 饱和；在已有 765 个 AWS CRD 的集群上追加 658 个 Azure CRD 时，发布总耗时进一步拖长至约 74 分钟，呈明显超线性退化。在托管 GKE 集群上安装 650+ 个 CRD（总计 685 个）后，即便不再做任何写操作、仅运行只读 `kubectl get`，该 GKE 集群仍在 `repairing` 与 `available` 之间反复震荡了很长时间[[22]](https://github.com/kubernetes/kubernetes/issues/105932)。
+实测记录显示：全量生成的 `provider-tf-aws` 含 765 个 CRD，`provider-tf-azure` 含 658 个 CRD。在 8 核 arm64 本地控制面上集中提交 750+ 个 CRD 时，`kube-apiserver` 因后台 `/openapi/v2` 聚合发布任务进入长达约 20 分钟的高 CPU 饱和；在已有 765 个 AWS CRD 的集群上追加 658 个 Azure CRD 时，发布总耗时进一步拖长至约 74 分钟，呈明显超线性退化。在托管 GKE 集群上安装 650+ 个 CRD（总计 685 个）后，即便不再做任何写操作、仅运行只读 `kubectl get`，该 GKE 集群仍在 `repairing` 与 `available` 之间反复震荡了很长时间[[11]](https://github.com/kubernetes/kubernetes/issues/105932)。
 
-上游随后在 `kubernetes/kube-openapi#251`（已于 2021 年 11 月 4 日正式合入）落地 `/openapi/v2` 懒序列化修复[[23]](https://github.com/kubernetes/kube-openapi/pull/251)，并将 `kubectl` 发现突发限额提升至 300。Crossplane 生态由此转向 Provider Families 拆分，并最终在 2025 年 8 月发布的 v2.0.0 以 MRD + MRAP 选择性激活从源头控制活跃 CRD 数量[[3]](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)[[8]](https://github.com/crossplane/crossplane/releases/tag/v2.0.0)。
+上游随后在 `kubernetes/kube-openapi#251`（已于 2021 年 11 月 4 日正式合入）落地 `/openapi/v2` 懒序列化修复[[19]](https://github.com/kubernetes/kube-openapi/pull/251)，并将 `kubectl` 发现突发限额提升至 300。Crossplane 生态由此转向 Provider Families 拆分，并最终在 2025 年 8 月发布的 v2.0.0 以 MRD + MRAP 选择性激活从源头控制活跃 CRD 数量[[5]](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)[[8]](https://github.com/crossplane/crossplane/releases/tag/v2.0.0)。
 
 ### 5.2 【公开事件·审计报告】provider-kubernetes Aggregated Discovery 每轮重拉回归：1,572 CRD 触发 2.8 倍内存与 614 次发现风暴（2026 年 8–9 月）
 
-2026 年 8 月 18 日，开发者 jonasz-lasut 在 `crossplane-contrib/provider-kubernetes#541` 中提交了一份包含源码定位、API Server 指标差值与实时堆采样的一手调查报告[[24]](https://github.com/crossplane-contrib/provider-kubernetes/issues/541)。
+2026 年 8 月 18 日，开发者 jonasz-lasut 在 `crossplane-contrib/provider-kubernetes#541` 中提交了一份包含源码定位、API Server 指标差值与实时堆采样的一手调查报告[[12]](https://github.com/crossplane-contrib/provider-kubernetes/issues/541)。
 
-在注册了 1,572 个 CRD、运行 300 个 `watch: true` 的 `Object` 资源且凭据来自 `Secret` 的集群上，`provider-kubernetes` 主干分支（`controller-runtime v0.23.1`）较发布版 `v1.2.1`（`controller-runtime v0.19.0`）稳态内存升至约 2.8 倍、CPU 约 5 倍。根因并非对象泄漏，而是 `controller-runtime >= v0.20.0` 将 `RESTMapper` 初始化切至全量 Aggregated Discovery，而 `provider-kubernetes` 在每次协调 `Connect` 时都调用 `client.New(...)` 重建客户端。结果，每轮 300 次协调都重复拉取并解码全部 1,572 个 CRD 的多 MB 聚合发现载荷[[24]](https://github.com/crossplane-contrib/provider-kubernetes/issues/541)。
+在注册了 1,572 个 CRD、运行 300 个 `watch: true` 的 `Object` 资源且凭据来自 `Secret` 的集群上，`provider-kubernetes` 主干分支（`controller-runtime v0.23.1`）较发布版 `v1.2.1`（`controller-runtime v0.19.0`）稳态内存升至约 2.8 倍、CPU 约 5 倍。根因并非对象泄漏，而是 `controller-runtime >= v0.20.0` 将 `RESTMapper` 初始化切至全量 Aggregated Discovery，而 `provider-kubernetes` 在每次协调 `Connect` 时都调用 `client.New(...)` 重建客户端。结果，每轮 300 次协调都重复拉取并解码全部 1,572 个 CRD 的多 MB 聚合发现载荷[[12]](https://github.com/crossplane-contrib/provider-kubernetes/issues/541)。
 
-实测指标坐实了放大倍数。`apiserver_request_total` 显示单轮 300 次协调在主干分支发出 614 + 614 次聚合发现 `GET`（对比 `v1.2.1` 仅 3 + 3 次，写操作 `APPLY` 完全一致）。单轮期间 `heap_sys` 达 2,031–2,276 MiB（`heap_inuse` 峰值 1,964 MiB），对比 `v1.2.1` 的 538–586 MiB / 445 MiB；闲置 Pod 仍停在 `heap_sys 2.15 GiB`（仅 285 MiB 存活，1.54 GiB 经 `MADV_FREE` 延迟归还操作系统）。该缺陷随后由 `crossplane-contrib/provider-kubernetes#543`（按凭据缓存客户端，2026 年 9 月 2 日合入）[[25]](https://github.com/crossplane-contrib/provider-kubernetes/pull/543) 及后续 PR `#560`（2026 年 9 月 9 日合入）完成修复。此事证明，大 CRD 集群上的控制器热路径不可无缓存重建 `RESTMapper`，准生产压测也需纳入 1,000+ CRD 拓扑以暴露空集群中完全隐形的退化。
+实测指标坐实了放大倍数。`apiserver_request_total` 显示单轮 300 次协调在主干分支发出 614 + 614 次聚合发现 `GET`（对比 `v1.2.1` 仅 3 + 3 次，写操作 `APPLY` 完全一致）。单轮期间 `heap_sys` 达 2,031–2,276 MiB（`heap_inuse` 峰值 1,964 MiB），对比 `v1.2.1` 的 538–586 MiB / 445 MiB；闲置 Pod 仍停在 `heap_sys 2.15 GiB`（仅 285 MiB 存活，1.54 GiB 经 `MADV_FREE` 延迟归还操作系统）。该缺陷随后由 `crossplane-contrib/provider-kubernetes#543`（按凭据缓存客户端，2026 年 9 月 2 日合入）[[21]](https://github.com/crossplane-contrib/provider-kubernetes/pull/543) 及后续 PR `#560`（2026 年 9 月 9 日合入）完成修复。此事证明，大 CRD 集群上的控制器热路径不可无缓存重建 `RESTMapper`，准生产压测也需纳入 1,000+ CRD 拓扑以暴露空集群中完全隐形的退化。
 
 ### 5.3 【公开事件·审计报告】Crossplane v2 自引用 Usage 与 Foreground 级联删除双向死锁（2024–2026）
 
-继 2024 年 9 月的 `crossplane/crossplane#5962` 后，社区于 2026 年 10 月 19 日提交跟进议题 `crossplane/crossplane#7943`。该议题截至 2026 年 12 月仍处于 `open` 状态，完整复现了 Crossplane v2.4.2 中 `Usage` 与 `Foreground` 删除的双向死锁[[26]](https://github.com/crossplane/crossplane/issues/7943)。
+继 2024 年 9 月的 `crossplane/crossplane#5962` 后，社区于 2026 年 10 月 19 日提交跟进议题 `crossplane/crossplane#7943`。该议题截至 2026 年 12 月仍处于 `open` 状态，完整复现了 Crossplane v2.4.2 中 `Usage` 与 `Foreground` 删除的双向死锁[[13]](https://github.com/crossplane/crossplane/issues/7943)。
 
 在 v2 函数流水线中，命名空间级消费方 XR（`XConsumer`）组合出一个 `protection.crossplane.io/v1beta1` `Usage`（设 `replayDeletion: true`），以 `by: XConsumer` 保护底层 `of: XProducer`。
 
 ![Foreground 级联删除与自引用 Usage 形成无法自解的双向死锁](assets/03-kubernetes-operators-crossplane/fig-09.svg)
 
-采用默认 `Background` 删除时流程正常收敛；一旦客户端使用 `Foreground`（如 `kubectl delete --cascade=foreground` 或 `helm uninstall --cascade foreground`），死锁就会形成[[26]](https://github.com/crossplane/crossplane/issues/7943)。Kubernetes GC 会为 `XConsumer` 写入 `foregroundDeletion` Finalizer，等待带 `blockOwnerDeletion: true` 的子 `Usage` 消失。与此同时，`Usage` 控制器在 `meta.WasDeleted` 分支中只等待 `by` 资源返回 `NotFound`、未检查其 `deletionTimestamp`，因此持有 `usage.apiextensions.crossplane.io` Finalizer，每 30 s 输出一次 `Waiting for the using resource ... to be deleted.`。复现等待约 1 小时 40 分钟（100 分钟）仍无进展，下游 `XProducer` 的 `replayDeletion` 永不触发。官方合入修复前，凡组合自引用 `Usage` 的 XR 需统一采用 `Background` 删除策略；若已锁死，按第 4.3 节受控摘除 `Usage` Finalizer 后再以 `Background` 重删受保护资源。
+采用默认 `Background` 删除时流程正常收敛；一旦客户端使用 `Foreground`（如 `kubectl delete --cascade=foreground` 或 `helm uninstall --cascade foreground`），死锁就会形成[[13]](https://github.com/crossplane/crossplane/issues/7943)。Kubernetes GC 会为 `XConsumer` 写入 `foregroundDeletion` Finalizer，等待带 `blockOwnerDeletion: true` 的子 `Usage` 消失。与此同时，`Usage` 控制器在 `meta.WasDeleted` 分支中只等待 `by` 资源返回 `NotFound`、未检查其 `deletionTimestamp`，因此持有 `usage.apiextensions.crossplane.io` Finalizer，每 30 s 输出一次 `Waiting for the using resource ... to be deleted.`。复现等待约 1 小时 40 分钟（100 分钟）仍无进展，下游 `XProducer` 的 `replayDeletion` 永不触发。官方合入修复前，凡组合自引用 `Usage` 的 XR 需统一采用 `Background` 删除策略；若已锁死，按第 4.3 节受控摘除 `Usage` Finalizer 后再以 `Background` 重删受保护资源。
 
 ### 5.4 【示意】单账号 2,000 资源 1 分钟轮询叠加误删 Namespace 的连环雪崩推演
 
@@ -385,57 +385,57 @@ spec:
 
 [1] Crossplane. Managed Resources and Management Policies (2026) [https://docs.crossplane.io/latest/managed-resources/managed-resources/](https://docs.crossplane.io/latest/managed-resources/managed-resources/)
 
-[2] Crossplane. v1.20 Managed Resources and deletionPolicy (2025) [https://docs.crossplane.io/v1.20/concepts/managed-resources/](https://docs.crossplane.io/v1.20/concepts/managed-resources/)
+[2] Amazon Web Services. ACK Documentation: Drift Recovery (2025) [https://aws-controllers-k8s.github.io/community/docs/user-docs/drift-recovery/](https://aws-controllers-k8s.github.io/community/docs/user-docs/drift-recovery/)
 
-[3] Crossplane. Managed Resource Definitions (MRDs) (2026) [https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)
+[3] Google Cloud. Config Connector: Reconciliation Strategy (2026) [https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation](https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation)
 
-[4] Crossplane. Managed Resource Activation Policies (MRAPs) (2026) [https://docs.crossplane.io/latest/managed-resources/managed-resource-activation-policies/](https://docs.crossplane.io/latest/managed-resources/managed-resource-activation-policies/)
+[4] Crossplane. Crossplane Pods and Reconcile Loop Arguments (2026) [https://docs.crossplane.io/latest/guides/pods/](https://docs.crossplane.io/latest/guides/pods/)
 
-[5] Crossplane. Providers and DeploymentRuntimeConfigs (2026) [https://docs.crossplane.io/latest/packages/providers/](https://docs.crossplane.io/latest/packages/providers/)
+[5] Crossplane. Managed Resource Definitions (MRDs) (2026) [https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/](https://docs.crossplane.io/latest/managed-resources/managed-resource-definitions/)
 
-[6] Crossplane. Compositions and Function Pipelines (2026) [https://docs.crossplane.io/latest/composition/compositions/](https://docs.crossplane.io/latest/composition/compositions/)
+[6] Crossplane. Managed Resource Activation Policies (MRAPs) (2026) [https://docs.crossplane.io/latest/managed-resources/managed-resource-activation-policies/](https://docs.crossplane.io/latest/managed-resources/managed-resource-activation-policies/)
 
-[7] Crossplane. Usages for Deletion Protection and Ordering (2026) [https://docs.crossplane.io/latest/managed-resources/usages/](https://docs.crossplane.io/latest/managed-resources/usages/)
+[7] Amazon Web Services. Request Throttling for the Amazon RDS API (2026) [https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)
 
 [8] Crossplane. Release v2.0.0 (2025) [https://github.com/crossplane/crossplane/releases/tag/v2.0.0](https://github.com/crossplane/crossplane/releases/tag/v2.0.0)
 
 [9] Amazon Web Services. ACK Documentation: Deletion Policy (2026) [https://aws-controllers-k8s.github.io/docs/guides/deletion-policy/](https://aws-controllers-k8s.github.io/docs/guides/deletion-policy/)
 
-[10] Amazon Web Services. ACK Documentation: Drift Recovery (2025) [https://aws-controllers-k8s.github.io/community/docs/user-docs/drift-recovery/](https://aws-controllers-k8s.github.io/community/docs/user-docs/drift-recovery/)
+[10] Google Cloud. Config Connector: Managing and Deleting Resources (2026) [https://docs.cloud.google.com/config-connector/docs/how-to/managing-deleting-resources](https://docs.cloud.google.com/config-connector/docs/how-to/managing-deleting-resources)
 
-[11] Amazon Web Services. ACK Documentation: Cross-Account Resource Management (2026) [https://aws-controllers-k8s.github.io/docs/guides/cross-account/](https://aws-controllers-k8s.github.io/docs/guides/cross-account/)
+[11] Kubernetes & Crossplane Community (ulucinar). Issue #105932: High CPU Utilization in kube-apiserver with CRDs (2021) [https://github.com/kubernetes/kubernetes/issues/105932](https://github.com/kubernetes/kubernetes/issues/105932)
 
-[12] Google Cloud. Config Connector: Managing and Deleting Resources (2026) [https://docs.cloud.google.com/config-connector/docs/how-to/managing-deleting-resources](https://docs.cloud.google.com/config-connector/docs/how-to/managing-deleting-resources)
+[12] Crossplane Community (jonasz-lasut). Issue provider-kubernetes#541: Full aggregated discovery runs on every reconcile (2026) [https://github.com/crossplane-contrib/provider-kubernetes/issues/541](https://github.com/crossplane-contrib/provider-kubernetes/issues/541)
 
-[13] Google Cloud. Config Connector: Reconciliation Strategy (2026) [https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation](https://docs.cloud.google.com/config-connector/docs/concepts/reconciliation)
+[13] Crossplane Community. Issue crossplane#7943: Foreground deletion deadlock with self-referencing Usage (2026) [https://github.com/crossplane/crossplane/issues/7943](https://github.com/crossplane/crossplane/issues/7943)
 
 [14] Kubernetes. Custom Resources (2026) [https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/)
 
-[15] Kubernetes. Extend the Kubernetes API with CustomResourceDefinitions (2026) [https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/)
+[15] Crossplane. Compositions and Function Pipelines (2026) [https://docs.crossplane.io/latest/composition/compositions/](https://docs.crossplane.io/latest/composition/compositions/)
 
-[16] Kubernetes. Garbage Collection (2026) [https://kubernetes.io/docs/concepts/architecture/garbage-collection/](https://kubernetes.io/docs/concepts/architecture/garbage-collection/)
+[16] Crossplane. Providers and DeploymentRuntimeConfigs (2026) [https://docs.crossplane.io/latest/packages/providers/](https://docs.crossplane.io/latest/packages/providers/)
 
-[17] Kubernetes. API Priority and Fairness (2026) [https://kubernetes.io/docs/concepts/cluster-administration/flow-control/](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)
+[17] Amazon Web Services. ACK Documentation: Cross-Account Resource Management (2026) [https://aws-controllers-k8s.github.io/docs/guides/cross-account/](https://aws-controllers-k8s.github.io/docs/guides/cross-account/)
 
-[18] Kubernetes SIG API Machinery. KEP-3352: Aggregated Discovery (2023) [https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3352-aggregated-discovery](https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3352-aggregated-discovery)
+[18] Kubernetes. Extend the Kubernetes API with CustomResourceDefinitions (2026) [https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/)
 
-[19] Amazon Web Services. Request Throttling for the Amazon RDS API (2026) [https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-api-throttling.html)
+[19] Kubernetes Community (DangerOnTheRanger). PR kube-openapi#251: Lazy marshaling for OpenAPI v2 spec (2021) [https://github.com/kubernetes/kube-openapi/pull/251](https://github.com/kubernetes/kube-openapi/pull/251)
 
-[20] Amazon Web Services. Request Throttling for the Amazon EC2 API (2026) [https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)
+[20] Kubernetes SIG API Machinery. KEP-3352: Aggregated Discovery (2023) [https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3352-aggregated-discovery](https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/3352-aggregated-discovery)
 
-[21] Google Cloud. Compute Engine API Rate Limits (2026) [https://docs.cloud.google.com/compute/api-quota](https://docs.cloud.google.com/compute/api-quota)
+[21] Crossplane Community (jonasz-lasut). PR provider-kubernetes#543: Fix per reconcile discovery (2026) [https://github.com/crossplane-contrib/provider-kubernetes/pull/543](https://github.com/crossplane-contrib/provider-kubernetes/pull/543)
 
-[22] Kubernetes & Crossplane Community (ulucinar). Issue #105932: High CPU Utilization in kube-apiserver with CRDs (2021) [https://github.com/kubernetes/kubernetes/issues/105932](https://github.com/kubernetes/kubernetes/issues/105932)
+[22] Kubernetes. API Priority and Fairness (2026) [https://kubernetes.io/docs/concepts/cluster-administration/flow-control/](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)
 
-[23] Kubernetes Community (DangerOnTheRanger). PR kube-openapi#251: Lazy marshaling for OpenAPI v2 spec (2021) [https://github.com/kubernetes/kube-openapi/pull/251](https://github.com/kubernetes/kube-openapi/pull/251)
+[23] Amazon Web Services. Request Throttling for the Amazon EC2 API (2026) [https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)
 
-[24] Crossplane Community (jonasz-lasut). Issue provider-kubernetes#541: Full aggregated discovery runs on every reconcile (2026) [https://github.com/crossplane-contrib/provider-kubernetes/issues/541](https://github.com/crossplane-contrib/provider-kubernetes/issues/541)
+[24] Google Cloud. Compute Engine API Rate Limits (2026) [https://docs.cloud.google.com/compute/api-quota](https://docs.cloud.google.com/compute/api-quota)
 
-[25] Crossplane Community (jonasz-lasut). PR provider-kubernetes#543: Fix per reconcile discovery (2026) [https://github.com/crossplane-contrib/provider-kubernetes/pull/543](https://github.com/crossplane-contrib/provider-kubernetes/pull/543)
+[25] Kubernetes. Garbage Collection (2026) [https://kubernetes.io/docs/concepts/architecture/garbage-collection/](https://kubernetes.io/docs/concepts/architecture/garbage-collection/)
 
-[26] Crossplane Community. Issue crossplane#7943: Foreground deletion deadlock with self-referencing Usage (2026) [https://github.com/crossplane/crossplane/issues/7943](https://github.com/crossplane/crossplane/issues/7943)
+[26] Crossplane. v1.20 Managed Resources and deletionPolicy (2025) [https://docs.crossplane.io/v1.20/concepts/managed-resources/](https://docs.crossplane.io/v1.20/concepts/managed-resources/)
 
-[27] Crossplane. Crossplane Pods and Reconcile Loop Arguments (2026) [https://docs.crossplane.io/latest/guides/pods/](https://docs.crossplane.io/latest/guides/pods/)
+[27] Crossplane. Usages for Deletion Protection and Ordering (2026) [https://docs.crossplane.io/latest/managed-resources/usages/](https://docs.crossplane.io/latest/managed-resources/usages/)
 
 ---
 

@@ -4,11 +4,11 @@
 
 ## 核心结论
 
-- **跨 AZ 流量费是云平台最隐蔽的可靠性税**：AWS 对同区域跨可用区传输按双向各 0.01 USD/GB 计费，有效单价 0.02 USD/GB[[4]](https://aws.amazon.com/ec2/pricing/on-demand/)[[6]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)。100 Gbps 持续流量（30 天 32.4 PB）在 3-AZ 随机路由（2/3 跨区）下月费 432,000 USD（年费 5,184,000 USD），双跳跨区 LB 达 864,000 USD/month。改用 `trafficDistribution: PreferSameZone`（90% 本区）可降至 64,800 USD/month（-85.0%，年省 4,406,400 USD），但单 AZ 流量偏斜至 45% 时本地利用率会从 65% 跳至 87.75%（延迟 2.86×）[[8]](https://kubernetes.io/docs/reference/networking/virtual-ips/)[[11]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)。
-- **最优预留承诺由报童分位数 $`P(D > C^*) = 1 - d`$ 确定**：在 8,760 小时年度负荷曲线（纯按需 614,583 USD/year）与 1 年期 40% 折扣下，最优承诺落在 $`C^* = 1{,}282.9\text{ vCPU}`$（约 1,283 vCPU），覆盖率 83.6%、利用率 91.5%、ESR 达 28.77%（年费 437,794 USD），较 100% 利用率谷底策略（550.0 vCPU、518,223 USD、ESR 15.68%）多省 80,429 USD/year[[2]](https://www.finops.org/framework/capabilities/rate-optimization/)[[14]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)。叠加 35% 峰值容错流量切往 Spot（65% 折扣加 3% 重算损耗）后，总年费降至 415,266 USD，ESR 达 32.43%[[15]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html)。
-- **存储分层与孤儿回收是最先落地的零风险红利，但 S3 智能分层存在 198 KB 反转线**：500 TB EBS 从 `gp2`（0.10 USD/GB）迁至 `gp3`（0.08 USD/GB，含 3,000 IOPS/125 MB/s）月省 10,000 USD（-20.0%）[[16]](https://aws.amazon.com/ebs/pricing/)。清理孤儿卷、超 90 天快照、僵尸 LB 与空闲 EIP 可释放 36,988 USD/month（443,856 USD/year）。1 PB 数据湖启用 S3 Intelligent-Tiering 的监控费盈亏线为 197.63 KB（约 198 KB）：均值 2,000 KB 省 49.6%（11,600 USD/month），均值 150 KB 反贵 17.5%（27,017 USD/month），均值 64 KB 则低于 128 KB 门槛，既不监控也不分层[[17]](https://aws.amazon.com/s3/pricing/)[[18]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html)。
+- **跨 AZ 流量费是云平台最隐蔽的可靠性税**：AWS 对同区域跨可用区传输按双向各 0.01 USD/GB 计费，有效单价 0.02 USD/GB[[1]](https://aws.amazon.com/ec2/pricing/on-demand/)[[2]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)。100 Gbps 持续流量（30 天 32.4 PB）在 3-AZ 随机路由（2/3 跨区）下月费 432,000 USD（年费 5,184,000 USD），双跳跨区 LB 达 864,000 USD/month。改用 `trafficDistribution: PreferSameZone`（90% 本区）可降至 64,800 USD/month（-85.0%，年省 4,406,400 USD），但单 AZ 流量偏斜至 45% 时本地利用率会从 65% 跳至 87.75%（延迟 2.86×）[[3]](https://kubernetes.io/docs/reference/networking/virtual-ips/)[[4]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)。
+- **最优预留承诺由报童分位数 $`P(D > C^*) = 1 - d`$ 确定**：在 8,760 小时年度负荷曲线（纯按需 614,583 USD/year）与 1 年期 40% 折扣下，最优承诺落在 $`C^* = 1{,}282.9\text{ vCPU}`$（约 1,283 vCPU），覆盖率 83.6%、利用率 91.5%、ESR 达 28.77%（年费 437,794 USD），较 100% 利用率谷底策略（550.0 vCPU、518,223 USD、ESR 15.68%）多省 80,429 USD/year[[5]](https://www.finops.org/framework/capabilities/rate-optimization/)[[6]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)。叠加 35% 峰值容错流量切往 Spot（65% 折扣加 3% 重算损耗）后，总年费降至 415,266 USD，ESR 达 32.43%[[7]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html)。
+- **存储分层与孤儿回收是最先落地的零风险红利，但 S3 智能分层存在 198 KB 反转线**：500 TB EBS 从 `gp2`（0.10 USD/GB）迁至 `gp3`（0.08 USD/GB，含 3,000 IOPS/125 MB/s）月省 10,000 USD（-20.0%）[[8]](https://aws.amazon.com/ebs/pricing/)。清理孤儿卷、超 90 天快照、僵尸 LB 与空闲 EIP 可释放 36,988 USD/month（443,856 USD/year）。1 PB 数据湖启用 S3 Intelligent-Tiering 的监控费盈亏线为 197.63 KB（约 198 KB）：均值 2,000 KB 省 49.6%（11,600 USD/month），均值 150 KB 反贵 17.5%（27,017 USD/month），均值 64 KB 则低于 128 KB 门槛，既不监控也不分层[[9]](https://aws.amazon.com/s3/pricing/)[[10]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html)。
 - **3-AZ N+1 是多区容灾的性价比拐点**：400 节点峰值基线（单 AZ 99.90%、区域共因 $`\beta = 5\%`$）下，2-AZ 无余量伪多活年停机恶化至 1,024.45 min（99.8051%）。3-AZ N+1（600 节点、2.04M USD/year）将可用性提至 99.9947%（停机 27.70 min，1,687 USD/min），比 2-AZ N+1（2.58M USD）年省 540,000 USD。4-AZ N+2 受限于 26.28 min 共因底线，增量单价达 464,671 USD/min；双区域双活（4.56M USD，停机 2.63 min）增量单价 100,508 USD/min。
-- **单位业务成本才是 SRE 与财务的共同语言**：遵循 FinOps Foundation 单位经济学与 FOCUS 规范[[1]](https://www.finops.org/framework/capabilities/unit-economics/)[[3]](https://focus.finops.org/)，月订单从 Q1 的 1.2 亿单涨至 Q4 的 2.4 亿单、总账单从 1.20M 升至 1.98M USD（+65.0%）时，每万单成本从 100.00 USD 降至 82.50 USD（-17.5%）。若砍掉 480,000 USD/month 的 N+1 余量，单次 4 小时高峰 AZ 故障损失 200 万单（3,200,000 USD），抹平 6.67 个月节约。
+- **单位业务成本才是 SRE 与财务的共同语言**：遵循 FinOps Foundation 单位经济学与 FOCUS 规范[[11]](https://www.finops.org/framework/capabilities/unit-economics/)[[12]](https://focus.finops.org/)，月订单从 Q1 的 1.2 亿单涨至 Q4 的 2.4 亿单、总账单从 1.20M 升至 1.98M USD（+65.0%）时，每万单成本从 100.00 USD 降至 82.50 USD（-17.5%）。若砍掉 480,000 USD/month 的 N+1 余量，单次 4 小时高峰 AZ 故障损失 200 万单（3,200,000 USD），抹平 6.67 个月节约。
 
 本篇落在全书「容量与经济性」维度的收口位置。前序 [PLT-13](./13-capacity-modeling-demand-forecast.md)、[PLT-14](./14-production-load-testing-shadowing.md) 与 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 解决了需求预测、压测拐点与云库存限流；本篇聚焦通用云平台网络、计算、存储的 FinOps 与容灾权衡。GPU 与每百万 Token 成本见 [AI-19](https://zyaochen.github.io/sre-ai-infra/19-ai-finops-unit-economics/)，可观测性遥测降本见 [OBS-20](https://zyaochen.github.io/sre-observability/20-observability-finops/)。
 
@@ -31,7 +31,7 @@
 
 ### 1.1 双向计费与双跳陷阱：100 Gbps 持续流量为何每月吃掉 43.2 万至 86.4 万美元
 
-依据 AWS 公开定价与 2026 年 5 月发布的 Amazon EKS 容器网络可观测性文档（核对于 2026 年 12 月），同一 AWS Region 内不同可用区之间的 EC2、RDS、ElastiCache 及弹性网卡私网传输，在发送端（`InterZone-Out`）与接收端（`InterZone-In`）各收 0.01 USD/GB，单次跨区交换有效单价为 0.02 USD/GB[[4]](https://aws.amazon.com/ec2/pricing/on-demand/)[[5]](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)[[6]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)。此外存在两条常见陷阱：即使源与目标位于同一 AZ，若误经公网 IP 或 Elastic IPv4 互通，仍按双向 0.01 USD/GB 收费[[4]](https://aws.amazon.com/ec2/pricing/on-demand/)。若内部调用穿过开启跨区均衡的 NLB 或 `NodePort`（Instance 模式目标组），请求从 AZ-A 跳至 AZ-B 节点再转发回 AZ-A 后端，会触发两跳计费，单次交换达 0.04 USD/GB。同 VPC 内经私网 IP 在 ALB 与 EC2 间跨区传输免费，但经 `NodePort` 转发至异区 Pod 仍触发 EC2 间跨区计费。
+依据 AWS 公开定价与 2026 年 5 月发布的 Amazon EKS 容器网络可观测性文档（核对于 2026 年 12 月），同一 AWS Region 内不同可用区之间的 EC2、RDS、ElastiCache 及弹性网卡私网传输，在发送端（`InterZone-Out`）与接收端（`InterZone-In`）各收 0.01 USD/GB，单次跨区交换有效单价为 0.02 USD/GB[[1]](https://aws.amazon.com/ec2/pricing/on-demand/)[[13]](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)[[2]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)。此外存在两条常见陷阱：即使源与目标位于同一 AZ，若误经公网 IP 或 Elastic IPv4 互通，仍按双向 0.01 USD/GB 收费[[1]](https://aws.amazon.com/ec2/pricing/on-demand/)。若内部调用穿过开启跨区均衡的 NLB 或 `NodePort`（Instance 模式目标组），请求从 AZ-A 跳至 AZ-B 节点再转发回 AZ-A 后端，会触发两跳计费，单次交换达 0.04 USD/GB。同 VPC 内经私网 IP 在 ALB 与 EC2 间跨区传输免费，但经 `NodePort` 转发至异区 Pod 仍触发 EC2 间跨区计费。
 
 按十进制网络口径（$`1\text{ GB} = 10^9\text{ B}`$），100 Gbps 持续流量（12.5 GB/s）在 30 天（2,592,000 s）内的总传输量为：
 
@@ -51,13 +51,13 @@ $$V_{\text{total}} = \frac{100\text{ Gbps}}{8} \times 30 \times 86{,}400\text{ s
 
 按单台通用节点月均 250 USD 换算，默认随机路由每年 5,184,000 USD（约 5.18M USD，月 432.0k USD）的跨区网费等价于 1,728 台计算节点的全年租金，确会出现网费高于算力账单的倒挂。双跳跨区 LB 更达月 864.0k USD（年约 10.37M USD），TAR 启发式半退化仍需月 226.8k USD（年约 2.72M USD）。切换为 `PreferSameZone`（留 10% 跨区余量承接滚动发布与局部溢出）后，月费降至 64,800 USD（64.8k USD），单月省 367,200 USD（367.2k USD）、年省 4,406,400 USD（-85.0%）。继续压至 98% 同区虽可降至 12,960 USD（12.96k USD），但边际多省仅 51,840 USD/month，却会成倍放大单区过载风险。
 
-另一隐蔽出血点是 NAT Gateway。按 AWS VPC 公开定价（US-East-1，2026-12），单个 NAT Gateway 小时费 0.045 USD/h、数据处理费 0.045 USD/GB[[19]](https://aws.amazon.com/vpc/pricing/)。私有子网节点若未配置免费 VPC Gateway Endpoint，而是经 3 个 AZ 的 NAT Gateway 访问同区域 S3 拉取 100 TB/month（100,000 GB），月费为 97.20 USD 小时费加 4,500.00 USD 处理费，合计 4,597.20 USD/month。若路由表还跨 AZ 指向异区 NAT Gateway，单价再叠加 0.02 USD/GB 至 0.065 USD/GB；改走 S3 Gateway Endpoint 的月度处理费为 0.00 USD/month[[5]](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)[[19]](https://aws.amazon.com/vpc/pricing/)。
+另一隐蔽出血点是 NAT Gateway。按 AWS VPC 公开定价（US-East-1，2026-12），单个 NAT Gateway 小时费 0.045 USD/h、数据处理费 0.045 USD/GB[[14]](https://aws.amazon.com/vpc/pricing/)。私有子网节点若未配置免费 VPC Gateway Endpoint，而是经 3 个 AZ 的 NAT Gateway 访问同区域 S3 拉取 100 TB/month（100,000 GB），月费为 97.20 USD 小时费加 4,500.00 USD 处理费，合计 4,597.20 USD/month。若路由表还跨 AZ 指向异区 NAT Gateway，单价再叠加 0.02 USD/GB 至 0.065 USD/GB；改走 S3 Gateway Endpoint 的月度处理费为 0.00 USD/month[[13]](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)[[14]](https://aws.amazon.com/vpc/pricing/)。
 
 ### 1.2 从 Topology Aware Routing 到 `trafficDistribution: PreferSameZone`：启发式退化与单 AZ 偏斜过载
 
-Kubernetes 社区迭代了两代拓扑路由原语。第一代 Topology Aware Routing（TAR）通过注解 `service.kubernetes.io/topology-mode: Auto` 启用，EndpointSlice 控制器按各 AZ 可分配 CPU（allocatable CPU）占比写入 `hints.forZones`[[7]](https://kubernetes.io/docs/concepts/services-networking/topology-aware-routing/)。但其内置保守回退机制：只要端点数少于可用区数、副本分布无法在过载阈值内对齐各区 CPU 占比，或任一端点缺少 hint，控制面或 `kube-proxy` 就会静默退回全集群随机转发，且无显式告警[[7]](https://kubernetes.io/docs/concepts/services-networking/topology-aware-routing/)。
+Kubernetes 社区迭代了两代拓扑路由原语。第一代 Topology Aware Routing（TAR）通过注解 `service.kubernetes.io/topology-mode: Auto` 启用，EndpointSlice 控制器按各 AZ 可分配 CPU（allocatable CPU）占比写入 `hints.forZones`[[15]](https://kubernetes.io/docs/concepts/services-networking/topology-aware-routing/)。但其内置保守回退机制：只要端点数少于可用区数、副本分布无法在过载阈值内对齐各区 CPU 占比，或任一端点缺少 hint，控制面或 `kube-proxy` 就会静默退回全集群随机转发，且无显式告警[[15]](https://kubernetes.io/docs/concepts/services-networking/topology-aware-routing/)。
 
-第二代原语是 Service 字段 `spec.trafficDistribution`。KEP-4444 在 Kubernetes v1.30 引入 Alpha、v1.31 晋升 Beta、v1.33 达到 Stable（GA），提供初始值 `PreferClose`[[9]](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/4444-service-traffic-distribution/README.md)。随后 KEP-3015（v1.33 Alpha、v1.34 Beta、v1.35 Stable）将其重命名为 `PreferSameZone`，将 `PreferClose` 标记为已弃用别名，并新增可安全回退的 `PreferSameNode`[[8]](https://kubernetes.io/docs/reference/networking/virtual-ips/)[[10]](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/3015-prefer-same-node/README.md)。`PreferSameZone` 语义简单确定：本 AZ 有健康端点则全部发往本 AZ，无健康端点则回退其他 AZ；但若同一 Service 同时残留旧注解 `service.kubernetes.io/topology-mode: Auto`，旧注解优先生效并屏蔽 `trafficDistribution`[[8]](https://kubernetes.io/docs/reference/networking/virtual-ips/)。上线时需删除旧注解并配合 `topologySpreadConstraints`（`maxSkew: 1`）约束三区均衡调度：
+第二代原语是 Service 字段 `spec.trafficDistribution`。KEP-4444 在 Kubernetes v1.30 引入 Alpha、v1.31 晋升 Beta、v1.33 达到 Stable（GA），提供初始值 `PreferClose`[[16]](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/4444-service-traffic-distribution/README.md)。随后 KEP-3015（v1.33 Alpha、v1.34 Beta、v1.35 Stable）将其重命名为 `PreferSameZone`，将 `PreferClose` 标记为已弃用别名，并新增可安全回退的 `PreferSameNode`[[3]](https://kubernetes.io/docs/reference/networking/virtual-ips/)[[17]](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/3015-prefer-same-node/README.md)。`PreferSameZone` 语义简单确定：本 AZ 有健康端点则全部发往本 AZ，无健康端点则回退其他 AZ；但若同一 Service 同时残留旧注解 `service.kubernetes.io/topology-mode: Auto`，旧注解优先生效并屏蔽 `trafficDistribution`[[3]](https://kubernetes.io/docs/reference/networking/virtual-ips/)。上线时需删除旧注解并配合 `topologySpreadConstraints`（`maxSkew: 1`）约束三区均衡调度：
 
 ```yaml
 apiVersion: v1
@@ -91,11 +91,11 @@ topologySpreadConstraints:
 
 ![跨区 LB 双跳让单次调用付 0.04 美元，同区优先须防单区偏斜过载](assets/16-cloud-finops-unit-economics/fig-03.svg)
 
-要避免「本区亚健康闷死、邻区闲置」的极端工况，需要在服务网格或 L7 代理侧叠加带健康度感知的平滑溢出。以 Envoy Locality Weighted Load Balancing 为例，Envoy 按可用度 $`\text{availability}(L_X) = 100 \times \text{overprovisioning\_factor} \times (\text{available}_X / \text{total}_X)`$ 动态折算权重[[11]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)：
+要避免「本区亚健康闷死、邻区闲置」的极端工况，需要在服务网格或 L7 代理侧叠加带健康度感知的平滑溢出。以 Envoy Locality Weighted Load Balancing 为例，Envoy 按可用度 $`\text{availability}(L_X) = 100 \times \text{overprovisioning\_factor} \times (\text{available}_X / \text{total}_X)`$ 动态折算权重[[4]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)：
 
 $$\text{effective\_weight}(L_X) = \text{locality\_weight}_X \times \min\!\bigl(100,\; \text{availability}(L_X)\bigr), \quad \text{load}(L_X) = \frac{\text{effective\_weight}(L_X)}{\sum_{c} \text{effective\_weight}(L_c)}$$
 
-默认 `overprovisioning_factor` 为 1.4（配置值 140）[[11]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)：只要本区健康端点维持在 $`100/1.4 \approx 71.43\%`$ 以上就保持零跨区溢出；一旦跌破 71.43%（如滚动更新叠加异常摘除），Envoy 即按缺口平滑把超额请求溢流到 Priority 1 邻区。
+默认 `overprovisioning_factor` 为 1.4（配置值 140）[[4]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)：只要本区健康端点维持在 $`100/1.4 \approx 71.43\%`$ 以上就保持零跨区溢出；一旦跌破 71.43%（如滚动更新叠加异常摘除），Envoy 即按缺口平滑把超额请求溢流到 Priority 1 邻区。
 
 ```yaml
 common_lb_config:
@@ -114,7 +114,7 @@ outlier_detection: { consecutive_5xx: 5, interval: 10s, base_ejection_time: 30s,
 
 ### 1.3 有状态中间件的跨区大户：Kafka KIP-392 就近消费与 VPC 端点排障
 
-在 3-AZ、$`\text{RF}=3`$ 的 Kafka 集群中，每写入 1 GB 消息默认产生三段跨 AZ 流量：生产写 Leader（$`2/3\text{ GB}`$）、Leader 向另外两区 Follower 复制（固定 $`2.00\text{ GB}`$ 物理底线），以及 $`F`$ 个消费组从 Leader 拉取（$`\frac{2}{3}F\text{ GB}`$）。Apache Kafka 自 KIP-392 起允许消费者从同 AZ 的 ISR Follower 拉取不超过 High Watermark 的已提交数据：Broker 配置 `broker.rack` 与 `replica.selector.class=org.apache.kafka.common.replica.RackAwareReplicaSelector`，消费者配置 `client.rack`，即可将消费跨区流量压向零[[12]](https://cwiki.apache.org/confluence/display/KAFKA/KIP-392%3A+Allow+consumers+to+fetch+from+closest+replica)[[13]](https://engineering.grab.com/zero-traffic-cost)。下表为 `calc/16.py` 按扇出度 $`F`$ 的对账：
+在 3-AZ、$`\text{RF}=3`$ 的 Kafka 集群中，每写入 1 GB 消息默认产生三段跨 AZ 流量：生产写 Leader（$`2/3\text{ GB}`$）、Leader 向另外两区 Follower 复制（固定 $`2.00\text{ GB}`$ 物理底线），以及 $`F`$ 个消费组从 Leader 拉取（$`\frac{2}{3}F\text{ GB}`$）。Apache Kafka 自 KIP-392 起允许消费者从同 AZ 的 ISR Follower 拉取不超过 High Watermark 的已提交数据：Broker 配置 `broker.rack` 与 `replica.selector.class=org.apache.kafka.common.replica.RackAwareReplicaSelector`，消费者配置 `client.rack`，即可将消费跨区流量压向零[[18]](https://cwiki.apache.org/confluence/display/KAFKA/KIP-392%3A+Allow+consumers+to+fetch+from+closest+replica)[[19]](https://engineering.grab.com/zero-traffic-cost)。下表为 `calc/16.py` 按扇出度 $`F`$ 的对账：
 
 | 消费组扇出度 $`F`$ | 默认 Leader 消费跨 AZ（GB / 1 GB 写入） | 开启 KIP-392 跨 AZ（GB / 1 GB 写入） | 跨 AZ 流量降幅 |
 |---:|---:|---:|---:|
@@ -124,19 +124,19 @@ outlier_detection: { consecutive_5xx: 5, interval: 10s, base_ejection_time: 30s,
 | 5 | 6.00 | 2.67 | 55.56% |
 | 8 | 8.00 | 2.67 | 66.67% |
 
-启用 KIP-392 需把握三项边界：一是端到端延迟会增加一轮副本同步耗时（第 5.1 节实测最高 +500 ms）；二是机架标识需统一取 AWS 跨账号一致的物理 AZ ID（如 `use1-az1`），而非账户随机映射的逻辑 AZ Name；三是维护 Broker 前单靠迁走 Leader 不再清空读流量，还需驱逐其 Follower[[13]](https://engineering.grab.com/zero-traffic-cost)。机制细节另见 [DATA-16](https://zyaochen.github.io/sre-data/16-kafka-pulsar-log-stream/)。
+启用 KIP-392 需把握三项边界：一是端到端延迟会增加一轮副本同步耗时（第 5.1 节实测最高 +500 ms）；二是机架标识需统一取 AWS 跨账号一致的物理 AZ ID（如 `use1-az1`），而非账户随机映射的逻辑 AZ Name；三是维护 Broker 前单靠迁走 Leader 不再清空读流量，还需驱逐其 Follower[[19]](https://engineering.grab.com/zero-traffic-cost)。机制细节另见 [DATA-16](https://zyaochen.github.io/sre-data/16-kafka-pulsar-log-stream/)。
 
-排障定位方面，除 Cost Explorer 过滤 `DataTransfer-Regional-Bytes` 联合 VPC Flow Logs 离线关联外，Kubernetes 1.35+ 的 Amazon EKS 已支持基于 CloudWatch Network Flow Monitor 的 Container Network Observability，通过 eBPF 探针在 Flow Table 按 `Local AZ`、`Remote AZ` 与 Pod 维度近实时锁定 Top 跨 AZ 对话方与 NAT Gateway 流量来源[[6]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)。
+排障定位方面，除 Cost Explorer 过滤 `DataTransfer-Regional-Bytes` 联合 VPC Flow Logs 离线关联外，Kubernetes 1.35+ 的 Amazon EKS 已支持基于 CloudWatch Network Flow Monitor 的 Container Network Observability，通过 eBPF 探针在 Flow Table 按 `Local AZ`、`Remote AZ` 与 Pod 维度近实时锁定 Top 跨 AZ 对话方与 NAT Gateway 流量来源[[2]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)。
 
 ---
 
 ## 第 2 章 · 计算付费组合与承诺覆盖率算术：从报童分位数到三层弹性架构
 
-FinOps Foundation 的 Rate Optimization 规范将成本拆为「用量优化（工程主导）」与「单价优化（中央池化采购）」[[2]](https://www.finops.org/framework/capabilities/rate-optimization/)。在计算承诺采购中，最常见也最昂贵的误区是把「承诺利用率 100%」当成考核指标。
+FinOps Foundation 的 Rate Optimization 规范将成本拆为「用量优化（工程主导）」与「单价优化（中央池化采购）」[[5]](https://www.finops.org/framework/capabilities/rate-optimization/)。在计算承诺采购中，最常见也最昂贵的误区是把「承诺利用率 100%」当成考核指标。
 
 ### 2.1 为何「100% 承诺利用率」是伪最优：报童模型与 $`P(D > C^*) = 1 - d`$ 精确推导
 
-AWS Savings Plans 要求承诺 1 年或 3 年的每小时固定支出，水位内享受折扣、超出按需补差、低于水位则空转作废[[2]](https://www.finops.org/framework/capabilities/rate-optimization/)[[14]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)。令随机变量 $`D \ge 0`$ 表示小时计算需求，密度为 $`f(x)`$、累积分布 $`F(x) = P(D \le x)`$，按需单价 $`p_{\text{OD}}`$、折扣率 $`d \in (0, 1)`$，则采购承诺水位 $`C`$ 的期望小时总成本为：
+AWS Savings Plans 要求承诺 1 年或 3 年的每小时固定支出，水位内享受折扣、超出按需补差、低于水位则空转作废[[5]](https://www.finops.org/framework/capabilities/rate-optimization/)[[6]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)。令随机变量 $`D \ge 0`$ 表示小时计算需求，密度为 $`f(x)`$、累积分布 $`F(x) = P(D \le x)`$，按需单价 $`p_{\text{OD}}`$、折扣率 $`d \in (0, 1)`$，则采购承诺水位 $`C`$ 的期望小时总成本为：
 
 $$E[\text{Cost}(C)] = p_{\text{OD}}(1 - d)C + p_{\text{OD}} \int_{C}^{\infty} (x - C) f(x)\,dx$$
 
@@ -150,13 +150,13 @@ $$P(D > C^*) = 1 - d \iff F(C^*) = d$$
 
 直觉十分清晰：每追加 1 单位承诺，每小时多付 $`1 - d`$ 的确定成本，而在需求超过 $`C`$ 的小时（概率 $`P(D > C)`$）可省下 1 单位按需费；两者相等时总成本严格触底。校验边界：$`d \to 0`$ 时 $`P(D > C^*) \to 1 \Rightarrow C^* \to D_{\min}`$（无折扣不买承诺）；$`d \to 1`$ 时 $`P(D > C^*) \to 0 \Rightarrow C^* \to D_{\max}`$（近免费则买满峰值）；常见 1 年期 40% 折扣下 $`P(D > C^*) = 0.60`$，最优点允许全年 40% 的谷底小时出现部分空转。
 
-FinOps Foundation 用有效节省率（Effective Savings Rate, ESR）同时惩罚低覆盖（按需暴露）与低利用（空转浪费）[[2]](https://www.finops.org/framework/capabilities/rate-optimization/)：
+FinOps Foundation 用有效节省率（Effective Savings Rate, ESR）同时惩罚低覆盖（按需暴露）与低利用（空转浪费）[[5]](https://www.finops.org/framework/capabilities/rate-optimization/)：
 
 $$\text{ESR} = \frac{\text{All-On-Demand Cost} - \text{Actual Blended Cost}}{\text{All-On-Demand Cost}} \times 100\%$$
 
 ### 2.2 8,760 小时年度负荷曲线验证：Compute SP、EC2 Instance SP 与超买反亏拐点
 
-用 `calc/16.py` 构造含昼夜、周末、季节与 12 天大促尖峰的 8,760 小时负荷曲线：$`D_{\min} = 550.0\text{ vCPU}`$、均值 $`\bar{D} = 1{,}403.2\text{ vCPU}`$、峰值 $`D_{\max} = 2{,}676.6\text{ vCPU}`$，按示意按需单价 0.05 USD/vCPU-hour 计，全按需年费 614,583 USD。AWS Compute Savings Plans 最高省 66% 且跨实例族/区域/Fargate/Lambda 通用，EC2 Instance Savings Plans 最高省 72% 但限定区域与实例族[[27]](https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html)。四档示意折扣的理论分位与网格穷举对账如下：
+用 `calc/16.py` 构造含昼夜、周末、季节与 12 天大促尖峰的 8,760 小时负荷曲线：$`D_{\min} = 550.0\text{ vCPU}`$、均值 $`\bar{D} = 1{,}403.2\text{ vCPU}`$、峰值 $`D_{\max} = 2{,}676.6\text{ vCPU}`$，按示意按需单价 0.05 USD/vCPU-hour 计，全按需年费 614,583 USD。AWS Compute Savings Plans 最高省 66% 且跨实例族/区域/Fargate/Lambda 通用，EC2 Instance Savings Plans 最高省 72% 但限定区域与实例族[[20]](https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html)。四档示意折扣的理论分位与网格穷举对账如下：
 
 | 承诺方案（示意折扣 $`d`$） | 溢出概率 $`1-d`$ | 理论 $`C^*`$（vCPU） | 网格验证（vCPU） | 最优年费（USD） | 覆盖率 | 利用率 | 最优 ESR | 谷底 ESR | 较谷底多省（USD/年） |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -180,7 +180,7 @@ $$\text{ESR} = \frac{\text{All-On-Demand Cost} - \text{Actual Blended Cost}}{\te
 
 ### 2.3 基线预留 + 按需缓冲 + 容错 Spot 三层组合与中断防护
 
-在 $`C^*`$ 之上的突发波峰，可将延迟敏感的在线核心交由按需（或 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 的 ODCR）备用保障，把无状态弹性副本、离线批处理与 CI 切往 Spot。AWS EC2 在回收前通过 IMDS 与 EventBridge 提供 2 分钟中断通知[[15]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html)。在 `calc/16.py` 中，将高于 $`C^* = 1{,}282.9\text{ vCPU}`$ 突发算力的 35% 交由 Spot（示意 65% 折扣加 3% 检查点重算与摘流损耗）：承诺层 337,144 USD + Spot 层 12,700 USD + 按需层 65,422 USD = 415,266 USD/year，较纯按需年省 199,317 USD，综合 ESR 达 32.43%。
+在 $`C^*`$ 之上的突发波峰，可将延迟敏感的在线核心交由按需（或 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 的 ODCR）备用保障，把无状态弹性副本、离线批处理与 CI 切往 Spot。AWS EC2 在回收前通过 IMDS 与 EventBridge 提供 2 分钟中断通知[[7]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html)。在 `calc/16.py` 中，将高于 $`C^* = 1{,}282.9\text{ vCPU}`$ 突发算力的 35% 交由 Spot（示意 65% 折扣加 3% 检查点重算与摘流损耗）：承诺层 337,144 USD + Spot 层 12,700 USD + 按需层 65,422 USD = 415,266 USD/year，较纯按需年省 199,317 USD，综合 ESR 达 32.43%。
 
 ![基线预留、稳态按需与容错 Spot 分层把 ESR 推升至 32.43%](assets/16-cloud-finops-unit-economics/fig-05.svg)
 
@@ -209,9 +209,9 @@ spec:
 
 ### 3.1 EBS 代际切换与零风险孤儿资源盘点
 
-依据 AWS EBS 公开定价（US-East-1，2026-12），`gp2` 为 0.10 USD/GB-month 且 IOPS 与容量绑定（3 IOPS/GB）；现行 `gp3` 降至 0.08 USD/GB-month（-20.0%），每卷免费附带 3,000 IOPS 与 125 MB/s 吞吐，超额再独立加购[[16]](https://aws.amazon.com/ebs/pricing/)。500 TB（500,000 GB）存量 `gp2` 在线执行 `modify-volume` 迁至 `gp3`，月费从 50,000 USD 降至 40,000 USD，年省 120,000 USD 且零停机。
+依据 AWS EBS 公开定价（US-East-1，2026-12），`gp2` 为 0.10 USD/GB-month 且 IOPS 与容量绑定（3 IOPS/GB）；现行 `gp3` 降至 0.08 USD/GB-month（-20.0%），每卷免费附带 3,000 IOPS 与 125 MB/s 吞吐，超额再独立加购[[8]](https://aws.amazon.com/ebs/pricing/)。500 TB（500,000 GB）存量 `gp2` 在线执行 `modify-volume` 迁至 `gp3`，月费从 50,000 USD 降至 40,000 USD，年省 120,000 USD 且零停机。
 
-同时，未挂载 EBS 卷（按分配容量照常计费）、超 90 天过期快照（0.05 USD/GB-month）、零后端僵尸 LB 与未绑定公网 IPv4（0.005 USD/hour）不提供任何可靠性收益[[16]](https://aws.amazon.com/ebs/pricing/)[[19]](https://aws.amazon.com/vpc/pricing/)。`calc/16.py` 示意孤儿审计汇总如下：
+同时，未挂载 EBS 卷（按分配容量照常计费）、超 90 天过期快照（0.05 USD/GB-month）、零后端僵尸 LB 与未绑定公网 IPv4（0.005 USD/hour）不提供任何可靠性收益[[8]](https://aws.amazon.com/ebs/pricing/)[[14]](https://aws.amazon.com/vpc/pricing/)。`calc/16.py` 示意孤儿审计汇总如下：
 
 | 孤儿资源类型 | 盘点规模（示意） | 公开计费基准（2026-12） | 月度浪费（USD） | 年度浪费（USD） |
 |---|---|---|---:|---:|
@@ -225,7 +225,7 @@ spec:
 
 ### 3.2 S3 Intelligent-Tiering 的 128 KB 门槛与 198 KB 小对象陷阱
 
-Amazon S3 Intelligent-Tiering 在对象连续 30 天未访问时自动转入 Infrequent Access（0.0125 USD/GB-month），90 天未访问转入 Archive Instant Access（0.004 USD/GB-month，无取回与转换费），并可选深冷归档至 Deep Archive（0.00099 USD/GB-month）[[17]](https://aws.amazon.com/s3/pricing/)[[18]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html)。但该服务收取 0.0025 USD / 1,000 对象·月的监控自动化费，且官方文档规定：小于 128 KB 的对象既不监控也不分层，始终停留在 Frequent Access（0.023 USD/GB-month）并免收监控费[[18]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html)。
+Amazon S3 Intelligent-Tiering 在对象连续 30 天未访问时自动转入 Infrequent Access（0.0125 USD/GB-month），90 天未访问转入 Archive Instant Access（0.004 USD/GB-month，无取回与转换费），并可选深冷归档至 Deep Archive（0.00099 USD/GB-month）[[9]](https://aws.amazon.com/s3/pricing/)[[10]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html)。但该服务收取 0.0025 USD / 1,000 对象·月的监控自动化费，且官方文档规定：小于 128 KB 的对象既不监控也不分层，始终停留在 Frequent Access（0.023 USD/GB-month）并免收监控费[[10]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html)。
 
 以 1 PB（1,000,000 GB）数据湖（20% 热 / 30% 温 / 50% 冷）按 US-East-1 首档公开单价（0.023 USD/GB-month，未计入超 50 TB 阶梯降价）简化核算，每 GB 纯存储单价节省为：
 
@@ -299,7 +299,7 @@ $$s_{\text{breakeven}} = \frac{2.5}{0.01265} \approx 197.63\text{ KB}$$
 
 ### 4.2 单位业务成本（Unit Economics）与 FOCUS/OpenCost 分摊体系
 
-FinOps Foundation Unit Economics 规范主张用「每万单 / 每百万活跃用户基础设施成本」替代裸总账单评估效率[[1]](https://www.finops.org/framework/capabilities/unit-economics/)。数据采集与分摊依赖两个开源标准。其一是 FinOps Foundation 的 FOCUS 规范，将多云账单统一到 `EffectiveCost`（含预留摊销）与 `CommitmentDiscountStatus` 等标准列，消除财务现金流与工程标价的口径冲突[[3]](https://focus.finops.org/)。其二是 CNCF OpenCost，在多租户 Kubernetes 集群（[PLT-11](./11-multi-tenancy-noisy-neighbors.md)）中按 `namespace`/`app`/`cost-center` 将节点、存储、负载均衡与空闲成本分摊回业务线[[20]](https://www.opencost.io/docs/)。
+FinOps Foundation Unit Economics 规范主张用「每万单 / 每百万活跃用户基础设施成本」替代裸总账单评估效率[[11]](https://www.finops.org/framework/capabilities/unit-economics/)。数据采集与分摊依赖两个开源标准。其一是 FinOps Foundation 的 FOCUS 规范，将多云账单统一到 `EffectiveCost`（含预留摊销）与 `CommitmentDiscountStatus` 等标准列，消除财务现金流与工程标价的口径冲突[[12]](https://focus.finops.org/)。其二是 CNCF OpenCost，在多租户 Kubernetes 集群（[PLT-11](./11-multi-tenancy-noisy-neighbors.md)）中按 `namespace`/`app`/`cost-center` 将节点、存储、负载均衡与空闲成本分摊回业务线[[21]](https://www.opencost.io/docs/)。
 
 ```sql
 -- 基于 FOCUS EffectiveCost 关联订单表输出月度分项每万单成本
@@ -348,23 +348,23 @@ $$\text{单次故障直接毛利损失} = 500{,}000\text{ 单/h} \times 4\text{ 
 
 ### 5.1 【厂商公告】Grab 3-AZ Kafka 跨区费用占半壁与 KIP-392 就近消费实战（2023-07）
 
-- **来源与时间**：Grab 实时流团队（Coban）工程师 Fabrice Harbulot 与 Quang Minh Tran 于 2023 年 7 月 7 日发布的官方工程实践《Zero traffic cost for Kafka consumers》[[13]](https://engineering.grab.com/zero-traffic-cost)。
-- **问题与改造**：Grab 在 AWS 上以 3-AZ、3 副本（`1 rack = 1 AZ`）运行 Kafka，默认消费仅读 Leader 导致 67% 概率跨 AZ，跨 AZ 网费占其整个 Kafka 平台总成本的一半（主力为消费扇出）。团队升级至 Kafka 3.1 并落地 KIP-392 就近拉取：为避免不同 AWS 账户间逻辑 AZ Name 映射不一致，Broker 与内部 Golang SDK（以及 Flink、Kafka Connect）在启动时统一从 EC2 元数据读取物理 AZ ID 写入 `broker.rack` 与 `client.rack`，Broker 启用 `RackAwareReplicaSelector`[[13]](https://engineering.grab.com/zero-traffic-cost)。
-- **结果与三条代价**：由于 AWS 双向计费，3 个月渐进灰度后在消费总量稳定的前提下全平台 Kafka 跨 AZ 流量下降 25%。团队同时披露三项权衡：端到端延迟增加最高 500 ms（延迟敏感流水线保留读 Leader）；Broker CPU 随消费 Pod 三区分布不均而倾斜；传统仅迁走分区 Leader 不再隔离维护节点的读流量[[13]](https://engineering.grab.com/zero-traffic-cost)。
+- **来源与时间**：Grab 实时流团队（Coban）工程师 Fabrice Harbulot 与 Quang Minh Tran 于 2023 年 7 月 7 日发布的官方工程实践《Zero traffic cost for Kafka consumers》[[19]](https://engineering.grab.com/zero-traffic-cost)。
+- **问题与改造**：Grab 在 AWS 上以 3-AZ、3 副本（`1 rack = 1 AZ`）运行 Kafka，默认消费仅读 Leader 导致 67% 概率跨 AZ，跨 AZ 网费占其整个 Kafka 平台总成本的一半（主力为消费扇出）。团队升级至 Kafka 3.1 并落地 KIP-392 就近拉取：为避免不同 AWS 账户间逻辑 AZ Name 映射不一致，Broker 与内部 Golang SDK（以及 Flink、Kafka Connect）在启动时统一从 EC2 元数据读取物理 AZ ID 写入 `broker.rack` 与 `client.rack`，Broker 启用 `RackAwareReplicaSelector`[[19]](https://engineering.grab.com/zero-traffic-cost)。
+- **结果与三条代价**：由于 AWS 双向计费，3 个月渐进灰度后在消费总量稳定的前提下全平台 Kafka 跨 AZ 流量下降 25%。团队同时披露三项权衡：端到端延迟增加最高 500 ms（延迟敏感流水线保留读 Leader）；Broker CPU 随消费 Pod 三区分布不均而倾斜；传统仅迁走分区 Leader 不再隔离维护节点的读流量[[19]](https://engineering.grab.com/zero-traffic-cost)。
 
 ### 5.2 【公开事故】Grafana Loki 默认桶名碰撞触发空 S3 桶 1,300 美元 403 账单与 AWS 计费修复（2024-04～08）
 
-- **来源与时间**：Grafana Labs 2024 年 6 月 28 日安全公告[[21]](https://grafana.com/blog/2024/06/27/grafana-security-update-grafana-loki-and-unintended-data-write-attempts-to-amazon-s3-buckets/)与 AWS 2024 年 8 月 19 日完工公告[[22]](https://aws.amazon.com/about-aws/whats-new/2024/08/amazon-s3-no-charges-several-http-error-codes/)。
-- **经过与根因**：2024 年 4 月，一名开发者新建私有空 S3 桶后两天内收到 1,300 USD 账单，源于外部账户海量未授权写入返回 `HTTP 403` 仍被计费。Grafana Labs 确认根因为 Loki Helm Chart 曾为本地 MinIO 测试把默认桶名硬编码为 `chunks`（及 `ruler`、`admin`），而 S3 桶名全局唯一，导致全球未改默认值的误配 Loki 集群集体冲击该桶（报告者临时放开公网写 30 秒即收到约 10 GB 数据）[[21]](https://grafana.com/blog/2024/06/27/grafana-security-update-grafana-loki-and-unintended-data-write-attempts-to-amazon-s3-buckets/)。
-- **双边修复与启示**：Grafana 于 2024 年 4 月 9 日收到漏洞上报当日发布 Helm Chart `v6.1.0` 并在 5 月 6 日回移 `v5.48.0` 移除非 MinIO 默认桶名[[21]](https://grafana.com/blog/2024/06/27/grafana-security-update-grafana-loki-and-unintended-data-write-attempts-to-amazon-s3-buckets/)；AWS 于 5 月 13 日启动、8 月 19 日全面完成变更，来自个体 AWS 账户或 AWS Organization 外部的未授权 HTTP 403 请求不再计费[[22]](https://aws.amazon.com/about-aws/whats-new/2024/08/amazon-s3-no-charges-several-http-error-codes/)。该事件证明云计费本身构成「财务拒绝服务」攻击面：桶名需注入组织前缀与随机后缀，且账户需开启日级费用异常告警（防范同账户内 `CrashLoopBackOff` 写爆账单）。
+- **来源与时间**：Grafana Labs 2024 年 6 月 28 日安全公告[[22]](https://grafana.com/blog/2024/06/27/grafana-security-update-grafana-loki-and-unintended-data-write-attempts-to-amazon-s3-buckets/)与 AWS 2024 年 8 月 19 日完工公告[[23]](https://aws.amazon.com/about-aws/whats-new/2024/08/amazon-s3-no-charges-several-http-error-codes/)。
+- **经过与根因**：2024 年 4 月，一名开发者新建私有空 S3 桶后两天内收到 1,300 USD 账单，源于外部账户海量未授权写入返回 `HTTP 403` 仍被计费。Grafana Labs 确认根因为 Loki Helm Chart 曾为本地 MinIO 测试把默认桶名硬编码为 `chunks`（及 `ruler`、`admin`），而 S3 桶名全局唯一，导致全球未改默认值的误配 Loki 集群集体冲击该桶（报告者临时放开公网写 30 秒即收到约 10 GB 数据）[[22]](https://grafana.com/blog/2024/06/27/grafana-security-update-grafana-loki-and-unintended-data-write-attempts-to-amazon-s3-buckets/)。
+- **双边修复与启示**：Grafana 于 2024 年 4 月 9 日收到漏洞上报当日发布 Helm Chart `v6.1.0` 并在 5 月 6 日回移 `v5.48.0` 移除非 MinIO 默认桶名[[22]](https://grafana.com/blog/2024/06/27/grafana-security-update-grafana-loki-and-unintended-data-write-attempts-to-amazon-s3-buckets/)；AWS 于 5 月 13 日启动、8 月 19 日全面完成变更，来自个体 AWS 账户或 AWS Organization 外部的未授权 HTTP 403 请求不再计费[[23]](https://aws.amazon.com/about-aws/whats-new/2024/08/amazon-s3-no-charges-several-http-error-codes/)。该事件证明云计费本身构成「财务拒绝服务」攻击面：桶名需注入组织前缀与随机后缀，且账户需开启日级费用异常告警（防范同账户内 `CrashLoopBackOff` 写爆账单）。
 
 ### 5.3 【公开事件·审计报告】Cilium #41022/#47960 与 Calico #10430：`trafficDistribution` 降本配置如何反过来触发断流或静默失效（2025–2026）
 
 通过 GitHub API 核验实时状态与合入日期（2026 年 12 月），下游 CNI / eBPF 代理对 `trafficDistribution` 的实现偏差暴露出两类典型故障：
 
-1. **Cilium v1.18 缺失跨区回退致断流（`cilium/cilium#41022`，已修复）**：2025 年 8 月 8 日报告在 Cilium `v1.18.x` 启用 `trafficDistribution: PreferClose` 后，当本 AZ 无健康端点时连接直接失败而非回退全区[[23]](https://github.com/cilium/cilium/issues/41022)。维护者 `joamaki` 定位其遗漏了无匹配后端回退与缺失 hint 回退两条分支，提交 `PR #41024` 于 2025 年 8 月 11 日合入（`merged`）并回移 `v1.18`[[24]](https://github.com/cilium/cilium/pull/41024)。
-2. **Cilium 滚动发布期新 Pod 破坏全服务同区路由（`cilium/cilium#47960`，仍为 `open`）**：2026 年 8 月 14 日社区报告开启 `PreferClose/PreferSameZone` + `serviceTopology: true` 后的异常行为。只要滚动发布中任意新 Pod 处于 `BackendStateMaintenance` 且无 zone hint，就会触发整条 Service 的 missing-hints 回退逻辑，使全集群所有 AZ 退回跨区随机转发[[25]](https://github.com/cilium/cilium/issues/47960)。截至 2026 年 12 月该 Issue 仍处 `open` 未合入状态。
-3. **Calico eBPF 代理因 Kubernetes 1.33 移除旧注解导致降本静默归零（`projectcalico/calico#10430`，已修复）**：2025 年 5 月 19 日社区报告，Kubernetes v1.33 移除 `ServicePort.HintsAnnotation()` 后，Calico `felix/bpf/proxy/topology.go::ShouldAppendTopologyAwareEndpoint()` 仍校验旧注解。这导致新字段 `spec.trafficDistribution` 被完全忽略，直到 `PR #11751` 于 2026 年 2 月 13 日合入并回移 `release-v3.31` 才修复[[26]](https://github.com/projectcalico/calico/issues/10430)。
+1. **Cilium v1.18 缺失跨区回退致断流（`cilium/cilium#41022`，已修复）**：2025 年 8 月 8 日报告在 Cilium `v1.18.x` 启用 `trafficDistribution: PreferClose` 后，当本 AZ 无健康端点时连接直接失败而非回退全区[[24]](https://github.com/cilium/cilium/issues/41022)。维护者 `joamaki` 定位其遗漏了无匹配后端回退与缺失 hint 回退两条分支，提交 `PR #41024` 于 2025 年 8 月 11 日合入（`merged`）并回移 `v1.18`[[25]](https://github.com/cilium/cilium/pull/41024)。
+2. **Cilium 滚动发布期新 Pod 破坏全服务同区路由（`cilium/cilium#47960`，仍为 `open`）**：2026 年 8 月 14 日社区报告开启 `PreferClose/PreferSameZone` + `serviceTopology: true` 后的异常行为。只要滚动发布中任意新 Pod 处于 `BackendStateMaintenance` 且无 zone hint，就会触发整条 Service 的 missing-hints 回退逻辑，使全集群所有 AZ 退回跨区随机转发[[26]](https://github.com/cilium/cilium/issues/47960)。截至 2026 年 12 月该 Issue 仍处 `open` 未合入状态。
+3. **Calico eBPF 代理因 Kubernetes 1.33 移除旧注解导致降本静默归零（`projectcalico/calico#10430`，已修复）**：2025 年 5 月 19 日社区报告，Kubernetes v1.33 移除 `ServicePort.HintsAnnotation()` 后，Calico `felix/bpf/proxy/topology.go::ShouldAppendTopologyAwareEndpoint()` 仍校验旧注解。这导致新字段 `spec.trafficDistribution` 被完全忽略，直到 `PR #11751` 于 2026 年 2 月 13 日合入并回移 `release-v3.31` 才修复[[27]](https://github.com/projectcalico/calico/issues/10430)。
 
 上线 `PreferSameZone` 前需做两项实测：排空单 AZ 后端验证零 `ECONNREFUSED` 回退，以及触发滚动发布观察跨区字节计数器不异常反弹。
 
@@ -480,59 +480,59 @@ $$\text{单次故障直接毛利损失} = 500{,}000\text{ 单/h} \times 4\text{ 
 
 ## 参考文献
 
-[1] FinOps Foundation. Capability: Unit Economics (2026) [https://www.finops.org/framework/capabilities/unit-economics/](https://www.finops.org/framework/capabilities/unit-economics/)
+[1] Amazon Web Services. Amazon EC2 On-Demand Pricing (Data Transfer) (2026) [https://aws.amazon.com/ec2/pricing/on-demand/](https://aws.amazon.com/ec2/pricing/on-demand/)
 
-[2] FinOps Foundation. Capability: Rate Optimization (2026) [https://www.finops.org/framework/capabilities/rate-optimization/](https://www.finops.org/framework/capabilities/rate-optimization/)
+[2] Arik Porat (AWS). Track inter-AZ and NAT gateway traffic with EKS Container Network Observability (2026) [https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)
 
-[3] FinOps Foundation. FOCUS: FinOps Open Cost and Usage Specification (2026) [https://focus.finops.org/](https://focus.finops.org/)
+[3] Kubernetes Documentation. Virtual IPs and Service Proxies: Traffic distribution control (2026) [https://kubernetes.io/docs/reference/networking/virtual-ips/](https://kubernetes.io/docs/reference/networking/virtual-ips/)
 
-[4] Amazon Web Services. Amazon EC2 On-Demand Pricing (Data Transfer) (2026) [https://aws.amazon.com/ec2/pricing/on-demand/](https://aws.amazon.com/ec2/pricing/on-demand/)
+[4] Envoy Proxy Documentation. Locality weighted load balancing (2026) [https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)
 
-[5] Amazon Web Services. Overview of Data Transfer Costs for Common Architectures (2021) [https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)
+[5] FinOps Foundation. Capability: Rate Optimization (2026) [https://www.finops.org/framework/capabilities/rate-optimization/](https://www.finops.org/framework/capabilities/rate-optimization/)
 
-[6] Arik Porat (AWS). Track inter-AZ and NAT gateway traffic with EKS Container Network Observability (2026) [https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)
+[6] Amazon Web Services. What are Savings Plans? (2026) [https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)
 
-[7] Kubernetes Documentation. Topology Aware Routing (2026) [https://kubernetes.io/docs/concepts/services-networking/topology-aware-routing/](https://kubernetes.io/docs/concepts/services-networking/topology-aware-routing/)
+[7] Amazon Web Services. Spot Instance interruption notices (2026) [https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html)
 
-[8] Kubernetes Documentation. Virtual IPs and Service Proxies: Traffic distribution control (2026) [https://kubernetes.io/docs/reference/networking/virtual-ips/](https://kubernetes.io/docs/reference/networking/virtual-ips/)
+[8] Amazon Web Services. Amazon EBS Pricing (2026) [https://aws.amazon.com/ebs/pricing/](https://aws.amazon.com/ebs/pricing/)
 
-[9] Kubernetes SIG Network. KEP-4444: Traffic Distribution for Services (2025) [https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/4444-service-traffic-distribution/README.md](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/4444-service-traffic-distribution/README.md)
+[9] Amazon Web Services. Amazon S3 Pricing (2026) [https://aws.amazon.com/s3/pricing/](https://aws.amazon.com/s3/pricing/)
 
-[10] Kubernetes SIG Network. KEP-3015: PreferSameZone and PreferSameNode Traffic Distribution (2026) [https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/3015-prefer-same-node/README.md](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/3015-prefer-same-node/README.md)
+[10] Amazon Web Services. How S3 Intelligent-Tiering works (2026) [https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html)
 
-[11] Envoy Proxy Documentation. Locality weighted load balancing (2026) [https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/locality_weight)
+[11] FinOps Foundation. Capability: Unit Economics (2026) [https://www.finops.org/framework/capabilities/unit-economics/](https://www.finops.org/framework/capabilities/unit-economics/)
 
-[12] Apache Kafka. KIP-392: Allow consumers to fetch from closest replica (2019) [https://cwiki.apache.org/confluence/display/KAFKA/KIP-392%3A+Allow+consumers+to+fetch+from+closest+replica](https://cwiki.apache.org/confluence/display/KAFKA/KIP-392%3A+Allow+consumers+to+fetch+from+closest+replica)
+[12] FinOps Foundation. FOCUS: FinOps Open Cost and Usage Specification (2026) [https://focus.finops.org/](https://focus.finops.org/)
 
-[13] Fabrice Harbulot & Quang Minh Tran (Grab Engineering). Zero traffic cost for Kafka consumers (2023) [https://engineering.grab.com/zero-traffic-cost](https://engineering.grab.com/zero-traffic-cost)
+[13] Amazon Web Services. Overview of Data Transfer Costs for Common Architectures (2021) [https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/](https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/)
 
-[14] Amazon Web Services. What are Savings Plans? (2026) [https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)
+[14] Amazon Web Services. Amazon VPC Pricing (NAT Gateway) (2026) [https://aws.amazon.com/vpc/pricing/](https://aws.amazon.com/vpc/pricing/)
 
-[15] Amazon Web Services. Spot Instance interruption notices (2026) [https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html)
+[15] Kubernetes Documentation. Topology Aware Routing (2026) [https://kubernetes.io/docs/concepts/services-networking/topology-aware-routing/](https://kubernetes.io/docs/concepts/services-networking/topology-aware-routing/)
 
-[16] Amazon Web Services. Amazon EBS Pricing (2026) [https://aws.amazon.com/ebs/pricing/](https://aws.amazon.com/ebs/pricing/)
+[16] Kubernetes SIG Network. KEP-4444: Traffic Distribution for Services (2025) [https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/4444-service-traffic-distribution/README.md](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/4444-service-traffic-distribution/README.md)
 
-[17] Amazon Web Services. Amazon S3 Pricing (2026) [https://aws.amazon.com/s3/pricing/](https://aws.amazon.com/s3/pricing/)
+[17] Kubernetes SIG Network. KEP-3015: PreferSameZone and PreferSameNode Traffic Distribution (2026) [https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/3015-prefer-same-node/README.md](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/3015-prefer-same-node/README.md)
 
-[18] Amazon Web Services. How S3 Intelligent-Tiering works (2026) [https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html)
+[18] Apache Kafka. KIP-392: Allow consumers to fetch from closest replica (2019) [https://cwiki.apache.org/confluence/display/KAFKA/KIP-392%3A+Allow+consumers+to+fetch+from+closest+replica](https://cwiki.apache.org/confluence/display/KAFKA/KIP-392%3A+Allow+consumers+to+fetch+from+closest+replica)
 
-[19] Amazon Web Services. Amazon VPC Pricing (NAT Gateway) (2026) [https://aws.amazon.com/vpc/pricing/](https://aws.amazon.com/vpc/pricing/)
+[19] Fabrice Harbulot & Quang Minh Tran (Grab Engineering). Zero traffic cost for Kafka consumers (2023) [https://engineering.grab.com/zero-traffic-cost](https://engineering.grab.com/zero-traffic-cost)
 
-[20] OpenCost (CNCF). OpenCost Documentation Overview (2026) [https://www.opencost.io/docs/](https://www.opencost.io/docs/)
+[20] Amazon Web Services. Savings Plans types (2026) [https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html](https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html)
 
-[21] Richard Hartmann (Grafana Labs). Grafana security update: Grafana Loki and unintended data write attempts to Amazon S3 buckets (2024) [https://grafana.com/blog/2024/06/27/grafana-security-update-grafana-loki-and-unintended-data-write-attempts-to-amazon-s3-buckets/](https://grafana.com/blog/2024/06/27/grafana-security-update-grafana-loki-and-unintended-data-write-attempts-to-amazon-s3-buckets/)
+[21] OpenCost (CNCF). OpenCost Documentation Overview (2026) [https://www.opencost.io/docs/](https://www.opencost.io/docs/)
 
-[22] Amazon Web Services. Amazon S3 no longer charges for several HTTP error codes (2024) [https://aws.amazon.com/about-aws/whats-new/2024/08/amazon-s3-no-charges-several-http-error-codes/](https://aws.amazon.com/about-aws/whats-new/2024/08/amazon-s3-no-charges-several-http-error-codes/)
+[22] Richard Hartmann (Grafana Labs). Grafana security update: Grafana Loki and unintended data write attempts to Amazon S3 buckets (2024) [https://grafana.com/blog/2024/06/27/grafana-security-update-grafana-loki-and-unintended-data-write-attempts-to-amazon-s3-buckets/](https://grafana.com/blog/2024/06/27/grafana-security-update-grafana-loki-and-unintended-data-write-attempts-to-amazon-s3-buckets/)
 
-[23] Cilium. Issue #41022: trafficDistribution failing when no endpoint in current zone (2025) [https://github.com/cilium/cilium/issues/41022](https://github.com/cilium/cilium/issues/41022)
+[23] Amazon Web Services. Amazon S3 no longer charges for several HTTP error codes (2024) [https://aws.amazon.com/about-aws/whats-new/2024/08/amazon-s3-no-charges-several-http-error-codes/](https://aws.amazon.com/about-aws/whats-new/2024/08/amazon-s3-no-charges-several-http-error-codes/)
 
-[24] Jussi Maki (Cilium). PR #41024: loadbalancer: Fix topology-aware routing safe-guards (2025) [https://github.com/cilium/cilium/pull/41024](https://github.com/cilium/cilium/pull/41024)
+[24] Cilium. Issue #41022: trafficDistribution failing when no endpoint in current zone (2025) [https://github.com/cilium/cilium/issues/41022](https://github.com/cilium/cilium/issues/41022)
 
-[25] Cilium. Issue #47960: PreferClose/PreferSameZone: starting-up Pod (BackendStateMaintenance, no hint) still trips the missing-hints safeguard for the whole Service (2026) [https://github.com/cilium/cilium/issues/47960](https://github.com/cilium/cilium/issues/47960)
+[25] Jussi Maki (Cilium). PR #41024: loadbalancer: Fix topology-aware routing safe-guards (2025) [https://github.com/cilium/cilium/pull/41024](https://github.com/cilium/cilium/pull/41024)
 
-[26] Project Calico. Issue #10430: Traffic Distribution feature (kubernetes 1.33) (2025) [https://github.com/projectcalico/calico/issues/10430](https://github.com/projectcalico/calico/issues/10430)
+[26] Cilium. Issue #47960: PreferClose/PreferSameZone: starting-up Pod (BackendStateMaintenance, no hint) still trips the missing-hints safeguard for the whole Service (2026) [https://github.com/cilium/cilium/issues/47960](https://github.com/cilium/cilium/issues/47960)
 
-[27] Amazon Web Services. Savings Plans types (2026) [https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html](https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html)
+[27] Project Calico. Issue #10430: Traffic Distribution feature (kubernetes 1.33) (2025) [https://github.com/projectcalico/calico/issues/10430](https://github.com/projectcalico/calico/issues/10430)
 
 ---
 
