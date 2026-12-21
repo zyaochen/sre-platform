@@ -5,10 +5,10 @@
 ## 核心结论
 
 - **串联衰减叠加共故障域会把发布系统变成事故放大器**：6 个各自 99.90% 可用性的交付控制面组件独立串联，联合可用性降至 99.40%（年不可发版 52.43 h）。一旦其中 2 个组件与生产共故障域，在共因耦合度 $`c = 0.90`$ 的共享基础设施故障中，发版被阻断的条件概率高达 99.00%（$`c = 1.00`$ 时为 100.00%）。即便共享域事故只占总生产事故的 30%，综合发版阻塞率仍达 30.12%，比完全隔离基线（0.60%）高 50.3 倍（见 `calc/05.py`）。
-- **交付控制面按静态稳定性原则实现账号与区域双正交**：AWS 将依赖受损时无需动态变更即可持续服务的能力定义为静态稳定性，并把控制面与数据面解耦[[4]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)；独立云账号提供默认拒绝的 IAM 与 API 配额边界[[7]](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html)。把 Git 热备、独立应急身份、短生命周期隔离 CI Runner（如 ARC 或独立 GitLab Runner）与制品主库迁入独立交付账号和正交管理区域，并由各生产区本地分片 CD（如高可用 Argo CD）消费同区只读镜像副本，可将故障同船风险清零[[15]](https://docs.github.com/en/actions/concepts/runners/actions-runner-controller)[[16]](https://docs.gitlab.com/runner/)[[24]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)。
-- **紧急止损绕开代码编译与外网拉取单次省下 8.75% 年度预算**：99.95% SLO 对应 262.80 min/yr 错误预算。改代码重跑 CI 发布（执行 25.0 min，含 5.0 min 发现耗时后 MTTR 30.0 min）单次消耗 9.51% 纯执行预算与 11.42% 总预算；直接回滚已验证的不可变 OCI `@sha256:` 制品（执行 2.0 min，MTTR 7.0 min）仅耗 0.76% 纯执行预算与 2.66% 总预算，纯执行快 12.5 倍。年均 6 次事故累计净省 138.0 min（52.51% 年度预算）[[3]](https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/)[[21]](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)[[22]](https://github.com/opencontainers/image-spec/blob/main/descriptor.md)。
-- **本地代理缓存消除公网限流，但无法替代预存不可变制品**：Docker Hub 未认证拉取限每 6 小时每 IPv4 地址 100 次（Personal 为 200 次）[[25]](https://docs.docker.com/docker-hub/usage/pulls/)。单一 NAT 出口 6 小时跑 120 作业（共 240 次拉取）时，直连公网阻塞 58.33% 作业，95% 命中代理缓存仅发 12 次上游请求并留出 88.0% 余量[[17]](https://goharbor.io/docs/latest/administration/configure-proxy-cache/)[[18]](https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html)。但上游完全断网时，含 20 个传递依赖的构建在 95% 单包命中率下存活率仅为 $`0.95^{20} = 35.85\%`$，唯有锁文件预热至 99.9%（存活 98.02%）服务日常构建、紧急回滚保持零构建，才能守住恢复底线[[19]](https://docs.aws.amazon.com/codeartifact/latest/ug/repos-upstream.html)[[20]](https://cloud.google.com/artifact-registry/docs/repositories/remote-repo)。
-- **公开事故反复印证控制面自依赖会在故障期封死修复入口**：2021 年 AWS 美东事故因内部部署系统与监控同网拥塞耗时逾 7 小时[[10]](https://aws.amazon.com/message/12721/)，同年 Meta 骨干网中断使主用、带外与内部工具同步失灵[[8]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。2026 年 11 月 GitHub Actions 区域数据库故障则留下约 340 万条卡在 pending 且无法取消的工作流，并阻塞 PR 合入[[13]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。
+- **交付控制面按静态稳定性原则实现账号与区域双正交**：AWS 将依赖受损时无需动态变更即可持续服务的能力定义为静态稳定性，并把控制面与数据面解耦[[1]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)；独立云账号提供默认拒绝的 IAM 与 API 配额边界[[2]](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html)。把 Git 热备、独立应急身份、短生命周期隔离 CI Runner（如 ARC 或独立 GitLab Runner）与制品主库迁入独立交付账号和正交管理区域，并由各生产区本地分片 CD（如高可用 Argo CD）消费同区只读镜像副本，可将故障同船风险清零[[3]](https://docs.github.com/en/actions/concepts/runners/actions-runner-controller)[[4]](https://docs.gitlab.com/runner/)[[5]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)。
+- **紧急止损绕开代码编译与外网拉取单次省下 8.75% 年度预算**：99.95% SLO 对应 262.80 min/yr 错误预算。改代码重跑 CI 发布（执行 25.0 min，含 5.0 min 发现耗时后 MTTR 30.0 min）单次消耗 9.51% 纯执行预算与 11.42% 总预算；直接回滚已验证的不可变 OCI `@sha256:` 制品（执行 2.0 min，MTTR 7.0 min）仅耗 0.76% 纯执行预算与 2.66% 总预算，纯执行快 12.5 倍。年均 6 次事故累计净省 138.0 min（52.51% 年度预算）[[6]](https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/)[[7]](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)[[8]](https://github.com/opencontainers/image-spec/blob/main/descriptor.md)。
+- **本地代理缓存消除公网限流，但无法替代预存不可变制品**：Docker Hub 未认证拉取限每 6 小时每 IPv4 地址 100 次（Personal 为 200 次）[[9]](https://docs.docker.com/docker-hub/usage/pulls/)。单一 NAT 出口 6 小时跑 120 作业（共 240 次拉取）时，直连公网阻塞 58.33% 作业，95% 命中代理缓存仅发 12 次上游请求并留出 88.0% 余量[[10]](https://goharbor.io/docs/latest/administration/configure-proxy-cache/)[[11]](https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html)。但上游完全断网时，含 20 个传递依赖的构建在 95% 单包命中率下存活率仅为 $`0.95^{20} = 35.85\%`$，唯有锁文件预热至 99.9%（存活 98.02%）服务日常构建、紧急回滚保持零构建，才能守住恢复底线[[12]](https://docs.aws.amazon.com/codeartifact/latest/ug/repos-upstream.html)[[13]](https://cloud.google.com/artifact-registry/docs/repositories/remote-repo)。
+- **公开事故反复印证控制面自依赖会在故障期封死修复入口**：2021 年 AWS 美东事故因内部部署系统与监控同网拥塞耗时逾 7 小时[[14]](https://aws.amazon.com/message/12721/)，同年 Meta 骨干网中断使主用、带外与内部工具同步失灵[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。2026 年 11 月 GitHub Actions 区域数据库故障则留下约 340 万条卡在 pending 且无法取消的工作流，并阻塞 PR 合入[[16]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。
 
 本篇落在全书「交付与自依赖」维度的开篇位置。前四篇完成了基础设施的状态切分、漂移对账、声明式云控制器与不可变基础镜像工厂；从本篇起，视角转向承载线上日常变更与紧急止损的交付流水线本身。若交付控制面、依赖缓存与回滚通道未先与生产故障域完成物理切割，后续的大规模镜像分发（`PLT-06`）、多集群 GitOps 协调（`PLT-07`）与 Break-Glass 离线逃生（`PLT-08`）都会在区域级故障中同步失灵。
 
@@ -34,9 +34,9 @@
 当团队将「改代码 → 提 PR → 跑 CI → 发版」当作唯一止损通道时，一次紧急修复抵达目标集群前，需串联经过 6 个交付控制面环节（含目标集群控制面共 7 跳）：
 
 1. **Git 代码平台**：承载源码拉取、分支保护、PR 合入与 Webhook 触发。若依赖单区数据库或与生产共享集群，写入阻塞会直接拦住回滚 PR。
-2. **身份认证与权限签发（SSO / OIDC / IAM）**：工程师登录控制台依赖企业 SSO/IdP，CI Runner 访问制品库与目标集群依赖 OIDC 换取短期云 IAM 凭证（如 AWS STS）。认证层若与故障区域网络耦合，人工与自动化入口会同步锁死[[10]](https://aws.amazon.com/message/12721/)。
-3. **CI Runner 构建执行器**：执行代码拉取、编译、单测与镜像打包。外部托管 Runner 依赖厂商单区调度器[[12]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)；自建 Runner 常被直接混部在生产 Kubernetes 集群或共享 VPC。
-4. **公网外部依赖源（npm / PyPI / Maven / Docker Hub）**：非封闭构建每次都会向公网拉取数十个传递依赖与基础镜像层，暴露在源站中断、撤包与共享 NAT 出口限流之下[[14]](https://docs.npmjs.com/policies/unpublish)[[25]](https://docs.docker.com/docker-hub/usage/pulls/)。
+2. **身份认证与权限签发（SSO / OIDC / IAM）**：工程师登录控制台依赖企业 SSO/IdP，CI Runner 访问制品库与目标集群依赖 OIDC 换取短期云 IAM 凭证（如 AWS STS）。认证层若与故障区域网络耦合，人工与自动化入口会同步锁死[[14]](https://aws.amazon.com/message/12721/)。
+3. **CI Runner 构建执行器**：执行代码拉取、编译、单测与镜像打包。外部托管 Runner 依赖厂商单区调度器[[17]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)；自建 Runner 常被直接混部在生产 Kubernetes 集群或共享 VPC。
+4. **公网外部依赖源（npm / PyPI / Maven / Docker Hub）**：非封闭构建每次都会向公网拉取数十个传递依赖与基础镜像层，暴露在源站中断、撤包与共享 NAT 出口限流之下[[18]](https://docs.npmjs.com/policies/unpublish)[[9]](https://docs.docker.com/docker-hub/usage/pulls/)。
 5. **制品与镜像库（OCI Registry）**：接收新镜像清单与二进制层，并向生产节点提供拉取。单区部署或挂在故障对象存储上会导致新旧版本一并无法下发。
 6. **CD 编排控制器**：读取目标声明并驱动滚动更新或金丝雀切流（渐进交付控制器内部的序贯检验与自动回滚数学见兄弟书 [CTL-14](https://zyaochen.github.io/sre-control/14-progressive-delivery-controllers/)）。若控制器单实例运行或与目标同集群，业务过载会先打垮控制器。
 7. **目标生产集群控制面**：接收变更并调度 Pod。当目标集群整区失联时，前 6 跳完好也无法在故障区内写入，需由静态稳定性与跨区切流接管。
@@ -110,8 +110,8 @@ $$P(\text{Block} \mid E_{\text{prod}}) = \gamma \cdot \left[1 - (1 - c)^{m} A^{n
 
 很多团队将 CI 与业务拆分在不同命名空间甚至不同集群，却仍隐含 $`m \ge 1`$ 的耦合边：
 
-- **通告与控制面依赖数据面存储**：2017 年 2 月 28 日 AWS US-EAST-1 S3 中断中，09:37 至 11:37 PST 整整两小时 AWS 无法更新 Service Health Dashboard（SHD）单项服务状态，原因在于 SHD 管理控制台依赖本区 S3，事后 AWS 将 SHD 重构为跨多区域运行[[9]](https://aws.amazon.com/message/41926/)。发布工单、审批流或日志若挂在生产主库上，同样会在事故期失灵。
-- **高可用多机房中的非显性单区依赖**：2023 年 11 月 2 日 Cloudflare 控制面中断复盘披露，尽管控制面部署在俄勒冈州 Hillsboro 周边三座独立数据中心，但租用机房 `PDX-04` 电力全失后，部分关键系统仍因非显性依赖（non-obvious dependencies）整体不可用。当日 17:57 UTC 才在灾备机房恢复大部分控制面（全量恢复至 11 月 4 日 04:25 UTC），且切灾备时遭遇重试惊群效应[[11]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)。
+- **通告与控制面依赖数据面存储**：2017 年 2 月 28 日 AWS US-EAST-1 S3 中断中，09:37 至 11:37 PST 整整两小时 AWS 无法更新 Service Health Dashboard（SHD）单项服务状态，原因在于 SHD 管理控制台依赖本区 S3，事后 AWS 将 SHD 重构为跨多区域运行[[19]](https://aws.amazon.com/message/41926/)。发布工单、审批流或日志若挂在生产主库上，同样会在事故期失灵。
+- **高可用多机房中的非显性单区依赖**：2023 年 11 月 2 日 Cloudflare 控制面中断复盘披露，尽管控制面部署在俄勒冈州 Hillsboro 周边三座独立数据中心，但租用机房 `PDX-04` 电力全失后，部分关键系统仍因非显性依赖（non-obvious dependencies）整体不可用。当日 17:57 UTC 才在灾备机房恢复大部分控制面（全量恢复至 11 月 4 日 04:25 UTC），且切灾备时遭遇重试惊群效应[[20]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)。
 - **同云账号共享 API 令牌桶与 NAT 出口**：CI 节点池若与生产集群同属一个云账号与同一区域，大规模重建引发的 EC2/STS 限流（见 `PLT-01`、`PLT-15`）或共享 NAT 端口耗尽会直接阻塞构建与凭证换签。
 - **企业 SSO、内部 DNS 与动态准入 Webhook 环路**：回滚动作若需经过生产网络内的企业 IdP，或目标集群 Admission Webhook 指向故障中的业务服务，`kubectl apply` 会在入站校验期超时被拒（详见 `PLT-08` 与 [SEC-16](https://zyaochen.github.io/sre-security/16-supply-chain-slsa-sigstore/)）。
 
@@ -123,7 +123,7 @@ $$P(\text{Block} \mid E_{\text{prod}}) = \gamma \cdot \left[1 - (1 - c)^{m} A^{n
 
 ### 2.1 静态稳定性与控制面/数据面分离
 
-AWS Builders' Library《Static stability using Availability Zones》将静态稳定性（Static Stability）定义为：即使依赖（如可用区或控制面）受损，系统无需执行动态变更或新建资源，仍能以受损前状态持续正常运转；新配置变更会暂停，但既有流量不受干扰[[4]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)。AWS 强调控制面负责创建、修改与删除资源，部件繁多且失效率更高；数据面承载高出数个量级的实时流量，需与控制面完全解耦[[4]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)。
+AWS Builders' Library《Static stability using Availability Zones》将静态稳定性（Static Stability）定义为：即使依赖（如可用区或控制面）受损，系统无需执行动态变更或新建资源，仍能以受损前状态持续正常运转；新配置变更会暂停，但既有流量不受干扰[[1]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)。AWS 强调控制面负责创建、修改与删除资源，部件繁多且失效率更高；数据面承载高出数个量级的实时流量，需与控制面完全解耦[[1]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)。
 
 落到交付工程，构成三条双向正交约束：
 
@@ -133,7 +133,7 @@ AWS Builders' Library《Static stability using Availability Zones》将静态稳
 
 ### 2.2 独立账号、正交管理区域与分片 CD 拓扑
 
-AWS 多账号白皮书《Organizing Your AWS Environment Using Multiple Accounts》指出，资源被封装在 AWS Account 中，账号是天然的身份与访问管理（IAM）隔离边界；默认情况下跨账号零访问，一切跨账号交互需显式授权[[7]](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html)。同时，云 API 速率令牌桶与服务配额大多按「账号 × 区域」独立计算，将交付平台放入独立交付账号（Deployments OU）可天然隔绝生产区的配额挤兑。
+AWS 多账号白皮书《Organizing Your AWS Environment Using Multiple Accounts》指出，资源被封装在 AWS Account 中，账号是天然的身份与访问管理（IAM）隔离边界；默认情况下跨账号零访问，一切跨账号交互需显式授权[[2]](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html)。同时，云 API 速率令牌桶与服务配额大多按「账号 × 区域」独立计算，将交付平台放入独立交付账号（Deployments OU）可天然隔绝生产区的配额挤兑。
 
 ![交付控制面迁入独立账号与正交区域可彻底切断故障同船](assets/05-cicd-pipeline-resilience/fig-04.svg)
 
@@ -141,7 +141,7 @@ AWS 多账号白皮书《Organizing Your AWS Environment Using Multiple Accounts
 
 - **独立交付账号与正交管理区域（Deployments Account / `Region-Ctl`）**：托管受保护的内部 Git 只读热备镜像（与外部 SaaS Git 定时单向同步）、独立应急身份、隔离 CI Runner 集群与不可变制品主库。管理区域避开核心生产主区（例如生产主区在 `us-east-1` 时，管理主区选在 `us-west-2`）。
 - **中心主库向各生产区异步复制只读副本**：CI 产出的不可变 OCI 镜像推送至中心主库后，经 ECR Cross-Region Replication 或 Harbor Replication 跨区复制，落盘至每个生产区域的只读镜像副本。生产节点拉取与回滚只访问同区副本，不跨区回源主库也不触碰公网。
-- **按区域独立部署的高可用分片 CD 控制器**：Argo CD 高可用文档说明，Argo CD 高度无状态，所有核心数据以 Kubernetes 对象存入 etcd，Redis 仅作可随时重建的临时缓存。规模扩张时可通过增加 `argocd-application-controller` StatefulSet 副本并设置 `ARGOCD_CONTROLLER_REPLICAS` 启用集群分片[[24]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)。进一步按生产区域各自部署独立 CD 实例，使单区故障不牵连其他区域的发布与切流（大规模 GitOps 治理详见 `PLT-07`）。
+- **按区域独立部署的高可用分片 CD 控制器**：Argo CD 高可用文档说明，Argo CD 高度无状态，所有核心数据以 Kubernetes 对象存入 etcd，Redis 仅作可随时重建的临时缓存。规模扩张时可通过增加 `argocd-application-controller` StatefulSet 副本并设置 `ARGOCD_CONTROLLER_REPLICAS` 启用集群分片[[5]](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)。进一步按生产区域各自部署独立 CD 实例，使单区故障不牵连其他区域的发布与切流（大规模 GitOps 治理详见 `PLT-07`）。
 
 跨账号部署角色采用最小权限短期凭证，生产账号 Trust Policy 显式限定组织 ID 与加密传输，避免单点失陷横向扩散：
 
@@ -173,12 +173,12 @@ AWS 多账号白皮书《Organizing Your AWS Environment Using Multiple Accounts
 
 CI Runner 与身份入口是最常悄然回流到生产故障域的两类组件（$`m = 2`$）：
 
-- **独立集群运行短生命周期 Runner**：GitHub 官方文档说明，Actions Runner Controller（ARC）作为 Kubernetes Operator 编排与自动扩缩自托管 Runner，依托短生命周期（ephemeral）容器快速、干净地启停，消除长驻宿主机污染与脏状态[[15]](https://docs.github.com/en/actions/concepts/runners/actions-runner-controller)。GitLab Runner 官方同样支持 Docker、`docker-autoscaler` 与 Kubernetes 执行器[[16]](https://docs.gitlab.com/runner/)。将 Runner 集群放在独立交付账号的专用 VPC 中，既防止构建突发成为生产微服务的噪声邻居（见 `PLT-11`），又避免生产集群失稳反噬构建能力。若日常使用外部托管 SaaS CI，则应急回滚路径不能强依赖外部 CI 排队或 PR 必过检查（见第 5 章 5.3 节复盘）[[12]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)[[13]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。
-- **预置脱离企业 SSO 的独立应急身份**：2021 年 AWS US-EAST-1 事故期间，STS 经 OIDC 为第三方 IdP 签发凭证的高延迟直接造成联合登录与控制台失灵[[10]](https://aws.amazon.com/message/12721/)。交付控制面需为值班 SRE 预留存于独立硬件密钥/保险库中的受审计应急身份，在常规 SSO 故障时直连独立 CD 控制器或目标集群执行回滚（Break-Glass 细则见 `PLT-08`，最小权限收敛见 [SEC-08](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)）。
+- **独立集群运行短生命周期 Runner**：GitHub 官方文档说明，Actions Runner Controller（ARC）作为 Kubernetes Operator 编排与自动扩缩自托管 Runner，依托短生命周期（ephemeral）容器快速、干净地启停，消除长驻宿主机污染与脏状态[[3]](https://docs.github.com/en/actions/concepts/runners/actions-runner-controller)。GitLab Runner 官方同样支持 Docker、`docker-autoscaler` 与 Kubernetes 执行器[[4]](https://docs.gitlab.com/runner/)。将 Runner 集群放在独立交付账号的专用 VPC 中，既防止构建突发成为生产微服务的噪声邻居（见 `PLT-11`），又避免生产集群失稳反噬构建能力。若日常使用外部托管 SaaS CI，则应急回滚路径不能强依赖外部 CI 排队或 PR 必过检查（见第 5 章 5.3 节复盘）[[17]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)[[16]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。
+- **预置脱离企业 SSO 的独立应急身份**：2021 年 AWS US-EAST-1 事故期间，STS 经 OIDC 为第三方 IdP 签发凭证的高延迟直接造成联合登录与控制台失灵[[14]](https://aws.amazon.com/message/12721/)。交付控制面需为值班 SRE 预留存于独立硬件密钥/保险库中的受审计应急身份，在常规 SSO 故障时直连独立 CD 控制器或目标集群执行回滚（Break-Glass 细则见 `PLT-08`，最小权限收敛见 [SEC-08](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)）。
 
 ### 2.4 避免「纸面备用保障」：把灾备交付路径变成日常在用路径
 
-AWS Builders' Library《Avoiding fallback in distributed systems》警示：平时从不执行的 fallback 备用路径往往隐藏更高风险。权限过期、配置漂移与未经峰值验证的容量，会在主路径失效切流时触发连环报错或被重试流量压垮[[6]](https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/)。Cloudflare 2023 年切换灾备控制面时的重试惊群效应正是现实案例[[11]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)。
+AWS Builders' Library《Avoiding fallback in distributed systems》警示：平时从不执行的 fallback 备用路径往往隐藏更高风险。权限过期、配置漂移与未经峰值验证的容量，会在主路径失效切流时触发连环报错或被重试流量压垮[[21]](https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/)。Cloudflare 2023 年切换灾备控制面时的重试惊群效应正是现实案例[[20]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)。
 
 防「纸面备用保障」靠两条机制：其一，两套可用区域 Runner 池与只读镜像副本平时按比例（如 50%/50% 或 80%/20%）双活分担常规发布，让证书、网络策略与权限每天自然保鲜；其二，每季度执行一次屏蔽主 Git 与 CI 出口的实操演练，验证值班人员能否仅靠应急身份、同区只读副本与 CD 控制器在 2 分钟内回滚。
 
@@ -224,16 +224,16 @@ AWS Builders' Library《Avoiding fallback in distributed systems》警示：平�
 
 ### 3.2 内容寻址与封闭构建：OCI `@sha256:` 摘要固化与 Bazel Hermeticity
 
-AWS Builders' Library《Automating safe, hands-off deployments》强调，安全免值守流水线交付的部署包与容器镜像均为不可变对象，并附带校验和验证完整性；高优告警触发自动回滚时直接切回上一不可变制品[[3]](https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/)。工程落地需消除两类破坏不可变性的做法：
+AWS Builders' Library《Automating safe, hands-off deployments》强调，安全免值守流水线交付的部署包与容器镜像均为不可变对象，并附带校验和验证完整性；高优告警触发自动回滚时直接切回上一不可变制品[[6]](https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/)。工程落地需消除两类破坏不可变性的做法：
 
-- **用内容摘要替代可变标签**：标签（如 `:latest`、`:v1.4`）只是可变指针，被覆写后会导致节点新旧层混跑或回滚失效。OCI Image Specification Content Descriptors 规范定义了包含媒体类型、内容标识符（`digest`，注册算法含 `sha256`、`sha512`）与字节长度的内容描述符，建议将其嵌入引用以保证确定性[[22]](https://github.com/opencontainers/image-spec/blob/main/descriptor.md)。生产声明统一固化为 `registry.delivery.internal/orders/api@sha256:<digest>`，并在制品库开启 Tag Immutability。
-- **用封闭构建（Hermetic Builds）守住源码可复现性**：Google SRE Book 第 8 章《Release Engineering》指出，封闭构建确保两人在不同机器针对同一源码修订执行构建得到完全一致的结果，不受构建机宿主环境干扰，避免出现「独一无二的雪花版本（unique snowflakes）」[[1]](https://sre.google/sre-book/release-engineering/)。Bazel《Hermeticity》文档进一步说明，封闭构建通过将构建工具纳入受管文件树隔离宿主环境、以源码哈希标识输入变更，并在逐动作级别开启严格沙箱来保障确定性输出[[23]](https://bazel.build/basics/hermeticity)。即便遇到无法直接回退、需在旧分支 cherry-pick 的安全热修，封闭构建也能防止上游小版本漂移编坏补丁。
+- **用内容摘要替代可变标签**：标签（如 `:latest`、`:v1.4`）只是可变指针，被覆写后会导致节点新旧层混跑或回滚失效。OCI Image Specification Content Descriptors 规范定义了包含媒体类型、内容标识符（`digest`，注册算法含 `sha256`、`sha512`）与字节长度的内容描述符，建议将其嵌入引用以保证确定性[[8]](https://github.com/opencontainers/image-spec/blob/main/descriptor.md)。生产声明统一固化为 `registry.delivery.internal/orders/api@sha256:<digest>`，并在制品库开启 Tag Immutability。
+- **用封闭构建（Hermetic Builds）守住源码可复现性**：Google SRE Book 第 8 章《Release Engineering》指出，封闭构建确保两人在不同机器针对同一源码修订执行构建得到完全一致的结果，不受构建机宿主环境干扰，避免出现「独一无二的雪花版本（unique snowflakes）」[[22]](https://sre.google/sre-book/release-engineering/)。Bazel《Hermeticity》文档进一步说明，封闭构建通过将构建工具纳入受管文件树隔离宿主环境、以源码哈希标识输入变更，并在逐动作级别开启严格沙箱来保障确定性输出[[23]](https://bazel.build/basics/hermeticity)。即便遇到无法直接回退、需在旧分支 cherry-pick 的安全热修，封闭构建也能防止上游小版本漂移编坏补丁。
 
 ### 3.3 集群内秒级回滚与 GitOps 防回写边界
 
 ![不可变回滚绕开代码编译与外源拉取把止损压缩至 2 分钟](assets/05-cicd-pipeline-resilience/fig-06.svg)
 
-Kubernetes Deployments 官方文档规定，每次更新 Pod 模板都会创建新 ReplicaSet 并将旧 ReplicaSet 缩容至 0 副本保留，保留份数由 `.spec.revisionHistoryLimit` 控制，默认值为 10。若显式设为 0，Deployment 完成后会清光历史 ReplicaSet，直接丧失集群内回滚能力[[21]](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)。
+Kubernetes Deployments 官方文档规定，每次更新 Pod 模板都会创建新 ReplicaSet 并将旧 ReplicaSet 缩容至 0 副本保留，保留份数由 `.spec.revisionHistoryLimit` 控制，默认值为 10。若显式设为 0，Deployment 完成后会清光历史 ReplicaSet，直接丧失集群内回滚能力[[7]](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)。
 
 标准 2 分钟应急回滚流程如下（全程零编译、零公网访问）：
 
@@ -256,7 +256,7 @@ kubectl -n prod-orders rollout status deployment/checkout-api --timeout=120s
 
 保留旧 `@sha256:` 镜像并不自动等于回滚安全。如果新版本删掉了数据库旧列或切换了旧版无法反序列化的缓存格式，2 分钟切回旧版反而会造成全站读写报错。
 
-AWS Builders' Library《Ensuring rollback safety during deployments》提出核心准则：避免走入单向门（Avoid walking through one-way doors）。每个软件修订都需要规划并验证前后向兼容（backwards compatible），保证升级（roll-forward）、降级（rollback）以及滚动发布新旧版本共存期间都能互读数据与协议[[5]](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/)。不可单步回退的结构变更需拆成两阶段 Expand-and-Contract 发布：先上线兼容新旧双读、仅做无损增列/增表的过渡版本（随时可回退），待全集群稳定运行双读版本并过观察窗后再切写格式与清理旧字段。配合自动化升级-降级测试（在多节点预发环境把「升级再降级」作为校验机制）与 Google SRE Workbook 第 16 章《Canarying Releases》定义的限时部分流量 A/B 检验，团队才能在最小爆炸半径内放心触发 2 分钟回滚[[2]](https://sre.google/workbook/canarying-releases/)[[5]](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/)。
+AWS Builders' Library《Ensuring rollback safety during deployments》提出核心准则：避免走入单向门（Avoid walking through one-way doors）。每个软件修订都需要规划并验证前后向兼容（backwards compatible），保证升级（roll-forward）、降级（rollback）以及滚动发布新旧版本共存期间都能互读数据与协议[[24]](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/)。不可单步回退的结构变更需拆成两阶段 Expand-and-Contract 发布：先上线兼容新旧双读、仅做无损增列/增表的过渡版本（随时可回退），待全集群稳定运行双读版本并过观察窗后再切写格式与清理旧字段。配合自动化升级-降级测试（在多节点预发环境把「升级再降级」作为校验机制）与 Google SRE Workbook 第 16 章《Canarying Releases》定义的限时部分流量 A/B 检验，团队才能在最小爆炸半径内放心触发 2 分钟回滚[[25]](https://sre.google/workbook/canarying-releases/)[[24]](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/)。
 
 ---
 
@@ -266,17 +266,17 @@ AWS Builders' Library《Ensuring rollback safety during deployments》提出核�
 
 ### 4.1 公网包源的两类硬风险：共享 NAT 限流与传递依赖撤包
 
-- **Docker Hub 拉取速率限制（HTTP 429）**：Docker 官方《Docker Hub pull usage and limits》明确，未认证用户每 6 小时按每 IPv4 地址或 IPv6 `/64` 网段限 100 次，Personal 认证用户每 6 小时限 200 次，Pro/Team/Business 认证订阅在合理使用约束下不限次。多架构镜像按架构分别计数，而仅查版本存在性的 `HEAD` 请求不计入配额[[25]](https://docs.docker.com/docker-hub/usage/pulls/)。企业 VPC 内多台 CI Runner 共用一组 NAT 出口 IPv4 时，6 小时 120 个作业各拉 2 次基础镜像（共 240 次）会在第 51 个作业触达未认证 100 次上限，导致 58.33% 的作业失败（见 `calc/05.py`）。
-- **包撤回与源站中断**：2016 年 3 月 `left-pad` 撤包引发全球构建失败后，npm 收紧了现行《npm Unpublish Policy》：发布不足 72 小时的新包在无其他公共包依赖时可撤回；超过 72 小时的包需同时满足无公共包依赖、过去一周下载量低于 300 次且仅有一名维护者才可撤回。此外，用过的 `package@version` 永不可复用[[14]](https://docs.npmjs.com/policies/unpublish)。但上游源站故障、CDN 抖动及 72 小时窗口内新发依赖撤回仍客观存在，应急构建不能押注公网实时可达。
+- **Docker Hub 拉取速率限制（HTTP 429）**：Docker 官方《Docker Hub pull usage and limits》明确，未认证用户每 6 小时按每 IPv4 地址或 IPv6 `/64` 网段限 100 次，Personal 认证用户每 6 小时限 200 次，Pro/Team/Business 认证订阅在合理使用约束下不限次。多架构镜像按架构分别计数，而仅查版本存在性的 `HEAD` 请求不计入配额[[9]](https://docs.docker.com/docker-hub/usage/pulls/)。企业 VPC 内多台 CI Runner 共用一组 NAT 出口 IPv4 时，6 小时 120 个作业各拉 2 次基础镜像（共 240 次）会在第 51 个作业触达未认证 100 次上限，导致 58.33% 的作业失败（见 `calc/05.py`）。
+- **包撤回与源站中断**：2016 年 3 月 `left-pad` 撤包引发全球构建失败后，npm 收紧了现行《npm Unpublish Policy》：发布不足 72 小时的新包在无其他公共包依赖时可撤回；超过 72 小时的包需同时满足无公共包依赖、过去一周下载量低于 300 次且仅有一名维护者才可撤回。此外，用过的 `package@version` 永不可复用[[18]](https://docs.npmjs.com/policies/unpublish)。但上游源站故障、CDN 抖动及 72 小时窗口内新发依赖撤回仍客观存在，应急构建不能押注公网实时可达。
 
 ### 4.2 四类主流代理缓存方案选型与收口配置
 
 在独立交付账号内部署本地依赖代理缓存（Pull-Through Proxy Cache / Remote Repository），并将所有构建机包源收口至私有代理，是切断公网单点的标准工程实践：
 
-- **Harbor Proxy Cache**：自 Harbor v2.1.1 起，代理缓存项目向 Docker Hub 发送 `HEAD` 请求检查层变更，避免扣减拉取配额；项目呈只读形态，客户端加代理前缀透明拉取[[17]](https://goharbor.io/docs/latest/administration/configure-proxy-cache/)。
-- **Amazon ECR Pull Through Cache**：首次拉取自动同步上游镜像入自有私有 ECR，后续拉取同标签镜像时至少每 24 小时检查一次上游更新[[18]](https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html)。
-- **AWS CodeArtifact Upstream Repositories**：通过上游仓库链与外部连接聚合私有库与 npm、PyPI、Maven Central，按声明顺序深度优先解析并将已拉取版本落盘留存[[19]](https://docs.aws.amazon.com/codeartifact/latest/ug/repos-upstream.html)。
-- **Google Cloud Artifact Registry Remote + Virtual Repositories**：Remote 仓库同时覆盖 OCI 镜像与 npm/PyPI/Maven，官方明确其在减少延迟之外，可在上游中断（upstream outages）期间保持缓存制品可用[[20]](https://cloud.google.com/artifact-registry/docs/repositories/remote-repo)。生产中还可搭配 Virtual 仓库为私有库设置更高解析优先级。
+- **Harbor Proxy Cache**：自 Harbor v2.1.1 起，代理缓存项目向 Docker Hub 发送 `HEAD` 请求检查层变更，避免扣减拉取配额；项目呈只读形态，客户端加代理前缀透明拉取[[10]](https://goharbor.io/docs/latest/administration/configure-proxy-cache/)。
+- **Amazon ECR Pull Through Cache**：首次拉取自动同步上游镜像入自有私有 ECR，后续拉取同标签镜像时至少每 24 小时检查一次上游更新[[11]](https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html)。
+- **AWS CodeArtifact Upstream Repositories**：通过上游仓库链与外部连接聚合私有库与 npm、PyPI、Maven Central，按声明顺序深度优先解析并将已拉取版本落盘留存[[12]](https://docs.aws.amazon.com/codeartifact/latest/ug/repos-upstream.html)。
+- **Google Cloud Artifact Registry Remote + Virtual Repositories**：Remote 仓库同时覆盖 OCI 镜像与 npm/PyPI/Maven，官方明确其在减少延迟之外，可在上游中断（upstream outages）期间保持缓存制品可用[[13]](https://cloud.google.com/artifact-registry/docs/repositories/remote-repo)。生产中还可搭配 Virtual 仓库为私有库设置更高解析优先级。
 
 ![代理缓存须同时覆盖容器镜像与语言包并启用元数据校验](assets/05-cicd-pipeline-resilience/fig-07.svg)
 
@@ -341,7 +341,7 @@ $$P(\text{Build OK} \mid \text{Upstream Down}) = h^{n_{\text{deps}}} = h^{20}$$
 
 ### 4.4 代理缓存自身的高可用与回源熔断
 
-为避免代理缓存退化为新的内部单点，生产部署需落实三点。首先，上游 5xx 或超时时，对已落盘不可变版本强制执行只读降级（Stale-If-Error），不因上游不可达拒临界中请求。其次，回源元数据校验设置 3–5 s 短超时与并发熔断，复用 Harbor `HEAD` 或 ECR 24h 异步同步机制[[17]](https://goharbor.io/docs/latest/administration/configure-proxy-cache/)[[18]](https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html)。最后，底层对象存储落跨 AZ 持久化桶，前端无状态多副本并按生产区就近部署只读缓存节点。
+为避免代理缓存退化为新的内部单点，生产部署需落实三点。首先，上游 5xx 或超时时，对已落盘不可变版本强制执行只读降级（Stale-If-Error），不因上游不可达拒临界中请求。其次，回源元数据校验设置 3–5 s 短超时与并发熔断，复用 Harbor `HEAD` 或 ECR 24h 异步同步机制[[10]](https://goharbor.io/docs/latest/administration/configure-proxy-cache/)[[11]](https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html)。最后，底层对象存储落跨 AZ 持久化桶，前端无状态多副本并按生产区就近部署只读缓存节点。
 
 ---
 
@@ -351,34 +351,34 @@ $$P(\text{Build OK} \mid \text{Upstream Down}) = h^{n_{\text{deps}}} = h^{20}$$
 
 ### 5.1 【公开事故】AWS US-EAST-1 控制面与内部部署系统拥塞事故（2021 年 12 月 7 日）：监控失明叠加部署通路受阻
 
-2021 年 12 月 10 日，AWS 发布一手官方事件总结《Summary of the AWS Service Event in the Northern Virginia (US-EAST-1) Region》，还原了 2021 年 12 月 7 日持续逾 7 小时的控制面与网络边界拥塞[[10]](https://aws.amazon.com/message/12721/)。
+2021 年 12 月 10 日，AWS 发布一手官方事件总结《Summary of the AWS Service Event in the Northern Virginia (US-EAST-1) Region》，还原了 2021 年 12 月 7 日持续逾 7 小时的控制面与网络边界拥塞[[14]](https://aws.amazon.com/message/12721/)。
 
-AWS 将多数服务与客户业务运行在主网络（main AWS network），同时维护承载监控、内部 DNS、授权、部分 EC2 控制面与内部部署系统（internal deployment systems）的内部网络（internal network），两网经多组地理隔离的边界设备互联[[10]](https://aws.amazon.com/message/12721/)。12 月 7 日 07:30 PST，主网某项服务的自动扩缩容动作触发内部网络大量客户端异常行为，连接激增打满两网边界设备；延迟与错误又驱动持续重试，形成自我维持的拥塞[[10]](https://aws.amazon.com/message/12721/)。
+AWS 将多数服务与客户业务运行在主网络（main AWS network），同时维护承载监控、内部 DNS、授权、部分 EC2 控制面与内部部署系统（internal deployment systems）的内部网络（internal network），两网经多组地理隔离的边界设备互联[[14]](https://aws.amazon.com/message/12721/)。12 月 7 日 07:30 PST，主网某项服务的自动扩缩容动作触发内部网络大量客户端异常行为，连接激增打满两网边界设备；延迟与错误又驱动持续重试，形成自我维持的拥塞[[14]](https://aws.amazon.com/message/12721/)。
 
 ![2021 年 AWS 美东事故因内部部署与监控同网拥塞耗时逾 7 小时](assets/05-cicd-pipeline-resilience/fig-09.svg)
 
 官方复盘点出的三层自依赖链条高度清晰：
 
-1. **实时监控率先失明**：边界拥塞立即切断内部实时监控可见性，团队只能退回翻查原始日志才识别出内部 DNS 报错；09:28 PST 将内部 DNS 流量迁离拥塞路径恢复解析后，实时监控依然不可见，全程处于降级视野排障[[10]](https://aws.amazon.com/message/12721/)。
-2. **内部部署系统同网受阻**：复盘明言「our internal deployment systems, which run in our internal network, were impacted, which further slowed our remediation efforts」，即跑在内部网络上的部署系统同样陷入拥塞，直接拖慢修复动作[[10]](https://aws.amazon.com/message/12721/)。
-3. **身份登录与状态页切换同步受牵连**：故障区 AWS 控制台登录中断至 14:22 PST，Amazon STS 为第三方 IdP 经 OIDC 签发凭证出现高延迟。边界拥塞还一度阻碍 Service Health Dashboard（SHD）工具切换至备用区域（直至 08:22 PST 恢复状态更新），与 2017 年 S3 事故中 SHD 依赖本区 S3 的教训如出一辙[[9]](https://aws.amazon.com/message/41926/)[[10]](https://aws.amazon.com/message/12721/)。EC2 API 错误率与延迟自 07:33 PST 起攀升，拥塞缓解后于 13:15 PST 回稳，新实例启动于 14:40 PST 恢复。
+1. **实时监控率先失明**：边界拥塞立即切断内部实时监控可见性，团队只能退回翻查原始日志才识别出内部 DNS 报错；09:28 PST 将内部 DNS 流量迁离拥塞路径恢复解析后，实时监控依然不可见，全程处于降级视野排障[[14]](https://aws.amazon.com/message/12721/)。
+2. **内部部署系统同网受阻**：复盘明言「our internal deployment systems, which run in our internal network, were impacted, which further slowed our remediation efforts」，即跑在内部网络上的部署系统同样陷入拥塞，直接拖慢修复动作[[14]](https://aws.amazon.com/message/12721/)。
+3. **身份登录与状态页切换同步受牵连**：故障区 AWS 控制台登录中断至 14:22 PST，Amazon STS 为第三方 IdP 经 OIDC 签发凭证出现高延迟。边界拥塞还一度阻碍 Service Health Dashboard（SHD）工具切换至备用区域（直至 08:22 PST 恢复状态更新），与 2017 年 S3 事故中 SHD 依赖本区 S3 的教训如出一辙[[19]](https://aws.amazon.com/message/41926/)[[14]](https://aws.amazon.com/message/12721/)。EC2 API 错误率与延迟自 07:33 PST 起攀升，拥塞缓解后于 13:15 PST 回稳，新实例启动于 14:40 PST 恢复。
 
 这说明仅把部署系统挪出客户业务网仍不够；只要部署系统、监控、认证与高并发控制面客户端共享同一网络边界，局部重试风暴即可同步掐断诊断与修复通道。
 
 ### 5.2 【公开事故】Meta 全球骨干网与 DNS/BGP 自依赖中断（2021 年 10 月 4 日）：主用、带外与内部工具同步锁死
 
-2021 年 10 月 5 日，Meta 基础设施副总裁 Santosh Janardhan 在 Engineering at Meta 发布一手复盘《More details about the October 4 outage》，解析了 2021 年 10 月 4 日全球中断的自依赖死结[[8]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
+2021 年 10 月 5 日，Meta 基础设施副总裁 Santosh Janardhan 在 Engineering at Meta 发布一手复盘《More details about the October 4 outage》，解析了 2021 年 10 月 4 日全球中断的自依赖死结[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
 
-常规维护中一条用于评估全球骨干网容量的命令意外切断所有骨干连接，令 Meta 全球数据中心彼此及对外失联，而本应拦下该命令的审计工具因缺陷失效[[8]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。随后，边缘权威 DNS 服务器的健康保护逻辑因无法连通后端数据中心，自动撤回对外 BGP 路由通告（BGP 与 DNS 机制详见 [NET-11](https://zyaochen.github.io/sre-network/11-internet-bgp-anycast/) 与 [NET-04](https://zyaochen.github.io/sre-network/04-udp-quic-dns-tls/)），使全球互联网全部丢失可达路径[[8]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
+常规维护中一条用于评估全球骨干网容量的命令意外切断所有骨干连接，令 Meta 全球数据中心彼此及对外失联，而本应拦下该命令的审计工具因缺陷失效[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。随后，边缘权威 DNS 服务器的健康保护逻辑因无法连通后端数据中心，自动撤回对外 BGP 路由通告（BGP 与 DNS 机制详见 [NET-11](https://zyaochen.github.io/sre-network/11-internet-bgp-anycast/) 与 [NET-04](https://zyaochen.github.io/sre-network/04-udp-quic-dns-tls/)），使全球互联网全部丢失可达路径[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
 
-恢复阶段暴露出极端形态的自依赖：第一，网络全断令常规远程与带外（out-of-band）管理通道同时失效；第二，DNS 完全失联直接击垮了平时用于调查和处置事故的大批内部工具[[8]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。团队不得不派遣工程师亲赴机房，但高强度物理门禁与硬件/路由器防篡改加固反过来拉长了激活现场应急接入的时间[[8]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。骨干网连通后，面对单座机房数十兆瓦（tens of megawatts）级别的功耗回落，团队凭借长期「storm」断服演练经验分步恢复流量，避免了二次全站崩溃[[8]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
+恢复阶段暴露出极端形态的自依赖：第一，网络全断令常规远程与带外（out-of-band）管理通道同时失效；第二，DNS 完全失联直接击垮了平时用于调查和处置事故的大批内部工具[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。团队不得不派遣工程师亲赴机房，但高强度物理门禁与硬件/路由器防篡改加固反过来拉长了激活现场应急接入的时间[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。骨干网连通后，面对单座机房数十兆瓦（tens of megawatts）级别的功耗回落，团队凭借长期「storm」断服演练经验分步恢复流量，避免了二次全站崩溃[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
 
 ### 5.3 【公开事故】GitHub Actions 区域数据库中断与多起长时中断（2026 年 8 月与 11 月）：外部 SaaS CI 卡死 PR 合入
 
-托管 SaaS CI 并不自动免疫交付单点。GitHub 2026 年 9 月与 12 月发布的两份一手月度可用性报告给出了具体量化记录[[12]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)[[13]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)：
+托管 SaaS CI 并不自动免疫交付单点。GitHub 2026 年 9 月与 12 月发布的两份一手月度可用性报告给出了具体量化记录[[17]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)[[16]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)：
 
-- **2026 年 11 月 11 日区域数据库崩溃与 340 万条卡死工作流**：11 月 11 日 20:48 UTC 起（影响约 57 分钟），Azure Cosmos DB 单区域网关配置变更触发高负载竞态崩溃，GitHub Actions 与 Webhooks 无法完成新建工作流的数据库写入[[13]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。事故期间几乎所有新工作流延迟或启动失败，约 340 万条启动失败的运行记录滞留在 `pending` 状态且无法取消，在部分仓库直接阻塞了 Pull Request 合入；同月 11 月 9 日另一起 47 分钟（影响约 52 分钟、峰值波及 65% 工作流）的事件还在恢复后留下占用并发组的僵尸作业[[13]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。
-- **2026 年 8 月多起跨小时中断**：2026 年 8 月报告披露 5 起降级事件，其中 8 月 6 日 15:22 UTC 起的 GitHub Actions 事件持续 10 小时 42 分钟。起因是例行部署短暂缩减单站点 Pod 容量引发服务网格过载，恢复阶段又因 Runner 卡死重试已撤销作业拖慢队列排空。同一月度报告还披露，GitHub 靠路由调整将 33% 作业迁往富余集群，把峰值缓存 CPU 从 98% 压至 80% 作为近期容量缓解[[12]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)。
+- **2026 年 11 月 11 日区域数据库崩溃与 340 万条卡死工作流**：11 月 11 日 20:48 UTC 起（影响约 57 分钟），Azure Cosmos DB 单区域网关配置变更触发高负载竞态崩溃，GitHub Actions 与 Webhooks 无法完成新建工作流的数据库写入[[16]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。事故期间几乎所有新工作流延迟或启动失败，约 340 万条启动失败的运行记录滞留在 `pending` 状态且无法取消，在部分仓库直接阻塞了 Pull Request 合入；同月 11 月 9 日另一起 47 分钟（影响约 52 分钟、峰值波及 65% 工作流）的事件还在恢复后留下占用并发组的僵尸作业[[16]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。
+- **2026 年 8 月多起跨小时中断**：2026 年 8 月报告披露 5 起降级事件，其中 8 月 6 日 15:22 UTC 起的 GitHub Actions 事件持续 10 小时 42 分钟。起因是例行部署短暂缩减单站点 Pod 容量引发服务网格过载，恢复阶段又因 Runner 卡死重试已撤销作业拖慢队列排空。同一月度报告还披露，GitHub 靠路由调整将 33% 作业迁往富余集群，把峰值缓存 CPU 从 98% 压至 80% 作为近期容量缓解[[17]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)。
 
 只要团队把「分支保护必过托管 CI → 托管 CI 构建推送」设成唯一止损路径，外部 SaaS 的一次单区数据库故障或长时排队就会同步冻结自家线上回滚。保留内部 Git 镜像与预存不可变 `@sha256:` 制品、让回滚绕开 PR 必过检查，是应对托管 CI 不可用的现实解。
 
@@ -439,55 +439,55 @@ AWS 将多数服务与客户业务运行在主网络（main AWS network），同
 
 ## 参考文献
 
-[1] Dinah McNutt (Google). Site Reliability Engineering — Chapter 8: Release Engineering (2016) [https://sre.google/sre-book/release-engineering/](https://sre.google/sre-book/release-engineering/)
+[1] Mike Furr (AWS). The Amazon Builders' Library: Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
 
-[2] Google SRE. The Site Reliability Workbook — Chapter 16: Canarying Releases (2018) [https://sre.google/workbook/canarying-releases/](https://sre.google/workbook/canarying-releases/)
+[2] AWS. AWS Whitepaper: Organizing Your AWS Environment Using Multiple Accounts (2025) [https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html)
 
-[3] Clare Liguori (AWS). The Amazon Builders' Library: Automating safe, hands-off deployments (2020) [https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/](https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/)
+[3] GitHub. GitHub Docs: Actions Runner Controller (2026) [https://docs.github.com/en/actions/concepts/runners/actions-runner-controller](https://docs.github.com/en/actions/concepts/runners/actions-runner-controller)
 
-[4] Mike Furr (AWS). The Amazon Builders' Library: Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
+[4] GitLab. GitLab Docs: GitLab Runner (2026) [https://docs.gitlab.com/runner/](https://docs.gitlab.com/runner/)
 
-[5] Sandeep Pokkunuri (AWS). The Amazon Builders' Library: Ensuring rollback safety during deployments (2019) [https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/)
+[5] Argo Project. Argo CD Operator Manual: High Availability (2026) [https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)
 
-[6] Jacob Gabrielson (AWS). The Amazon Builders' Library: Avoiding fallback in distributed systems (2019) [https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/](https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/)
+[6] Clare Liguori (AWS). The Amazon Builders' Library: Automating safe, hands-off deployments (2020) [https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/](https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/)
 
-[7] AWS. AWS Whitepaper: Organizing Your AWS Environment Using Multiple Accounts (2025) [https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html)
+[7] Kubernetes. Kubernetes Documentation: Deployments (2026) [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
 
-[8] Santosh Janardhan (Meta). Engineering at Meta: More details about the October 4 outage (2021) [https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
+[8] Open Container Initiative (OCI). OCI Image Specification: Content Descriptors (2025) [https://github.com/opencontainers/image-spec/blob/main/descriptor.md](https://github.com/opencontainers/image-spec/blob/main/descriptor.md)
 
-[9] AWS. Summary of the Amazon S3 Service Disruption in the Northern Virginia (US-EAST-1) Region (2017) [https://aws.amazon.com/message/41926/](https://aws.amazon.com/message/41926/)
+[9] Docker. Docker Docs: Docker Hub pull usage and limits (2026) [https://docs.docker.com/docker-hub/usage/pulls/](https://docs.docker.com/docker-hub/usage/pulls/)
 
-[10] AWS. Summary of the AWS Service Event in the Northern Virginia (US-EAST-1) Region (2021) [https://aws.amazon.com/message/12721/](https://aws.amazon.com/message/12721/)
+[10] Harbor. Harbor Documentation: Configure Proxy Cache (2026) [https://goharbor.io/docs/latest/administration/configure-proxy-cache/](https://goharbor.io/docs/latest/administration/configure-proxy-cache/)
 
-[11] Matthew Prince (Cloudflare). Post mortem on the Cloudflare Control Plane and Analytics Outage (2023) [https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)
+[11] AWS. Amazon ECR User Guide: Sync an upstream registry with an Amazon ECR private registry (Pull Through Cache) (2026) [https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html](https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html)
 
-[12] GitHub. GitHub availability report: August 2026 (2026) [https://github.blog/news-insights/company-news/github-availability-report-august-2026/](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)
+[12] AWS. AWS CodeArtifact User Guide: Working with upstream repositories (2026) [https://docs.aws.amazon.com/codeartifact/latest/ug/repos-upstream.html](https://docs.aws.amazon.com/codeartifact/latest/ug/repos-upstream.html)
 
-[13] GitHub. GitHub availability report: November 2026 (2026) [https://github.blog/news-insights/company-news/github-availability-report-november-2026/](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)
+[13] Google Cloud. Artifact Registry Documentation: Create remote repositories (2026) [https://cloud.google.com/artifact-registry/docs/repositories/remote-repo](https://cloud.google.com/artifact-registry/docs/repositories/remote-repo)
 
-[14] npm. npm Docs: npm Unpublish Policy (2025) [https://docs.npmjs.com/policies/unpublish](https://docs.npmjs.com/policies/unpublish)
+[14] AWS. Summary of the AWS Service Event in the Northern Virginia (US-EAST-1) Region (2021) [https://aws.amazon.com/message/12721/](https://aws.amazon.com/message/12721/)
 
-[15] GitHub. GitHub Docs: Actions Runner Controller (2026) [https://docs.github.com/en/actions/concepts/runners/actions-runner-controller](https://docs.github.com/en/actions/concepts/runners/actions-runner-controller)
+[15] Santosh Janardhan (Meta). Engineering at Meta: More details about the October 4 outage (2021) [https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
 
-[16] GitLab. GitLab Docs: GitLab Runner (2026) [https://docs.gitlab.com/runner/](https://docs.gitlab.com/runner/)
+[16] GitHub. GitHub availability report: November 2026 (2026) [https://github.blog/news-insights/company-news/github-availability-report-november-2026/](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)
 
-[17] Harbor. Harbor Documentation: Configure Proxy Cache (2026) [https://goharbor.io/docs/latest/administration/configure-proxy-cache/](https://goharbor.io/docs/latest/administration/configure-proxy-cache/)
+[17] GitHub. GitHub availability report: August 2026 (2026) [https://github.blog/news-insights/company-news/github-availability-report-august-2026/](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)
 
-[18] AWS. Amazon ECR User Guide: Sync an upstream registry with an Amazon ECR private registry (Pull Through Cache) (2026) [https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html](https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html)
+[18] npm. npm Docs: npm Unpublish Policy (2025) [https://docs.npmjs.com/policies/unpublish](https://docs.npmjs.com/policies/unpublish)
 
-[19] AWS. AWS CodeArtifact User Guide: Working with upstream repositories (2026) [https://docs.aws.amazon.com/codeartifact/latest/ug/repos-upstream.html](https://docs.aws.amazon.com/codeartifact/latest/ug/repos-upstream.html)
+[19] AWS. Summary of the Amazon S3 Service Disruption in the Northern Virginia (US-EAST-1) Region (2017) [https://aws.amazon.com/message/41926/](https://aws.amazon.com/message/41926/)
 
-[20] Google Cloud. Artifact Registry Documentation: Create remote repositories (2026) [https://cloud.google.com/artifact-registry/docs/repositories/remote-repo](https://cloud.google.com/artifact-registry/docs/repositories/remote-repo)
+[20] Matthew Prince (Cloudflare). Post mortem on the Cloudflare Control Plane and Analytics Outage (2023) [https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)
 
-[21] Kubernetes. Kubernetes Documentation: Deployments (2026) [https://kubernetes.io/docs/concepts/workloads/controllers/deployment/](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+[21] Jacob Gabrielson (AWS). The Amazon Builders' Library: Avoiding fallback in distributed systems (2019) [https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/](https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/)
 
-[22] Open Container Initiative (OCI). OCI Image Specification: Content Descriptors (2025) [https://github.com/opencontainers/image-spec/blob/main/descriptor.md](https://github.com/opencontainers/image-spec/blob/main/descriptor.md)
+[22] Dinah McNutt (Google). Site Reliability Engineering — Chapter 8: Release Engineering (2016) [https://sre.google/sre-book/release-engineering/](https://sre.google/sre-book/release-engineering/)
 
 [23] Bazel. Bazel Documentation: Hermeticity (2026) [https://bazel.build/basics/hermeticity](https://bazel.build/basics/hermeticity)
 
-[24] Argo Project. Argo CD Operator Manual: High Availability (2026) [https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/](https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/)
+[24] Sandeep Pokkunuri (AWS). The Amazon Builders' Library: Ensuring rollback safety during deployments (2019) [https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/)
 
-[25] Docker. Docker Docs: Docker Hub pull usage and limits (2026) [https://docs.docker.com/docker-hub/usage/pulls/](https://docs.docker.com/docker-hub/usage/pulls/)
+[25] Google SRE. The Site Reliability Workbook — Chapter 16: Canarying Releases (2018) [https://sre.google/workbook/canarying-releases/](https://sre.google/workbook/canarying-releases/)
 
 ---
 

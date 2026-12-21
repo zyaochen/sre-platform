@@ -4,11 +4,11 @@
 
 ## 核心结论
 
-- **可变主机在数周内退化为雪花集群**：100 台主机、每周 2.0 次未记录手工改动下（`calc/04.py`），第 1 周全员零漂移概率 13.534%，第 4 周跌至 0.034%，第 12 周漂移 21.3 台，第 52 周升至 64.7 台（64.65%）[[1]](https://martinfowler.com/bliki/SnowflakeServer.html)[[2]](https://martinfowler.com/bliki/PhoenixServer.html)。解法是运行期只读、升级即替换的不可变 OS[[3]](https://martinfowler.com/bliki/ImmutableServer.html)[[18]](https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md)。
-- **启动拉包会把 200 台扩容拖慢近 10 倍**：75 s 全烘焙（失效率 0.05%）首波全成率 90.48%，100% 期望耗时 97.9 s（1.63 min），缺口 283.6 node-min。相比之下，480 s 启动拉包（外部源失效率 1.00%）首波全成率仅 13.40%，期望经 1.886 轮、耗时 968.5 s（16.14 min），缺口达 1,651.5 node-min。外部源 50% 失败时会拖至 79.99 min，停服则扩容归零[[9]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html)[[10]](https://docs.cloud-init.io/en/latest/explanation/boot.html)[[22]](https://blog.centos.org/2023/04/end-dates-are-coming-for-centos-stream-8-and-centos-linux-7/)。
-- **分层工厂与卷初始化对冲全烘焙两类隐性税**：40 个服务月发 8 版时，单体 AMI 产出 480 份/月、耗时 10,560.0 min（176.00 h）；改用「3 类 OS 周度烘焙 12 份 AMI + 320 次 OCI 构建」，AMI 减 40.0 倍、总构建降至 1,064.0 min（17.73 h，降 9.92 倍）。EBS FSR 积分按 $`\min(10, 1024/S)`$ 发放，64 GiB 快照在 3 AZ 仅覆盖 30 台即时恢复、170 台（85.0%）回退懒加载，需叠加精简根卷与预置初始化速率（100–300 MiB/s）[[11]](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html)[[12]](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html)[[13]](https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html)。
-- **1,000 节点升级用渐进检查点优于均匀 5% 波次**：单批 5%（50 台、20 批，15 min 验证 + 4.25 min 替换）需 385.00 min（6.42 h），其中纯验证就占 300.0 min（5.00 h）。改用 `[1%, 5%, 20%, 50%, 100%]` 渐进检查点（1% 浸泡 30 min，子批上限 10%），总窗口压至 161.00 min（2.68 h，快 2.4 倍）[[14]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/understand-instance-refresh-default-values.html)[[15]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-adding-checkpoints-instance-refresh.html)。
-- **月度重建若仅靠 30 天被动 TTL，高危 CVE 最坏暴露 60 天**：第 29 天新建节点再活 30 天（Karpenter 默认 `expireAfter: 720h`），使包最大年龄与最坏 CVE 暴露达 60.00 天（平均 30.00 天）。启用主动 AMI Drift 可压回 30.27 天（平均 15.27 天），紧急 CVE 通道（2.00 h 构建 + 6.42 h 波次）则压至 8.42 h（0.35 天）[[20]](https://karpenter.sh/docs/concepts/disruption/)。
+- **可变主机在数周内退化为雪花集群**：100 台主机、每周 2.0 次未记录手工改动下（`calc/04.py`），第 1 周全员零漂移概率 13.534%，第 4 周跌至 0.034%，第 12 周漂移 21.3 台，第 52 周升至 64.7 台（64.65%）[[1]](https://martinfowler.com/bliki/SnowflakeServer.html)[[2]](https://martinfowler.com/bliki/PhoenixServer.html)。解法是运行期只读、升级即替换的不可变 OS[[3]](https://martinfowler.com/bliki/ImmutableServer.html)[[4]](https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md)。
+- **启动拉包会把 200 台扩容拖慢近 10 倍**：75 s 全烘焙（失效率 0.05%）首波全成率 90.48%，100% 期望耗时 97.9 s（1.63 min），缺口 283.6 node-min。相比之下，480 s 启动拉包（外部源失效率 1.00%）首波全成率仅 13.40%，期望经 1.886 轮、耗时 968.5 s（16.14 min），缺口达 1,651.5 node-min。外部源 50% 失败时会拖至 79.99 min，停服则扩容归零[[5]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html)[[6]](https://docs.cloud-init.io/en/latest/explanation/boot.html)[[7]](https://blog.centos.org/2023/04/end-dates-are-coming-for-centos-stream-8-and-centos-linux-7/)。
+- **分层工厂与卷初始化对冲全烘焙两类隐性税**：40 个服务月发 8 版时，单体 AMI 产出 480 份/月、耗时 10,560.0 min（176.00 h）；改用「3 类 OS 周度烘焙 12 份 AMI + 320 次 OCI 构建」，AMI 减 40.0 倍、总构建降至 1,064.0 min（17.73 h，降 9.92 倍）。EBS FSR 积分按 $`\min(10, 1024/S)`$ 发放，64 GiB 快照在 3 AZ 仅覆盖 30 台即时恢复、170 台（85.0%）回退懒加载，需叠加精简根卷与预置初始化速率（100–300 MiB/s）[[8]](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html)[[9]](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html)[[10]](https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html)。
+- **1,000 节点升级用渐进检查点优于均匀 5% 波次**：单批 5%（50 台、20 批，15 min 验证 + 4.25 min 替换）需 385.00 min（6.42 h），其中纯验证就占 300.0 min（5.00 h）。改用 `[1%, 5%, 20%, 50%, 100%]` 渐进检查点（1% 浸泡 30 min，子批上限 10%），总窗口压至 161.00 min（2.68 h，快 2.4 倍）[[11]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/understand-instance-refresh-default-values.html)[[12]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-adding-checkpoints-instance-refresh.html)。
+- **月度重建若仅靠 30 天被动 TTL，高危 CVE 最坏暴露 60 天**：第 29 天新建节点再活 30 天（Karpenter 默认 `expireAfter: 720h`），使包最大年龄与最坏 CVE 暴露达 60.00 天（平均 30.00 天）。启用主动 AMI Drift 可压回 30.27 天（平均 15.27 天），紧急 CVE 通道（2.00 h 构建 + 6.42 h 波次）则压至 8.42 h（0.35 天）[[13]](https://karpenter.sh/docs/concepts/disruption/)。
 
 本篇落在「状态与漂移」维度的收官位置，承接 `PLT-01` 至 `PLT-03` 的云资源状态治理并衔接 `PLT-05` 的交付与自依赖。镜像工厂把计算节点内部的 OS、内核与运行时同样收敛为可哈希、可回滚的不可变制品。
 
@@ -67,12 +67,12 @@ Martin Fowler 同日（2012 年 7 月 10 日）撰写《Phoenix Server》（由 
 
 仅靠制度口头约束「不许 SSH」，深夜 P0 救火时仍会被突破。面向云原生容器编排的专用不可变操作系统（以 Bottlerocket 与 Talos Linux 为代表）从内核和文件系统层面物理封死了运行期可变性：
 
-- **Bottlerocket（AWS 开源容器宿主 OS）**：根据其 `SECURITY_FEATURES.md`，自 `v0.3.0` 起内置 Linux 内核 `dm-verity` 只读不可变根文件系统，通过 Merkle 哈希树对块设备做透明完整性校验，检测到篡改或损坏即触发内核快速失败。系统采用无状态内存 `tmpfs` `/etc`，默认不装交互式 Shell、Python 与包管理器，强制开启 Enforcing SELinux 与自动安全更新；`v1.1.0` 引入完整性模式内核锁定，`v1.15.0` 支持 Secure Boot[[18]](https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md)。配置通过声明式本地 API（`apiclient`）写入受模式约束的数据存储，OS 升级靠 A/B 双分区原子切换并在启动失败时回退，应急排障仅允许经受审计的独立控制/管理容器接入。
-- **Talos Linux（Sidero Labs 开源 K8s 专用 OS）**：据其官方 `Architecture` 文档，Talos 以单一版本化、签名、不可变镜像原子分发，内部核心组件经本地套接字通过 gRPC 通信[[19]](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture)。其根文件系统分三层：底层为环回挂载进内存的只读 `squashfs`；中层为每次重启重建的运行期 `tmpfs`，包含 `/dev`、`/proc`、`/run`、`/sys`、`/tmp` 与内部 `/system`；持久层仅把 `/var`（`etcd`、`kubelet`、`containerd`）与 `/etc/kubernetes` 叠加层落盘至独立分区，内容跨重启与升级保留[[19]](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture)。整体架构上，Talos 移除 SSH、Shell、包管理器与 `systemd`，由 Go 编写的 `machined` 替代传统 Linux init（PID 1），外部通过 `apid` 暴露的声明式 gRPC API 运维，并以 A/B 镜像方案支持升级启动失败时自动回退。
+- **Bottlerocket（AWS 开源容器宿主 OS）**：根据其 `SECURITY_FEATURES.md`，自 `v0.3.0` 起内置 Linux 内核 `dm-verity` 只读不可变根文件系统，通过 Merkle 哈希树对块设备做透明完整性校验，检测到篡改或损坏即触发内核快速失败。系统采用无状态内存 `tmpfs` `/etc`，默认不装交互式 Shell、Python 与包管理器，强制开启 Enforcing SELinux 与自动安全更新；`v1.1.0` 引入完整性模式内核锁定，`v1.15.0` 支持 Secure Boot[[4]](https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md)。配置通过声明式本地 API（`apiclient`）写入受模式约束的数据存储，OS 升级靠 A/B 双分区原子切换并在启动失败时回退，应急排障仅允许经受审计的独立控制/管理容器接入。
+- **Talos Linux（Sidero Labs 开源 K8s 专用 OS）**：据其官方 `Architecture` 文档，Talos 以单一版本化、签名、不可变镜像原子分发，内部核心组件经本地套接字通过 gRPC 通信[[14]](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture)。其根文件系统分三层：底层为环回挂载进内存的只读 `squashfs`；中层为每次重启重建的运行期 `tmpfs`，包含 `/dev`、`/proc`、`/run`、`/sys`、`/tmp` 与内部 `/system`；持久层仅把 `/var`（`etcd`、`kubelet`、`containerd`）与 `/etc/kubernetes` 叠加层落盘至独立分区，内容跨重启与升级保留[[14]](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture)。整体架构上，Talos 移除 SSH、Shell、包管理器与 `systemd`，由 Go 编写的 `machined` 替代传统 Linux init（PID 1），外部通过 `apid` 暴露的声明式 gRPC API 运维，并以 A/B 镜像方案支持升级启动失败时自动回退。
 
 | 对比维度 | 通用 Linux + Ansible | 通用 Linux Golden Image | Bottlerocket | Talos Linux |
 |---|---|---|---|---|
-| 根文件系统保护 | 可写 ext4/xfs | 可写（靠流程禁 SSH） | 只读 + 内核 `dm-verity`[[18]](https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md) | 只读内存环回 `squashfs`[[19]](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture) |
+| 根文件系统保护 | 可写 ext4/xfs | 可写（靠流程禁 SSH） | 只读 + 内核 `dm-verity`[[4]](https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md) | 只读内存环回 `squashfs`[[14]](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture) |
 | Shell / SSH / 包管理器 | 完整保留 | 需自行裁剪加固 | 默认移除（可选应急容器） | 完全移除，仅 mTLS gRPC API |
 | 配置入口 | 分散文本文件 | `cloud-init` / 烘焙文件 | `apiclient` + 跨版迁移 | 声明式 YAML MachineConfig |
 | OS 升级模式 | `apt`/`yum` 逐包原地改 | 整机销毁替换（AMI） | A/B 分区翻转 或 AMI 替换 | 整包原子升级 + 自动回退 |
@@ -90,8 +90,8 @@ Martin Fowler 同日（2012 年 7 月 10 日）撰写《Phoenix Server》（由 
 
 构建云平台 Golden Image 主要有两套主流引擎：
 
-- **HashiCorp Packer + HCP Packer**：跨云开源镜像构建工具，通过单一 HCL2 配置并行产出 AWS AMI、Azure、GCP、VMware 等多平台一致镜像[[4]](https://developer.hashicorp.com/packer/docs/intro)。其 `amazon-ebs` 构建器会启动临时构建 EC2 实例、顺序执行 Provisioner 完成补丁与加固、关机对根卷打快照并注册为 EBS-backed AMI，最后清理临时资源[[5]](https://developer.hashicorp.com/packer/integrations/hashicorp/amazon/latest/components/builder/ebs)。配合 HCP Packer 元数据注册表，平台可集中追踪每个产物的创建时间、关联 Git Commit 与频道指针，并在高危漏洞披露时调度版本撤销[[6]](https://developer.hashicorp.com/hcp/docs/packer)。
-- **AWS EC2 Image Builder**：全托管云原生服务，将流水线抽象为 Recipe（基础镜像与构建/测试 Component）、Workflow（构建与测试编排）、Infrastructure Configuration（构建实例规格、私有子网、IAM 角色与失败处理）以及 Distribution Settings（多区复制、KMS 加密与跨账号共享）。该服务在流水线配置阶段原生集成定时触发与漏洞扫描[[7]](https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html)。
+- **HashiCorp Packer + HCP Packer**：跨云开源镜像构建工具，通过单一 HCL2 配置并行产出 AWS AMI、Azure、GCP、VMware 等多平台一致镜像[[15]](https://developer.hashicorp.com/packer/docs/intro)。其 `amazon-ebs` 构建器会启动临时构建 EC2 实例、顺序执行 Provisioner 完成补丁与加固、关机对根卷打快照并注册为 EBS-backed AMI，最后清理临时资源[[16]](https://developer.hashicorp.com/packer/integrations/hashicorp/amazon/latest/components/builder/ebs)。配合 HCP Packer 元数据注册表，平台可集中追踪每个产物的创建时间、关联 Git Commit 与频道指针，并在高危漏洞披露时调度版本撤销[[17]](https://developer.hashicorp.com/hcp/docs/packer)。
+- **AWS EC2 Image Builder**：全托管云原生服务，将流水线抽象为 Recipe（基础镜像与构建/测试 Component）、Workflow（构建与测试编排）、Infrastructure Configuration（构建实例规格、私有子网、IAM 角色与失败处理）以及 Distribution Settings（多区复制、KMS 加密与跨账号共享）。该服务在流水线配置阶段原生集成定时触发与漏洞扫描[[18]](https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html)。
 
 一条生产级 Golden Image 流水线包含六个串联校验机制（见 `fig-01`）：
 
@@ -100,7 +100,7 @@ Martin Fowler 同日（2012 年 7 月 10 日）撰写《Phoenix Server》（由 
 3. **CVE 扫描与 SBOM 归档**：生成 SBOM 并运行 Amazon Inspector / Trivy / Grype 扫描，命中未豁免 Critical/High CVE 直接中断分发。SLSA 签名与 SBOM 定界详见 [SEC-16｜云原生与供应链｜软件供应链安全：依赖投毒路径、SLSA 构建等级、SBOM 漏洞定界、Sigstore 无密钥签名与部署验签](https://zyaochen.github.io/sre-security/16-supply-chain-slsa-sigstore/)。
 4. **金丝雀实机验证**：在独立校验子网拉起新 AMI 实机，验收内核版本、SELinux/只读挂载状态、`cloud-init status --wait` 退出码、`kubelet` 就绪耗时与 IMDSv2 强制策略。
 5. **多区加密复制与模板绑定**：按目标生产区域各自的 KMS CMK 加密复制 AMI，经 AWS RAM 共享至生产账号，并将新 AMI ID 写入 SSM Parameter Store 或 HCP Packer 频道，生成带明确整数版本号的 Launch Template。
-6. **波次替换与生命周期淘汰**：驱动 ASG Instance Refresh 或 Karpenter AMI Drift 替换存量节点；由生命周期策略定时废弃、禁用并注销过期 AMI 及快照[[8]](https://docs.aws.amazon.com/imagebuilder/latest/userguide/manage-image-lifecycles.html)。
+6. **波次替换与生命周期淘汰**：驱动 ASG Instance Refresh 或 Karpenter AMI Drift 替换存量节点；由生命周期策略定时废弃、禁用并注销过期 AMI 及快照[[19]](https://docs.aws.amazon.com/imagebuilder/latest/userguide/manage-image-lifecycles.html)。
 
 最小可用的 Packer HCL2 模板骨架如下（注意根卷压至 40 GiB、锁定官方 Owner、开启跨区复制与启动盘加密）：
 
@@ -195,8 +195,8 @@ build {
 
 镜像退场环节存在两处高频误区：
 
-1. **AWS AMI Deprecate 仅隐藏发现，不阻断存量启动**：AWS EC2 官方《Deprecate an Amazon EC2 AMI》明确说明，废弃后的 AMI 默认不再出现在非所有者账号的 `DescribeImages` 列表与控制台镜像目录中。但已有用户、Launch Template 与 Auto Scaling Group 只要显式持有该 AMI ID 仍可继续启动实例，真正阻止使用需执行注销（Deregister）并清理关联快照[[17]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-deprecate.html)。
-2. **用生命周期策略叠加注册表撤销管住退场**：AWS EC2 Image Builder 生命周期策略每日自动巡检一次，按存活天数或保留版本数跨账号跨区自动执行 Deprecate → Disable → Delete[[8]](https://docs.aws.amazon.com/imagebuilder/latest/userguide/manage-image-lifecycles.html)。IaC 消费端接入 HCP Packer 撤销状态后，引用已撤销镜像的 `plan` 会在审批前被自动拦截[[6]](https://developer.hashicorp.com/hcp/docs/packer)。注销前需先核对全账号 Launch Template 与运行中实例引用归零，避免直接注销活跃镜像引发扩容报 `InvalidAMIID.NotFound`。
+1. **AWS AMI Deprecate 仅隐藏发现，不阻断存量启动**：AWS EC2 官方《Deprecate an Amazon EC2 AMI》明确说明，废弃后的 AMI 默认不再出现在非所有者账号的 `DescribeImages` 列表与控制台镜像目录中。但已有用户、Launch Template 与 Auto Scaling Group 只要显式持有该 AMI ID 仍可继续启动实例，真正阻止使用需执行注销（Deregister）并清理关联快照[[20]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-deprecate.html)。
+2. **用生命周期策略叠加注册表撤销管住退场**：AWS EC2 Image Builder 生命周期策略每日自动巡检一次，按存活天数或保留版本数跨账号跨区自动执行 Deprecate → Disable → Delete[[19]](https://docs.aws.amazon.com/imagebuilder/latest/userguide/manage-image-lifecycles.html)。IaC 消费端接入 HCP Packer 撤销状态后，引用已撤销镜像的 `plan` 会在审批前被自动拦截[[17]](https://developer.hashicorp.com/hcp/docs/packer)。注销前需先核对全账号 Launch Template 与运行中实例引用归零，避免直接注销活跃镜像引发扩容报 `InvalidAMIID.NotFound`。
 
 ---
 
@@ -206,9 +206,9 @@ build {
 
 ### 3.1 `cloud-init` 五阶段链路与 16 KB `user-data` 的隐形爆炸面
 
-AWS EC2 官方文档规定，实例 `user-data` 在未 base64 编码前的原始硬上限为 16 KB（编码后长度 $`\lceil n/3 \rceil \times 4`$），且 `user-data` 属于实例属性、不会随制作 AMI 写入镜像[[9]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html)。许多团队为了绕过 16 KB 限制，在 `user-data` 里写一段引导脚本，启动后从对象存储或公网拉取大脚本再执行包安装。
+AWS EC2 官方文档规定，实例 `user-data` 在未 base64 编码前的原始硬上限为 16 KB（编码后长度 $`\lceil n/3 \rceil \times 4`$），且 `user-data` 属于实例属性、不会随制作 AMI 写入镜像[[5]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html)。许多团队为了绕过 16 KB 限制，在 `user-data` 里写一段引导脚本，启动后从对象存储或公网拉取大脚本再执行包安装。
 
-主机内的 `cloud-init` 会按固定顺序走完五个启动阶段（见官方《Boot stages》文档）[[10]](https://docs.cloud-init.io/en/latest/explanation/boot.html)。首先是 Detect（`ds-identify` 探测云平台）与 Local（联网前识别数据源并应用网络配置）；接着是 Network，在网卡就绪后处理 `user-data` 并执行 `disk_setup`/`mounts` 磁盘分区与挂载，随后开放 SSH/登录；之后进入 Config 执行 `cloud_config_modules` 系统配置模块（含 `runcmd`）；最后是 Final，执行 `cloud_final_modules`，涵盖软件包安装、配置管理插件与用户 `user-data` 脚本。一旦把软件安装塞进 Config/Final，实时扩容就被三条脆弱链条绑死：
+主机内的 `cloud-init` 会按固定顺序走完五个启动阶段（见官方《Boot stages》文档）[[6]](https://docs.cloud-init.io/en/latest/explanation/boot.html)。首先是 Detect（`ds-identify` 探测云平台）与 Local（联网前识别数据源并应用网络配置）；接着是 Network，在网卡就绪后处理 `user-data` 并执行 `disk_setup`/`mounts` 磁盘分区与挂载，随后开放 SSH/登录；之后进入 Config 执行 `cloud_config_modules` 系统配置模块（含 `runcmd`）；最后是 Final，执行 `cloud_final_modules`，涵盖软件包安装、配置管理插件与用户 `user-data` 脚本。一旦把软件安装塞进 Config/Final，实时扩容就被三条脆弱链条绑死：
 
 - **公网包镜像站成为全站扩容单点**：`archive.ubuntu.com`、`security.ubuntu.com` 或发行版镜像列表不受自身业务 SLO 约束，抖动即拖慢扩容，停服即阻断扩容。
 - **跨时间批次隐式漂移**：未锁死小版本的 `apt-get install` 会让今天扩出的节点与昨天扩出的节点运行不同依赖补丁，自动扩缩容组反手造出雪花舰队。
@@ -242,7 +242,7 @@ $$\text{Shortfall} = \frac{N}{60} \left(T_{w1} + \frac{p}{1 - p} T_{\text{retry}
 
 ### 3.3 外部软件源抖动敏感性：从 1% 偶发失败到全站扩容归零
 
-外部源失效率在公网抖动、镜像同步积压或发行版退市时会剧烈恶化。例如 CentOS Project 在 2023 年 4 月官方博客明确预告 CentOS Linux 7 于 2024 年 6 月 30 日终止生命周期、此后不再发布更新并归档至 `vault.centos.org`[[22]](https://blog.centos.org/2023/04/end-dates-are-coming-for-centos-stream-8-and-centos-linux-7/)。运行 `calc/04.py` 扫描启动拉包（480 s）在不同失效率 $`p`$ 下的 200 台完工耗时：
+外部源失效率在公网抖动、镜像同步积压或发行版退市时会剧烈恶化。例如 CentOS Project 在 2023 年 4 月官方博客明确预告 CentOS Linux 7 于 2024 年 6 月 30 日终止生命周期、此后不再发布更新并归档至 `vault.centos.org`[[7]](https://blog.centos.org/2023/04/end-dates-are-coming-for-centos-stream-8-and-centos-linux-7/)。运行 `calc/04.py` 扫描启动拉包（480 s）在不同失效率 $`p`$ 下的 200 台完工耗时：
 
 | 外部源失效率 $`p`$ | 首波就绪 | 首波失败 | 首波全成率 | 期望轮次 $`\mathbb{E}[R]`$ | 200 台 100% 期望耗时 |
 |---:|---:|---:|---:|---:|---:|
@@ -262,15 +262,15 @@ $$\text{Shortfall} = \frac{N}{60} \left(T_{w1} + \frac{p}{1 - p} T_{\text{retry}
 
 ### 3.4 全烘焙后的隐蔽冷启动税：EBS 快照懒加载、FSR 积分上限与预置初始化速率
 
-完成全烘焙后，200 台新实例虽在 75 s 内就绪，仍可能在接流头 3–5 分钟遭遇磁盘读延迟尖刺与容器解压卡顿。根源在于 EBS 快照的懒加载机制：建卷时存储块尚未全量落盘，首次读取每个块时才按需从 Amazon S3 拉取，造成明显的首访 I/O 延迟[[11]](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html)[[12]](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html)。
+完成全烘焙后，200 台新实例虽在 75 s 内就绪，仍可能在接流头 3–5 分钟遭遇磁盘读延迟尖刺与容器解压卡顿。根源在于 EBS 快照的懒加载机制：建卷时存储块尚未全量落盘，首次读取每个块时才按需从 Amazon S3 拉取，造成明显的首访 I/O 延迟[[8]](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html)[[9]](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html)。
 
 AWS 提供两项互补的官方预热手段，各自存在明确配额边界：
 
-1. **Amazon EBS Fast Snapshot Restore（FSR）与卷创建积分桶**：开启 FSR 后新卷创建即全量初始化，可立即交付高达 64,000 IOPS 与 1,000 MiB/s 吞吐。FSR 支持最大 16 TiB 快照，但单区域最多同时对 5 个快照开启，且跨区复制的快照不会自动继承 FSR[[12]](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html)。更重要的是，AWS 官方《Fast Snapshot Restore Volume Creation Credits》规定了每个「快照 × 可用区」对的积分桶上限（按源卷完整容量 $`S_{\text{GiB}}`$ 而非已用数据量计）；建 1 个卷消耗 1 积分，积分低于 1 时新卷会静默回退为普通懒加载卷[[13]](https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html)：
+1. **Amazon EBS Fast Snapshot Restore（FSR）与卷创建积分桶**：开启 FSR 后新卷创建即全量初始化，可立即交付高达 64,000 IOPS 与 1,000 MiB/s 吞吐。FSR 支持最大 16 TiB 快照，但单区域最多同时对 5 个快照开启，且跨区复制的快照不会自动继承 FSR[[9]](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html)。更重要的是，AWS 官方《Fast Snapshot Restore Volume Creation Credits》规定了每个「快照 × 可用区」对的积分桶上限（按源卷完整容量 $`S_{\text{GiB}}`$ 而非已用数据量计）；建 1 个卷消耗 1 积分，积分低于 1 时新卷会静默回退为普通懒加载卷[[10]](https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html)：
 
 $$\text{FillRate (credits/h)} = \min\!\left(10,\ \frac{1024}{S_{\text{GiB}}}\right), \qquad \text{BucketSize (credits)} = \max\!\left(1,\ \min\!\left(10,\ \frac{1024}{S_{\text{GiB}}}\right)\right)$$
 
-2. **Amazon EBS Provisioned Rate for Volume Initialization（预置卷初始化速率）**：建卷时可指定 100 至 300 MiB/s 的预置初始化速率，后台按固定带宽将快照块从 S3 刷入新卷，不受单 AZ 10 个 FSR 积分上限束缚[[11]](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html)。
+2. **Amazon EBS Provisioned Rate for Volume Initialization（预置卷初始化速率）**：建卷时可指定 100 至 300 MiB/s 的预置初始化速率，后台按固定带宽将快照块从 S3 刷入新卷，不受单 AZ 10 个 FSR 积分上限束缚[[8]](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html)。
 
 运行 `python3 calc/04.py` 测算 200 台跨 3 AZ（每 AZ 约 67 台）齐扩时的积分覆盖率与 300 MiB/s 全盘初始化耗时：
 
@@ -322,9 +322,9 @@ $$\text{FillRate (credits/h)} = \min\!\left(10,\ \frac{1024}{S_{\text{GiB}}}\rig
 
 使用 AWS EC2 Auto Scaling Instance Refresh 编排滚动波次时，官方文档披露了三项极易踩坑的默认行为：
 
-1. **默认关闭自动回滚且采用减容替换**：根据《Understand the default values for an instance refresh》，`AutoRollback` 默认为 Disabled（`false`），`CloudWatch alarm` 与 `Checkpoints` 默认关闭，`Bake time` 默认为 0。同时 `MinHealthyPercentage` 默认 90%、`MaxHealthyPercentage` 默认 100%，意味着默认先缩 10% 再补新机，而非零减容 Surge。此外，`ScaleInProtectedInstances` 与 `StandbyInstances` 在 CLI 下默认 `Wait`（死等 1 小时后失败），在控制台下却默认 `Ignore`[[14]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/understand-instance-refresh-default-values.html)。
-2. **检查点默认每站暂停 1 小时（3,600 s）**：启用 `CheckpointPercentages` 后若未显式设置 `CheckpointDelay`，系统在每个检查点都会默认等待 3,600 s[[14]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/understand-instance-refresh-default-values.html)[[15]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-adding-checkpoints-instance-refresh.html)。
-3. **绑定 `$Latest` 或 `$Default` 会直接废掉自动回滚**：《Undo changes with a manual or auto rollback》明确指出，Instance Refresh 仅在运行期间支持回滚（结束后不可回滚）。且仅当 ASG 指向具体整数编号的 Launch Template 版本、并在刷新时传入 `DesiredConfiguration` 时回滚才可用，配置为 `$Latest` 或 `$Default` 时回滚选项完全失效[[16]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-rollback.html)。
+1. **默认关闭自动回滚且采用减容替换**：根据《Understand the default values for an instance refresh》，`AutoRollback` 默认为 Disabled（`false`），`CloudWatch alarm` 与 `Checkpoints` 默认关闭，`Bake time` 默认为 0。同时 `MinHealthyPercentage` 默认 90%、`MaxHealthyPercentage` 默认 100%，意味着默认先缩 10% 再补新机，而非零减容 Surge。此外，`ScaleInProtectedInstances` 与 `StandbyInstances` 在 CLI 下默认 `Wait`（死等 1 小时后失败），在控制台下却默认 `Ignore`[[11]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/understand-instance-refresh-default-values.html)。
+2. **检查点默认每站暂停 1 小时（3,600 s）**：启用 `CheckpointPercentages` 后若未显式设置 `CheckpointDelay`，系统在每个检查点都会默认等待 3,600 s[[11]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/understand-instance-refresh-default-values.html)[[12]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-adding-checkpoints-instance-refresh.html)。
+3. **绑定 `$Latest` 或 `$Default` 会直接废掉自动回滚**：《Undo changes with a manual or auto rollback》明确指出，Instance Refresh 仅在运行期间支持回滚（结束后不可回滚）。且仅当 ASG 指向具体整数编号的 Launch Template 版本、并在刷新时传入 `DesiredConfiguration` 时回滚才可用，配置为 `$Latest` 或 `$Default` 时回滚选项完全失效[[21]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-rollback.html)。
 
 具备生产保护参数的 CLI 调用模板如下：
 
@@ -357,7 +357,7 @@ aws autoscaling start-instance-refresh \
 
 「每月重建一次镜像 + 节点 30 天过期」并不等于「高危 CVE 最多暴露 30 天」。关键在于区分单台节点的开机存活年龄（Node Uptime Age）与节点所运行镜像的软件包年龄（Baked Package Age）。
 
-设镜像定时构建周期为 $`T_{\text{build}}`$，节点被动过期 TTL 为 $`T_{\text{ttl}}`$（Karpenter 默认 `expireAfter: 720h`，即 30 天）[[20]](https://karpenter.sh/docs/concepts/disruption/)，全舰队 5% 波次滚动耗时 $`T_{\text{roll}} = 6.42\text{ h} \approx 0.27\text{ 天}`$：
+设镜像定时构建周期为 $`T_{\text{build}}`$，节点被动过期 TTL 为 $`T_{\text{ttl}}`$（Karpenter 默认 `expireAfter: 720h`，即 30 天）[[13]](https://karpenter.sh/docs/concepts/disruption/)，全舰队 5% 波次滚动耗时 $`T_{\text{roll}} = 6.42\text{ h} \approx 0.27\text{ 天}`$：
 
 - **机制 A（仅靠被动 TTL，无构建后主动 AMI Drift）**：第 29.9 天启动的新节点携带着 29.9 天旧的镜像，随后再活满 30 天才到期。单节点最大存活年龄虽为 $`T_{\text{ttl}} = 30.00\text{ 天}`$，但内核与包最大年龄及最坏 CVE 暴露达到 $`T_{\text{build}} + T_{\text{ttl}} = 60.00\text{ 天}`$，平均暴露 $`30.00\text{ 天}`$。
 - **机制 B（定时构建后触发主动 AMI Drift 波次推进）**：新镜像过校验机制后立刻更新 `EC2NodeClass` 或 Launch Template，并经波次替换存量节点。单节点最大年龄、包最大年龄与最坏常规 CVE 暴露同步收敛至 $`T_{\text{build}} + T_{\text{roll}} = 30.27\text{ 天}`$（平均 15.27 天）。
@@ -379,10 +379,10 @@ aws autoscaling start-instance-refresh \
 
 ### 4.4 定期重建的调度冲突：Karpenter `expireAfter` 强制驱逐与 PDB/配额协同
 
-在 Kubernetes 集群中使用 Karpenter 落地节点定期回收，需留意其 v1 官方《Disruption》文档明确写明的强制语义[[20]](https://karpenter.sh/docs/concepts/disruption/)：
+在 Kubernetes 集群中使用 Karpenter 落地节点定期回收，需留意其 v1 官方《Disruption》文档明确写明的强制语义[[13]](https://karpenter.sh/docs/concepts/disruption/)：
 
 - **`expireAfter` 属于强制驱逐，绕过 `NodePool` 预算**：节点存活超过 `spec.expireAfter`（默认 720h 即 30 天）即刻开始排空；`spec.disruption.budgets`（默认 10%）仅限速 Drift、Consolidation、Emptiness 等自愿驱逐，不阻挡已到期节点的强制回收。
-- **`do-not-disrupt` 与 PDB 死锁警告**：官方文档警示，配置不当的 PDB 或 `karpenter.sh/do-not-disrupt` 注解可能无限期卡住过期节点排空，因此在设置 `expireAfter` 时应配套声明 `terminationGracePeriod` 作为最终排空超时上限[[20]](https://karpenter.sh/docs/concepts/disruption/)。
+- **`do-not-disrupt` 与 PDB 死锁警告**：官方文档警示，配置不当的 PDB 或 `karpenter.sh/do-not-disrupt` 注解可能无限期卡住过期节点排空，因此在设置 `expireAfter` 时应配套声明 `terminationGracePeriod` 作为最终排空超时上限[[13]](https://karpenter.sh/docs/concepts/disruption/)。
 - **双轨解耦防同步过期潮**：若大促 1 小时内扩出 200 台节点，30 天后同一小时这 200 台会同步过期。稳妥设计是让受维护窗口预算精细限速的 AMI Drift 承担日常周度/双周换血，而把 `expireAfter: 720h` 叠配 `terminationGracePeriod: 24h` 仅作防遗漏天花板。
 
 ---
@@ -393,9 +393,9 @@ aws autoscaling start-instance-refresh \
 
 ### 5.1 【公开事故·媒体报道】Knight Capital SMARS 手动漏布第 8 台服务器（2012 年 8 月，SEC 行政裁定 File No. 3-15570）
 
-美国证券交易委员会（SEC）于 2013 年 10 月 16 日发布的行政裁定文件（Release No. 34-70694，File No. 3-15570），完整记载了因手工逐机发布造出雪花节点、叠加应急卸载回滚放大故障的经典案例。SEC 认定 Knight 违反《证券交易法》Rule 15c3-5 及 Regulation SHO 相关条款，Knight Capital Americas LLC 最终以 1,200 万美元民事罚款达成和解，未承认亦未否认裁定事实[[21]](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)。
+美国证券交易委员会（SEC）于 2013 年 10 月 16 日发布的行政裁定文件（Release No. 34-70694，File No. 3-15570），完整记载了因手工逐机发布造出雪花节点、叠加应急卸载回滚放大故障的经典案例。SEC 认定 Knight 违反《证券交易法》Rule 15c3-5 及 Regulation SHO 相关条款，Knight Capital Americas LLC 最终以 1,200 万美元民事罚款达成和解，未承认亦未否认裁定事实[[22]](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)。
 
-依据 SEC 裁定第 III 节事实认定（第 12–27 段）核实的完整链路如下[[21]](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)：
+依据 SEC 裁定第 III 节事实认定（第 12–27 段）核实的完整链路如下[[22]](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)：
 
 - **僵尸缺陷代码长期滞留于可变主机**：自动订单路由系统 SMARS 运行在 8 台生产服务器上。Knight 早在 2003 年即停用名为「Power Peg」的旧功能，却从未将其从服务器清除；2005 年团队将累计成交股数计数逻辑前移，未对停用的 Power Peg 做回归验证，使其失去按目标股数停单的刹车。
 - **7 月 27 日手动分批拷贝漏掉第 8 台**：为配合 NYSE 2012 年 8 月 1 日上线新零售流动性项目（RLP），新代码复用了原先激活 Power Peg 的内部标志位，原计划部署新代码时顺带移除旧代码。自 7 月 27 日起，技术人员手工向 SMARS 拷贝新代码却遗漏了 8 台中的第 8 台；团队既无书面部署规程，也无第二人复核或自动一致性校验。
@@ -404,7 +404,7 @@ aws autoscaling start-instance-refresh \
 
 ![手动漏布第8台与回滚误触僵尸码在45分钟致损4.6亿美元](assets/04-immutable-infra-image-factory/fig-09.svg)
 
-约 45 分钟内，围绕 212 笔客户小额母单，SMARS 发出数百万笔子单，在 154 只股票上达成超过 400 万笔成交、超过 3.97 亿股。其中 75 只股票成交占比超 20% 且股价波动超 5%，37 只成交占比超 50% 且波动超 10%；最终形成 80 只股票约 35 亿美元净多头与 74 只股票约 31.5 亿美元净空头，实现亏损超过 4.6 亿美元[[21]](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)。不可变镜像工厂从洁净源码构建整机、以单一镜像哈希统一全部节点、以整机替换旧编号镜像完成回滚，可在三个节点同时掐断此类灾难。
+约 45 分钟内，围绕 212 笔客户小额母单，SMARS 发出数百万笔子单，在 154 只股票上达成超过 400 万笔成交、超过 3.97 亿股。其中 75 只股票成交占比超 20% 且股价波动超 5%，37 只成交占比超 50% 且波动超 10%；最终形成 80 只股票约 35 亿美元净多头与 74 只股票约 31.5 亿美元净空头，实现亏损超过 4.6 亿美元[[22]](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)。不可变镜像工厂从洁净源码构建整机、以单一镜像哈希统一全部节点、以整机替换旧编号镜像完成回滚，可在三个节点同时掐断此类灾难。
 
 ### 5.2 【公开事件·审计报告】Bottlerocket 1.21.0 启动序列化缺陷（#4135）、跨版本迁盘打满（#2589）与 Brupop/MNG 模式冲突（#705）
 
@@ -416,8 +416,8 @@ aws autoscaling start-instance-refresh \
 
 ### 5.3 【公开事件·审计报告】CentOS Linux 7 软件源停服（2024 年 6 月）与 Karpenter v1 `expireAfter` 强制过期争议（#1750）
 
-- **CentOS Linux 7 退市与活跃源下线（2024 年 6 月 30 日）**：CentOS 官方博客早在 2023 年 4 月公告 CentOS Linux 7 于 2024 年 6 月 30 日 EOL、不再发布更新并归档至 `vault.centos.org`[[22]](https://blog.centos.org/2023/04/end-dates-are-coming-for-centos-stream-8-and-centos-linux-7/)。活跃镜像列表下线后，依赖启动期 `yum` 拉取默认镜像源的遗留扩缩容组与构建流水线集体报错，直接印证第 3.3 节外部源 $`p = 100\%`$ 的扩容归零机制。
-- **Karpenter v1 `expireAfter` 强制过期争议**：议题 `kubernetes-sigs/karpenter#1750` 于 2024 年 10 月 14 日提交，截至 2026 年 12 月仍处于 `open` 状态。Karpenter v1 将 `expireAfter` 改为绕过 `NodePool` disruption budgets 的强制驱逐后，社区集中呼吁恢复受维护窗口预算约束的软过期机制，避免安全轮换在夜间、周末或业务高峰期不受控触发值班告警[[20]](https://karpenter.sh/docs/concepts/disruption/)[[26]](https://github.com/kubernetes-sigs/karpenter/issues/1750)。
+- **CentOS Linux 7 退市与活跃源下线（2024 年 6 月 30 日）**：CentOS 官方博客早在 2023 年 4 月公告 CentOS Linux 7 于 2024 年 6 月 30 日 EOL、不再发布更新并归档至 `vault.centos.org`[[7]](https://blog.centos.org/2023/04/end-dates-are-coming-for-centos-stream-8-and-centos-linux-7/)。活跃镜像列表下线后，依赖启动期 `yum` 拉取默认镜像源的遗留扩缩容组与构建流水线集体报错，直接印证第 3.3 节外部源 $`p = 100\%`$ 的扩容归零机制。
+- **Karpenter v1 `expireAfter` 强制过期争议**：议题 `kubernetes-sigs/karpenter#1750` 于 2024 年 10 月 14 日提交，截至 2026 年 12 月仍处于 `open` 状态。Karpenter v1 将 `expireAfter` 改为绕过 `NodePool` disruption budgets 的强制驱逐后，社区集中呼吁恢复受维护窗口预算约束的软过期机制，避免安全轮换在夜间、周末或业务高峰期不受控触发值班告警[[13]](https://karpenter.sh/docs/concepts/disruption/)[[26]](https://github.com/kubernetes-sigs/karpenter/issues/1750)。
 
 ### 5.4 【示意】大促 200 台突发扩容遭遇上游软件源抖动与 EBS 懒加载叠加推演
 
@@ -478,43 +478,43 @@ aws autoscaling start-instance-refresh \
 
 [3] Kief Morris (via Martin Fowler's Bliki). Immutable Server (2013) [https://martinfowler.com/bliki/ImmutableServer.html](https://martinfowler.com/bliki/ImmutableServer.html)
 
-[4] HashiCorp. Packer Documentation: Introduction to Packer (2025) [https://developer.hashicorp.com/packer/docs/intro](https://developer.hashicorp.com/packer/docs/intro)
+[4] AWS / Bottlerocket Contributors. Bottlerocket Security Features (SECURITY_FEATURES.md) (2025) [https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md](https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md)
 
-[5] HashiCorp. Packer Amazon Integration: Amazon EBS Builder (amazon-ebs) (2025) [https://developer.hashicorp.com/packer/integrations/hashicorp/amazon/latest/components/builder/ebs](https://developer.hashicorp.com/packer/integrations/hashicorp/amazon/latest/components/builder/ebs)
+[5] Amazon Web Services. Amazon EC2 User Guide: Run Commands When You Launch an EC2 Instance with User Data Input (2025) [https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html)
 
-[6] HashiCorp. HCP Packer Documentation: What is HCP Packer? (2025) [https://developer.hashicorp.com/hcp/docs/packer](https://developer.hashicorp.com/hcp/docs/packer)
+[6] Canonical / cloud-init Contributors. cloud-init Documentation: Boot Stages (2025) [https://docs.cloud-init.io/en/latest/explanation/boot.html](https://docs.cloud-init.io/en/latest/explanation/boot.html)
 
-[7] Amazon Web Services. EC2 Image Builder User Guide: What is Image Builder? (2025) [https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html](https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html)
+[7] CentOS Project. End Dates Are Coming for CentOS Stream 8 and CentOS Linux 7 (2023) [https://blog.centos.org/2023/04/end-dates-are-coming-for-centos-stream-8-and-centos-linux-7/](https://blog.centos.org/2023/04/end-dates-are-coming-for-centos-stream-8-and-centos-linux-7/)
 
-[8] Amazon Web Services. EC2 Image Builder User Guide: Manage Lifecycle Policies for Image Builder Images (2025) [https://docs.aws.amazon.com/imagebuilder/latest/userguide/manage-image-lifecycles.html](https://docs.aws.amazon.com/imagebuilder/latest/userguide/manage-image-lifecycles.html)
+[8] Amazon Web Services. Amazon EBS User Guide: Initialize Amazon EBS Volumes (2025) [https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html)
 
-[9] Amazon Web Services. Amazon EC2 User Guide: Run Commands When You Launch an EC2 Instance with User Data Input (2025) [https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html)
+[9] Amazon Web Services. Amazon EBS User Guide: Amazon EBS Fast Snapshot Restore (2025) [https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html)
 
-[10] Canonical / cloud-init Contributors. cloud-init Documentation: Boot Stages (2025) [https://docs.cloud-init.io/en/latest/explanation/boot.html](https://docs.cloud-init.io/en/latest/explanation/boot.html)
+[10] Amazon Web Services. Amazon EBS User Guide: Amazon EBS Fast Snapshot Restore Volume Creation Credits (2025) [https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html](https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html)
 
-[11] Amazon Web Services. Amazon EBS User Guide: Initialize Amazon EBS Volumes (2025) [https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html)
+[11] Amazon Web Services. Amazon EC2 Auto Scaling User Guide: Understand the Default Values for an Instance Refresh (2025) [https://docs.aws.amazon.com/autoscaling/ec2/userguide/understand-instance-refresh-default-values.html](https://docs.aws.amazon.com/autoscaling/ec2/userguide/understand-instance-refresh-default-values.html)
 
-[12] Amazon Web Services. Amazon EBS User Guide: Amazon EBS Fast Snapshot Restore (2025) [https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html)
+[12] Amazon Web Services. Amazon EC2 Auto Scaling User Guide: Add Checkpoints to an Instance Refresh (2025) [https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-adding-checkpoints-instance-refresh.html](https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-adding-checkpoints-instance-refresh.html)
 
-[13] Amazon Web Services. Amazon EBS User Guide: Amazon EBS Fast Snapshot Restore Volume Creation Credits (2025) [https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html](https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html)
+[13] Kubernetes SIGs / Karpenter. Karpenter Documentation: Disruption (2025) [https://karpenter.sh/docs/concepts/disruption/](https://karpenter.sh/docs/concepts/disruption/)
 
-[14] Amazon Web Services. Amazon EC2 Auto Scaling User Guide: Understand the Default Values for an Instance Refresh (2025) [https://docs.aws.amazon.com/autoscaling/ec2/userguide/understand-instance-refresh-default-values.html](https://docs.aws.amazon.com/autoscaling/ec2/userguide/understand-instance-refresh-default-values.html)
+[14] Sidero Labs. Talos Linux Documentation: Architecture (2026) [https://docs.siderolabs.com/talos/v1.14/learn-more/architecture](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture)
 
-[15] Amazon Web Services. Amazon EC2 Auto Scaling User Guide: Add Checkpoints to an Instance Refresh (2025) [https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-adding-checkpoints-instance-refresh.html](https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-adding-checkpoints-instance-refresh.html)
+[15] HashiCorp. Packer Documentation: Introduction to Packer (2025) [https://developer.hashicorp.com/packer/docs/intro](https://developer.hashicorp.com/packer/docs/intro)
 
-[16] Amazon Web Services. Amazon EC2 Auto Scaling User Guide: Undo Changes with a Manual or Auto Rollback (2025) [https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-rollback.html](https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-rollback.html)
+[16] HashiCorp. Packer Amazon Integration: Amazon EBS Builder (amazon-ebs) (2025) [https://developer.hashicorp.com/packer/integrations/hashicorp/amazon/latest/components/builder/ebs](https://developer.hashicorp.com/packer/integrations/hashicorp/amazon/latest/components/builder/ebs)
 
-[17] Amazon Web Services. Amazon EC2 User Guide: Deprecate an Amazon EC2 AMI (2025) [https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-deprecate.html](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-deprecate.html)
+[17] HashiCorp. HCP Packer Documentation: What is HCP Packer? (2025) [https://developer.hashicorp.com/hcp/docs/packer](https://developer.hashicorp.com/hcp/docs/packer)
 
-[18] AWS / Bottlerocket Contributors. Bottlerocket Security Features (SECURITY_FEATURES.md) (2025) [https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md](https://github.com/bottlerocket-os/bottlerocket/blob/develop/SECURITY_FEATURES.md)
+[18] Amazon Web Services. EC2 Image Builder User Guide: What is Image Builder? (2025) [https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html](https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html)
 
-[19] Sidero Labs. Talos Linux Documentation: Architecture (2026) [https://docs.siderolabs.com/talos/v1.14/learn-more/architecture](https://docs.siderolabs.com/talos/v1.14/learn-more/architecture)
+[19] Amazon Web Services. EC2 Image Builder User Guide: Manage Lifecycle Policies for Image Builder Images (2025) [https://docs.aws.amazon.com/imagebuilder/latest/userguide/manage-image-lifecycles.html](https://docs.aws.amazon.com/imagebuilder/latest/userguide/manage-image-lifecycles.html)
 
-[20] Kubernetes SIGs / Karpenter. Karpenter Documentation: Disruption (2025) [https://karpenter.sh/docs/concepts/disruption/](https://karpenter.sh/docs/concepts/disruption/)
+[20] Amazon Web Services. Amazon EC2 User Guide: Deprecate an Amazon EC2 AMI (2025) [https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-deprecate.html](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-deprecate.html)
 
-[21] U.S. Securities and Exchange Commission. Order Instituting Administrative and Cease-and-Desist Proceedings: In the Matter of Knight Capital Americas LLC, Release No. 34-70694, File No. 3-15570 (2013) [https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)
+[21] Amazon Web Services. Amazon EC2 Auto Scaling User Guide: Undo Changes with a Manual or Auto Rollback (2025) [https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-rollback.html](https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-rollback.html)
 
-[22] CentOS Project. End Dates Are Coming for CentOS Stream 8 and CentOS Linux 7 (2023) [https://blog.centos.org/2023/04/end-dates-are-coming-for-centos-stream-8-and-centos-linux-7/](https://blog.centos.org/2023/04/end-dates-are-coming-for-centos-stream-8-and-centos-linux-7/)
+[22] U.S. Securities and Exchange Commission. Order Instituting Administrative and Cease-and-Desist Proceedings: In the Matter of Knight Capital Americas LLC, Release No. 34-70694, File No. 3-15570 (2013) [https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)
 
 [23] Bottlerocket OS Contributors. GitHub Issue #4135: 1.21.0 Status 500 when PATCHing /settings?tx=bottlerocket-launch (2024) [https://github.com/bottlerocket-os/bottlerocket/issues/4135](https://github.com/bottlerocket-os/bottlerocket/issues/4135)
 

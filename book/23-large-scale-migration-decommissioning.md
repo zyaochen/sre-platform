@@ -6,9 +6,9 @@
 
 - **迁移追平受制于有效带宽与写增速之差，源库 IOPS 限流常先于专线触顶**：在线总收敛耗时服从 $`T_{\text{total}} = D_0 / (\text{BW}_{\text{mig}} - \lambda_{\text{write}}) = T_{\text{bulk}} / (1 - \rho)`$，收敛前提是 $`\text{BW}_{\text{mig}} > \lambda_{\text{write}}`$。500 TB 基线（40 Gbps 专线有效 4.0 GB/s、目标写 3.0 GB/s、源库 IOPS 限流 2.0 GB/s、写增速 0.40 GB/s 即 $`\rho = 0.20`$）下，瓶颈在源库限流，全量 69.44 h 加追平 17.36 h 共 86.81 h（3.62 天）；$`\rho`$ 升至 0.90 时耗时放大 10 倍至 694.44 h（28.94 天），$`\rho \ge 1.0`$ 发散。
 - **最后 10% 退服拖延直接吞噬迁移财务收益**：稳态月节余只在老环境彻底关停后才开始兑现。老区 40 万美元/月、新区 30 万美元/月（稳态月省 10 万美元）、迁移 4 个月、一次性迁移费 15 万美元基线下，按期零尾延关停需重叠投入 105 万美元、Day 0 起 14.5 个月回本；长尾拖延 6 个月则重叠投入升至 285 万美元、回本周期拉长到 38.5 个月（超 3 年），拖延 12 个月达 465 万美元与 62.5 个月。
-- **1 ppm 静默漏写无法靠小样本抽查发现，过不归点前须跑全量快照比对**：1 亿行、5 万写/秒基线下，2.0 秒复制延迟在热点键（10% 键占 80% 写）单遍比对产生 0.7968% 误报（每百万次 7,968 条噪声），两遍复核压至 63 条，快照比对压至 0 条。抽样 1 万条对 100 ppm 缺陷漏检率 36.79%，对 1 ppm 缺陷（漏 100 行）漏检率高达 99.00%；99% 检出 1 ppm 需抽样 4,605,168 行，切流前须以离线快照或 Merkle 树全量备用保障[[1]](https://sre.google/sre-book/data-integrity/)[[21]](https://stripe.com/blog/online-migrations)[[22]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)。
-- **主动 eBPF 画像叠加分级黑洞预演把长尾退服压缩 68%**：1,000 服务整机房退服，前 90%（700 无状态 + 200 有状态）仅需 18.0 周；剩下 100 项长尾（硬编码 IP、长缓存 DNS、未登记 Cron、外部白名单）若靠被动工单催办（4 项/周）需 25.0 周（占总工期 43.0 周的 58.1%）。改用 eBPF/NetFlow 画像配三轮分级黑洞预演（15 min → 1 h → 24 h）与租约强切，长尾清零压至 8.0 周，总工期降为 26.0 周（省 17.0 周 / 39.5%）[[11]](https://docs.cilium.io/en/stable/observability/hubble/)[[12]](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html)。
-- **五层逆向摘除防告警风暴，合规销毁靠加密擦除与等待期保护机制解耦速度与风险**：500 台服务器（4,000 块 16 TB 盘，64.0 PB）若先下电再清监控，6,080 条告警源会淹没真实跨区误伤，且 IaC 会自动重建已删实例。按「72 h 零流冻结 → 摘除 IaC `removed`/监控/CMDB/IAM → 计算排空 → 存储归档与 NIST SP 800-88 Rev. 2 加密擦除 → 撤 BGP 与碎盘」五层执行，误告警归零，64 PB 擦除从单遍覆写 22.22 h（另约 60 块坏盘）压至秒级毁密配 7–30 天 KMS 等待期[[15]](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf)[[16]](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html)[[17]](https://developer.hashicorp.com/terraform/language/block/removed)。
+- **1 ppm 静默漏写无法靠小样本抽查发现，过不归点前须跑全量快照比对**：1 亿行、5 万写/秒基线下，2.0 秒复制延迟在热点键（10% 键占 80% 写）单遍比对产生 0.7968% 误报（每百万次 7,968 条噪声），两遍复核压至 63 条，快照比对压至 0 条。抽样 1 万条对 100 ppm 缺陷漏检率 36.79%，对 1 ppm 缺陷（漏 100 行）漏检率高达 99.00%；99% 检出 1 ppm 需抽样 4,605,168 行，切流前须以离线快照或 Merkle 树全量备用保障[[1]](https://sre.google/sre-book/data-integrity/)[[2]](https://stripe.com/blog/online-migrations)[[3]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)。
+- **主动 eBPF 画像叠加分级黑洞预演把长尾退服压缩 68%**：1,000 服务整机房退服，前 90%（700 无状态 + 200 有状态）仅需 18.0 周；剩下 100 项长尾（硬编码 IP、长缓存 DNS、未登记 Cron、外部白名单）若靠被动工单催办（4 项/周）需 25.0 周（占总工期 43.0 周的 58.1%）。改用 eBPF/NetFlow 画像配三轮分级黑洞预演（15 min → 1 h → 24 h）与租约强切，长尾清零压至 8.0 周，总工期降为 26.0 周（省 17.0 周 / 39.5%）[[4]](https://docs.cilium.io/en/stable/observability/hubble/)[[5]](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html)。
+- **五层逆向摘除防告警风暴，合规销毁靠加密擦除与等待期保护机制解耦速度与风险**：500 台服务器（4,000 块 16 TB 盘，64.0 PB）若先下电再清监控，6,080 条告警源会淹没真实跨区误伤，且 IaC 会自动重建已删实例。按「72 h 零流冻结 → 摘除 IaC `removed`/监控/CMDB/IAM → 计算排空 → 存储归档与 NIST SP 800-88 Rev. 2 加密擦除 → 撤 BGP 与碎盘」五层执行，误告警归零，64 PB 擦除从单遍覆写 22.22 h（另约 60 块坏盘）压至秒级毁密配 7–30 天 KMS 等待期[[6]](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf)[[7]](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html)[[8]](https://developer.hashicorp.com/terraform/language/block/removed)。
 
 在全书体系中，本篇填补三处分工空白：兄弟书 `DATA-11` 聚焦单库在线 DDL 与分片扩容，`PLT-19` 解决故障态单区撤离（分钟级止血），`PLT-20` 解决断电或归零冷启动；本篇则覆盖跨度数月的「计划内大规模迁移与彻底退服」——既要在 100% 在线、零丢数下搬走整机房或跨云基础设施，又要顶住长尾阻力完成逻辑销号与物理合规销毁。
 
@@ -27,7 +27,7 @@
 
 ## 第 1 章 · 迁移拓扑与带宽、时间窗口及双跑成本算术
 
-启动整机房搬迁或跨云迁移前，常见误区是拿「数据总量 ÷ 专线带宽」估算工期，并默认「切流当天老机房费用归零」。前者忽略了源库保护限流与持续写入造成的追平放大，后者忽略了重叠期与长尾退服产生的双倍固定开支[[2]](https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started)。
+启动整机房搬迁或跨云迁移前，常见误区是拿「数据总量 ÷ 专线带宽」估算工期，并默认「切流当天老机房费用归零」。前者忽略了源库保护限流与持续写入造成的追平放大，后者忽略了重叠期与长尾退服产生的双倍固定开支[[9]](https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started)。
 
 ### 1.1 PB 级离线基线与增量追平收敛公式
 
@@ -55,11 +55,11 @@ $$T_{\text{catchup}} = \frac{\lambda_{\text{write}} \cdot T_{\text{bulk}}}{\text
 
 ![写入增速逼近迁移带宽上限时，增量追平耗时呈非线性发散](assets/23-large-scale-migration-decommissioning/fig-02.svg)
 
-据此在评审期立下两条硬性保护：一是强制 $`\rho \le 0.50`$ 为绿灯、$`\rho > 0.70`$ 阻断启动，写增速过高时须把全量快照卸载到独立只读从库或离线备份（释放 $`\text{BW}_{\text{src}}`$），并对增量流热点键做合并压缩，避免大促写峰撑爆 Binlog / Oplog 保留窗口；二是同步解除目标端写入瓶颈，如 Stripe DocDB 将源快照按 B-tree 主索引键预排序后再批量灌入，使目标写吞吐提升 10 倍[[22]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)。
+据此在评审期立下两条硬性保护：一是强制 $`\rho \le 0.50`$ 为绿灯、$`\rho > 0.70`$ 阻断启动，写增速过高时须把全量快照卸载到独立只读从库或离线备份（释放 $`\text{BW}_{\text{src}}`$），并对增量流热点键做合并压缩，避免大促写峰撑爆 Binlog / Oplog 保留窗口；二是同步解除目标端写入瓶颈，如 Stripe DocDB 将源快照按 B-tree 主索引键预排序后再批量灌入，使目标写吞吐提升 10 倍[[3]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)。
 
 ### 1.2 大对象跨区、跨云搬运与在线专线 vs 离线设备选型
 
-对象与文件存储的大规模搬迁还受制于海量小文件 LIST 开销与「专线 vs 物理搬运设备」拐点。Google Cloud Storage Transfer Service[[3]](https://docs.cloud.google.com/storage-transfer/docs/overview)、AWS DataSync[[4]](https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html) 与 Amazon S3 跨区复制[[5]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html) 均用清单文件或事件驱动复制替代全桶遍历，并内置限速与校验和。按 `calc/23.py` Model 1 对 500 TB 纯基线种子搬运对比五种方案：
+对象与文件存储的大规模搬迁还受制于海量小文件 LIST 开销与「专线 vs 物理搬运设备」拐点。Google Cloud Storage Transfer Service[[10]](https://docs.cloud.google.com/storage-transfer/docs/overview)、AWS DataSync[[11]](https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html) 与 Amazon S3 跨区复制[[12]](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html) 均用清单文件或事件驱动复制替代全桶遍历，并内置限速与校验和。按 `calc/23.py` Model 1 对 500 TB 纯基线种子搬运对比五种方案：
 
 | 搬运链路方案 | 有效灌入速率 | 纯拷贝耗时 | 固定物流与装机耗时 | 基线种子总耗时 | 适用边界 |
 |---|---:|---:|---:|---:|---|
@@ -92,15 +92,15 @@ $$I_{\text{ov}} = \alpha \cdot C_{\text{new}} \cdot T_{\text{mig}} + 1.0 \cdot C
 
 ## 第 2 章 · 五态在线迁移状态机与双写对账工程
 
-对于 7×24 在线生产基础设施，缺少状态机约束的直接切流轻则丢写脏读，重则像 GitHub 2018-10-21 事故那样制造不可逆跨区双主脑裂[[25]](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)。成熟范式是将 Parallel Change（Expand-Contract）[[6]](https://martinfowler.com/bliki/ParallelChange.html) 与绞杀者模式（Strangler Fig）[[7]](https://martinfowler.com/bliki/StranglerFigApplication.html)[[8]](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html) 固化为可验证、可回切的五态在线迁移状态机。
+对于 7×24 在线生产基础设施，缺少状态机约束的直接切流轻则丢写脏读，重则像 GitHub 2018-10-21 事故那样制造不可逆跨区双主脑裂[[13]](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)。成熟范式是将 Parallel Change（Expand-Contract）[[14]](https://martinfowler.com/bliki/ParallelChange.html) 与绞杀者模式（Strangler Fig）[[15]](https://martinfowler.com/bliki/StranglerFigApplication.html)[[16]](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html) 固化为可验证、可回切的五态在线迁移状态机。
 
 ### 2.1 五态在线迁移状态机：从 Expand 到不归点（PONR）
 
 ![五态在线迁移状态机须保留双向同步回切窗口，验完对账再跨不归点](assets/23-large-scale-migration-decommissioning/fig-04.svg)
 
-1. **态 1 · Expand（扩展目标，零影响）**：在目标存储初始化 Schema、分区与索引，并在代理路由或元数据服务（如 Stripe DocDB 的 Chunk Metadata Service[[22]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)）注册迁移意图，旧读写完全无感。
-2. **态 2 · Dual-Write + Offline Backfill（双写与离线回填）**：新旧双库并行同步。既可在应用/代理层灰度双写配惰性搬迁、再用离线 Hadoop/Scalding 扫快照并行回填（Stripe 2017[[21]](https://stripe.com/blog/online-migrations)）；也可在存储层将 CDC / Oplog 经 Kafka 与 S3 异步投递目标分片，规避源库读压力与本地 Oplog 容积限制（Stripe 2024）。
-3. **态 3 · Shadow Read & Full Reconcile（影子读与全量对账）**：复制滞后收敛至秒级后，在读路径接入 Scientist 类双读实验框架[[9]](https://github.com/github/scientist)——主响应仍取老库，后台实时比对新库结果并记录延迟与差异。待实时差异归零并跑通点时间快照全量对账，再灰度切读流量。
+1. **态 1 · Expand（扩展目标，零影响）**：在目标存储初始化 Schema、分区与索引，并在代理路由或元数据服务（如 Stripe DocDB 的 Chunk Metadata Service[[3]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)）注册迁移意图，旧读写完全无感。
+2. **态 2 · Dual-Write + Offline Backfill（双写与离线回填）**：新旧双库并行同步。既可在应用/代理层灰度双写配惰性搬迁、再用离线 Hadoop/Scalding 扫快照并行回填（Stripe 2017[[2]](https://stripe.com/blog/online-migrations)）；也可在存储层将 CDC / Oplog 经 Kafka 与 S3 异步投递目标分片，规避源库读压力与本地 Oplog 容积限制（Stripe 2024）。
+3. **态 3 · Shadow Read & Full Reconcile（影子读与全量对账）**：复制滞后收敛至秒级后，在读路径接入 Scientist 类双读实验框架[[17]](https://github.com/github/scientist)——主响应仍取老库，后台实时比对新库结果并记录延迟与差异。待实时差异归零并跑通点时间快照全量对账，再灰度切读流量。
 4. **态 4 · Cutover & Reverse-Sync（原子切主与反向同步窗口）**：切主前须建短时写栅栏——如 Stripe DocDB 的版本门控协议：协调器递增源分片版本令牌短暂拒流，排空最后在途增量后再原子更新代理路由，全过程不到 2 秒，少量失败请求由客户端重试吸收。切流后立即开启「新主 → 老库」反向异步同步，保留 7–14 天安全回切窗口。
 5. **态 5 · Contract & Point of No Return（越过不归点与约定收口）**：新环境平稳覆盖完整峰值周期后签署关闭反向同步（PONR）。随即在旧读取入口部署硬异常保护机制（如 Stripe 的 `Opus::Error.hard`），下线旧写入路径、冻结老库只读快照并转入退服流程。
 
@@ -173,7 +173,7 @@ $$n_{\min}(p_d, \alpha) = \left\lceil \frac{\ln \alpha}{\ln(1 - p_d)} \right\rce
 前 90% 与后 10% 本质上是两类工程问题。前 90% 属于「标准托管资产」：它们纳入了统一的 CI/CD 流水线、服务发现与平台黄金路径（见 `PLT-12`），归属团队清晰、有现成监控与压测脚本，能够通过平台自动化波次批量迁移。而沉淀在最后 10% 的资产，恰恰是在多年业务演进中被层层过滤下来的「反模式浓缩液」，可归为四类顽疾：
 
 - **静态配置与硬编码 IP**：老旧网关规则、第三方 Webhook 回调配置、早年脚本里的内嵌 IPv4 地址、或者从未迁移到服务发现的固定 VIP，彻底绕开了 DNS 与 GSLB 切流。
-- **违反规范的长周期 DNS 缓存**：RFC 1035 定义了资源记录的 TTL 缓存过期机制[[10]](https://datatracker.ietf.org/doc/html/rfc1035)，但现实生产中大量老版本 JVM（早期默认或误配 `networkaddress.cache.ttl=-1` 永久缓存）、长连接 gRPC/HTTP Keep-Alive 连接池与部分运营商递归解析器无视 60 秒低 TTL，进程不重启就永远咬着老机房 IP 不放。
+- **违反规范的长周期 DNS 缓存**：RFC 1035 定义了资源记录的 TTL 缓存过期机制[[18]](https://datatracker.ietf.org/doc/html/rfc1035)，但现实生产中大量老版本 JVM（早期默认或误配 `networkaddress.cache.ttl=-1` 永久缓存）、长连接 gRPC/HTTP Keep-Alive 连接池与部分运营商递归解析器无视 60 秒低 TTL，进程不重启就永远咬着老机房 IP 不放。
 - **未登记的幽灵 Cron 与低频批处理**：跑在某台孤岛跳板机上的月结脚本、季度合规导出任务或数据科学家的临时拉数作业，平时连续 29 天流量为 0，唯独在每月 1 号凌晨或季度末突然向老库发起全表扫描。
 - **外部合作方白名单与孤儿服务**：外部银行、支付通道或上游合作伙伴防火墙只放行了老机房的固定出口 NAT IP，修改白名单需走数周跨组织商务审批；或者原业务线早已撤销、负责人离职，但下游仍有上游监控探活或边缘路由在静默依赖它。
 
@@ -196,8 +196,8 @@ $$n_{\min}(p_d, \alpha) = \left\lceil \frac{\ln \alpha}{\ln(1 - p_d)} \right\rce
 
 打破被动催办僵局的第一步，是不再相信过期的 CMDB 与架构文档，改从网络与内核数据面直接读取客观事实（与 `PLT-18` 的隐蔽依赖发现一脉相承）：
 
-- **主机与集群侧 eBPF 进程级归因**：在 Kubernetes 集群与宿主机侧部署 Cilium Hubble 等 eBPF 可观测基础设施[[11]](https://docs.cilium.io/en/stable/observability/hubble/)，无需修改任何业务代码即可在内核态捕获指向老机房网段（CIDR）或旧域名 IP 的全部 L3/L4/L7 连接，直接反查到精确的源 Pod、Namespace、宿主机进程 PID、启动命令行与 HTTP `Host`/`User-Agent` 头。哪怕某段硬编码 IP 藏在十年前打包的二进制脚本里，只要它发过一个 SYN 包就会立刻现形。
-- **VPC Flow Logs 与交换机 NetFlow/sFlow 备用保障**：针对非容器宿主机、遗留硬件网关或外部合作方入站流量，在云上开启 Amazon VPC Flow Logs[[12]](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) 或在物理机房汇聚交换机开启全量 NetFlow 采样，按五元组聚合过去 30 天（覆盖月结任务）所有仍有数据包往来的源地址清单，将原本无主的长尾流量直接映射到具体子网、NAT 出口与业务账号。
+- **主机与集群侧 eBPF 进程级归因**：在 Kubernetes 集群与宿主机侧部署 Cilium Hubble 等 eBPF 可观测基础设施[[4]](https://docs.cilium.io/en/stable/observability/hubble/)，无需修改任何业务代码即可在内核态捕获指向老机房网段（CIDR）或旧域名 IP 的全部 L3/L4/L7 连接，直接反查到精确的源 Pod、Namespace、宿主机进程 PID、启动命令行与 HTTP `Host`/`User-Agent` 头。哪怕某段硬编码 IP 藏在十年前打包的二进制脚本里，只要它发过一个 SYN 包就会立刻现形。
+- **VPC Flow Logs 与交换机 NetFlow/sFlow 备用保障**：针对非容器宿主机、遗留硬件网关或外部合作方入站流量，在云上开启 Amazon VPC Flow Logs[[5]](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html) 或在物理机房汇聚交换机开启全量 NetFlow 采样，按五元组聚合过去 30 天（覆盖月结任务）所有仍有数据包往来的源地址清单，将原本无主的长尾流量直接映射到具体子网、NAT 出口与业务账号。
 
 下面给出一条可直接用于退服摸底的 Cilium Hubble 与 VPC Flow Logs 排查指令：
 
@@ -242,8 +242,8 @@ conntrack -L -d 10.42.0.0/16 2>/dev/null \
 ![整机房退服须按五层逆向次序逐级摘除，先解绑控制面再物理下电](assets/23-large-scale-migration-decommissioning/fig-08.svg)
 
 - **L5 · 入口与路由冻结层**：确认 GSLB/DNS 权重归零并清除历史记录，网关通过 72 小时零入流冻结验收。
-- **L4 · 控制面、IaC、监控与身份摘除层**：物理下电前必过闸门。直接删机器或断电会触发 Terraform/GitOps 自动重建漂移资源（见 `PLT-01`、`PLT-02`、`PLT-07`）；Terraform v1.7+ 原生提供声明式 `removed` 块[[17]](https://developer.hashicorp.com/terraform/language/block/removed)，可经 PR 评审精确选择仅脱离状态管控（`destroy = false`）或受控销毁（`destroy = true`）。同时将退服目标从 Prometheus/Alertmanager 与 CMDB 正式下架（而非仅设临时 Silence），并借助 AWS IAM Last Accessed Information[[18]](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_last-accessed.html) 核实零调用后吊销旧 IAM 角色、Token 与 TLS 证书。
-- **L3 · 计算层优雅排空层**：容器节点按波次执行 `kubectl cordon` 与 `kubectl drain` 并尊重 PodDisruptionBudget[[13]](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)[[14]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)（见 `PLT-10`），宿主机软关机后保留 7 天待机冷停缓冲，突发孤儿依赖时仍可半小时内 IPMI 拉起。
+- **L4 · 控制面、IaC、监控与身份摘除层**：物理下电前必过闸门。直接删机器或断电会触发 Terraform/GitOps 自动重建漂移资源（见 `PLT-01`、`PLT-02`、`PLT-07`）；Terraform v1.7+ 原生提供声明式 `removed` 块[[8]](https://developer.hashicorp.com/terraform/language/block/removed)，可经 PR 评审精确选择仅脱离状态管控（`destroy = false`）或受控销毁（`destroy = true`）。同时将退服目标从 Prometheus/Alertmanager 与 CMDB 正式下架（而非仅设临时 Silence），并借助 AWS IAM Last Accessed Information[[19]](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_last-accessed.html) 核实零调用后吊销旧 IAM 角色、Token 与 TLS 证书。
+- **L3 · 计算层优雅排空层**：容器节点按波次执行 `kubectl cordon` 与 `kubectl drain` 并尊重 PodDisruptionBudget[[20]](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)[[21]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)（见 `PLT-10`），宿主机软关机后保留 7 天待机冷停缓冲，突发孤儿依赖时仍可半小时内 IPMI 拉起。
 - **L2 · 存储归档与合规擦除层**：冷停无异常后，将法定留存数据转入 WORM 不可变归档并验 SHA-256，随后对在线与备份介质实施合规净化。
 - **L1 · 网络拆线与物理下架层**：防误拔跨区过境依赖（老机房常兼任 BGP Transit Hub 或专线落地），须先在核心路由器执行 Graceful BGP Shutdown 并确认零过境流量，再撤专线、断 PDU、拆线与下架。
 
@@ -261,7 +261,7 @@ removed {
 
 ### 4.2 NIST SP 800-88 Rev. 2 介质擦除、加密销毁与销毁凭证完整链路
 
-美国国家标准与技术研究院 2025 年 9 月发布的 NIST SP 800-88 Revision 2《Guidelines for Media Sanitization》定义了三类介质净化等级[[15]](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf)：
+美国国家标准与技术研究院 2025 年 9 月发布的 NIST SP 800-88 Revision 2《Guidelines for Media Sanitization》定义了三类介质净化等级[[6]](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf)：
 
 - **Clear（逻辑清除）**：单遍逻辑覆写或恢复出厂设置清除可寻址空间（Rev. 2 明确无需多遍覆写），无法覆盖已屏蔽坏道与预留扇区。
 - **Purge（深度净化）**：令前沿实验室亦无法复原且介质可复用。加密擦除（Cryptographic Erase，CE）是 Rev. 2 第 3.2 节正文唯一详述的特定技术净化手段（其余按介质细分的 Purge 技术如 Block Erase、专用 Sanitize 指令等委托 IEEE 2883 规范）——前提是数据从落盘起即全程强加密（≥128-bit，高安全场景经 FIPS 140 验证）且从未明文落盘，通过清零（Zeroization）全部 DEK 密钥副本使海量密文瞬间失效；对多租户云存储而言，CE 常是唯一可行的 Purge 方案。
@@ -275,7 +275,7 @@ removed {
 | Purge（NIST 800-88 加密擦除 CE） | < 0.05 h（秒级毁密） | 可复用 | 须满足全程加密前提，并配 KMS 强制等待期防误删 |
 | Destroy（工业碎盘机 150 块/小时） | 26.67 h（纯碎盘运行） | 不可复用 | 50 台规模约 2.67 h；须附监管链、盘序核销与销毁证明 |
 
-为防秒级毁密误伤仍在服役的共享密文，AWS KMS 强制客户托管密钥调用 `ScheduleKeyDeletion` 时设置 7–30 天等待期（默认 30 天），等待期内密钥处于 `PendingDeletion` 不可用状态并在 CloudTrail 记录所有解密报错，相当于加密层的终极 Scream Test，到期后才不可逆抹除密钥材料[[16]](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html)。退服终态须归档五项凭证：72 h 零流冻结汇总、IaC `removed` PR 记录、IAM/证书吊销清单、KMS 删密 CloudTrail 日志，以及逐盘序列号核销的第三方销毁证书。
+为防秒级毁密误伤仍在服役的共享密文，AWS KMS 强制客户托管密钥调用 `ScheduleKeyDeletion` 时设置 7–30 天等待期（默认 30 天），等待期内密钥处于 `PendingDeletion` 不可用状态并在 CloudTrail 记录所有解密报错，相当于加密层的终极 Scream Test，到期后才不可逆抹除密钥材料[[7]](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html)。退服终态须归档五项凭证：72 h 零流冻结汇总、IaC `removed` PR 记录、IAM/证书吊销清单、KMS 删密 CloudTrail 日志，以及逐盘序列号核销的第三方销毁证书。
 
 ---
 
@@ -285,7 +285,7 @@ removed {
 
 ### 5.1 【厂商公告】Dropbox Project Magic Pocket（2013–2015）：逾 90% 约 500 PB 数据迁离 AWS S3 与双跑验证工程
 
-Dropbox 将核心文件块存储从 AWS S3 迁入自研多 EB 级存储系统 Magic Pocket 的两年半战役，是大规模下云迁移的经典样本[[19]](https://dropbox.tech/infrastructure/magic-pocket-infrastructure)[[20]](https://dropbox.tech/infrastructure/inside-the-magic-pocket)。截至 2016 年 3 月公告时，Dropbox 已超 5 亿注册用户、约 500 PB 用户数据（较 2012 年约 40 PB 增长逾 12 倍）。2013 年夏立项的 Magic Pocket 将文件切分为最大 4 MB 的压缩加密不可变块、组织成 1 GB 桶落盘多区域机械硬盘（热数据多副本、冷数据后台纠删码），目标年持久性超 12 个 9、可用性超 4 个 9。
+Dropbox 将核心文件块存储从 AWS S3 迁入自研多 EB 级存储系统 Magic Pocket 的两年半战役，是大规模下云迁移的经典样本[[22]](https://dropbox.tech/infrastructure/magic-pocket-infrastructure)[[23]](https://dropbox.tech/infrastructure/inside-the-magic-pocket)。截至 2016 年 3 月公告时，Dropbox 已超 5 亿注册用户、约 500 PB 用户数据（较 2012 年约 40 PB 增长逾 12 倍）。2013 年夏立项的 Magic Pocket 将文件切分为最大 4 MB 的压缩加密不可变块、组织成 1 GB 桶落盘多区域机械硬盘（热数据多副本、冷数据后台纠删码），目标年持久性超 12 个 9、可用性超 4 个 9。
 
 - **半年暗发射双跑**：2014 年 8 月启动 Dark Launch 跨两区镜像真实用户数据，同时额外保留冗余备份 6 个月，直至 2015 年 2 月 27 日（D-Day）才首次由自建系统独占存读。
 - **BASE Jump 扩容与物理瓶颈**：2015 年 4 月 30 日启动 6 个月冲刺至 500 PB 以上，专建高速迁移网峰值突破 0.5 Tbps，硬件甚至触及机房卸货码头单次机柜吞吐上限；流量激增打满集群间路由后，团队随即重构了数据放置与集群亲和路由。
@@ -293,19 +293,19 @@ Dropbox 将核心文件块存储从 AWS S3 迁入自研多 EB 级存储系统 Ma
 
 ### 5.2 【厂商公告】Stripe 在线迁移与 DocDB 数据搬运平台（2017 / 2023–2024）：四步双写、排序灌入与两秒版本门控切流
 
-Stripe 2017 年与 2024 年两篇官方架构长文完整呈现了应用层与平台层两代零停机迁移演进[[21]](https://stripe.com/blog/online-migrations)[[22]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)。2017 年搬迁数亿在线 `Subscriptions` 对象出 `Customers` 表时（若按单条 1 秒串行回填 1 亿条需超 3 年），团队遵循四步双写：灰度双写配惰性搬迁 → Hadoop/Scalding 离线扫快照多线程回填 → GitHub Scientist 生产双读实时比对[[9]](https://github.com/github/scientist) → 切读写后在旧数组路径植入 `Opus::Error.hard` 阻断漏网调用并终态清理。
+Stripe 2017 年与 2024 年两篇官方架构长文完整呈现了应用层与平台层两代零停机迁移演进[[2]](https://stripe.com/blog/online-migrations)[[3]](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)。2017 年搬迁数亿在线 `Subscriptions` 对象出 `Customers` 表时（若按单条 1 秒串行回填 1 亿条需超 3 年），团队遵循四步双写：灰度双写配惰性搬迁 → Hadoop/Scalding 离线扫快照多线程回填 → GitHub Scientist 生产双读实时比对[[17]](https://github.com/github/scientist) → 切读写后在旧数组路径植入 `Opus::Error.hard` 阻断漏网调用并终态清理。
 
 2024 年披露的自研基础设施 DocDB（基于 MongoDB Community 扩展，支撑超 500 万 QPS、5,000+ 集合、2,000+ 分片，2023 年以 99.999% 可用性处理 1 万亿美元支付流水）将迁移抽象为通用 Data Movement Platform（DMP）：注册元数据预建索引 → 按 B-tree 常用索引预排序灌入快照使写入吞吐提升 10 倍 → 从 Kafka/S3 的 CDC Oplog 异步执行带防环标签的双向同步 → 比对点时间快照验完备性 → 通过 Go 数据库代理执行版本门控（Versioned Gating）原子切主，全程不到 2 秒且短暂拒流由重试自动恢复 → 清理源分片。2023 年 DMP 在业务完全无感下搬运 1.5 PB 数据完成分片装箱合并，削减底层分片约四分之三，并以搬运替代了高危跨大版本原地升级。
 
 ### 5.3 【厂商公告】Stack Overflow 物理机房彻底退服（2025 年 7 月）：近 15 年自建机房拆机下架与全量碎盘合规销毁
 
-Stack Overflow 2025 年 7 月官方博文《The Great Unracking》记录了运行近 15 年物理机房（2010 年 10 月至 2025 年 7 月）的彻底退服完整链路[[23]](https://stackoverflow.blog/2025/07/16/the-great-unracking-saying-goodbye-to-the-servers-at-our-physical-datacenter/)。在 2023 年将 Teams 迁至 Azure、随后将公开站点迁至 Google Cloud，且新泽西托管商宣布 2025 年年中关停园区后，SRE 团队先于 2025 年 6 月退服科罗拉多州 DR 机房，再于 2025 年 7 月 2 日亲赴新泽西机房下架全部约 50 台物理服务器（每台后端 8 根及以上线缆，含管理/业务网线、KVM 与双路电源线，全部拆下服务器与网络设备在地面堆出七大堆）。为彻底杜绝用户 PII 泄露风险，团队未对任何退役硬件做搬迁复用或转售，全部交由合规处置商碎盘与物理销毁（NIST SP 800-88 Destroy 级），彻底清零全部物理机房与双跑负担。
+Stack Overflow 2025 年 7 月官方博文《The Great Unracking》记录了运行近 15 年物理机房（2010 年 10 月至 2025 年 7 月）的彻底退服完整链路[[24]](https://stackoverflow.blog/2025/07/16/the-great-unracking-saying-goodbye-to-the-servers-at-our-physical-datacenter/)。在 2023 年将 Teams 迁至 Azure、随后将公开站点迁至 Google Cloud，且新泽西托管商宣布 2025 年年中关停园区后，SRE 团队先于 2025 年 6 月退服科罗拉多州 DR 机房，再于 2025 年 7 月 2 日亲赴新泽西机房下架全部约 50 台物理服务器（每台后端 8 根及以上线缆，含管理/业务网线、KVM 与双路电源线，全部拆下服务器与网络设备在地面堆出七大堆）。为彻底杜绝用户 PII 泄露风险，团队未对任何退役硬件做搬迁复用或转售，全部交由合规处置商碎盘与物理销毁（NIST SP 800-88 Destroy 级），彻底清零全部物理机房与双跑负担。
 
 ### 5.4 【公开事故】GitHub 2018-10-21 跨区切主脑裂与 Slack 2021–2023 单元化迁移对照
 
-GitHub 2018 年 10 月 21 日持续 24 小时 11 分钟的降级复盘揭示了「无写栅栏跨区切主」的回切死局[[25]](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)：当日 22:52 UTC 更换 100G 光模块引发美东枢纽与主数据中心断链，物理网络仅 43 秒即恢复，但 Orchestrator 已由美西与公有云 Raft 多数派将核心 MySQL 集群切主至美西。网络恢复后新写立即落入美西，而美东原主库内留有断链期未复制的写入，东西岸双主分叉导致完全无法直接回切美东，被迫从备份缓慢重建并保留美东 Binlog 于事后逐类核对与自动化修复。
+GitHub 2018 年 10 月 21 日持续 24 小时 11 分钟的降级复盘揭示了「无写栅栏跨区切主」的回切死局[[13]](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)：当日 22:52 UTC 更换 100G 光模块引发美东枢纽与主数据中心断链，物理网络仅 43 秒即恢复，但 Orchestrator 已由美西与公有云 Raft 多数派将核心 MySQL 集群切主至美西。网络恢复后新写立即落入美西，而美东原主库内留有断链期未复制的写入，东西岸双主分叉导致完全无法直接回切美东，被迫从备份缓慢重建并保留美东 Binlog 于事后逐类核对与自动化修复。
 
-与之形成正向对照的是 Slack 历时 1.5 年的单元化架构迁移[[24]](https://slack.engineering/slacks-migration-to-a-cellular-architecture/)：受 2021 年 6 月 30 日 AWS `us-east-1` 单 AZ 网络灰故障（单 API 扇出数百跨 AZ RPC 导致全区波及）驱动，团队通过 18 个月渐进迁移把核心服务隔离进 AZ 细胞，配边缘 Envoy 与自研 xDS 控制面 Rotor 的加权集群及 RTDS 动态调权（1% 粒度）实现 5 分钟目标内无感排空受损 AZ，把大规模架构迁徙风险分解进可控波次。
+与之形成正向对照的是 Slack 历时 1.5 年的单元化架构迁移[[25]](https://slack.engineering/slacks-migration-to-a-cellular-architecture/)：受 2021 年 6 月 30 日 AWS `us-east-1` 单 AZ 网络灰故障（单 API 扇出数百跨 AZ RPC 导致全区波及）驱动，团队通过 18 个月渐进迁移把核心服务隔离进 AZ 细胞，配边缘 Envoy 与自研 xDS 控制面 Rotor 的加权集群及 RTDS 动态调权（1% 粒度）实现 5 分钟目标内无感排空受损 AZ，把大规模架构迁徙风险分解进可控波次。
 
 ![公开工程实践印证大规模迁移成败系于验证流程与彻底下线](assets/23-large-scale-migration-decommissioning/fig-09.svg)
 
@@ -364,53 +364,53 @@ GitHub 2018 年 10 月 21 日持续 24 小时 11 分钟的降级复盘揭示了�
 
 [1] Raymond Blum, Rhandeev Singh (ed. Betsy Beyer, Google SRE). Site Reliability Engineering, Chapter 26: Data Integrity: What You Read Is What You Wrote (2016) [https://sre.google/sre-book/data-integrity/](https://sre.google/sre-book/data-integrity/)
 
-[2] Google Cloud Architecture Center. Migrate to Google Cloud: Get started (2026) [https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started](https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started)
+[2] Jacqueline Xu (Stripe Engineering). Online migrations at scale (2017) [https://stripe.com/blog/online-migrations](https://stripe.com/blog/online-migrations)
 
-[3] Google Cloud Documentation. Storage Transfer Service Overview (2026) [https://docs.cloud.google.com/storage-transfer/docs/overview](https://docs.cloud.google.com/storage-transfer/docs/overview)
+[3] Jimmy Morzaria, Suraj Narkhede (Stripe Engineering). How Stripe's document databases supported 99.999% uptime with zero-downtime data migrations (2024) [https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)
 
-[4] Amazon Web Services. What is AWS DataSync? (2026) [https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html](https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html)
+[4] Cilium Documentation. Network Observability with Hubble (2026) [https://docs.cilium.io/en/stable/observability/hubble/](https://docs.cilium.io/en/stable/observability/hubble/)
 
-[5] Amazon Web Services. Amazon S3: Replicating objects within and across Regions (2026) [https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html)
+[5] Amazon Web Services. Logging IP traffic using Amazon VPC Flow Logs (2026) [https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html)
 
-[6] Danilo Sato, Martin Fowler. Parallel Change (Expand and Contract) (2014) [https://martinfowler.com/bliki/ParallelChange.html](https://martinfowler.com/bliki/ParallelChange.html)
+[6] National Institute of Standards and Technology (NIST). Special Publication 800-88 Revision 2: Guidelines for Media Sanitization (2025) [https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf)
 
-[7] Martin Fowler. Strangler Fig Application (2004 / rev. 2024) [https://martinfowler.com/bliki/StranglerFigApplication.html](https://martinfowler.com/bliki/StranglerFigApplication.html)
+[7] Amazon Web Services. Delete an AWS KMS key (2026) [https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html)
 
-[8] AWS Prescriptive Guidance. Strangler fig pattern (2026) [https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html)
+[8] HashiCorp Developer Documentation. Terraform removed block reference (2026) [https://developer.hashicorp.com/terraform/language/block/removed](https://developer.hashicorp.com/terraform/language/block/removed)
 
-[9] GitHub Open Source. Scientist: A Ruby library for carefully refactoring critical paths (2026) [https://github.com/github/scientist](https://github.com/github/scientist)
+[9] Google Cloud Architecture Center. Migrate to Google Cloud: Get started (2026) [https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started](https://docs.cloud.google.com/architecture/migration-to-gcp-getting-started)
 
-[10] P. Mockapetris (IETF). RFC 1035: Domain Names - Implementation and Specification (1987) [https://datatracker.ietf.org/doc/html/rfc1035](https://datatracker.ietf.org/doc/html/rfc1035)
+[10] Google Cloud Documentation. Storage Transfer Service Overview (2026) [https://docs.cloud.google.com/storage-transfer/docs/overview](https://docs.cloud.google.com/storage-transfer/docs/overview)
 
-[11] Cilium Documentation. Network Observability with Hubble (2026) [https://docs.cilium.io/en/stable/observability/hubble/](https://docs.cilium.io/en/stable/observability/hubble/)
+[11] Amazon Web Services. What is AWS DataSync? (2026) [https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html](https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html)
 
-[12] Amazon Web Services. Logging IP traffic using Amazon VPC Flow Logs (2026) [https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html)
+[12] Amazon Web Services. Amazon S3: Replicating objects within and across Regions (2026) [https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html)
 
-[13] Kubernetes Documentation. Safely Drain a Node (2026) [https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)
+[13] Jason Warner (GitHub Blog). October 21 post-incident analysis (2018) [https://github.blog/news-insights/company-news/oct21-post-incident-analysis/](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)
 
-[14] Kubernetes Documentation. Disruptions (PodDisruptionBudget) (2026) [https://kubernetes.io/docs/concepts/workloads/pods/disruptions/](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)
+[14] Danilo Sato, Martin Fowler. Parallel Change (Expand and Contract) (2014) [https://martinfowler.com/bliki/ParallelChange.html](https://martinfowler.com/bliki/ParallelChange.html)
 
-[15] National Institute of Standards and Technology (NIST). Special Publication 800-88 Revision 2: Guidelines for Media Sanitization (2025) [https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf)
+[15] Martin Fowler. Strangler Fig Application (2004 / rev. 2024) [https://martinfowler.com/bliki/StranglerFigApplication.html](https://martinfowler.com/bliki/StranglerFigApplication.html)
 
-[16] Amazon Web Services. Delete an AWS KMS key (2026) [https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html)
+[16] AWS Prescriptive Guidance. Strangler fig pattern (2026) [https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html)
 
-[17] HashiCorp Developer Documentation. Terraform removed block reference (2026) [https://developer.hashicorp.com/terraform/language/block/removed](https://developer.hashicorp.com/terraform/language/block/removed)
+[17] GitHub Open Source. Scientist: A Ruby library for carefully refactoring critical paths (2026) [https://github.com/github/scientist](https://github.com/github/scientist)
 
-[18] Amazon Web Services. Refine permissions in AWS using last accessed information (2026) [https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_last-accessed.html](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_last-accessed.html)
+[18] P. Mockapetris (IETF). RFC 1035: Domain Names - Implementation and Specification (1987) [https://datatracker.ietf.org/doc/html/rfc1035](https://datatracker.ietf.org/doc/html/rfc1035)
 
-[19] Akhil Gupta (Dropbox Tech). Scaling to exabytes and beyond (2016) [https://dropbox.tech/infrastructure/magic-pocket-infrastructure](https://dropbox.tech/infrastructure/magic-pocket-infrastructure)
+[19] Amazon Web Services. Refine permissions in AWS using last accessed information (2026) [https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_last-accessed.html](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_last-accessed.html)
 
-[20] James Cowling (Dropbox Tech). Inside the Magic Pocket (2016) [https://dropbox.tech/infrastructure/inside-the-magic-pocket](https://dropbox.tech/infrastructure/inside-the-magic-pocket)
+[20] Kubernetes Documentation. Safely Drain a Node (2026) [https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)
 
-[21] Jacqueline Xu (Stripe Engineering). Online migrations at scale (2017) [https://stripe.com/blog/online-migrations](https://stripe.com/blog/online-migrations)
+[21] Kubernetes Documentation. Disruptions (PodDisruptionBudget) (2026) [https://kubernetes.io/docs/concepts/workloads/pods/disruptions/](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)
 
-[22] Jimmy Morzaria, Suraj Narkhede (Stripe Engineering). How Stripe's document databases supported 99.999% uptime with zero-downtime data migrations (2024) [https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations](https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations)
+[22] Akhil Gupta (Dropbox Tech). Scaling to exabytes and beyond (2016) [https://dropbox.tech/infrastructure/magic-pocket-infrastructure](https://dropbox.tech/infrastructure/magic-pocket-infrastructure)
 
-[23] Ryan Donovan (Stack Overflow Blog). The Great Unracking: Saying goodbye to the servers at our physical datacenter (2025) [https://stackoverflow.blog/2025/07/16/the-great-unracking-saying-goodbye-to-the-servers-at-our-physical-datacenter/](https://stackoverflow.blog/2025/07/16/the-great-unracking-saying-goodbye-to-the-servers-at-our-physical-datacenter/)
+[23] James Cowling (Dropbox Tech). Inside the Magic Pocket (2016) [https://dropbox.tech/infrastructure/inside-the-magic-pocket](https://dropbox.tech/infrastructure/inside-the-magic-pocket)
 
-[24] Cooper Bethea (Slack Engineering). Slack's Migration to a Cellular Architecture (2023) [https://slack.engineering/slacks-migration-to-a-cellular-architecture/](https://slack.engineering/slacks-migration-to-a-cellular-architecture/)
+[24] Ryan Donovan (Stack Overflow Blog). The Great Unracking: Saying goodbye to the servers at our physical datacenter (2025) [https://stackoverflow.blog/2025/07/16/the-great-unracking-saying-goodbye-to-the-servers-at-our-physical-datacenter/](https://stackoverflow.blog/2025/07/16/the-great-unracking-saying-goodbye-to-the-servers-at-our-physical-datacenter/)
 
-[25] Jason Warner (GitHub Blog). October 21 post-incident analysis (2018) [https://github.blog/news-insights/company-news/oct21-post-incident-analysis/](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/)
+[25] Cooper Bethea (Slack Engineering). Slack's Migration to a Cellular Architecture (2023) [https://slack.engineering/slacks-migration-to-a-cellular-architecture/](https://slack.engineering/slacks-migration-to-a-cellular-architecture/)
 
 ---
 

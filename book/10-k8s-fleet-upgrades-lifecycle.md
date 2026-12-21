@@ -4,11 +4,11 @@
 
 ## 核心结论
 
-- **版本生命周期是硬时钟，拖延触发 6 倍管理费与强制跨版升级**：上游 Kubernetes 每年发布约 3 个次版本、维护最近 3 个活跃分支（1.37、1.36、1.35）并提供约 1 年补丁支持[[1]](https://kubernetes.io/releases/)。EKS 与 GKE 标准支持期均为 14 个月（0.10 USD/h），超期进入扩展支持（EKS +12 个月，GKE +约 10 个月）后均升至 0.60 USD/h[[9]](https://aws.amazon.com/blogs/containers/amazon-eks-extended-support-for-kubernetes-versions-pricing/)[[10]](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html)[[15]](https://cloud.google.com/kubernetes-engine/pricing)。10 集群年控制面费从 8,760 美元升至 52,560 美元（净增 43,800 美元/年），100 集群年增 438,000 美元。
+- **版本生命周期是硬时钟，拖延触发 6 倍管理费与强制跨版升级**：上游 Kubernetes 每年发布约 3 个次版本、维护最近 3 个活跃分支（1.37、1.36、1.35）并提供约 1 年补丁支持[[1]](https://kubernetes.io/releases/)。EKS 与 GKE 标准支持期均为 14 个月（0.10 USD/h），超期进入扩展支持（EKS +12 个月，GKE +约 10 个月）后均升至 0.60 USD/h[[2]](https://aws.amazon.com/blogs/containers/amazon-eks-extended-support-for-kubernetes-versions-pricing/)[[3]](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html)[[4]](https://cloud.google.com/kubernetes-engine/pricing)。10 集群年控制面费从 8,760 美元升至 52,560 美元（净增 43,800 美元/年），100 集群年增 438,000 美元。
 - **10 集群四波次宜控在 45 天内，超 115 天即陷入永动泥潭**：对照 120 天上游周期（季度目标 90 天），10 集群按四波次推进，稳健模式耗时 45 天（距 90 天余 45 天、距 120 天余 75 天）；叠加 2 次返工与 21 天封网即拉长至 115 天（周期占用率 95.8%）。
-- **原地 Surge 提速不增额外核时，蓝绿集群以 360 倍算力换可逆回滚**：500 节点按单节点 8 分钟算，并发 $`k=1 \to 20`$ 将数据面耗时从 66.67 小时压至 3.33 小时，额外 Surge 算力恒为 66.67 节点小时（示意 12.80 美元）。4 小时蓝绿节点池需 2,000 节点小时（384.00 美元，30.0 倍），48 小时蓝绿集群重建需 24,000 节点小时（4,608.00 美元，360.0 倍）[[13]](https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html)[[17]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)。
-- **异常载荷 PDB 让整组升级拉长 2.30 倍，占满槽位即死锁**：500 节点 $`k=10`$（基线 400 分钟 / 6.67 小时）下，10 台异常载荷 PDB 节点使 60 分钟超时栅栏升至 920 分钟（2.30 倍）、EKS 15 分钟中断重入升至 900 分钟（2.25 倍），无超时手工排空则有效并发归零停摆[[6]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[12]](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)[[24]](https://github.com/kubernetes/kubernetes/issues/72320)。
-- **API 弃用与插件偏斜无法靠单一工具备用保障**：Beta API 弃用后仅保留 9 个月或 3 个次版本[[3]](https://kubernetes.io/docs/reference/deprecation-policy/)。存量 Helm Secret 残留旧 `apiVersion` 会锁死升级[[21]](https://github.com/helm/helm-mapkubeapis)[[26]](https://github.com/helm/helm/issues/7219)，而 EKS Upgrade Insights 不检测 CRD 弃用版本[[11]](https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html)，需由 Pluto、`apiserver_requested_deprecated_apis` Gauge 与 CRD 核验构成四层漏斗[[5]](https://kubernetes.io/docs/reference/instrumentation/metrics/)[[20]](https://pluto.docs.fairwinds.com/)。
+- **原地 Surge 提速不增额外核时，蓝绿集群以 360 倍算力换可逆回滚**：500 节点按单节点 8 分钟算，并发 $`k=1 \to 20`$ 将数据面耗时从 66.67 小时压至 3.33 小时，额外 Surge 算力恒为 66.67 节点小时（示意 12.80 美元）。4 小时蓝绿节点池需 2,000 节点小时（384.00 美元，30.0 倍），48 小时蓝绿集群重建需 24,000 节点小时（4,608.00 美元，360.0 倍）[[5]](https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html)[[6]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)。
+- **异常载荷 PDB 让整组升级拉长 2.30 倍，占满槽位即死锁**：500 节点 $`k=10`$（基线 400 分钟 / 6.67 小时）下，10 台异常载荷 PDB 节点使 60 分钟超时栅栏升至 920 分钟（2.30 倍）、EKS 15 分钟中断重入升至 900 分钟（2.25 倍），无超时手工排空则有效并发归零停摆[[7]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[8]](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)[[9]](https://github.com/kubernetes/kubernetes/issues/72320)。
+- **API 弃用与插件偏斜无法靠单一工具备用保障**：Beta API 弃用后仅保留 9 个月或 3 个次版本[[10]](https://kubernetes.io/docs/reference/deprecation-policy/)。存量 Helm Secret 残留旧 `apiVersion` 会锁死升级[[11]](https://github.com/helm/helm-mapkubeapis)[[12]](https://github.com/helm/helm/issues/7219)，而 EKS Upgrade Insights 不检测 CRD 弃用版本[[13]](https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html)，需由 Pluto、`apiserver_requested_deprecated_apis` Gauge 与 CRD 核验构成四层漏斗[[14]](https://kubernetes.io/docs/reference/instrumentation/metrics/)[[15]](https://pluto.docs.fairwinds.com/)。
 
 本篇横跨全书「状态与漂移」「交付与自依赖」与「容量与经济性」三个维度，紧承 [PLT-09](./09-multi-cluster-fleet-architecture.md) 拆出的 Cell 化舰队架构，将多集群版本升级转化为可复算、可校验机制、可回退的季度流水线。
 
@@ -33,7 +33,7 @@
 
 上游 Kubernetes 每年发布约 3 个次版本（每 4 个月、约 120 天一版），仅对最近 3 个分支提供活跃维护（2026 年 12 月为 1.37、1.36、1.35），1.19 及以后各版本提供约 1 年补丁支持（含维护过渡窗约 14 个月）[[1]](https://kubernetes.io/releases/)。连续 14 个月不推进次版本的集群，已脱离上游安全修复轨道。
 
-升级顺序的第一道机制红线是官方 Version Skew Policy（版本偏斜策略）[[2]](https://kubernetes.io/releases/version-skew-policy/)，所有组件的合法版本差均以 `kube-apiserver` 为基准：
+升级顺序的第一道机制红线是官方 Version Skew Policy（版本偏斜策略）[[16]](https://kubernetes.io/releases/version-skew-policy/)，所有组件的合法版本差均以 `kube-apiserver` 为基准：
 
 | 核心组件 | 相对 `kube-apiserver` 允许范围 | 说明与 HA 收窄 | 违背后果 |
 |---|---|---|---|
@@ -43,14 +43,14 @@
 | `kube-proxy` | 不新于 `apiserver`，最多旧 3 版 | 与同节点 `kubelet` 差亦 ≤3 版 | Service/EndpointSlice 转发异常 |
 | `kubectl` | 比 `apiserver` 新或旧 1 版 | HA 混合期仅 $`n`$ 与 $`n-1`$ 受支持 | OpenAPI 校验或 dry-run 报错 |
 
-原地升级顺序因此锁死为单向链条[[2]](https://kubernetes.io/releases/version-skew-policy/)：先逐台滚动 `kube-apiserver`（每次跨 1 个次版本），再对齐控制面控制器，最后推进 `kubelet` 与 `kube-proxy`。`kubelet` 最多允许落后 3 个次版本，便于把控制面升级与节点排空解耦在不同窗口；托管云仍建议节点组与控制面相差 ≤1 版。由于控制面不可原地跳升也无通用降级通道，落后 3 版的集群走原地升级需串行跑完 3 轮全流程。控制面过载与 etcd 约束详见 [CTL-11](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/) 与 [DATA-08](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)。
+原地升级顺序因此锁死为单向链条[[16]](https://kubernetes.io/releases/version-skew-policy/)：先逐台滚动 `kube-apiserver`（每次跨 1 个次版本），再对齐控制面控制器，最后推进 `kubelet` 与 `kube-proxy`。`kubelet` 最多允许落后 3 个次版本，便于把控制面升级与节点排空解耦在不同窗口；托管云仍建议节点组与控制面相差 ≤1 版。由于控制面不可原地跳升也无通用降级通道，落后 3 版的集群走原地升级需串行跑完 3 轮全流程。控制面过载与 etcd 约束详见 [CTL-11](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/) 与 [DATA-08](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)。
 
 ### 1.2 Extended Support 账单跳涨：EKS 与 GKE 定价对比及舰队成本算术
 
 主流托管 Kubernetes 已将超期版本的维护代价直接转化为显性账单（以下核对于 2026 年 12 月）：
 
-- **Amazon EKS（26 个月支持，默认退出式计费）**：每版 14 个月标准支持（0.10 USD/cluster/h），到期自动转入 12 个月扩展支持，自 2024 年 4 月计费周期起按 0.60 USD/cluster/h 收费（+0.50 USD/h，6 倍）[[9]](https://aws.amazon.com/blogs/containers/amazon-eks-extended-support-for-kubernetes-versions-pricing/)[[10]](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html)。默认策略为 `EXTENDED`：未在标准期结束前改为 `STANDARD` 即刻按 0.60 USD/h 扣费，且进入后无法切回 `STANDARD` 停费；满 26 个月仍未升级将被强制推进 1 个次版本。
-- **Google GKE（最长 24 个月支持，需加入 Extended 频道）**：标准管理费同为 0.10 USD/cluster/h；每结算账户每月含 74.40 美元免费额度，仅抵扣 1 个可用区 Zonal Standard 或 Autopilot 集群，不可抵扣区域 Regional 集群[[15]](https://cloud.google.com/kubernetes-engine/pricing)。Standard 集群可加入 Extended 频道获 14 个月标准 + 约 10 个月扩展支持，超期以独立 SKU 加收 0.50 USD/cluster/h（合计 0.60 USD/cluster/h，74.40 美元免费额度不可抵扣）[[16]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels)。「No Channel」已弃用，2027 年 6 月 14 日移除。
+- **Amazon EKS（26 个月支持，默认退出式计费）**：每版 14 个月标准支持（0.10 USD/cluster/h），到期自动转入 12 个月扩展支持，自 2024 年 4 月计费周期起按 0.60 USD/cluster/h 收费（+0.50 USD/h，6 倍）[[2]](https://aws.amazon.com/blogs/containers/amazon-eks-extended-support-for-kubernetes-versions-pricing/)[[3]](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html)。默认策略为 `EXTENDED`：未在标准期结束前改为 `STANDARD` 即刻按 0.60 USD/h 扣费，且进入后无法切回 `STANDARD` 停费；满 26 个月仍未升级将被强制推进 1 个次版本。
+- **Google GKE（最长 24 个月支持，需加入 Extended 频道）**：标准管理费同为 0.10 USD/cluster/h；每结算账户每月含 74.40 美元免费额度，仅抵扣 1 个可用区 Zonal Standard 或 Autopilot 集群，不可抵扣区域 Regional 集群[[4]](https://cloud.google.com/kubernetes-engine/pricing)。Standard 集群可加入 Extended 频道获 14 个月标准 + 约 10 个月扩展支持，超期以独立 SKU 加收 0.50 USD/cluster/h（合计 0.60 USD/cluster/h，74.40 美元免费额度不可抵扣）[[17]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels)。「No Channel」已弃用，2027 年 6 月 14 日移除。
 
 运行 `python3 calc/10.py`（按月均 730 小时、年计 8,760 小时，不含工作节点算力），各规模舰队的控制面管理费对照如下：
 
@@ -100,18 +100,18 @@ $$T_{\text{fleet}} = T_{\text{prep}} + \sum_{w=0}^{3} \left( T_{\text{exec},w} +
 
 ### 2.1 原地升级（In-Place Upgrade）的状态机与不可逆边界
 
-原地升级是在既有集群上按 Version Skew 顺序逐层推进：先将控制面升级 1 个次版本，再把核心 Add-on（CoreDNS、`kube-proxy`、CNI、CSI）升级至目标兼容版本，最后通过托管节点组滚动更新或 Karpenter Drift 逐批 Cordon、Drain 并以新 AMI/OS 替换工作节点[[13]](https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html)[[19]](https://karpenter.sh/docs/concepts/disruption/)。
+原地升级是在既有集群上按 Version Skew 顺序逐层推进：先将控制面升级 1 个次版本，再把核心 Add-on（CoreDNS、`kube-proxy`、CNI、CSI）升级至目标兼容版本，最后通过托管节点组滚动更新或 Karpenter Drift 逐批 Cordon、Drain 并以新 AMI/OS 替换工作节点[[5]](https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html)[[18]](https://karpenter.sh/docs/concepts/disruption/)。
 
 原地升级的核心红线是控制面不可原地降级。新版 `kube-apiserver` 启动并写入新版 etcd 存储格式后，直接回退旧二进制极易引发反序列化失败或控制器分裂；传统备用保障只能恢复升级前的 etcd 快照，而快照回滚会丢失该时间点之后的全部调度、配置变更与 Helm 历史。
 
-云厂商与社区近年推出了有限窗口的缓解手段。GKE 升级至 1.33 及以上次版本时采用两步控制面升级流程，在最终固化前提供带回滚安全保护的烘焙期[[18]](https://cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades)；Amazon EKS 亦提供短期版本回滚与回滚就绪洞察（回滚到扩展支持版本会恢复 0.60 USD/h 计费）。社区则通过 KEP-4330 探索 Compatibility/Emulated Version，将二进制升级与新行为启用解耦。尽管如此，生产原地升级仍宜坚持「事前校验机制 + 向前修复（Fix-Forward）」，不把控制面降级当成常规保险。
+云厂商与社区近年推出了有限窗口的缓解手段。GKE 升级至 1.33 及以上次版本时采用两步控制面升级流程，在最终固化前提供带回滚安全保护的烘焙期[[19]](https://cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades)；Amazon EKS 亦提供短期版本回滚与回滚就绪洞察（回滚到扩展支持版本会恢复 0.60 USD/h 计费）。社区则通过 KEP-4330 探索 Compatibility/Emulated Version，将二进制升级与新行为启用解耦。尽管如此，生产原地升级仍宜坚持「事前校验机制 + 向前修复（Fix-Forward）」，不把控制面降级当成常规保险。
 
 ### 2.2 蓝绿节点池与蓝绿集群重建：把「不可逆」转为「流量切回」
 
 当变更涉及高风险内核/运行时替换或跨多版本跳升时，业界采用两档蓝绿路线：
 
-- **蓝绿节点池（Blue-Green Node Pools）**：控制面原地升级后，按新镜像一次性创建等规模「绿节点池」，确认基础 DaemonSet 就绪后对旧「蓝节点池」执行 Cordon 与分批排空，并在排空后保留一段可配置的烘焙期（Soaking Time）[[17]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)。一旦业务在新内核或新 containerd 上出现尾延迟退化，解封蓝池即可在数分钟内切回。为压低双倍闲置成本，GKE Standard 还推出处于 Preview 阶段的 Autoscaled Blue-Green（要求控制面 `1.34.0-gke.2201000` 及以上）：先建初始 0 节点的空绿池并 Cordon 蓝池，等待 0–7 天（默认 3 天）让发布和弹性伸缩自然把 Pod 迁往绿池；期满后再以最多 20 节点并发排空剩余蓝节点（尊重 PDB 最多 1 小时、优雅停机最多 24 小时），跳过整池烘焙直接删除蓝池[[17]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)。
-- **蓝绿集群重建（Blue-Green Cluster Replacement）**：跨越 ≥2 个次版本、更换底层 CNI（如迁移 Cilium eBPF）、切换不可变 OS（见 [PLT-04](./04-immutable-infra-image-factory.md)）或清扫历史雪花配置与孤儿 CRD 时，AWS EKS 官方最佳实践明确建议评估蓝绿集群替代原地升级[[13]](https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html)。
+- **蓝绿节点池（Blue-Green Node Pools）**：控制面原地升级后，按新镜像一次性创建等规模「绿节点池」，确认基础 DaemonSet 就绪后对旧「蓝节点池」执行 Cordon 与分批排空，并在排空后保留一段可配置的烘焙期（Soaking Time）[[6]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)。一旦业务在新内核或新 containerd 上出现尾延迟退化，解封蓝池即可在数分钟内切回。为压低双倍闲置成本，GKE Standard 还推出处于 Preview 阶段的 Autoscaled Blue-Green（要求控制面 `1.34.0-gke.2201000` 及以上）：先建初始 0 节点的空绿池并 Cordon 蓝池，等待 0–7 天（默认 3 天）让发布和弹性伸缩自然把 Pod 迁往绿池；期满后再以最多 20 节点并发排空剩余蓝节点（尊重 PDB 最多 1 小时、优雅停机最多 24 小时），跳过整池烘焙直接删除蓝池[[6]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)。
+- **蓝绿集群重建（Blue-Green Cluster Replacement）**：跨越 ≥2 个次版本、更换底层 CNI（如迁移 Cilium eBPF）、切换不可变 OS（见 [PLT-04](./04-immutable-infra-image-factory.md)）或清扫历史雪花配置与孤儿 CRD 时，AWS EKS 官方最佳实践明确建议评估蓝绿集群替代原地升级[[5]](https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html)。
 
 ![蓝绿集群重建以 48 小时双倍容量换取可逆流量切回路径](assets/10-k8s-fleet-upgrades-lifecycle/fig-05.svg)
 
@@ -178,20 +178,20 @@ $$u_{\text{after}}(k) = u_{\text{avg}} \cdot \frac{N}{N - k}$$
 
 这组算术打破了「串行 `k=1` 更安全」的直觉：500 节点串行需 66.67 小时（近 3 天），横跨多个白天高峰；Surge 并发提至 $`k=20`$（4.0%），数据面压至 3.33 小时且额外算力恒为 66.67 节点小时（12.80 美元）。并发上限受高水位负载与平台硬规则约束：基线 78% 集群零 Surge 跑 `k=50` 会使负载冲至 86.67% 越过 85% 红线；各平台排空边界如下：
 
-- **AWS EKS Managed Node Group**：单轮扩容启动 `max(2 × AZ 数, maxUnavailable)` 台新节点（5 AZ 下 `maxUnavailable=1` 拉 10 台、20 拉 20 台）。节点引导与单节点排空超时均为 15 分钟，排空超时且无 Force 标志即抛 `PodEvictionFailure` 中止[[12]](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)。
-- **Google GKE Surge Upgrades**：默认 `maxSurge=1, maxUnavailable=0`，并发上限为 Standard 100 台、Autopilot 20 台，多区按区推进；排空最长尊重 PDB 1 小时，超时强杀阻塞 Pod[[17]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)。
-- **Karpenter Drift**：AMI 漂移后按 NodePool Disruption Budgets 限速，依 Node Auto Repair → Drift → Consolidation 顺序优雅驱逐[[19]](https://karpenter.sh/docs/concepts/disruption/)。
+- **AWS EKS Managed Node Group**：单轮扩容启动 `max(2 × AZ 数, maxUnavailable)` 台新节点（5 AZ 下 `maxUnavailable=1` 拉 10 台、20 拉 20 台）。节点引导与单节点排空超时均为 15 分钟，排空超时且无 Force 标志即抛 `PodEvictionFailure` 中止[[8]](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)。
+- **Google GKE Surge Upgrades**：默认 `maxSurge=1, maxUnavailable=0`，并发上限为 Standard 100 台、Autopilot 20 台，多区按区推进；排空最长尊重 PDB 1 小时，超时强杀阻塞 Pod[[6]](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)。
+- **Karpenter Drift**：AMI 漂移后按 NodePool Disruption Budgets 限速，依 Node Auto Repair → Drift → Consolidation 顺序优雅驱逐[[18]](https://karpenter.sh/docs/concepts/disruption/)。
 
 ### 3.2 PodDisruptionBudget（PDB）的 Eviction API 机制与四类死锁陷阱
 
-节点排空工具驱逐 Pod 时调用的是 Eviction 子资源 API（`POST .../pods/{name}/eviction`）而非裸删除[[6]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[8]](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)。当所有匹配 PDB 的 `.status.disruptionsAllowed >= 1` 时放行返回 201；任一 PDB 允许中断数为 0 则返回 `HTTP 429 Too Many Requests`（报违反 disruption budget）。若同一 Pod 被多个 PDB 重叠匹配，API Server 会直接返回 `HTTP 500`。
+节点排空工具驱逐 Pod 时调用的是 Eviction 子资源 API（`POST .../pods/{name}/eviction`）而非裸删除[[7]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[20]](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)。当所有匹配 PDB 的 `.status.disruptionsAllowed >= 1` 时放行返回 201；任一 PDB 允许中断数为 0 则返回 `HTTP 429 Too Many Requests`（报违反 disruption budget）。若同一 Pod 被多个 PDB 重叠匹配，API Server 会直接返回 `HTTP 500`。
 
 线上排空死锁集中源自四类配置陷阱：
 
-1. **零容忍配置**：含 `minAvailable: 100%`、`maxUnavailable: 0` 或单副本配 `minAvailable: 1`。官方文档仅将 `maxUnavailable: 0` 视作需线下人工确认的极少数单实例有状态特例[[7]](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)，它会把 `disruptionsAllowed` 永久锁死在 0，直接卡停自动化升级。
+1. **零容忍配置**：含 `minAvailable: 100%`、`maxUnavailable: 0` 或单副本配 `minAvailable: 1`。官方文档仅将 `maxUnavailable: 0` 视作需线下人工确认的极少数单实例有状态特例[[21]](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)，它会把 `disruptionsAllowed` 永久锁死在 0，直接卡停自动化升级。
 2. **百分比向上取整陷阱**：Kubernetes 对 `minAvailable` 百分比采用向上取整（ceil）。2 副本配置 `minAvailable: 60%` 会算出 $`\lceil 2 \times 0.6 \rceil = 2`$（允许中断为 0），3 副本配置 `minAvailable: 70%` 向上取整为 3，同样等效于 100% 零容忍。
-3. **`CrashLoopBackOff` 坏 Pod 劫持健康节点**：在默认策略 `IfHealthyBudget` 下，只要健康副本低于 `desiredHealthy`，处于 `Running` 阶段但非 `Ready` 的崩溃 Pod 仍受 PDB 保护且连 `kubectl drain --force` 都无法驱逐[[24]](https://github.com/kubernetes/kubernetes/issues/72320)。Kubernetes 1.26 引入、1.31 正式 GA 的 `.spec.unhealthyPodEvictionPolicy: AlwaysAllow` 才允许直接驱逐不健康 Pod 同时继续保护健康副本，官方文档现明确建议将其设为常规 PDB 推荐配置[[6]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[8]](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)[[25]](https://github.com/kubernetes/kubernetes/pull/123428)。
-4. **`policy/v1beta1` 迁 `policy/v1` 的空选择器语义反转**：Kubernetes 1.25 移除 `policy/v1beta1` PDB。官方迁移指南强调，旧版中空选择器 `spec.selector: {}` 匹配 0 个 Pod，而 `policy/v1` 中空的 `spec.selector: {}` 改为匹配命名空间内全部 Pod[[4]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/)。机械替换 `apiVersion` 而不校验空选择器，会把历史失效 PDB 变成全命名空间排空黑洞，并因与其他 PDB 重叠触发 `HTTP 500`。
+3. **`CrashLoopBackOff` 坏 Pod 劫持健康节点**：在默认策略 `IfHealthyBudget` 下，只要健康副本低于 `desiredHealthy`，处于 `Running` 阶段但非 `Ready` 的崩溃 Pod 仍受 PDB 保护且连 `kubectl drain --force` 都无法驱逐[[9]](https://github.com/kubernetes/kubernetes/issues/72320)。Kubernetes 1.26 引入、1.31 正式 GA 的 `.spec.unhealthyPodEvictionPolicy: AlwaysAllow` 才允许直接驱逐不健康 Pod 同时继续保护健康副本，官方文档现明确建议将其设为常规 PDB 推荐配置[[7]](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)[[20]](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)[[22]](https://github.com/kubernetes/kubernetes/pull/123428)。
+4. **`policy/v1beta1` 迁 `policy/v1` 的空选择器语义反转**：Kubernetes 1.25 移除 `policy/v1beta1` PDB。官方迁移指南强调，旧版中空选择器 `spec.selector: {}` 匹配 0 个 Pod，而 `policy/v1` 中空的 `spec.selector: {}` 改为匹配命名空间内全部 Pod[[23]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/)。机械替换 `apiVersion` 而不校验空选择器，会把历史失效 PDB 变成全命名空间排空黑洞，并因与其他 PDB 重叠触发 `HTTP 500`。
 
 另一面，Deployment 的 `strategy.rollingUpdate.maxUnavailable` 仅约束应用自身滚动发布，对节点排空完全无效。高并发排空下若核心多副本服务缺失 PDB 或缺少跨节点反亲和性，单批排空可能同时驱逐全部副本造成停服。
 
@@ -201,7 +201,7 @@ $$u_{\text{after}}(k) = u_{\text{avg}} \cdot \frac{N}{N - k}$$
 
 - **滑动窗口 + 60 分钟超时强杀（对应 GKE Surge）**：10 个槽位独立推进，坏节点占满 1 槽 60 分钟后强杀放行；均匀分布时其余 9 槽继续消化队列，尾部集中时末尾统一等待 60 分钟（452.0 分钟）。
 - **批次同步栅栏 + 60 分钟超时（Batch Barrier）**：每批 10 台全完工才开下一批；每批只要混入 1 台坏节点，其余 9 台空等 52 分钟，耗时 $`T_{\text{barrier}}(m) = 400 + 52m`$ 分钟。
-- **EKS 15 分钟失败中断重入（Fail-Stop）**：单节点 15 分钟排空超时即抛 `PodEvictionFailure` 中止更新[[12]](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)；计入 30 分钟人工定位修 PDB 与 5 分钟重入冷却，每遇 1 台未预检坏节点付出 +50 min 中断代价，$`T_{\text{eks-fs}}(m) = 400 + 50m`$ 分钟。
+- **EKS 15 分钟失败中断重入（Fail-Stop）**：单节点 15 分钟排空超时即抛 `PodEvictionFailure` 中止更新[[8]](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)；计入 30 分钟人工定位修 PDB 与 5 分钟重入冷却，每遇 1 台未预检坏节点付出 +50 min 中断代价，$`T_{\text{eks-fs}}(m) = 400 + 50m`$ 分钟。
 - **无超时手工并发排空（Unbounded Deadlock）**：$`m`$ 台永久卡死节点把有效并发槽位永久压缩至 $`k - m`$，剩余节点耗时放大 $`\frac{k}{k - m}`$ 倍；$`m = 10`$ 时有效并发归零，队列完全停摆。
 
 | 故障节点 $`m`$ | 滑动窗口（均匀 60m） | 滑动窗口（尾部 60m） | 批次同步栅栏（60m） | 栅栏倍率 | EKS 15m 中断重入 | EKS 倍率 | 无超时有效并发 | 无超时放大 |
@@ -226,19 +226,19 @@ $$u_{\text{after}}(k) = u_{\text{avg}} \cdot \frac{N}{N - k}$$
 
 ### 4.1 Rule #4a 弃用规则与「运行中无感、升级后发布全挂」的机制
 
-Kubernetes Deprecation Policy 的 Rule #4a 按稳定级别规定了 API 寿命[[3]](https://kubernetes.io/docs/reference/deprecation-policy/)。GA（Stable，如 `v1`）可在同一主版本内标为弃用但永不移除；Beta（如 `v1beta1`、`v1beta3`）引入后至多 9 个月或 3 个次版本（取较长者）进入弃用，弃用后至少保留 9 个月或 3 个次版本即停止提供服务；Alpha 可在任意后续版本无预告移除[[3]](https://kubernetes.io/docs/reference/deprecation-policy/)。
+Kubernetes Deprecation Policy 的 Rule #4a 按稳定级别规定了 API 寿命[[10]](https://kubernetes.io/docs/reference/deprecation-policy/)。GA（Stable，如 `v1`）可在同一主版本内标为弃用但永不移除；Beta（如 `v1beta1`、`v1beta3`）引入后至多 9 个月或 3 个次版本（取较长者）进入弃用，弃用后至少保留 9 个月或 3 个次版本即停止提供服务；Alpha 可在任意后续版本无预告移除[[10]](https://kubernetes.io/docs/reference/deprecation-policy/)。
 
-旧版 API 最具欺骗性的特征在于：Kubernetes 在 etcd 中仅按单一存储版本落盘并动态转换。移除某个 `v1beta1` 后，集群内既有存活对象会继续正常运行，但下一次 CI/GitOps `apply`、三方 Operator Watch、低频 CronJob 脚本以及存量 Helm Release 升级都会立刻报错 `no matches for kind`[[4]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/)[[26]](https://github.com/helm/helm/issues/7219)。Helm v3 将每次发布的完整清单存在集群 Secret（`sh.helm.release.v1.<name>.v<rev>`）中，执行 `helm upgrade` 时会先反序列化当前存量元数据做三方 Diff；只要历史元数据里留有一条已被移除的旧 API 对象，即便新 Chart 全量改成了 `v1`，`helm upgrade` 依然崩溃锁死[[21]](https://github.com/helm/helm-mapkubeapis)[[26]](https://github.com/helm/helm/issues/7219)。
+旧版 API 最具欺骗性的特征在于：Kubernetes 在 etcd 中仅按单一存储版本落盘并动态转换。移除某个 `v1beta1` 后，集群内既有存活对象会继续正常运行，但下一次 CI/GitOps `apply`、三方 Operator Watch、低频 CronJob 脚本以及存量 Helm Release 升级都会立刻报错 `no matches for kind`[[23]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/)[[12]](https://github.com/helm/helm/issues/7219)。Helm v3 将每次发布的完整清单存在集群 Secret（`sh.helm.release.v1.<name>.v<rev>`）中，执行 `helm upgrade` 时会先反序列化当前存量元数据做三方 Diff；只要历史元数据里留有一条已被移除的旧 API 对象，即便新 Chart 全量改成了 `v1`，`helm upgrade` 依然崩溃锁死[[11]](https://github.com/helm/helm-mapkubeapis)[[12]](https://github.com/helm/helm/issues/7219)。
 
-历代高发移除波次与典型破坏点如下[[4]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/)：
+历代高发移除波次与典型破坏点如下[[23]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/)：
 
 | 移除版本 | 停止服务的典型高危 API | 替代版本 | 常见破坏点 |
 |---|---|---|---|
-| v1.16 | `extensions/v1beta1`、`apps/v1beta1`、`apps/v1beta2` | `apps/v1` | `spec.selector` 必填不可变，大批存量 Helm Release 锁死[[26]](https://github.com/helm/helm/issues/7219) |
+| v1.16 | `extensions/v1beta1`、`apps/v1beta1`、`apps/v1beta2` | `apps/v1` | `spec.selector` 必填不可变，大批存量 Helm Release 锁死[[12]](https://github.com/helm/helm/issues/7219) |
 | v1.22 | `extensions/v1beta1` & `networking.k8s.io/v1beta1`（Ingress）、`apiextensions.k8s.io/v1beta1`（CRD）、`admissionregistration.k8s.io/v1beta1` | 对应 `v1` | Ingress 必填 `pathType`；CRD 强制 OpenAPI v3 Schema |
-| v1.25 | `policy/v1beta1`（PDB、PSP）、`batch/v1beta1`（CronJob）、`events.k8s.io/v1beta1` | `policy/v1`、PSA、`batch/v1` | PSP 退场；`policy/v1` 空选择器语义反转[[4]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/) |
+| v1.25 | `policy/v1beta1`（PDB、PSP）、`batch/v1beta1`（CronJob）、`events.k8s.io/v1beta1` | `policy/v1`、PSA、`batch/v1` | PSP 退场；`policy/v1` 空选择器语义反转[[23]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/) |
 | v1.26 / v1.27 | `autoscaling/v2beta2`（HPA，v1.26）、`flowcontrol.apiserver.k8s.io/v1beta1`（v1.26）、`storage.k8s.io/v1beta1`（v1.27） | `v2` / `v1beta2`（v1.29 起 `v1`）/ `v1` | 多指标 HPA 与 APF 模板报错 |
-| v1.32 | `flowcontrol.apiserver.k8s.io/v1beta3`（FlowSchema、PriorityLevelConfiguration） | `flowcontrol.apiserver.k8s.io/v1`（自 v1.29） | 自定义多租户 APF 公平调度规则失效（见 [PLT-11](./11-multi-tenancy-noisy-neighbors.md)）[[4]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/) |
+| v1.32 | `flowcontrol.apiserver.k8s.io/v1beta3`（FlowSchema、PriorityLevelConfiguration） | `flowcontrol.apiserver.k8s.io/v1`（自 v1.29） | 自定义多租户 APF 公平调度规则失效（见 [PLT-11](./11-multi-tenancy-noisy-neighbors.md)）[[23]](https://kubernetes.io/docs/reference/using-api/deprecation-guide/) |
 
 ### 4.2 四层 API 弃用治理漏斗与 Helm Release 修复流程
 
@@ -246,9 +246,9 @@ Kubernetes Deprecation Policy 的 Rule #4a 按稳定级别规定了 API 寿命[[
 
 ![四层 API 弃用治理漏斗在升级前拦截旧版清单与残留 Helm 元数据](assets/10-k8s-fleet-upgrades-lifecycle/fig-08.svg)
 
-1. **第 1 层 · CI 静态校验机制（Fairwinds Pluto）**：在 PR 流水线运行 `pluto detect-files -d ./manifests --target-versions k8s=v1.36.0` 或 `helm template | pluto detect -`[[20]](https://pluto.docs.fairwinds.com/)。一旦命中目标版本弃用或移除的 `apiVersion` 即以非零码阻断合入，杜绝一边清理旧清单、一边合入旧模板。
-2. **第 2 层 · 集群存量扫描（Pluto + kubent）**：运行 `pluto detect-helm -o wide --target-versions k8s=v1.36.0` 扫描线上 Helm Secret 元数据[[20]](https://pluto.docs.fairwinds.com/)，辅以 `kubent` 排查非 Helm 资源的 `last-applied-configuration` 残留。
-3. **第 3 层 · 控制面实时指标与审计日志**：`kube-apiserver` 原生暴露 STABLE 级 Gauge 指标 `apiserver_requested_deprecated_apis`，携带 `group`、`version`、`resource`、`subresource`、`removed_release` 五个标签[[5]](https://kubernetes.io/docs/reference/instrumentation/metrics/)。因其类型为 Gauge 而非 Counter，PromQL 需直接筛值而非套 `rate()`：
+1. **第 1 层 · CI 静态校验机制（Fairwinds Pluto）**：在 PR 流水线运行 `pluto detect-files -d ./manifests --target-versions k8s=v1.36.0` 或 `helm template | pluto detect -`[[15]](https://pluto.docs.fairwinds.com/)。一旦命中目标版本弃用或移除的 `apiVersion` 即以非零码阻断合入，杜绝一边清理旧清单、一边合入旧模板。
+2. **第 2 层 · 集群存量扫描（Pluto + kubent）**：运行 `pluto detect-helm -o wide --target-versions k8s=v1.36.0` 扫描线上 Helm Secret 元数据[[15]](https://pluto.docs.fairwinds.com/)，辅以 `kubent` 排查非 Helm 资源的 `last-applied-configuration` 残留。
+3. **第 3 层 · 控制面实时指标与审计日志**：`kube-apiserver` 原生暴露 STABLE 级 Gauge 指标 `apiserver_requested_deprecated_apis`，携带 `group`、`version`、`resource`、`subresource`、`removed_release` 五个标签[[14]](https://kubernetes.io/docs/reference/instrumentation/metrics/)。因其类型为 Gauge 而非 Counter，PromQL 需直接筛值而非套 `rate()`：
 
 ```promql
 sum by (group, version, resource, removed_release) (
@@ -258,14 +258,14 @@ sum by (group, version, resource, removed_release) (
 
 结合审计日志 `k8s.io/deprecated: "true"` 与 `userAgent` / `user.username`，可精准定位外部 CI、CronJob 与第三方 Operator。
 
-4. **第 4 层 · 云端预检与 CRD 盲区补齐**：AWS EKS Cluster Insights 免费提供 Upgrade Insights，每 24 小时扫描最近 30 天审计日志并支持手工刷新。通过 `aws eks list-insights --cluster-name <name> --filter categories=UPGRADE_READINESS` 可区分 `ERROR`（影响 $`N+1`$）与 `WARNING`（影响 $`N+2`$+）[[11]](https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html)。GKE Recommender 检测到即将移除的 API 调用时会自动暂停次版本升级，连续 30 天零调用才恢复放行[[18]](https://cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades)。需特别注意 AWS 官方明示的盲区：EKS Upgrade Insights 仅评估内置 Kubernetes API，不检测 CRD 自定义资源的弃用版本[[11]](https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html)，因此 cert-manager、Argo CD、Crossplane 与 Istio 等 CRD 生态需另行巡检 `spec.versions[].deprecated`。
-5. **事后救援流程（`helm mapkubeapis`）**：最优做法是在控制面升级前先升级业务 Chart；若存量 Release 已因先升控制面而报 `no matches for kind` 锁死，可用 `helm-mapkubeapis` 插件原地改写集群 Secret 中的旧版元数据，使其重新可升级[[21]](https://github.com/helm/helm-mapkubeapis)。改写完成后切勿将 Release 回滚到改写之前的旧 revision，否则会重新激活旧版 API 元数据。
+4. **第 4 层 · 云端预检与 CRD 盲区补齐**：AWS EKS Cluster Insights 免费提供 Upgrade Insights，每 24 小时扫描最近 30 天审计日志并支持手工刷新。通过 `aws eks list-insights --cluster-name <name> --filter categories=UPGRADE_READINESS` 可区分 `ERROR`（影响 $`N+1`$）与 `WARNING`（影响 $`N+2`$+）[[13]](https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html)。GKE Recommender 检测到即将移除的 API 调用时会自动暂停次版本升级，连续 30 天零调用才恢复放行[[19]](https://cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades)。需特别注意 AWS 官方明示的盲区：EKS Upgrade Insights 仅评估内置 Kubernetes API，不检测 CRD 自定义资源的弃用版本[[13]](https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html)，因此 cert-manager、Argo CD、Crossplane 与 Istio 等 CRD 生态需另行巡检 `spec.versions[].deprecated`。
+5. **事后救援流程（`helm mapkubeapis`）**：最优做法是在控制面升级前先升级业务 Chart；若存量 Release 已因先升控制面而报 `no matches for kind` 锁死，可用 `helm-mapkubeapis` 插件原地改写集群 Secret 中的旧版元数据，使其重新可升级[[11]](https://github.com/helm/helm-mapkubeapis)。改写完成后切勿将 Release 回滚到改写之前的旧 revision，否则会重新激活旧版 API 元数据。
 
 ### 4.3 CNI / CSI 插件偏斜与 `failurePolicy: Fail` Webhook 自锁
 
 内置 API 归零后，仍有三类基础组件会在升级中引发数据面与控制面故障：
 
-- **CNI 版本阶跃约束**：CNI 掌控 Pod IP 分配与节点路由（原理见 [NET-14](https://zyaochen.github.io/sre-network/14-container-cni/)）。Amazon VPC CNI 官方明确建议每次只向上更新一个次版本，并对照 `major.minor.patch-eksbuild.build` 兼容表与控制面/节点组协同推进[[14]](https://docs.aws.amazon.com/eks/latest/userguide/managing-vpc-cni.html)。跨多版跳升或旧版 CNI 跑在新节点上，极易诱发 IPAMD 分配失败、前缀碎片重试（见 [PLT-09](./09-multi-cluster-fleet-architecture.md) 案例 5.3）或路由丢失。
+- **CNI 版本阶跃约束**：CNI 掌控 Pod IP 分配与节点路由（原理见 [NET-14](https://zyaochen.github.io/sre-network/14-container-cni/)）。Amazon VPC CNI 官方明确建议每次只向上更新一个次版本，并对照 `major.minor.patch-eksbuild.build` 兼容表与控制面/节点组协同推进[[24]](https://docs.aws.amazon.com/eks/latest/userguide/managing-vpc-cni.html)。跨多版跳升或旧版 CNI 跑在新节点上，极易诱发 IPAMD 分配失败、前缀碎片重试（见 [PLT-09](./09-multi-cluster-fleet-architecture.md) 案例 5.3）或路由丢失。
 - **CSI 驱动与 Sidecar 偏斜**：EBS/PD/Ceph CSI 依赖 `csi-provisioner`、`csi-attacher`、`csi-resizer` 等 Sidecar 监听 Storage API。控制面移除旧接口而 CSI Controller 未同步升级时，节点排空迁移有状态 Pod 会卡在 `Multi-Attach error` 或挂卷超时。
 - **单副本 `failurePolicy: Fail` Webhook 自锁**：Kyverno、Gatekeeper 或业务准入 Webhook 若设为 `failurePolicy: Fail`，且仅 1 副本或全部副本恰好落在同批排空节点上，排空终止 Webhook Pod 后 API Server 会拒绝所有新建 Pod 请求。连替换 Webhook 自身的新 Pod 也过不了校验，整集群随即自锁。高可用防死锁与原生 CEL 准入替代见 [SEC-15](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/) 与 [SEC-14](https://zyaochen.github.io/sre-security/14-k8s-controlplane-security/)。
 
@@ -277,7 +277,7 @@ sum by (group, version, resource, removed_release) (
 
 ### 5.1 【公开事故】loveholidays GKE 1.10 至 1.12 跨版升级事故（2019 年 3 月）
 
-2019 年 3 月，loveholidays 工程师 Dmitri Lerko 公开复盘了一次 GKE 1.10.X 至 1.12.5-gke.10 的生产集群升级事故[[22]](https://deploy.live/blog/the-shipwreck-of-gke-cluster-upgrade/)。前期专注迁云导致节点池滞后两个次版本；原估 2–2.5 小时的维护最终演变为跨夜连环排障（复盘未公布总耗时，卡死节点升级记录始于次日 02:23 UTC），期间暴露出五类典型问题[[22]](https://deploy.live/blog/the-shipwreck-of-gke-cluster-upgrade/)：
+2019 年 3 月，loveholidays 工程师 Dmitri Lerko 公开复盘了一次 GKE 1.10.X 至 1.12.5-gke.10 的生产集群升级事故[[25]](https://deploy.live/blog/the-shipwreck-of-gke-cluster-upgrade/)。前期专注迁云导致节点池滞后两个次版本；原估 2–2.5 小时的维护最终演变为跨夜连环排障（复盘未公布总耗时，卡死节点升级记录始于次日 02:23 UTC），期间暴露出五类典型问题[[25]](https://deploy.live/blog/the-shipwreck-of-gke-cluster-upgrade/)：
 
 1. **误选已撤回版本**：GKE 3 月 14 日已公告 `1.12.5-gke.10` 因控制面错误率升高下线，3 月 19 日操作时控制台仍允许选中并触发升级。
 2. **`emptyDir` 与 600 秒停机拖垮串行排空**：首批 14 节点（5 分钟/台）即耗逾 1 小时；进入百节点池后单节点排空超 15 分钟。根因是 `emptyDir` Pod 缺 `cluster-autoscaler.kubernetes.io/safe-to-evict: "true"` 注解，且遗留应用设了 `terminationGracePeriodSeconds: 600`（10 分钟），迫使值班人员深夜手工 `kubectl drain --ignore-daemonsets --delete-local-data` 预排空。
@@ -289,14 +289,14 @@ sum by (group, version, resource, removed_release) (
 
 ### 5.2 【公开事故】Monzo Kubernetes/etcd 升级重配与 Linkerd API 失配全站中断（2017 年 10 月）
 
-2017 年 10 月 27 日，Monzo 发生约 81 分钟（14:10–15:31 英国当地时间，复盘描述约 1.5 小时）重大中断，最初仅影响活期支付，后升级为波及预付卡、活期支付与 App 刷新的全平台中断；工程负责人于 10 月 30 日发表一手复盘[[23]](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)。两周前平台将 etcd 升级并从 3 节点扩至 9 节点（3 AZ 各 3 台），当日无中断却埋下 Kubernetes/etcd 客户端请求超时缺陷；前一天业务将异常服务缩至 0 副本但保留了空 `Service`。14:10 支付发布后，超时缺陷导致 Linkerd 未收到新 Endpoint 更新（14:12 回滚无效）；14:26 全量重启数百个 Linkerd 实例（14:37 同步重启 3 个 `kube-apiserver`）后，15:13 全站流量归零。15:27 日志确认 Linkerd 解析 `kube-apiserver` 服务发现响应抛 `NullPointerException`：生产 Kubernetes 与 Linkerd 存在 API 兼容失配，无法解析 0 副本空 Service（修复版尚在预发测试）。15:31 删除该空 Service 后全站恢复[[23]](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)。基础设施升级引发的 API 失配常呈「冷启动异常载荷」形态潜伏，直到数周后节点排空或重启迫使代理全量 List/Watch 才引爆，因此 Wave 0/1 烘焙宜包含核心代理重建验证。
+2017 年 10 月 27 日，Monzo 发生约 81 分钟（14:10–15:31 英国当地时间，复盘描述约 1.5 小时）重大中断，最初仅影响活期支付，后升级为波及预付卡、活期支付与 App 刷新的全平台中断；工程负责人于 10 月 30 日发表一手复盘[[26]](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)。两周前平台将 etcd 升级并从 3 节点扩至 9 节点（3 AZ 各 3 台），当日无中断却埋下 Kubernetes/etcd 客户端请求超时缺陷；前一天业务将异常服务缩至 0 副本但保留了空 `Service`。14:10 支付发布后，超时缺陷导致 Linkerd 未收到新 Endpoint 更新（14:12 回滚无效）；14:26 全量重启数百个 Linkerd 实例（14:37 同步重启 3 个 `kube-apiserver`）后，15:13 全站流量归零。15:27 日志确认 Linkerd 解析 `kube-apiserver` 服务发现响应抛 `NullPointerException`：生产 Kubernetes 与 Linkerd 存在 API 兼容失配，无法解析 0 副本空 Service（修复版尚在预发测试）。15:31 删除该空 Service 后全站恢复[[26]](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)。基础设施升级引发的 API 失配常呈「冷启动异常载荷」形态潜伏，直到数周后节点排空或重启迫使代理全量 List/Watch 才引爆，因此 Wave 0/1 烘焙宜包含核心代理重建验证。
 
 ### 5.3 【公开事件·审计报告】Kubernetes #72320 / PR #123428 与 Helm #7219：PDB 排空死锁与旧版 API 锁死发布
 
 两组经 GitHub API 核实状态与合入时间的社区缺陷调查，塑造了当前 K8s 升级治理的两项核心工具：
 
-- **PDB 排空死锁与 `AlwaysAllow` 演进（`kubernetes/kubernetes#72320` → `PR #123428`）**：2018 年 12 月 25 日 `tatsuhiro-t` 提交 `#72320`，复现 3 副本 StatefulSet 同节点陷入 `CrashLoopBackOff` 时 PDB 允许中断归零、连 `kubectl drain --force` 都无法驱逐的死锁[[24]](https://github.com/kubernetes/kubernetes/issues/72320)。社区经 KEP-3017 引入 `unhealthyPodEvictionPolicy`（`#72320` 于 2022 年 12 月 19 日关闭），再经 `PR #115363`（2023-02-16 合入，Beta）及 `atiratree` 的 `PR #123428`（2024-06-26 合入 `merged=true`）于 Kubernetes 1.31 推进至 GA[[25]](https://github.com/kubernetes/kubernetes/pull/123428)。
-- **旧版 API 移除后 Helm Release 锁死（`helm/helm#7219` → `helm-mapkubeapis`）**：2019 年 12 月 12 日 `curtisr7` 提交 `#7219`（58 条讨论，2020-10-14 关闭），揭示集群移除 `apps/v1beta1` 后既有 Helm Release 因存储元数据残留旧 API 而使 `helm upgrade` 持续报 `no matches for kind`[[26]](https://github.com/helm/helm/issues/7219)。该缺陷直接催生了官方 `helm-mapkubeapis` 元数据原地改写插件[[21]](https://github.com/helm/helm-mapkubeapis)。
+- **PDB 排空死锁与 `AlwaysAllow` 演进（`kubernetes/kubernetes#72320` → `PR #123428`）**：2018 年 12 月 25 日 `tatsuhiro-t` 提交 `#72320`，复现 3 副本 StatefulSet 同节点陷入 `CrashLoopBackOff` 时 PDB 允许中断归零、连 `kubectl drain --force` 都无法驱逐的死锁[[9]](https://github.com/kubernetes/kubernetes/issues/72320)。社区经 KEP-3017 引入 `unhealthyPodEvictionPolicy`（`#72320` 于 2022 年 12 月 19 日关闭），再经 `PR #115363`（2023-02-16 合入，Beta）及 `atiratree` 的 `PR #123428`（2024-06-26 合入 `merged=true`）于 Kubernetes 1.31 推进至 GA[[22]](https://github.com/kubernetes/kubernetes/pull/123428)。
+- **旧版 API 移除后 Helm Release 锁死（`helm/helm#7219` → `helm-mapkubeapis`）**：2019 年 12 月 12 日 `curtisr7` 提交 `#7219`（58 条讨论，2020-10-14 关闭），揭示集群移除 `apps/v1beta1` 后既有 Helm Release 因存储元数据残留旧 API 而使 `helm upgrade` 持续报 `no matches for kind`[[12]](https://github.com/helm/helm/issues/7219)。该缺陷直接催生了官方 `helm-mapkubeapis` 元数据原地改写插件[[11]](https://github.com/helm/helm-mapkubeapis)。
 
 ### 5.4 【示意】10 集群多区平台延迟 16 个月跨版升级与异常载荷 PDB 级联推演
 
@@ -362,55 +362,55 @@ sum by (group, version, resource, removed_release) (
 
 [1] Kubernetes Project. Releases: Release History and Patch Support Cadence (2026) [https://kubernetes.io/releases/](https://kubernetes.io/releases/)
 
-[2] Kubernetes Project. Version Skew Policy (2026) [https://kubernetes.io/releases/version-skew-policy/](https://kubernetes.io/releases/version-skew-policy/)
+[2] Amazon Web Services. Amazon EKS Extended Support for Kubernetes Versions Pricing (2024) [https://aws.amazon.com/blogs/containers/amazon-eks-extended-support-for-kubernetes-versions-pricing/](https://aws.amazon.com/blogs/containers/amazon-eks-extended-support-for-kubernetes-versions-pricing/)
 
-[3] Kubernetes Project. Kubernetes Deprecation Policy (2026) [https://kubernetes.io/docs/reference/deprecation-policy/](https://kubernetes.io/docs/reference/deprecation-policy/)
+[3] Amazon Web Services. Understand the Kubernetes Version Lifecycle on EKS (2026) [https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html)
 
-[4] Kubernetes Project. Deprecated API Migration Guide (2026) [https://kubernetes.io/docs/reference/using-api/deprecation-guide/](https://kubernetes.io/docs/reference/using-api/deprecation-guide/)
+[4] Google Cloud. Google Kubernetes Engine Pricing (2026) [https://cloud.google.com/kubernetes-engine/pricing](https://cloud.google.com/kubernetes-engine/pricing)
 
-[5] Kubernetes Project. Kubernetes Metrics Reference: apiserver_requested_deprecated_apis (2026) [https://kubernetes.io/docs/reference/instrumentation/metrics/](https://kubernetes.io/docs/reference/instrumentation/metrics/)
+[5] Amazon Web Services. Amazon EKS Best Practices for Cluster Upgrades (2026) [https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html](https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html)
 
-[6] Kubernetes Project. Disruptions and Unhealthy Pod Eviction Policy for PDBs (2026) [https://kubernetes.io/docs/concepts/workloads/pods/disruptions/](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)
+[6] Google Cloud. GKE Node Upgrade Strategies: Surge and Blue-Green Upgrades (2026) [https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)
 
-[7] Kubernetes Project. Specifying a Disruption Budget for Your Application (2026) [https://kubernetes.io/docs/tasks/run-application/configure-pdb/](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)
+[7] Kubernetes Project. Disruptions and Unhealthy Pod Eviction Policy for PDBs (2026) [https://kubernetes.io/docs/concepts/workloads/pods/disruptions/](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)
 
-[8] Kubernetes Project. Safely Drain a Node (2026) [https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)
+[8] Amazon Web Services. Understand Each Phase of Managed Node Group Updates (2026) [https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)
 
-[9] Amazon Web Services. Amazon EKS Extended Support for Kubernetes Versions Pricing (2024) [https://aws.amazon.com/blogs/containers/amazon-eks-extended-support-for-kubernetes-versions-pricing/](https://aws.amazon.com/blogs/containers/amazon-eks-extended-support-for-kubernetes-versions-pricing/)
+[9] Kubernetes Project. Issue #72320: CrashLoopBackoff Pod Cannot Be Evicted Because of PodDisruptionBudget (2018–2022) [https://github.com/kubernetes/kubernetes/issues/72320](https://github.com/kubernetes/kubernetes/issues/72320)
 
-[10] Amazon Web Services. Understand the Kubernetes Version Lifecycle on EKS (2026) [https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html)
+[10] Kubernetes Project. Kubernetes Deprecation Policy (2026) [https://kubernetes.io/docs/reference/deprecation-policy/](https://kubernetes.io/docs/reference/deprecation-policy/)
 
-[11] Amazon Web Services. Prepare for Kubernetes Version Upgrades with Amazon EKS Cluster Insights (2026) [https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html](https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html)
+[11] Helm Project. helm-mapkubeapis: Map Deprecated or Removed Kubernetes APIs in a Release (2026) [https://github.com/helm/helm-mapkubeapis](https://github.com/helm/helm-mapkubeapis)
 
-[12] Amazon Web Services. Understand Each Phase of Managed Node Group Updates (2026) [https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html)
+[12] Helm Project. Issue #7219: No Matches for Kind "Deployment" in Version "apps/v1beta1" (2019–2020) [https://github.com/helm/helm/issues/7219](https://github.com/helm/helm/issues/7219)
 
-[13] Amazon Web Services. Amazon EKS Best Practices for Cluster Upgrades (2026) [https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html](https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html)
+[13] Amazon Web Services. Prepare for Kubernetes Version Upgrades with Amazon EKS Cluster Insights (2026) [https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html](https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html)
 
-[14] Amazon Web Services. Assign IPs to Pods with the Amazon VPC CNI (2026) [https://docs.aws.amazon.com/eks/latest/userguide/managing-vpc-cni.html](https://docs.aws.amazon.com/eks/latest/userguide/managing-vpc-cni.html)
+[14] Kubernetes Project. Kubernetes Metrics Reference: apiserver_requested_deprecated_apis (2026) [https://kubernetes.io/docs/reference/instrumentation/metrics/](https://kubernetes.io/docs/reference/instrumentation/metrics/)
 
-[15] Google Cloud. Google Kubernetes Engine Pricing (2026) [https://cloud.google.com/kubernetes-engine/pricing](https://cloud.google.com/kubernetes-engine/pricing)
+[15] Fairwinds. Pluto Documentation: Find Deprecated Kubernetes apiVersions (2026) [https://pluto.docs.fairwinds.com/](https://pluto.docs.fairwinds.com/)
 
-[16] Google Cloud. About GKE Release Channels (2026) [https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels)
+[16] Kubernetes Project. Version Skew Policy (2026) [https://kubernetes.io/releases/version-skew-policy/](https://kubernetes.io/releases/version-skew-policy/)
 
-[17] Google Cloud. GKE Node Upgrade Strategies: Surge and Blue-Green Upgrades (2026) [https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)
+[17] Google Cloud. About GKE Release Channels (2026) [https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels)
 
-[18] Google Cloud. GKE Standard Cluster Upgrades (2026) [https://cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades](https://cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades)
+[18] Karpenter Project. Disruption, Drift and NodePool Disruption Budgets (2026) [https://karpenter.sh/docs/concepts/disruption/](https://karpenter.sh/docs/concepts/disruption/)
 
-[19] Karpenter Project. Disruption, Drift and NodePool Disruption Budgets (2026) [https://karpenter.sh/docs/concepts/disruption/](https://karpenter.sh/docs/concepts/disruption/)
+[19] Google Cloud. GKE Standard Cluster Upgrades (2026) [https://cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades](https://cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades)
 
-[20] Fairwinds. Pluto Documentation: Find Deprecated Kubernetes apiVersions (2026) [https://pluto.docs.fairwinds.com/](https://pluto.docs.fairwinds.com/)
+[20] Kubernetes Project. Safely Drain a Node (2026) [https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/)
 
-[21] Helm Project. helm-mapkubeapis: Map Deprecated or Removed Kubernetes APIs in a Release (2026) [https://github.com/helm/helm-mapkubeapis](https://github.com/helm/helm-mapkubeapis)
+[21] Kubernetes Project. Specifying a Disruption Budget for Your Application (2026) [https://kubernetes.io/docs/tasks/run-application/configure-pdb/](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)
 
-[22] Dmitri Lerko (loveholidays). The Shipwreck of GKE Cluster Upgrade (2019) [https://deploy.live/blog/the-shipwreck-of-gke-cluster-upgrade/](https://deploy.live/blog/the-shipwreck-of-gke-cluster-upgrade/)
+[22] Kubernetes Project. Pull Request #123428: Promote PDBUnhealthyPodEvictionPolicy to GA (2024) [https://github.com/kubernetes/kubernetes/pull/123428](https://github.com/kubernetes/kubernetes/pull/123428)
 
-[23] Monzo Engineering. RESOLVED: Current Account Payments May Fail — Major Outage Postmortem (2017) [https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)
+[23] Kubernetes Project. Deprecated API Migration Guide (2026) [https://kubernetes.io/docs/reference/using-api/deprecation-guide/](https://kubernetes.io/docs/reference/using-api/deprecation-guide/)
 
-[24] Kubernetes Project. Issue #72320: CrashLoopBackoff Pod Cannot Be Evicted Because of PodDisruptionBudget (2018–2022) [https://github.com/kubernetes/kubernetes/issues/72320](https://github.com/kubernetes/kubernetes/issues/72320)
+[24] Amazon Web Services. Assign IPs to Pods with the Amazon VPC CNI (2026) [https://docs.aws.amazon.com/eks/latest/userguide/managing-vpc-cni.html](https://docs.aws.amazon.com/eks/latest/userguide/managing-vpc-cni.html)
 
-[25] Kubernetes Project. Pull Request #123428: Promote PDBUnhealthyPodEvictionPolicy to GA (2024) [https://github.com/kubernetes/kubernetes/pull/123428](https://github.com/kubernetes/kubernetes/pull/123428)
+[25] Dmitri Lerko (loveholidays). The Shipwreck of GKE Cluster Upgrade (2019) [https://deploy.live/blog/the-shipwreck-of-gke-cluster-upgrade/](https://deploy.live/blog/the-shipwreck-of-gke-cluster-upgrade/)
 
-[26] Helm Project. Issue #7219: No Matches for Kind "Deployment" in Version "apps/v1beta1" (2019–2020) [https://github.com/helm/helm/issues/7219](https://github.com/helm/helm/issues/7219)
+[26] Monzo Engineering. RESOLVED: Current Account Payments May Fail — Major Outage Postmortem (2017) [https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95](https://community.monzo.com/t/resolved-current-account-payments-may-fail-major-outage-27-10-2017/26296/95)
 
 ---
 

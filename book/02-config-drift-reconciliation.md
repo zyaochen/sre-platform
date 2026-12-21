@@ -5,10 +5,10 @@
 ## 核心结论
 
 - **周检拦不住盲目回写，高频发现与变更前校验机制缺一不可**：在急救漂移速率 $`\lambda_d = 0.10\text{ 次/天}`$（年均 36.5 次）、例行发布速率 $`\lambda_{\text{rel}} = 0.50\text{ 次/天}`$ 下，周检（168 h）平均潜伏期达 84.0 h，单次漂移在巡检前被例行发布无声覆盖的概率高达 72.29%（年均 26.39 次回归）。提速至日检（24 h）后碰撞率降至 21.31%（7.78 次/年）；叠加每 1 小时事件驱动检测与 85% 拦截率的变更前 `resource_drift` 校验机制，年均盲目回写压低至 0.06 次（年度概率 5.51%）。
-- **高频全量轮询超出云 API 限流墙，事件驱动混合模式降耗 93.8%**：锚定 Amazon EC2 单账户单区域令牌桶稳态读速率 20 req/s（日上限 1,728,000 次/天，即 172.8 万次/天）[[22]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)，大型 15,000 资源（60 State）平台跑每小时全量扫描日耗 1,440,000 次（144.0 万次/天，占日配额 83.33%），整点惊群峰值 200.0 req/s 会把单次扫描拉长至 69.90 min 导致追尾。改用「CloudTrail 事件增量触发（每小时重扫 2% 变动资源）+ 每日 1 次全量备用保障」，日调用降至 88,800 次（8.88 万次/天），直降 93.8%。
-- **只读巡检不可单靠退出码 2，直接解析 Plan JSON 的 `resource_drift` 才可靠**：Terraform v0.15.4 引入 `-refresh-only` 替代已弃用的 `terraform refresh`[[6]](https://developer.hashicorp.com/terraform/cli/commands/refresh)[[10]](https://github.com/hashicorp/terraform/releases/tag/v0.15.4)，配合 `-detailed-exitcode` 区分无变更（0）、错误（1）与有变更（2）[[5]](https://developer.hashicorp.com/terraform/cli/commands/plan)。但社区议题 `opentofu/opentofu#3107` 实证，`-refresh-only` 模式下部分版本对真实带外漂移仍返回退出码 0[[20]](https://github.com/opentofu/opentofu/issues/3107)。生产巡检需直接以 `show -json` 解析 `resource_drift` 非空作为判据[[8]](https://developer.hashicorp.com/terraform/internals/json-format)。
+- **高频全量轮询超出云 API 限流墙，事件驱动混合模式降耗 93.8%**：锚定 Amazon EC2 单账户单区域令牌桶稳态读速率 20 req/s（日上限 1,728,000 次/天，即 172.8 万次/天）[[1]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)，大型 15,000 资源（60 State）平台跑每小时全量扫描日耗 1,440,000 次（144.0 万次/天，占日配额 83.33%），整点惊群峰值 200.0 req/s 会把单次扫描拉长至 69.90 min 导致追尾。改用「CloudTrail 事件增量触发（每小时重扫 2% 变动资源）+ 每日 1 次全量备用保障」，日调用降至 88,800 次（8.88 万次/天），直降 93.8%。
+- **只读巡检不可单靠退出码 2，直接解析 Plan JSON 的 `resource_drift` 才可靠**：Terraform v0.15.4 引入 `-refresh-only` 替代已弃用的 `terraform refresh`[[2]](https://developer.hashicorp.com/terraform/cli/commands/refresh)[[3]](https://github.com/hashicorp/terraform/releases/tag/v0.15.4)，配合 `-detailed-exitcode` 区分无变更（0）、错误（1）与有变更（2）[[4]](https://developer.hashicorp.com/terraform/cli/commands/plan)。但社区议题 `opentofu/opentofu#3107` 实证，`-refresh-only` 模式下部分版本对真实带外漂移仍返回退出码 0[[5]](https://github.com/opentofu/opentofu/issues/3107)。生产巡检需直接以 `show -json` 解析 `resource_drift` 非空作为判据[[6]](https://developer.hashicorp.com/terraform/internals/json-format)。
 - **自动纠偏的净收益边界由合法急救占比 $`q`$ 决定**：仅当 $`q < q^*`$ 时自动回写优于人工审批。合规基线（Tier A，$`q = 2.0\% < q^* = 82.40\%`$）自动纠偏期望损失 10.0 USD，适合白名单自动恢复。网络入口（Tier C，$`q = 45.0\% > q^* = 5.89\%`$）与有状态/身份根基（Tier D，$`q = 30.0\% > q^* = 4.16\%`$）开启自动回写会把单次期望损失推高至 22,500.0 USD 与 36,000.0 USD，只适合告警转人工审批。动态弹性参数（Tier B，$`q = 90.0\%`$）则经 `lifecycle { ignore_changes }` 移交外部控制器[[7]](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle)。
-- **声明式 `import`、`moved` 与 `removed` 块取代命令式 State 手术**：Terraform v1.1 `moved`、v1.5 `import` 与 `-generate-config-out`、v1.7 `removed`（OpenTofu v1.7 同版本落地）把存量纳管与跨状态迁移纳入 PR 评审[[1]](https://developer.hashicorp.com/terraform/language/import)[[3]](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)[[4]](https://developer.hashicorp.com/terraform/language/state/remove)[[19]](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)。对 120 个存量 ClickOps 资源分 6 批纳管，工时从 40.80 h 压缩至 7.40 h（提速 5.51 倍、省时 81.86%），并在 Plan 阶段验收零 `ForceNew` 重建。
+- **声明式 `import`、`moved` 与 `removed` 块取代命令式 State 手术**：Terraform v1.1 `moved`、v1.5 `import` 与 `-generate-config-out`、v1.7 `removed`（OpenTofu v1.7 同版本落地）把存量纳管与跨状态迁移纳入 PR 评审[[8]](https://developer.hashicorp.com/terraform/language/import)[[9]](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)[[10]](https://developer.hashicorp.com/terraform/language/state/remove)[[11]](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)。对 120 个存量 ClickOps 资源分 6 批纳管，工时从 40.80 h 压缩至 7.40 h（提速 5.51 倍、省时 81.86%），并在 Plan 阶段验收零 `ForceNew` 重建。
 
 本篇承接 [PLT-01](./01-iac-state-blast-radius.md) 的状态切分设计，继续拆解全书「状态与漂移」维度的第二个核心问题：状态文件切分完毕后，如何确保 Git 期望配置、远端 State 与云端真实基础设施三者持续对齐。缺少对账与分级回填机制的声明式基础设施，会在每一次深夜应急止血之后退化为潜伏的回归触发器，并向后续的持续协调控制器（[PLT-03](./03-kubernetes-operators-crossplane.md)）与 Break-Glass 旁路（[PLT-08](./08-break-glass-emergency-delivery.md)）传递结构性隐患。
 
@@ -31,11 +31,11 @@
 
 ### 1.1 三态分离模型：配置漂移、状态漂移与未纳管影子
 
-拆解漂移治理，先要区分声明式平台同时存在的三个世界：Git 中的期望配置（Desired Configuration）、上次落盘的远端状态（Prior State，`terraform.tfstate`），以及云厂商控制面中实际承载流量的真实基础设施（Live Cloud Reality）。HCP Terraform 官方健康评估文档明确区分了前两类差异，结合云端审计构成三类分流对象[[9]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)：
+拆解漂移治理，先要区分声明式平台同时存在的三个世界：Git 中的期望配置（Desired Configuration）、上次落盘的远端状态（Prior State，`terraform.tfstate`），以及云厂商控制面中实际承载流量的真实基础设施（Live Cloud Reality）。HCP Terraform 官方健康评估文档明确区分了前两类差异，结合云端审计构成三类分流对象[[12]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)：
 
 - **配置漂移（Configuration Drift）**：带外修改触及 HCL 中显式声明的属性，导致真实世界与期望配置冲突。下一次常规 `apply` 会生成反向修改计划，把云端强行拉回 Git 旧值。
-- **状态漂移（State Drift）**：云端发生了外部变动（如次级元数据更新或未在 HCL 中显式声明的可选字段变化），使 `tfstate` 与云端不一致，但并未使当前 HCL 失效[[9]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)。执行 `apply -refresh-only` 即可对齐状态而不改云端对象。
-- **未纳管影子资源（Unmanaged Resources）**：运维人员在控制台直接新建的临时弹性 IP、调试安全组或旁路 S3 桶。因既不在 HCL 也不在 State 中，常规 `terraform plan` 与 HCP Health 对其完全不可见[[9]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)，需依靠 CloudTrail 写事件或云资产盘点发现。
+- **状态漂移（State Drift）**：云端发生了外部变动（如次级元数据更新或未在 HCL 中显式声明的可选字段变化），使 `tfstate` 与云端不一致，但并未使当前 HCL 失效[[12]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)。执行 `apply -refresh-only` 即可对齐状态而不改云端对象。
+- **未纳管影子资源（Unmanaged Resources）**：运维人员在控制台直接新建的临时弹性 IP、调试安全组或旁路 S3 桶。因既不在 HCL 也不在 State 中，常规 `terraform plan` 与 HCP Health 对其完全不可见[[12]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)，需依靠 CloudTrail 写事件或云资产盘点发现。
 
 三者对应不同处置路径：状态漂移只需安全刷新状态；配置漂移先判别合法性再决定回填代码或撤销改动；影子资源则需先核查归属，再清理或经 `import` 块纳管。
 
@@ -85,7 +85,7 @@
 
 ![周检让单次急救漂移的发布碰撞概率高达 72.29%](assets/02-config-drift-reconciliation/fig-03.svg)
 
-对照表打破了两个常见误判。第一，周检 84.0 h（3.5 天）的平均潜伏期远超 48 h 的平均发布间隔，导致 72.29% 的带外急救等不到周五巡检就被例行发布冲毁，月检碰撞率更是高达 93.33%。第二，即便提速至行业常见的日检（24 h，也是 HCP Terraform 默认健康检查的典型间隔[[9]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)），碰撞率仍有 21.31%（无校验机制年均 7.78 次回归，年度概率 99.96%）。只有把缩短发现周期（≤1–4 h 或事件驱动）与变更前 `resource_drift` 85% 拦截校验机制串联起来，年均盲目回写才能压低到 0.06–0.22 次。
+对照表打破了两个常见误判。第一，周检 84.0 h（3.5 天）的平均潜伏期远超 48 h 的平均发布间隔，导致 72.29% 的带外急救等不到周五巡检就被例行发布冲毁，月检碰撞率更是高达 93.33%。第二，即便提速至行业常见的日检（24 h，也是 HCP Terraform 默认健康检查的典型间隔[[12]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)），碰撞率仍有 21.31%（无校验机制年均 7.78 次回归，年度概率 99.96%）。只有把缩短发现周期（≤1–4 h 或事件驱动）与变更前 `resource_drift` 85% 拦截校验机制串联起来，年均盲目回写才能压低到 0.06–0.22 次。
 
 ### 1.4 灵敏度分析：放任 ClickOps 频次会让高频巡检失效
 
@@ -109,17 +109,17 @@
 
 ### 2.1 从已弃用的 `terraform refresh` 到 `-refresh-only` 与 Plan JSON 解析
 
-早期运维常直接跑 `terraform refresh` 检查差异。HashiCorp 官方文档已将该命令正式标为弃用（deprecated），因其未经评审就直接把远端读取结果覆盖写入 State，一旦凭证错配或资源被外部误删，会立即把损坏状态落盘[[6]](https://developer.hashicorp.com/terraform/cli/commands/refresh)。
+早期运维常直接跑 `terraform refresh` 检查差异。HashiCorp 官方文档已将该命令正式标为弃用（deprecated），因其未经评审就直接把远端读取结果覆盖写入 State，一旦凭证错配或资源被外部误删，会立即把损坏状态落盘[[2]](https://developer.hashicorp.com/terraform/cli/commands/refresh)。
 
-2021 年 5 月发布的 Terraform v0.15.4 引入了专用规划模式 `-refresh-only`[[10]](https://github.com/hashicorp/terraform/releases/tag/v0.15.4)，OpenTofu 完整沿用同一语义[[18]](https://opentofu.org/docs/cli/commands/plan/)：
+2021 年 5 月发布的 Terraform v0.15.4 引入了专用规划模式 `-refresh-only`[[3]](https://github.com/hashicorp/terraform/releases/tag/v0.15.4)，OpenTofu 完整沿用同一语义[[13]](https://opentofu.org/docs/cli/commands/plan/)：
 
-- **`plan -refresh-only`**：仅向云 API 发起只读查询，比对 Prior State 与 Live Reality，既不提议修改云端对象也不改写 State。巡检作业常加 `-lock=false` 避免抢锁阻塞业务发布，但告警去重逻辑需静默过滤近 10 分钟内有活跃 CI `apply` 的状态域[[5]](https://developer.hashicorp.com/terraform/cli/commands/plan)。
+- **`plan -refresh-only`**：仅向云 API 发起只读查询，比对 Prior State 与 Live Reality，既不提议修改云端对象也不改写 State。巡检作业常加 `-lock=false` 避免抢锁阻塞业务发布，但告警去重逻辑需静默过滤近 10 分钟内有活跃 CI `apply` 的状态域[[4]](https://developer.hashicorp.com/terraform/cli/commands/plan)。
 - **`apply -refresh-only`**：仅在人工审阅确认「接受带外变更入 State」后执行，只更新状态文件与根模块输出，不向云端发送写请求；它不会改写 `.tf` 源码，仍需配套提交 HCL PR 对齐配置。
 - **禁用 `-refresh=false` 提速反模式**：官方 `plan` 文档明确指出，关闭刷新会跳过远端校验，令引擎对带外漂移完全失明；提速正途是按 [PLT-01](./01-iac-state-blast-radius.md) 切分状态域。
 
-把 `-refresh-only` 接入 CI 定时告警时，有一个极易踩中的退出码盲区。按 CLI 文档，`-detailed-exitcode` 将退出码分为 0（无差异）、1（报错）、2（非空 Diff），许多模板因此只靠 `$? -eq 2` 触发告警。但开源社区 `opentofu/opentofu#3107` 记录了 `-refresh-only -detailed-exitcode` 在部分场景下对带外漂移仍静默返回 0 的问题；该议题于 2025 年 8 月 6 日在 OpenTofu v1.10.5 报告，截至 2026 年 12 月仍处于 `open` 状态[[20]](https://github.com/opentofu/opentofu/issues/3107)。维护者已于 2026 年 2 月 17 日接受该改进需求，复核源码后指出 `Plan.CanApply` 已尝试比对刷新前后状态，疑因特定路径返回空计划等边界条件未触发退出码 2；其中 `#3595` 退出码层重构仅标为潜在代码冲突提示而非硬阻塞，目前仍在排查复现、尚未合入修复。
+把 `-refresh-only` 接入 CI 定时告警时，有一个极易踩中的退出码盲区。按 CLI 文档，`-detailed-exitcode` 将退出码分为 0（无差异）、1（报错）、2（非空 Diff），许多模板因此只靠 `$? -eq 2` 触发告警。但开源社区 `opentofu/opentofu#3107` 记录了 `-refresh-only -detailed-exitcode` 在部分场景下对带外漂移仍静默返回 0 的问题；该议题于 2025 年 8 月 6 日在 OpenTofu v1.10.5 报告，截至 2026 年 12 月仍处于 `open` 状态[[5]](https://github.com/opentofu/opentofu/issues/3107)。维护者已于 2026 年 2 月 17 日接受该改进需求，复核源码后指出 `Plan.CanApply` 已尝试比对刷新前后状态，疑因特定路径返回空计划等边界条件未触发退出码 2；其中 `#3595` 退出码层重构仅标为潜在代码冲突提示而非硬阻塞，目前仍在排查复现、尚未合入修复。
 
-工程上更可靠的判据是直接导出并解析稳定的 Plan JSON 格式[[8]](https://developer.hashicorp.com/terraform/internals/json-format)。规范在顶层明确分离了 `resource_drift`（最新远端状态与上次保存状态的带外差异）与 `resource_changes`（为对齐 HCL 而拟议的变更动作）两个数组。
+工程上更可靠的判据是直接导出并解析稳定的 Plan JSON 格式[[6]](https://developer.hashicorp.com/terraform/internals/json-format)。规范在顶层明确分离了 `resource_drift`（最新远端状态与上次保存状态的带外差异）与 `resource_changes`（为对齐 HCL 而拟议的变更动作）两个数组。
 
 ![只读巡检解析 Plan JSON 的漂移字段可避免退出码静默失明](assets/02-config-drift-reconciliation/fig-05.svg)
 
@@ -164,18 +164,18 @@ echo "IN_SYNC: 0 drifted resources"
 | 引擎 / 方案 | 检测原理 | 发现未纳管影子 | 已知盲区与现状 |
 |---|---|---|---|
 | Terraform / OpenTofu CLI（`-refresh-only` + JSON） | 对比 `tfstate` 与云 API 实时属性 | 否（仅限 State 内） | 需自行错峰调度；OpenTofu 需防 `#3107` 退出码返回 0 盲区 |
-| HCP Terraform Health Assessments | 后台约每 24 小时自动执行只读评估[[9]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health) | 否（仅限显式配置属性） | 不报未使配置失效的状态漂移；要求远程/Agent 模式且上次 Run 成功 |
-| AWS CloudFormation Drift Detection | 异步 `DetectStackDrift` 对比模板与线上属性[[21]](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html) | 否（仅限受支持资源） | 仅检查模板/参数显式设置的属性（忽略默认值）；不自动覆盖嵌套栈；不支持类型报 `NOT_CHECKED` |
-| Snyk `driftctl` | 云 SDK 枚举全账户资源并比对 State[[23]](https://github.com/snyk/driftctl) | 是（可算 IaC 覆盖率） | 自 2023 年 6 月进入维护模式，README 声明不承诺审 PR，不宜作新平台主链路 |
+| HCP Terraform Health Assessments | 后台约每 24 小时自动执行只读评估[[12]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health) | 否（仅限显式配置属性） | 不报未使配置失效的状态漂移；要求远程/Agent 模式且上次 Run 成功 |
+| AWS CloudFormation Drift Detection | 异步 `DetectStackDrift` 对比模板与线上属性[[14]](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html) | 否（仅限受支持资源） | 仅检查模板/参数显式设置的属性（忽略默认值）；不自动覆盖嵌套栈；不支持类型报 `NOT_CHECKED` |
+| Snyk `driftctl` | 云 SDK 枚举全账户资源并比对 State[[15]](https://github.com/snyk/driftctl) | 是（可算 IaC 覆盖率） | 自 2023 年 6 月进入维护模式，README 声明不承诺审 PR，不宜作新平台主链路 |
 | CloudTrail + AWS Config + 自定义对账服务 | 实时监听写事件 + 连续配置历史比对 | 是（捕获带外新建） | 需维护合法 CI 角色白名单与分级工单 SLA 编排 |
 
-AWS CloudFormation Drift Detection 的两条文档约束尤为关键：若某项安全属性依赖云端默认值而未显式写入模板，即便被带外改坏也不会报 `DRIFTED`；对父栈触发 `DetectStackDrift` 不会递归扫描嵌套栈（Nested Stacks），脚本需枚举全部子栈逐一发起检测。行业规模化落地可参考 Cloudflare Customer Zero 团队 2025 年 12 月的实践：治理数百个内部生产账户时，他们搭建了自定义持续漂移检测服务，不断经 Cloudflare API 比对 Terraform 声明状态与线上实际配置，一旦检出带外变动便自动向归属团队创建带分级 SLA 的内部工单[[26]](https://blog.cloudflare.com/shift-left-enterprise-scale/)。
+AWS CloudFormation Drift Detection 的两条文档约束尤为关键：若某项安全属性依赖云端默认值而未显式写入模板，即便被带外改坏也不会报 `DRIFTED`；对父栈触发 `DetectStackDrift` 不会递归扫描嵌套栈（Nested Stacks），脚本需枚举全部子栈逐一发起检测。行业规模化落地可参考 Cloudflare Customer Zero 团队 2025 年 12 月的实践：治理数百个内部生产账户时，他们搭建了自定义持续漂移检测服务，不断经 Cloudflare API 比对 Terraform 声明状态与线上实际配置，一旦检出带外变动便自动向归属团队创建带分级 SLA 的内部工单[[16]](https://blog.cloudflare.com/shift-left-enterprise-scale/)。
 
 ### 2.3 云 API 配额预算算术：从 500 资源到 200,000 资源的限流拐点与事件驱动降耗
 
 第 1 章证明高频检测能把碰撞风险从 72.29% 压低到 1.03%，但资源规模放大后，高频全量轮询会直接耗尽云厂商账户级 API 令牌桶，把正常发布与弹性扩容拖入 `RequestLimitExceeded`。
 
-沿用 [PLT-01](./01-iac-state-blast-radius.md) 与 AWS EC2 官方限流文档一致的令牌桶算例基线（源码见 `calc/02.py` 的 `api_quota_budget` 函数）[[22]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)：单资源刷新平均发出 $`k = 4`$ 次读调用，单账户单区域稳态读补充速率 $`R = 20\text{ req/s}`$（如 `DescribeHosts` 桶容量 $`B = 100\text{ tokens}`$、补充速率 20 tokens/s[[22]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)），对应理论日上限 $`C_{\text{ceiling}} = 20 \times 86{,}400 = 1{,}728{,}000\text{ 次/天}`$（172.8 万次/天）。若全部状态域在同一整点 5 分钟（300 s）内并发触发，整点惊群需求为 $`r_{\text{herd}} = kN / 300`$，在退避开销系数 $`\alpha = 0.40`$ 下单次并发扫描被拉长至 $`T_{\text{wall}}`$。对照方案采用「CloudTrail 事件驱动增量（每小时仅重扫 2% 变动资源）+ 每日 1 次错峰全量备用保障」，日消耗仅为 $`C_{\text{hybrid}} = 1.48\,kN`$。
+沿用 [PLT-01](./01-iac-state-blast-radius.md) 与 AWS EC2 官方限流文档一致的令牌桶算例基线（源码见 `calc/02.py` 的 `api_quota_budget` 函数）[[1]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)：单资源刷新平均发出 $`k = 4`$ 次读调用，单账户单区域稳态读补充速率 $`R = 20\text{ req/s}`$（如 `DescribeHosts` 桶容量 $`B = 100\text{ tokens}`$、补充速率 20 tokens/s[[1]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)），对应理论日上限 $`C_{\text{ceiling}} = 20 \times 86{,}400 = 1{,}728{,}000\text{ 次/天}`$（172.8 万次/天）。若全部状态域在同一整点 5 分钟（300 s）内并发触发，整点惊群需求为 $`r_{\text{herd}} = kN / 300`$，在退避开销系数 $`\alpha = 0.40`$ 下单次并发扫描被拉长至 $`T_{\text{wall}}`$。对照方案采用「CloudTrail 事件驱动增量（每小时仅重扫 2% 变动资源）+ 每日 1 次错峰全量备用保障」，日消耗仅为 $`C_{\text{hybrid}} = 1.48\,kN`$。
 
 运行 `python3 calc/02.py` 得出 5 档规模的预算表：
 
@@ -215,7 +215,7 @@ AWS CloudFormation Drift Detection 的两条文档约束尤为关键：若某项
 
 凌晨 02:10，遭遇突发攻击或合作方出口切换，值班 SRE 通过 Break-Glass 临时调整了 WAF 速率阈值或安全组白名单，02:14 业务恢复。若该状态域开启了每 15 分钟一次的自动纠偏，02:15 巡检 Runner 发现线上与 Git 不符便自动回滚急救规则；02:18 告警复响，SRE 重新手改；02:30 自动化再次抹除，人与控制器随即陷入振荡拉锯（单控制器冲突与速率约束见 [CTL-12](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)）。
 
-根源在于语义缺失：IaC 引擎只能判别「云端与 Git 不一致」，无法分辨「是云端错了（误操作/越权），还是 Git 过时了（合法急救/外部控制器动态调优）」。HCP Terraform 官方文档同样明确坚持只读上报原则：只展示漂移与建议差异，不替用户自动执行回写，始终把撤销漂移还是更新代码的决定权交给人[[9]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)。
+根源在于语义缺失：IaC 引擎只能判别「云端与 Git 不一致」，无法分辨「是云端错了（误操作/越权），还是 Git 过时了（合法急救/外部控制器动态调优）」。HCP Terraform 官方文档同样明确坚持只读上报原则：只展示漂移与建议差异，不替用户自动执行回写，始终把撤销漂移还是更新代码的决定权交给人[[12]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)。
 
 ### 3.2 期望损失决策模型：自动纠偏的数学临界点 $`q^*`$
 
@@ -285,7 +285,7 @@ resource "aws_autoscaling_group" "api_fleet" {
 把巡检真正变成防复发防线，还需在 CI 合并前与值班流程里补上两环：
 
 - **Pre-Apply 漂移交集校验机制**：每次常规业务 PR 生成 `tfplan.json` 后，计算 `resource_drift` 非 `no-op` 地址集合 $`D`$ 与 `resource_changes` 非 `no-op` 地址集合 $`C`$ 的交集。只要 $`D \cap C \neq \emptyset`$，说明本次业务发布将顺手覆盖一条尚未回填的带外漂移，CI 直接阻断自动放行，要求发版人先核对 CloudTrail 操作者记录并完成对账。这正是第 1 章算例中 85% 碰撞拦截率的落地形态。
-- **Break-Glass 绑定回填 SLA**：参考 Cloudflare 检出漂移即自动向归属团队创建带分级 SLA 工单的实践[[26]](https://blog.cloudflare.com/shift-left-enterprise-scale/)，可在申请生产控制台 Break-Glass 临时写权限时同步生成回填工单（建议常规 24 小时 SLA，高危网络/WAF 8 小时 SLA）。事件驱动巡检捕到带外变动后，把 `resource_drift` 明细自动贴进工单并生成草稿 PR（提供「固化进 HCL」或「确认撤销」二选一），由值班者审阅合入后方能结单，从流程上封堵「明天再补 PR」的遗忘漏洞。
+- **Break-Glass 绑定回填 SLA**：参考 Cloudflare 检出漂移即自动向归属团队创建带分级 SLA 工单的实践[[16]](https://blog.cloudflare.com/shift-left-enterprise-scale/)，可在申请生产控制台 Break-Glass 临时写权限时同步生成回填工单（建议常规 24 小时 SLA，高危网络/WAF 8 小时 SLA）。事件驱动巡检捕到带外变动后，把 `resource_drift` 明细自动贴进工单并生成草稿 PR（提供「固化进 HCL」或「确认撤销」二选一），由值班者审阅合入后方能结单，从流程上封堵「明天再补 PR」的遗忘漏洞。
 
 ---
 
@@ -293,11 +293,11 @@ resource "aws_autoscaling_group" "api_fleet" {
 
 存量平台落地 IaC 对账最常见的阻碍，是线上早已堆积了大量早年在控制台手工点出来的网络、存储与急救资源。过去只能靠本地敲命令式 `terraform import`、`state mv` 与 `state rm`，绕过评审直接改写远端状态；一旦漏抄不可变属性，下一次 `apply` 就会触发 `ForceNew` 原地重建。
 
-2021–2024 年间，Terraform 与 OpenTofu 先后补齐 `moved`（v1.1）、`import`（v1.5）与 `removed`（v1.7）三块声明式重构原语[[11]](https://github.com/hashicorp/terraform/releases/tag/v1.1.0)[[12]](https://github.com/hashicorp/terraform/releases/tag/v1.5.0)[[13]](https://github.com/hashicorp/terraform/releases/tag/v1.7.0)[[19]](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)，把高危本地 State 手术改造成了可 Plan 预览、可 PR 双审的标准代码变更。
+2021–2024 年间，Terraform 与 OpenTofu 先后补齐 `moved`（v1.1）、`import`（v1.5）与 `removed`（v1.7）三块声明式重构原语[[17]](https://github.com/hashicorp/terraform/releases/tag/v1.1.0)[[18]](https://github.com/hashicorp/terraform/releases/tag/v1.5.0)[[19]](https://github.com/hashicorp/terraform/releases/tag/v1.7.0)[[11]](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)，把高危本地 State 手术改造成了可 Plan 预览、可 PR 双审的标准代码变更。
 
 ### 4.1 声明式 `import` 块与 `-generate-config-out`：存量资源的批量安全收编
 
-Terraform v1.5.0（2023 年 6 月 12 日）推出配置驱动的 `import` 块与实验性配置生成参数 `-generate-config-out`[[1]](https://developer.hashicorp.com/terraform/language/import)[[2]](https://developer.hashicorp.com/terraform/language/import/generating-configuration)[[12]](https://github.com/hashicorp/terraform/releases/tag/v1.5.0)，v1.7.0（2024 年 1 月 17 日）加入 `for_each` 循环导入[[13]](https://github.com/hashicorp/terraform/releases/tag/v1.7.0)。OpenTofu v1.7.0（2024 年 4 月 30 日）同样落地 `for_each` 循环导入，并进一步支持在 `import.to` 地址索引键中使用动态表达式[[17]](https://opentofu.org/docs/language/import/)[[19]](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)。
+Terraform v1.5.0（2023 年 6 月 12 日）推出配置驱动的 `import` 块与实验性配置生成参数 `-generate-config-out`[[8]](https://developer.hashicorp.com/terraform/language/import)[[20]](https://developer.hashicorp.com/terraform/language/import/generating-configuration)[[18]](https://github.com/hashicorp/terraform/releases/tag/v1.5.0)，v1.7.0（2024 年 1 月 17 日）加入 `for_each` 循环导入[[19]](https://github.com/hashicorp/terraform/releases/tag/v1.7.0)。OpenTofu v1.7.0（2024 年 4 月 30 日）同样落地 `for_each` 循环导入，并进一步支持在 `import.to` 地址索引键中使用动态表达式[[21]](https://opentofu.org/docs/language/import/)[[11]](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)。
 
 ```hcl
 # 方式 A：单资源导入并配合 terraform plan -generate-config-out=generated_import.tf 生成初稿
@@ -324,16 +324,16 @@ import {
 
 使用 `import` 块与配置生成需要提前绕开四条官方与源码级边界：
 
-- **实验性输出与防覆盖**：`-generate-config-out=PATH` 仍为 Experimental，要求目标文件事先不存在以免覆盖已有源码[[2]](https://developer.hashicorp.com/terraform/language/import/generating-configuration)[[5]](https://developer.hashicorp.com/terraform/cli/commands/plan)。
-- **不支持 `for_each`/`count` 自动生成**：配置生成当前无法作用于带 `for_each` 的 `import` 块，也无法生成使用 `count` 或 `for_each` 的目标资源块。Terraform 校验器 `node_resource_validate.go` 会直接报错拦截，OpenTofu 导入文档也明确说明了这一限制[[2]](https://developer.hashicorp.com/terraform/language/import/generating-configuration)[[17]](https://opentofu.org/docs/language/import/)。
+- **实验性输出与防覆盖**：`-generate-config-out=PATH` 仍为 Experimental，要求目标文件事先不存在以免覆盖已有源码[[20]](https://developer.hashicorp.com/terraform/language/import/generating-configuration)[[4]](https://developer.hashicorp.com/terraform/cli/commands/plan)。
+- **不支持 `for_each`/`count` 自动生成**：配置生成当前无法作用于带 `for_each` 的 `import` 块，也无法生成使用 `count` 或 `for_each` 的目标资源块。Terraform 校验器 `node_resource_validate.go` 会直接报错拦截，OpenTofu 导入文档也明确说明了这一限制[[20]](https://developer.hashicorp.com/terraform/language/import/generating-configuration)[[21]](https://opentofu.org/docs/language/import/)。
 - **清理冗余与互斥属性**：自动生成的初稿常混入只读默认值、空值或互斥字段（如安全组行内 `ingress` 与独立规则资源冲突），合入前需人工精简并反复验证 `plan` 达到零修改、零销毁（`0 to add, 0 to change, 0 to destroy`）。
-- **拦截空字符串 ID（`#33505`）**：Terraform v1.5–v1.7.2 曾存在 `id = ""` 引发规划期异常的缺陷（`hashicorp/terraform#33505`），配合 `-generate-config-out` 时甚至会触发 Panic。该问题后经 PR `#34625`（2024 年 2 月 7 日合入并回迁 v1.7 分支）随 v1.7.3 修复[[14]](https://github.com/hashicorp/terraform/issues/33505)[[15]](https://github.com/hashicorp/terraform/pull/34625)。批量生成导入块前，仍应对所有外部 ID 做非空校验。
+- **拦截空字符串 ID（`#33505`）**：Terraform v1.5–v1.7.2 曾存在 `id = ""` 引发规划期异常的缺陷（`hashicorp/terraform#33505`），配合 `-generate-config-out` 时甚至会触发 Panic。该问题后经 PR `#34625`（2024 年 2 月 7 日合入并回迁 v1.7 分支）随 v1.7.3 修复[[22]](https://github.com/hashicorp/terraform/issues/33505)[[23]](https://github.com/hashicorp/terraform/pull/34625)。批量生成导入块前，仍应对所有外部 ID 做非空校验。
 
-导入完成后，`import` 块在后续运行中变为幂等空操作，可在一个发布周期后安全删除[[1]](https://developer.hashicorp.com/terraform/language/import)[[17]](https://opentofu.org/docs/language/import/)。
+导入完成后，`import` 块在后续运行中变为幂等空操作，可在一个发布周期后安全删除[[8]](https://developer.hashicorp.com/terraform/language/import)[[21]](https://opentofu.org/docs/language/import/)。
 
 ### 4.2 `moved` 块：同一状态域内的无损重构与 `count` 转 `for_each`
 
-模块重命名、目录拆分或将整数下标 `count` 改造为键控 `for_each`（根治 [PLT-01](./01-iac-state-blast-radius.md) 的下标漂移问题）时，Terraform v1.1.0 引入的 `moved` 块可在同一状态文件内完成零重建地址重映射[[3]](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)[[11]](https://github.com/hashicorp/terraform/releases/tag/v1.1.0)：
+模块重命名、目录拆分或将整数下标 `count` 改造为键控 `for_each`（根治 [PLT-01](./01-iac-state-blast-radius.md) 的下标漂移问题）时，Terraform v1.1.0 引入的 `moved` 块可在同一状态文件内完成零重建地址重映射[[9]](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)[[17]](https://github.com/hashicorp/terraform/releases/tag/v1.1.0)：
 
 ```hcl
 moved {
@@ -347,11 +347,11 @@ moved {
 }
 ```
 
-两条使用边界需牢记[[3]](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)：`moved` 仅在单一状态文件内生效，既无法跨状态搬迁，也不能把 `resource` 转为 `data`；对于跨团队复用的共享模块，官方文档建议长期保留历史 `moved` 链（引擎支持 `A -> B -> C` 链式追溯），避免过早删除导致尚未升级的下游消费者在跨版本升级时误触重建。
+两条使用边界需牢记[[9]](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)：`moved` 仅在单一状态文件内生效，既无法跨状态搬迁，也不能把 `resource` 转为 `data`；对于跨团队复用的共享模块，官方文档建议长期保留历史 `moved` 链（引擎支持 `A -> B -> C` 链式追溯），避免过早删除导致尚未升级的下游消费者在跨版本升级时误触重建。
 
 ### 4.3 `removed` 块与跨状态零停机迁移：先新态纳管、再旧态遗忘
 
-跨状态拆库或把资源管理权移交至外部控制器（如 Crossplane，见 [PLT-03](./03-kubernetes-operators-crossplane.md)）时，Terraform v1.7.0 与 OpenTofu v1.7.0 同步引入的 `removed` 块可替代命令式 `state rm`[[4]](https://developer.hashicorp.com/terraform/language/state/remove)[[13]](https://github.com/hashicorp/terraform/releases/tag/v1.7.0)[[19]](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)：
+跨状态拆库或把资源管理权移交至外部控制器（如 Crossplane，见 [PLT-03](./03-kubernetes-operators-crossplane.md)）时，Terraform v1.7.0 与 OpenTofu v1.7.0 同步引入的 `removed` 块可替代命令式 `state rm`[[10]](https://developer.hashicorp.com/terraform/language/state/remove)[[19]](https://github.com/hashicorp/terraform/releases/tag/v1.7.0)[[11]](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)：
 
 ```hcl
 removed {
@@ -365,7 +365,7 @@ removed {
 
 跨状态搬迁严格遵循「先新态纳管、再旧态遗忘」顺序。先在新状态域配置 `import` 块并验收 `1 to import, 0 to add, 0 to change, 0 to destroy` 后执行 `apply`。确认接管稳妥后，再在旧状态域移除原资源块并提交 `removed { lifecycle { destroy = false } }`，核实 Plan 明确提示不销毁远端对象后再执行。最后对双边各跑一次 `plan -refresh-only` 确认零漂移。
 
-实战中需留意两条限制。第一，`removed.from` 不允许写单实例键（如 `aws_s3_bucket.data["legacy"]` 或 `[0]`），`hashicorp/terraform#34439`（2023 年 12 月提出，2026 年 7 月 17 日关闭）记录了这一长期限制[[16]](https://github.com/hashicorp/terraform/issues/34439)。在未升级至资源级 `lifecycle { destroy = false }` 的环境里，若仅需移出 `for_each` 中单个实例，声明式绕法是先用 `moved` 将该单实例迁至临时独立地址，再对该地址写 `removed`（或经受审窗口执行 `state rm`）。第二，`removed` 运行于标准 `plan` 刷新周期，若远端 API 已不可达或账户已注销导致刷新报错，仍需降级用 `state rm` 清理僵尸记录。
+实战中需留意两条限制。第一，`removed.from` 不允许写单实例键（如 `aws_s3_bucket.data["legacy"]` 或 `[0]`），`hashicorp/terraform#34439`（2023 年 12 月提出，2026 年 7 月 17 日关闭）记录了这一长期限制[[24]](https://github.com/hashicorp/terraform/issues/34439)。在未升级至资源级 `lifecycle { destroy = false }` 的环境里，若仅需移出 `for_each` 中单个实例，声明式绕法是先用 `moved` 将该单实例迁至临时独立地址，再对该地址写 `removed`（或经受审窗口执行 `state rm`）。第二，`removed` 运行于标准 `plan` 刷新周期，若远端 API 已不可达或账户已注销导致刷新报错，仍需降级用 `state rm` 清理僵尸记录。
 
 ### 4.4 纳管工时与批量校验机制算术：120 个存量 ClickOps 资源的收编对比
 
@@ -386,7 +386,7 @@ removed {
 
 ### 5.1 【公开事故】CircleCI AWS WAF 带外手改与 Terraform Drift Detection 排障复盘（2025 年 4 月）
 
-2025 年 5 月 2 日，CircleCI 在官方社区发布一手事故复盘《Post Incident Report: April 4, 2025 - CircleCI UI Loading & build triggering issues》。文章披露了 2025 年 4 月 4 日 00:16–01:49 UTC（历时 1 小时 33 分钟）全站 UI 无法加载、无法触发构建的中断始末[[24]](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)。
+2025 年 5 月 2 日，CircleCI 在官方社区发布一手事故复盘《Post Incident Report: April 4, 2025 - CircleCI UI Loading & build triggering issues》。文章披露了 2025 年 4 月 4 日 00:16–01:49 UTC（历时 1 小时 33 分钟）全站 UI 无法加载、无法触发构建的中断始末[[25]](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)。
 
 CircleCI 几乎所有基础设施（含前端 AWS WAF）均由 Terraform 托管，但一项 IAM 权限边界配置错误使某个角色保留了绕过 IaC 直接改动 WAF 的权限。00:16 UTC，一名操作员在进行常规安全监控排查时，误以为在执行只读动作，无意间手动修改了 WAF 配置，写入的规则直接阻断了发往 `api.circleci.com` 与 `circleci.com` 两处 CloudFront 分配的正常流量。
 
@@ -395,7 +395,7 @@ CircleCI 几乎所有基础设施（含前端 AWS WAF）均由 Terraform 托管�
 - **00:26–00:52 UTC**：监控报多服务退化与 GitHub Webhook 下跌；因恰逢另一场独立事故收尾，团队耗费二十余分钟排除余波干扰，00:52 UTC 正式立项新事故。
 - **00:52–01:35 UTC**：01:15 UTC 定位到前后端大面积连通失败与 CORS 报错，但团队排查近期部署与基础设施记录毫无头绪。复盘坦承：响应人员默认「所有 WAF 改动都经由 Terraform 且近期无记录」，因而没有优先怀疑 WAF。
 - **01:35 UTC**：在错误规则生效 79 分钟（复盘称「nearly 80 minutes」）后，自动化 Terraform Drift Detection 周期运行，精确报出定义配置与线上生效 WAF 设置的差异，一举锁定根因。
-- **01:41–01:55 UTC**：6 分钟内（01:41 UTC）团队从两处 CloudFront 移除问题规则；01:49 UTC 错误率全面回落，01:55 UTC 确认全面恢复，02:59 UTC 关闭事故[[24]](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)。
+- **01:41–01:55 UTC**：6 分钟内（01:41 UTC）团队从两处 CloudFront 移除问题规则；01:49 UTC 错误率全面回落，01:55 UTC 确认全面恢复，02:59 UTC 关闭事故[[25]](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)。
 
 ![CircleCI 事故中漂移巡检在 79 分钟后定位带外 WAF 变更](assets/02-config-drift-reconciliation/fig-09.svg)
 
@@ -403,13 +403,13 @@ CircleCI 几乎所有基础设施（含前端 AWS WAF）均由 Terraform 托管�
 
 ### 5.2 【公开事故】GitLab.com 过期 Terraform 计划叠加三周环境漂移致全站中断（2023 年 7 月）
 
-2023 年 7 月 7 日，GitLab.com 遭遇全站 S1 中断（公开事故单 `#15997` 与官方事故评审 `#15999`），以真实代价展示了「累积环境漂移 × 过时配置计划回写」的破坏力[[25]](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)。
+2023 年 7 月 7 日，GitLab.com 遭遇全站 S1 中断（公开事故单 `#15997` 与官方事故评审 `#15999`），以真实代价展示了「累积环境漂移 × 过时配置计划回写」的破坏力[[26]](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)。
 
 据 GitLab Infrastructure 团队公开的事故评审 `#15999`：
 
 - **根因**：2023 年 7 月 7 日 16:10 UTC，一条 3 周前为生产数据库升级准备的过时 Terraform 流水线（`config-mgmt` pipeline 2020162）被重启执行。评审明确指出，在这 3 周间隔内生产环境持续积累了环境漂移（environmental drifts），使这份旧配置计划与线上真实环境严重失步；执行过时计划后，引擎判定多项现役生产服务不在旧蓝图预期内，开始批量移除并替换生产资源。
 - **爆发与处置**：16:15 UTC（开跑仅 5 分钟）值班工程师（EOC）收到黑盒探测告警；16:18 UTC 声明 S2，16:20 UTC 因大面积 5xx 升为 S1。直到 18:25 UTC，一名 DBRE 注意到运行中的 Terraform apply 作业。18:28 UTC 初看关联 Merge Request 看似无害，但 18:30 UTC 检查流水线实际 Plan 才发现其中列出了 617 个待销毁的生产资源。18:31 UTC 紧急中止作业，18:34 UTC 跑本地 Plan 盘点丢失资产。
-- **影响与自依赖阻力**：GitLab.com Web 与 API 自 16:25 UTC 至 18:42 UTC 返回 503（2 小时 17 分钟不可用）。关联事故单 `#15997` 另记录 Sidekiq 降级至 19:00 UTC，Container Registry 对无本地 DNS 缓存用户不可用至 19:36 UTC（16:15–19:36 UTC 实际历时 201 分钟，原事故单摘要笔误记为 231 分钟）；15:55–16:17 UTC 少量 git push 需由客户本地重推。由于 Rails Console 与 Teleport 等排障工具本身也依赖恢复干净的 Terraform 状态，团队被迫拆成两个会议室并行抢修：一路绕过 Terraform 恢复业务，一路修复状态与云资源[[25]](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)（控制面自依赖详见 [PLT-05](./05-cicd-pipeline-resilience.md) 与 [PLT-08](./08-break-glass-emergency-delivery.md)）。
+- **影响与自依赖阻力**：GitLab.com Web 与 API 自 16:25 UTC 至 18:42 UTC 返回 503（2 小时 17 分钟不可用）。关联事故单 `#15997` 另记录 Sidekiq 降级至 19:00 UTC，Container Registry 对无本地 DNS 缓存用户不可用至 19:36 UTC（16:15–19:36 UTC 实际历时 201 分钟，原事故单摘要笔误记为 231 分钟）；15:55–16:17 UTC 少量 git push 需由客户本地重推。由于 Rails Console 与 Teleport 等排障工具本身也依赖恢复干净的 Terraform 状态，团队被迫拆成两个会议室并行抢修：一路绕过 Terraform 恢复业务，一路修复状态与云资源[[26]](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)（控制面自依赖详见 [PLT-05](./05-cicd-pipeline-resilience.md) 与 [PLT-08](./08-break-glass-emergency-delivery.md)）。
 
 GitLab `#15999` 留下两条硬教训。第一，Plan 与流水线的时效性需要强校验机制锁死，禁止重启超过短窗口的旧计划，执行前强校验当前 Git HEAD 与最新 State Serial。第二，表面无害的 MR 绝不等同无害的 Apply；在累积数周漂移后，唯有第 3.4 节的 `resource_drift` 交集拦截与 [PLT-01](./01-iac-state-blast-radius.md) 的 OPA 爆炸半径校验机制才能拦住 617 个 `delete` 动作。
 
@@ -417,9 +417,9 @@ GitLab `#15999` 留下两条硬教训。第一，Plan 与流水线的时效性�
 
 以下三条经 GitHub API 核实的开源一手记录说明，引擎自身语义边界同样需要脚本层主动备用保障：
 
-- **OpenTofu `#3107`（2025 年 8 月提出，截至 2026 年 12 月仍为 `open`）**：用户在 OpenTofu v1.10.5 报告运行 `tofu plan -refresh-only -detailed-exitcode` 检测带外漂移时静默返回 0 而非 2[[20]](https://github.com/opentofu/opentofu/issues/3107)。维护者 `@apparentlymart` 于 2026 年 2 月 17 日正式接受该需求，复核源码后指出 `Plan.CanApply` 已尝试在刷新前后状态存在差异时返回 2，问题可能出在特定场景返回 `nil` 计划或特定 Provider 行为。贡献者在主干常规路径测得可返回 2，维护者另标注该改动与 `#3595` 退出码层重构存在潜在合并冲突而非硬阻塞，目前仍待复现解决。生产巡检需统一解析 Plan JSON 的 `resource_drift` 数组。
-- **Terraform `#33505` 与 PR `#34625`（2024 年 2 月 7 日合入，随 v1.7.3 修复）**：当声明式 `import` 块传入空字符串 `id = ""` 时，v1.5–v1.7.2 规划期未给出友好报错而触发未定义行为，配合 `-generate-config-out` 时还会发生 Panic。PR `#34625` 在求值阶段补齐空 ID 校验，经回迁 PR `#34631` 随 v1.7.3 修复[[14]](https://github.com/hashicorp/terraform/issues/33505)[[15]](https://github.com/hashicorp/terraform/pull/34625)。
-- **Terraform `#34439`（2023 年 12 月提出，2026 年 7 月 17 日关闭）**：`removed` 块不允许在 `from` 中填写 `for_each`/`count` 实例键。团队需采用「`moved` 至独立地址 + `removed`」绕行，或升级后改用资源级 `lifecycle { destroy = false }`[[16]](https://github.com/hashicorp/terraform/issues/34439)。
+- **OpenTofu `#3107`（2025 年 8 月提出，截至 2026 年 12 月仍为 `open`）**：用户在 OpenTofu v1.10.5 报告运行 `tofu plan -refresh-only -detailed-exitcode` 检测带外漂移时静默返回 0 而非 2[[5]](https://github.com/opentofu/opentofu/issues/3107)。维护者 `@apparentlymart` 于 2026 年 2 月 17 日正式接受该需求，复核源码后指出 `Plan.CanApply` 已尝试在刷新前后状态存在差异时返回 2，问题可能出在特定场景返回 `nil` 计划或特定 Provider 行为。贡献者在主干常规路径测得可返回 2，维护者另标注该改动与 `#3595` 退出码层重构存在潜在合并冲突而非硬阻塞，目前仍待复现解决。生产巡检需统一解析 Plan JSON 的 `resource_drift` 数组。
+- **Terraform `#33505` 与 PR `#34625`（2024 年 2 月 7 日合入，随 v1.7.3 修复）**：当声明式 `import` 块传入空字符串 `id = ""` 时，v1.5–v1.7.2 规划期未给出友好报错而触发未定义行为，配合 `-generate-config-out` 时还会发生 Panic。PR `#34625` 在求值阶段补齐空 ID 校验，经回迁 PR `#34631` 随 v1.7.3 修复[[22]](https://github.com/hashicorp/terraform/issues/33505)[[23]](https://github.com/hashicorp/terraform/pull/34625)。
+- **Terraform `#34439`（2023 年 12 月提出，2026 年 7 月 17 日关闭）**：`removed` 块不允许在 `from` 中填写 `for_each`/`count` 实例键。团队需采用「`moved` 至独立地址 + `removed`」绕行，或升级后改用资源级 `lifecycle { destroy = false }`[[24]](https://github.com/hashicorp/terraform/issues/34439)。
 
 ### 5.4 【示意】安全组急救规则未回填触发盲目回写复发推演
 
@@ -480,57 +480,57 @@ GitLab `#15999` 留下两条硬教训。第一，Plan 与流水线的时效性�
 
 ## 参考文献
 
-[1] HashiCorp. Terraform Documentation: Import Resources Overview (2025) [https://developer.hashicorp.com/terraform/language/import](https://developer.hashicorp.com/terraform/language/import)
+[1] Amazon Web Services. Amazon EC2 User Guide: Request Throttling for the Amazon EC2 API (2025) [https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)
 
-[2] HashiCorp. Terraform Documentation: Import — Generating Configuration (2025) [https://developer.hashicorp.com/terraform/language/import/generating-configuration](https://developer.hashicorp.com/terraform/language/import/generating-configuration)
+[2] HashiCorp. Terraform CLI Documentation: terraform refresh Command Reference (2025) [https://developer.hashicorp.com/terraform/cli/commands/refresh](https://developer.hashicorp.com/terraform/cli/commands/refresh)
 
-[3] HashiCorp. Terraform Documentation: Refactor Modules with moved Blocks (2025) [https://developer.hashicorp.com/terraform/language/modules/develop/refactoring](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)
+[3] HashiCorp. Terraform CLI Release v0.15.4 — Refresh-Only Planning Mode (2021) [https://github.com/hashicorp/terraform/releases/tag/v0.15.4](https://github.com/hashicorp/terraform/releases/tag/v0.15.4)
 
-[4] HashiCorp. Terraform Documentation: Remove a Resource from Terraform State (removed Blocks) (2025) [https://developer.hashicorp.com/terraform/language/state/remove](https://developer.hashicorp.com/terraform/language/state/remove)
+[4] HashiCorp. Terraform CLI Documentation: terraform plan Command Reference (2025) [https://developer.hashicorp.com/terraform/cli/commands/plan](https://developer.hashicorp.com/terraform/cli/commands/plan)
 
-[5] HashiCorp. Terraform CLI Documentation: terraform plan Command Reference (2025) [https://developer.hashicorp.com/terraform/cli/commands/plan](https://developer.hashicorp.com/terraform/cli/commands/plan)
+[5] OpenTofu Contributors. Issue #3107: -detailed-exitcode Should Exit with Status 2 When -refresh-only Mode Detects Changes Outside of OpenTofu (2025) [https://github.com/opentofu/opentofu/issues/3107](https://github.com/opentofu/opentofu/issues/3107)
 
-[6] HashiCorp. Terraform CLI Documentation: terraform refresh Command Reference (2025) [https://developer.hashicorp.com/terraform/cli/commands/refresh](https://developer.hashicorp.com/terraform/cli/commands/refresh)
+[6] HashiCorp. Terraform Internals Documentation: JSON Output Format (2025) [https://developer.hashicorp.com/terraform/internals/json-format](https://developer.hashicorp.com/terraform/internals/json-format)
 
 [7] HashiCorp. Terraform Documentation: The lifecycle Meta-Argument (2025) [https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle)
 
-[8] HashiCorp. Terraform Internals Documentation: JSON Output Format (2025) [https://developer.hashicorp.com/terraform/internals/json-format](https://developer.hashicorp.com/terraform/internals/json-format)
+[8] HashiCorp. Terraform Documentation: Import Resources Overview (2025) [https://developer.hashicorp.com/terraform/language/import](https://developer.hashicorp.com/terraform/language/import)
 
-[9] HashiCorp. HCP Terraform Documentation: Health Assessments and Drift Detection (2025) [https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)
+[9] HashiCorp. Terraform Documentation: Refactor Modules with moved Blocks (2025) [https://developer.hashicorp.com/terraform/language/modules/develop/refactoring](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)
 
-[10] HashiCorp. Terraform CLI Release v0.15.4 — Refresh-Only Planning Mode (2021) [https://github.com/hashicorp/terraform/releases/tag/v0.15.4](https://github.com/hashicorp/terraform/releases/tag/v0.15.4)
+[10] HashiCorp. Terraform Documentation: Remove a Resource from Terraform State (removed Blocks) (2025) [https://developer.hashicorp.com/terraform/language/state/remove](https://developer.hashicorp.com/terraform/language/state/remove)
 
-[11] HashiCorp. Terraform CLI Release v1.1.0 — Declarative moved Blocks (2021) [https://github.com/hashicorp/terraform/releases/tag/v1.1.0](https://github.com/hashicorp/terraform/releases/tag/v1.1.0)
+[11] OpenTofu. Release v1.7.0 — Declarative removed Blocks and Loopable Import Blocks (2024) [https://github.com/opentofu/opentofu/releases/tag/v1.7.0](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)
 
-[12] HashiCorp. Terraform CLI Release v1.5.0 — Config-Driven Import and Configuration Generation (2023) [https://github.com/hashicorp/terraform/releases/tag/v1.5.0](https://github.com/hashicorp/terraform/releases/tag/v1.5.0)
+[12] HashiCorp. HCP Terraform Documentation: Health Assessments and Drift Detection (2025) [https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)
 
-[13] HashiCorp. Terraform CLI Release v1.7.0 — Declarative removed Blocks and for_each in Import Blocks (2024) [https://github.com/hashicorp/terraform/releases/tag/v1.7.0](https://github.com/hashicorp/terraform/releases/tag/v1.7.0)
+[13] OpenTofu. CLI Documentation: tofu plan (-refresh-only and -detailed-exitcode) (2025) [https://opentofu.org/docs/cli/commands/plan/](https://opentofu.org/docs/cli/commands/plan/)
 
-[14] HashiCorp Terraform Contributors. Issue #33505: Import Block with Empty id Causes Plan Error/Panic (2023) [https://github.com/hashicorp/terraform/issues/33505](https://github.com/hashicorp/terraform/issues/33505)
+[14] Amazon Web Services. AWS CloudFormation User Guide: Detect Unmanaged Configuration Changes to Stacks and Resources with Drift Detection (2025) [https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html)
 
-[15] HashiCorp Terraform Contributors. Pull Request #34625: Fix Panic When Import ID Is Empty String (Merged 2024-02-07) (2024) [https://github.com/hashicorp/terraform/pull/34625](https://github.com/hashicorp/terraform/pull/34625)
+[15] Snyk. driftctl: Detect, Track and Alert on Infrastructure Drift (Maintenance Mode Notice) (2023) [https://github.com/snyk/driftctl](https://github.com/snyk/driftctl)
 
-[16] HashiCorp Terraform Contributors. Issue #34439: Removed Block — Instance Support Limitation (2023) [https://github.com/hashicorp/terraform/issues/34439](https://github.com/hashicorp/terraform/issues/34439)
+[16] Chase Catelli, Ryan Pesek, Derek Pitts (Cloudflare). Shifting Left at Enterprise Scale: How We Manage Cloudflare with Infrastructure as Code (2025) [https://blog.cloudflare.com/shift-left-enterprise-scale/](https://blog.cloudflare.com/shift-left-enterprise-scale/)
 
-[17] OpenTofu. Language Documentation: Declarative import Blocks (2025) [https://opentofu.org/docs/language/import/](https://opentofu.org/docs/language/import/)
+[17] HashiCorp. Terraform CLI Release v1.1.0 — Declarative moved Blocks (2021) [https://github.com/hashicorp/terraform/releases/tag/v1.1.0](https://github.com/hashicorp/terraform/releases/tag/v1.1.0)
 
-[18] OpenTofu. CLI Documentation: tofu plan (-refresh-only and -detailed-exitcode) (2025) [https://opentofu.org/docs/cli/commands/plan/](https://opentofu.org/docs/cli/commands/plan/)
+[18] HashiCorp. Terraform CLI Release v1.5.0 — Config-Driven Import and Configuration Generation (2023) [https://github.com/hashicorp/terraform/releases/tag/v1.5.0](https://github.com/hashicorp/terraform/releases/tag/v1.5.0)
 
-[19] OpenTofu. Release v1.7.0 — Declarative removed Blocks and Loopable Import Blocks (2024) [https://github.com/opentofu/opentofu/releases/tag/v1.7.0](https://github.com/opentofu/opentofu/releases/tag/v1.7.0)
+[19] HashiCorp. Terraform CLI Release v1.7.0 — Declarative removed Blocks and for_each in Import Blocks (2024) [https://github.com/hashicorp/terraform/releases/tag/v1.7.0](https://github.com/hashicorp/terraform/releases/tag/v1.7.0)
 
-[20] OpenTofu Contributors. Issue #3107: -detailed-exitcode Should Exit with Status 2 When -refresh-only Mode Detects Changes Outside of OpenTofu (2025) [https://github.com/opentofu/opentofu/issues/3107](https://github.com/opentofu/opentofu/issues/3107)
+[20] HashiCorp. Terraform Documentation: Import — Generating Configuration (2025) [https://developer.hashicorp.com/terraform/language/import/generating-configuration](https://developer.hashicorp.com/terraform/language/import/generating-configuration)
 
-[21] Amazon Web Services. AWS CloudFormation User Guide: Detect Unmanaged Configuration Changes to Stacks and Resources with Drift Detection (2025) [https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html)
+[21] OpenTofu. Language Documentation: Declarative import Blocks (2025) [https://opentofu.org/docs/language/import/](https://opentofu.org/docs/language/import/)
 
-[22] Amazon Web Services. Amazon EC2 User Guide: Request Throttling for the Amazon EC2 API (2025) [https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)
+[22] HashiCorp Terraform Contributors. Issue #33505: Import Block with Empty id Causes Plan Error/Panic (2023) [https://github.com/hashicorp/terraform/issues/33505](https://github.com/hashicorp/terraform/issues/33505)
 
-[23] Snyk. driftctl: Detect, Track and Alert on Infrastructure Drift (Maintenance Mode Notice) (2023) [https://github.com/snyk/driftctl](https://github.com/snyk/driftctl)
+[23] HashiCorp Terraform Contributors. Pull Request #34625: Fix Panic When Import ID Is Empty String (Merged 2024-02-07) (2024) [https://github.com/hashicorp/terraform/pull/34625](https://github.com/hashicorp/terraform/pull/34625)
 
-[24] CircleCI. Post Incident Report: April 4, 2025 — CircleCI UI Loading & Build Triggering Issues (2025) [https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)
+[24] HashiCorp Terraform Contributors. Issue #34439: Removed Block — Instance Support Limitation (2023) [https://github.com/hashicorp/terraform/issues/34439](https://github.com/hashicorp/terraform/issues/34439)
 
-[25] GitLab Infrastructure. Incident Review #15999: Site-Wide Outage for GitLab.com — Stale Terraform Pipeline #15997 (2023) [https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)
+[25] CircleCI. Post Incident Report: April 4, 2025 — CircleCI UI Loading & Build Triggering Issues (2025) [https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)
 
-[26] Chase Catelli, Ryan Pesek, Derek Pitts (Cloudflare). Shifting Left at Enterprise Scale: How We Manage Cloudflare with Infrastructure as Code (2025) [https://blog.cloudflare.com/shift-left-enterprise-scale/](https://blog.cloudflare.com/shift-left-enterprise-scale/)
+[26] GitLab Infrastructure. Incident Review #15999: Site-Wide Outage for GitLab.com — Stale Terraform Pipeline #15997 (2023) [https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)
 
 ---
 

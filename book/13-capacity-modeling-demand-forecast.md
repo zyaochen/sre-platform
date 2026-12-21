@@ -4,11 +4,11 @@
 
 ## 核心结论
 
-- **横向扩容存在负扩展拐点**：按 Neil Gunther 通用扩展定律（USL）[[19]](https://arxiv.org/abs/0808.1431)，当串行竞争系数 $`\sigma = 0.02`$、节点间一致性惩罚 $`\kappa = 0.0005`$ 时，集群在 44 节点（理论拐点 $`N^* = 44.27`$）达到 15.68× 峰值吞吐；扩至 100 节点反跌至 12.61×（单节点效率仅 12.6%）。2020 年 11 月 Amazon Kinesis 前端小规模扩容即因节点间全互联线程耗尽引发逾 17 小时中断（05:15–22:23 PST）[[24]](https://aws.amazon.com/message/11201/)。
+- **横向扩容存在负扩展拐点**：按 Neil Gunther 通用扩展定律（USL）[[1]](https://arxiv.org/abs/0808.1431)，当串行竞争系数 $`\sigma = 0.02`$、节点间一致性惩罚 $`\kappa = 0.0005`$ 时，集群在 44 节点（理论拐点 $`N^* = 44.27`$）达到 15.68× 峰值吞吐；扩至 100 节点反跌至 12.61×（单节点效率仅 12.6%）。2020 年 11 月 Amazon Kinesis 前端小规模扩容即因节点间全互联线程耗尽引发逾 17 小时中断（05:15–22:23 PST）[[2]](https://aws.amazon.com/message/11201/)。
 - **交付提前期同时放大增长项与安全库存**：在基线 20,000 req/s、月增 6%、大促 1.80×、单月误差 $`\sigma_m = 1{,}200\text{ req/s}`$、99% 服务水平（$`z = 2.326`$）、15% 缓冲与 3 AZ N+1 条件下，提前期由 0.25 月（约 1 周）拉长至 6.0 月，安全库存从 1,395.6 增至 6,837.0 req/s。对应 3-AZ 目标容量从 65.42k（264 实例）升至 99.88k req/s（402 实例），增幅达 52.7%。缩短提前期 $`L`$ 的成本杠杆远大于单纯微调预测参数。
-- **多可用区静态稳定的经济拐点受单区固定开销摊薄支配**：按静态稳定原则预置容错算力[[7]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)[[11]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-your-workload-to-withstand-component-failures.html)，N+1 额外冗余从 3 AZ 的 50.00%（单区常态 66.67%）降至 4 AZ 的 33.33% 与 5 AZ 的 25.00%。计入每 AZ 1,800 USD/month 固定平台开销（示意）后，基线算力 12,000 USD/month 的小规模业务由 4 AZ 扩至 5 AZ 月增 800 USD/month；而 60,000 USD/month 的中规模业务由 3 AZ 升至 4 AZ 可净省 8,200 USD/month。
-- **端到端容量被扇出后的最窄隐蔽配额锁死**：在 1:3:5 三级调用链（累计扇出 1× / 3× / 15×）应对 3.00×（30,000 req/s）大促时，即便前端扩至 90 副本（4.50×），单 EIP AWS NAT 网关 55,000 并发连接上限[[14]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)也会在 1.53×（15,278 req/s）处率先触顶。32 GiB RDS PostgreSQL 默认 3,599 可用连接上限[[16]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)会在 1.79×（17,900 req/s）处打满，超时后 2 次重试更将底层扇出由 15× 放大至 45×。
-- **被动扩缩在突发与网络阻塞期可能反向拆台**：开场爬坡 1,500 req/s/min 下，240 s（4.00 min）冷态扩容要求至少 30.0% 静态缓冲（+6,000 req/s），预热池压至 75 s（1.25 min）才可降至 9.4%。若缩容路径受裸 CPU 信号驱动而缺乏保护，下游丢包令线程阻塞反而拉低 CPU 触发误缩容。Slack 2021 年 1 月 4 日假期回归高峰中断即为实证：其 Web 层虽同时监控 CPU 与 Apache 线程，仍因低 CPU 信号先触发误缩容[[23]](https://slack.engineering/slacks-outage-on-january-4th-2021/)。
+- **多可用区静态稳定的经济拐点受单区固定开销摊薄支配**：按静态稳定原则预置容错算力[[3]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)[[4]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-your-workload-to-withstand-component-failures.html)，N+1 额外冗余从 3 AZ 的 50.00%（单区常态 66.67%）降至 4 AZ 的 33.33% 与 5 AZ 的 25.00%。计入每 AZ 1,800 USD/month 固定平台开销（示意）后，基线算力 12,000 USD/month 的小规模业务由 4 AZ 扩至 5 AZ 月增 800 USD/month；而 60,000 USD/month 的中规模业务由 3 AZ 升至 4 AZ 可净省 8,200 USD/month。
+- **端到端容量被扇出后的最窄隐蔽配额锁死**：在 1:3:5 三级调用链（累计扇出 1× / 3× / 15×）应对 3.00×（30,000 req/s）大促时，即便前端扩至 90 副本（4.50×），单 EIP AWS NAT 网关 55,000 并发连接上限[[5]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)也会在 1.53×（15,278 req/s）处率先触顶。32 GiB RDS PostgreSQL 默认 3,599 可用连接上限[[6]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)会在 1.79×（17,900 req/s）处打满，超时后 2 次重试更将底层扇出由 15× 放大至 45×。
+- **被动扩缩在突发与网络阻塞期可能反向拆台**：开场爬坡 1,500 req/s/min 下，240 s（4.00 min）冷态扩容要求至少 30.0% 静态缓冲（+6,000 req/s），预热池压至 75 s（1.25 min）才可降至 9.4%。若缩容路径受裸 CPU 信号驱动而缺乏保护，下游丢包令线程阻塞反而拉低 CPU 触发误缩容。Slack 2021 年 1 月 4 日假期回归高峰中断即为实证：其 Web 层虽同时监控 CPU 与 Apache 线程，仍因低 CPU 信号先触发误缩容[[7]](https://slack.engineering/slacks-outage-on-january-4th-2021/)。
 
 本篇是全书「容量与经济性」维度的起点。平台工程在前三阶段解决声明式基础层边界、交付自依赖与多集群隔离之后，随之面对的核心命题是在物理资源约束与云账单压力之间建立可复算的容量模型。后续的生产压测（`PLT-14`）、云配额枯竭治理（`PLT-15`）与 FinOps 单位成本优化（`PLT-16`），均以此处的资源映射、安全库存公式与瓶颈木桶模型为基础。
 
@@ -31,13 +31,13 @@
 
 ### 1.1 业务指标到资源向量的多维映射与混合负载漂移
 
-业务侧提出的往往是业务指标（DAU、订单峰值、大促并发、开售点击率），平台侧交付的则是多维硬件与配额向量（接入层 vCPU、缓存内存、数据库 IOPS、存储与网络带宽、连接槽位）。Google SRE Book《Handling Overload》指出，单用全局 QPS 衡量容量容易失真，因为不同请求（如不同客户端或时段）对资源的消耗可能相差悬殊且会随软件版本漂移[[3]](https://sre.google/sre-book/handling-overload/)。
+业务侧提出的往往是业务指标（DAU、订单峰值、大促并发、开售点击率），平台侧交付的则是多维硬件与配额向量（接入层 vCPU、缓存内存、数据库 IOPS、存储与网络带宽、连接槽位）。Google SRE Book《Handling Overload》指出，单用全局 QPS 衡量容量容易失真，因为不同请求（如不同客户端或时段）对资源的消耗可能相差悬殊且会随软件版本漂移[[8]](https://sre.google/sre-book/handling-overload/)。
 
 更贴近生产的做法是建立资源消耗映射矩阵 $`\mathbf{A}`$。设系统包含 $`m`$ 类核心请求，峰值到达率组成业务需求向量 $`\mathbf{b} = [b_1, \dots, b_m]^T`$；底层包含 $`r`$ 维资源，第 $`j`$ 类请求对第 $`i`$ 维资源的边际消耗为 $`a_{ij}`$，常驻基线开销（内核、Sidecar、监控代理、连接池保活）为 $`\mathbf{u}_{\text{fixed}}`$，则净资源需求向量为：
 
 $$\mathbf{u} = \mathbf{A} \cdot \mathbf{b} + \mathbf{u}_{\text{fixed}}$$
 
-Google《Site Reliability Workbook》中的 Non-Abstract Large System Design（NALSD）要求从架构草图起就逐维算出具体吞吐与 I/O。例如原文核算 ClickMap 与 QueryMap 在 $`1.02 \times 10^6\text{ queries/sec}`$、每条 2 KB 下直接对应 2.04 GB/sec（约 16 Gbps）网络带宽，从而提前暴露网络瓶颈[[6]](https://sre.google/workbook/non-abstract-design/)。
+Google《Site Reliability Workbook》中的 Non-Abstract Large System Design（NALSD）要求从架构草图起就逐维算出具体吞吐与 I/O。例如原文核算 ClickMap 与 QueryMap 在 $`1.02 \times 10^6\text{ queries/sec}`$、每条 2 KB 下直接对应 2.04 GB/sec（约 16 Gbps）网络带宽，从而提前暴露网络瓶颈[[9]](https://sre.google/workbook/non-abstract-design/)。
 
 大促与极端活动期间，混合负载漂移（Workload Mix Shift）还会令系数矩阵 $`\mathbf{A}`$ 自身跳变：
 
@@ -51,7 +51,7 @@ Google《Site Reliability Workbook》中的 Non-Abstract Large System Design（N
 
 测准单节点吞吐后，将单节点容量乘以节点数 $`N`$ 仍会高估集群真实容量。Amdahl 定律指出串行比例 $`\sigma`$ 使最大加速比止步于 $`1/\sigma`$，但仍假设吞吐随 $`N`$ 单调不减。现实中，带分布式锁的数据库、全互联心跳舰队或共享缓存同步集群越过某一规模后，继续加节点会使总吞吐绝对下降。
 
-Neil J. Gunther 提出的通用扩展定律（USL）以有理函数刻画这一负扩展特性[[19]](https://arxiv.org/abs/0808.1431)：
+Neil J. Gunther 提出的通用扩展定律（USL）以有理函数刻画这一负扩展特性[[1]](https://arxiv.org/abs/0808.1431)：
 
 $$C(N) = \frac{N}{1 + \sigma (N - 1) + \kappa N (N - 1)}$$
 
@@ -77,7 +77,7 @@ $$N^* = \sqrt{\frac{1 - \sigma}{\kappa}}$$
 
 数字揭示了两处反直觉现象：在 1–8 节点的小规模压测期，USL（6.85×）与 Amdahl（7.02×）差异甚微，单节点效率高达 85.6%，极易误判为近似线性；可一旦越过 44 节点（15.68× 峰值），继续扩容到 100 节点虽使硬件开销翻倍有余，有效吞吐反倒跌回 12.61×（低于 32 节点），87.4% 算力耗散在跨节点协调中。
 
-规避 USL 负扩展的工程手段是限制单个同步域规模：Google SRE Book《Load Balancing in the Datacenter》通过确定性 Subsetting 把每个客户端连接的后端池约束在固定子集内[[2]](https://sre.google/sre-book/load-balancing-datacenter/)；AWS Well-Architected `REL10-BP03` 则以隔舱和单元化（Cellularization）限制单 Cell 最大规模，靠水平复制独立 Cell 扩容[[10]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_use_bulkhead.html)。第 5.2 节 Amazon Kinesis 2020 年中断便是单舰队 $`O(N^2)`$ 互联越界的直接后果[[24]](https://aws.amazon.com/message/11201/)。
+规避 USL 负扩展的工程手段是限制单个同步域规模：Google SRE Book《Load Balancing in the Datacenter》通过确定性 Subsetting 把每个客户端连接的后端池约束在固定子集内[[10]](https://sre.google/sre-book/load-balancing-datacenter/)；AWS Well-Architected `REL10-BP03` 则以隔舱和单元化（Cellularization）限制单 Cell 最大规模，靠水平复制独立 Cell 扩容[[11]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_use_bulkhead.html)。第 5.2 节 Amazon Kinesis 2020 年中断便是单舰队 $`O(N^2)`$ 互联越界的直接后果[[2]](https://aws.amazon.com/message/11201/)。
 
 ### 1.3 排队论利用率拐点与 USE 方法的容量标定
 
@@ -98,9 +98,9 @@ $$\frac{E[T]}{E[S]} = 1 + \frac{\rho}{1 - \rho} \cdot \frac{1 + c_s^2}{2}$$
 | 0.90 | 5.50× | 10.00× | 23.50× |
 | 0.95 | 10.50× | 20.00× | 48.50× |
 
-对含慢查询或 GC 抖动的在线服务（$`c_s \approx 1 \text{–} 2`$），利用率由 0.50 推至 0.85 时平均响应倍数由 3.50× 跃升至 15.17×，进入 0.95 则达 48.50×。AWS Builders' Library《Using load shedding to avoid overload》指出，极端过载时大量请求积压在 TCP 接收缓冲区中，待服务端读出时客户端早已超时，算力全部消耗在无效重试上[[8]](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/)。
+对含慢查询或 GC 抖动的在线服务（$`c_s \approx 1 \text{–} 2`$），利用率由 0.50 推至 0.85 时平均响应倍数由 3.50× 跃升至 15.17×，进入 0.95 则达 48.50×。AWS Builders' Library《Using load shedding to avoid overload》指出，极端过载时大量请求积压在 TCP 接收缓冲区中，待服务端读出时客户端早已超时，算力全部消耗在无效重试上[[12]](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/)。
 
-标定单实例安全有效容量 $`C_{\text{unit}}`$ 需采用 Brendan Gregg 的 USE 方法（Utilization, Saturation, Errors），对每一项资源检查利用率、饱和度与错误数[[18]](https://www.brendangregg.com/usemethod.html)：
+标定单实例安全有效容量 $`C_{\text{unit}}`$ 需采用 Brendan Gregg 的 USE 方法（Utilization, Saturation, Errors），对每一项资源检查利用率、饱和度与错误数[[13]](https://www.brendangregg.com/usemethod.html)：
 
 - **Utilization（利用率）**：资源处于繁忙状态的时间或空间占比。时延敏感型无状态服务的稳态目标利用率通常锚定在 50%–65%，有状态存储层压低至 40%–55%（排队论控制约束详见兄弟书 `CTL-02`）。
 - **Saturation（饱和度）**：资源无法立即消化而排队的额外工作量（如 CPU run-queue、Linux PSI `some avg10`、磁盘 I/O 队列、连接池等待队列）。平均 CPU 仅 55% 时，单核软中断打满或磁盘排队陡增同样标志拐点已至。
@@ -120,11 +120,11 @@ $$\frac{E[T]}{E[S]} = 1 + \frac{\rho}{1 - \rho} \cdot \frac{1 + c_s^2}{2}$$
 
 1. **当前基线峰值 $`D_0`$**：取近期 28–90 天剔除单分钟异常毛刺后的日常高峰 P99（而非全天均值）。
 2. **有机增长趋势项 $`(1 + g)^L`$**：设月复合有机增长率为 $`g`$，供给交付提前期为 $`L`$（月）。待新容量正式交付上线时，日常基线已自然增长至 $`D_{\text{trend}}(L) = D_0 \cdot (1 + g)^L`$。
-3. **周期与大促季节性项 $`M_{\text{season}}`$**：业务流量同时包含日内、周内、月结与年度大促周期。Meta 开源的 Prophet 以可分解回归模型将时间序列拆为非线性趋势 $`g(t)`$、傅里叶级数拟合的多重季节项 $`s(t)`$、用户显式标注的节假日/大促事件项 $`h(t)`$ 与残差 $`\epsilon_t`$[[20]](https://github.com/meta/prophet)：
+3. **周期与大促季节性项 $`M_{\text{season}}`$**：业务流量同时包含日内、周内、月结与年度大促周期。Meta 开源的 Prophet 以可分解回归模型将时间序列拆为非线性趋势 $`g(t)`$、傅里叶级数拟合的多重季节项 $`s(t)`$、用户显式标注的节假日/大促事件项 $`h(t)`$ 与残差 $`\epsilon_t`$[[14]](https://github.com/meta/prophet)：
 
 $$y(t) = g(t) + s(t) + h(t) + \epsilon_t$$
 
-   当大促振幅随业务体量等比放大时，采用乘法季节因子 $`M_{\text{season}}`$，得提前期终点的峰值需求 $`D_{\text{peak}}(L) = D_{\text{trend}}(L) \cdot M_{\text{season}}`$。AWS EC2 Auto Scaling Predictive Scaling 可通过机器学习识别重复的日/周周期提前扩容[[12]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html)，但对历史曲线中从未出现的一次性营销活动或爆款首发无能为力，此类外生增量需由业务侧以显式事件项注入 $`h(t)`$。
+   当大促振幅随业务体量等比放大时，采用乘法季节因子 $`M_{\text{season}}`$，得提前期终点的峰值需求 $`D_{\text{peak}}(L) = D_{\text{trend}}(L) \cdot M_{\text{season}}`$。AWS EC2 Auto Scaling Predictive Scaling 可通过机器学习识别重复的日/周周期提前扩容[[15]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html)，但对历史曲线中从未出现的一次性营销活动或爆款首发无能为力，此类外生增量需由业务侧以显式事件项注入 $`h(t)`$。
 4. **提前期安全库存 $`SS(L, z)`$**：设单月预测残差标准差为 $`\sigma_m`$。在各月预测误差近似独立同分布下，跨越交付提前期 $`L`$ 个月的累积误差标准差按 $`\sqrt{L}`$ 放大（$`\sigma_L = \sigma_m \sqrt{L}`$）。对应单侧服务水平系数 $`z`$（95% 取 $`1.645`$、99% 取 $`2.326`$、99.9% 取 $`3.090`$），安全库存为：
 
 $$SS(L, z) = z \cdot \sigma_m \cdot \sqrt{L}$$
@@ -133,7 +133,7 @@ $$SS(L, z) = z \cdot \sigma_m \cdot \sqrt{L}$$
 
 $$C_{\text{target}} = \left[ D_0 (1 + g)^L \cdot M_{\text{season}} + z \cdot \sigma_m \sqrt{L} \right] \cdot (1 + h) \cdot \frac{K}{K - k}$$
 
-日常短期监测可辅以 Prometheus 原生函数[[22]](https://prometheus.io/docs/prometheus/latest/querying/functions/)：用 `quantile_over_time` 抽去噪峰值、用 `predict_linear` 做简单线性趋势告警，或在启用 `--enable-feature=promql-experimental-functions` 后使用 `double_exponential_smoothing`。该函数在 Prometheus v2 曾称 `holt_winters`，v3 文档更正为不含三重季节项的 Holt 双指数平滑[[22]](https://prometheus.io/docs/prometheus/latest/querying/functions/)。中长期采购订单仍需以带多季节分解的完整五项公式为准。
+日常短期监测可辅以 Prometheus 原生函数[[16]](https://prometheus.io/docs/prometheus/latest/querying/functions/)：用 `quantile_over_time` 抽去噪峰值、用 `predict_linear` 做简单线性趋势告警，或在启用 `--enable-feature=promql-experimental-functions` 后使用 `double_exponential_smoothing`。该函数在 Prometheus v2 曾称 `holt_winters`，v3 文档更正为不含三重季节项的 Holt 双指数平滑[[16]](https://prometheus.io/docs/prometheus/latest/querying/functions/)。中长期采购订单仍需以带多季节分解的完整五项公式为准。
 
 ### 2.2 完整容量公式算例：交付提前期与服务水平如何推高预留规模
 
@@ -178,11 +178,11 @@ $$SS_{\text{var}} = z \cdot \sqrt{L \cdot \sigma_m^2 + (\Delta D)^2 \cdot \sigma
 
 ### 2.3 供给延迟与冷启动窗口：为何自动扩缩兜不住大促开场前 5 分钟
 
-除按月计的采购提前期外，大促开售的分钟级瞬态还受限于自动扩缩的反应延迟 $`T_{\text{scale}}`$。Kubernetes HorizontalPodAutoscaler（`autoscaling/v2`）的期望副本计算公式为[[21]](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)：
+除按月计的采购提前期外，大促开售的分钟级瞬态还受限于自动扩缩的反应延迟 $`T_{\text{scale}}`$。Kubernetes HorizontalPodAutoscaler（`autoscaling/v2`）的期望副本计算公式为[[17]](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)：
 
 $$\text{desiredReplicas} = \left\lceil \text{currentReplicas} \times \frac{\text{currentMetricValue}}{\text{desiredMetricValue}} \right\rceil$$
 
-缩容时 HPA 依据 `behavior.scaleDown.stabilizationWindowSeconds`（默认 300 s）取窗口内最高期望值防抖动[[21]](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)；AWS EC2 Auto Scaling 目标追踪策略同样依赖实例预热时间（Instance Warmup）过滤冷机指标噪声[[13]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html)。但冷态扩容完整走完四段串行路径并不轻松：
+缩容时 HPA 依据 `behavior.scaleDown.stabilizationWindowSeconds`（默认 300 s）取窗口内最高期望值防抖动[[17]](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)；AWS EC2 Auto Scaling 目标追踪策略同样依赖实例预热时间（Instance Warmup）过滤冷机指标噪声[[18]](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html)。但冷态扩容完整走完四段串行路径并不轻松：
 
 1. 指标抓取与窗口确认：60 s；
 2. 云节点申请启动与入群：90 s；
@@ -199,13 +199,13 @@ $$\text{desiredReplicas} = \left\lceil \text{currentReplicas} \times \frac{\text
 
 ### 3.1 静态稳定与双模态失稳：为何故障时不能指望控制面救火
 
-AWS Builders' Library《Static stability using Availability Zones》与 Well-Architected `REL11-BP05` 将「故障时依赖控制面动态扩容恢复」界定为双模态行为（Bimodal Behavior），即正常态与故障态走两条完全不同的运行路径[[7]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)[[11]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-your-workload-to-withstand-component-failures.html)。单 AZ 故障期间指望事后扩容会连续遭遇三重阻断：
+AWS Builders' Library《Static stability using Availability Zones》与 Well-Architected `REL11-BP05` 将「故障时依赖控制面动态扩容恢复」界定为双模态行为（Bimodal Behavior），即正常态与故障态走两条完全不同的运行路径[[3]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)[[4]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-your-workload-to-withstand-component-failures.html)。单 AZ 故障期间指望事后扩容会连续遭遇三重阻断：
 
-- **控制面共因降级**：云厂商尽量将数据面与控制面解耦，使已有实例靠本地状态持续运转，但区域级故障期间创建/修改实例的控制面 API 极易限流或失灵[[7]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)（控制面自依赖详见 `PLT-05`）。
+- **控制面共因降级**：云厂商尽量将数据面与控制面解耦，使已有实例靠本地状态持续运转，但区域级故障期间创建/修改实例的控制面 API 极易限流或失灵[[3]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)（控制面自依赖详见 `PLT-05`）。
 - **同区租户挤兑库存**：受损 AZ 的大量租户会在同一分钟向健康 AZ 发起 Auto Scaling 请求，触发云端库存枯竭或配额撞顶（详见 `PLT-15`）。
-- **级联过载早于新机就绪**：健康 AZ 在等待新机拉起的 4–10 分钟内承受 150% 瞬时流量，利用率越过 95% 引发 M/G/1 延迟发散与健康检查连锁摘除[[4]](https://sre.google/sre-book/addressing-cascading-failures/)。
+- **级联过载早于新机就绪**：健康 AZ 在等待新机拉起的 4–10 分钟内承受 150% 瞬时流量，利用率越过 95% 引发 M/G/1 延迟发散与健康检查连锁摘除[[19]](https://sre.google/sre-book/addressing-cascading-failures/)。
 
-静态稳定架构在故障前即把容错算力预置于各健康 AZ：单区失联后，数据面负载均衡直接摘除故障区，剩余 AZ 不调用任何创建 API 即可平稳承接全量峰值，Auto Scaling 仅在后台异步补充损耗冗余。正如 AWS 官方所述，采用 3 AZ 时预先超配 50% 容量，使每个 AZ 常态运行在压测承载上限的约 66%[[7]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)。
+静态稳定架构在故障前即把容错算力预置于各健康 AZ：单区失联后，数据面负载均衡直接摘除故障区，剩余 AZ 不调用任何创建 API 即可平稳承接全量峰值，Auto Scaling 仅在后台异步补充损耗冗余。正如 AWS 官方所述，采用 3 AZ 时预先超配 50% 容量，使每个 AZ 常态运行在压测承载上限的约 66%[[3]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)。
 
 ### 3.2 N+1 与 N+2 冗余成本曲线：3 AZ、4 AZ 与 5 AZ 的量化对比
 
@@ -225,7 +225,7 @@ $$\text{Extra}(K, k) = \frac{k}{K - k}, \qquad \text{NormalLoad}(K, k) = \frac{K
 
 ![N+1 静态冗余由 3 AZ 扩至 5 AZ，额外算力降至 25%](assets/13-capacity-modeling-demand-forecast/fig-05.svg)
 
-数字解释了两条通行架构基准：N+1 下从 2 AZ 到 3 AZ 额外算力减半（100.00% → 50.00%），3 AZ 到 4 AZ 再降 16.67 个百分点（50.00% → 33.33%），4 AZ 到 5 AZ 仅降 8.33 个百分点（33.33% → 25.00%）。Google SRE Book《Addressing Cascading Failures》举例，当单集群拐点为 5,000 QPS、业务峰值 19,000 QPS 时，按 N+2 规划需部署约 6 个集群[[4]](https://sre.google/sre-book/addressing-cascading-failures/)。从冗余几何看，3 AZ 跑 N+2 需 200.00% 冗余税，铺至 6 个故障域才可将 N+2 冗余税压回 50.00%。
+数字解释了两条通行架构基准：N+1 下从 2 AZ 到 3 AZ 额外算力减半（100.00% → 50.00%），3 AZ 到 4 AZ 再降 16.67 个百分点（50.00% → 33.33%），4 AZ 到 5 AZ 仅降 8.33 个百分点（33.33% → 25.00%）。Google SRE Book《Addressing Cascading Failures》举例，当单集群拐点为 5,000 QPS、业务峰值 19,000 QPS 时，按 N+2 规划需部署约 6 个集群[[19]](https://sre.google/sre-book/addressing-cascading-failures/)。从冗余几何看，3 AZ 跑 N+2 需 200.00% 冗余税，铺至 6 个故障域才可将 N+2 冗余税压回 50.00%。
 
 但单看算力比例会误以为 AZ 越多越省钱。每增开一个 AZ 都附带固定平台开销 $`F_{\text{az}}`$（每区独立 NAT 网关、LB 节点、VPC Endpoint、监控基座与最小守护副本），N+1 月总成本为：
 
@@ -249,9 +249,9 @@ $$B_{\text{base}} > K(K - 1) \cdot F_{\text{az}}$$
 
 ### 3.3 有状态层与无状态层的非对称冗余策略
 
-$`K/(K-1)`$ 公式适用于无状态池与均匀分片层（例如 Google Workbook 中靠 ECMP 均匀分包、直接按 N+1 建模的 Maglev[[5]](https://sre.google/workbook/managing-load/)），但有状态层呈现不同几何特性：
+$`K/(K-1)`$ 公式适用于无状态池与均匀分片层（例如 Google Workbook 中靠 ECMP 均匀分包、直接按 N+1 建模的 Maglev[[20]](https://sre.google/workbook/managing-load/)），但有状态层呈现不同几何特性：
 
-- **主从关系型数据库（Active-Standby）**：写流量汇聚在单主实例，异区热备待命[[7]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)，写容量静态冗余恒为 100%（2×），增加第 3 个 AZ 仅能扩展只读副本，无法把主库写冗余压至 50%。
+- **主从关系型数据库（Active-Standby）**：写流量汇聚在单主实例，异区热备待命[[3]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)，写容量静态冗余恒为 100%（2×），增加第 3 个 AZ 仅能扩展只读副本，无法把主库写冗余压至 50%。
 - **Raft / Paxos 法定人数集群**：多数派提交需存活 $`\lfloor M/2 \rfloor + 1`$ 节点。3 节点跨 3 AZ 容忍 1 区失联，5 节点跨 5 AZ 才容忍 2 区失联；4 节点跨 4 AZ 多数派门槛升至 3，容错数仍是 1，白耗 33% 副本与同步开销（详参兄弟书 `DATA-06`、`DATA-10` 与 `FAC-11`）。
 
 因此，成熟平台普遍采用分层非对称冗余：无状态计算层按规模在 3 AZ 与 4 AZ 间取经济拐点并启用同区亲和路由，共识控制面锁定奇数 3 AZ（或 5 AZ），关系型主库保持 100% 写冗余热备配独立只读池。
@@ -268,8 +268,8 @@ $`K/(K-1)`$ 公式适用于无状态池与均匀分片层（例如 Google Workbo
 
 设日常入口基线 $`Q_0 = 10{,}000\text{ req/s}`$，大促目标为 3.00×（30,000 req/s）。大促前各团队分散扩容：L1 按 3× 加 N+1 扩到 90 副本；L2 扩到 150 副本（仅达 3×、零 N+1）；L3 受预算制约只扩到 200 副本。同时链路隐含两道未核验的云端硬上限：
 
-1. **隐蔽木桶 A — Amazon RDS PostgreSQL 默认连接上限**：L3 共用一台 32 GiB 内存主库。AWS RDS 官方文档规定 PostgreSQL 默认 `max_connections` 为 `LEAST({DBInstanceClassMemory/9531392}, 5000)`[[16]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)，实际实例中 `DBInstanceClassMemory` 会先扣除 OS 与 RDS 管理进程预留内存，略小于标称规格。按 32 GiB（$`34{,}359{,}738{,}368\text{ bytes}`$）标称上限折算为 3,604 连接（实际默认值略低）。以 PostgreSQL 15 及以下默认扣除 5 个保留槽位计（3 个 `superuser_reserved_connections` 加 2 个 `rds.rds_superuser_reserved_connections`，PostgreSQL 16+ 改由原生 `reserved_connections` 管理），业务可用至多 3,599 连接。按每 L3 副本连接池 20 条计算，最多挂载 $`\lfloor 3{,}599 / 20 \rfloor = 179`$ 个 L3 副本，超出即拒连。即使紧急升配至 128 GiB（除法原始值 14,419），仍被 5,000 默认硬帽封顶（可用 4,995），依旧低于 300 副本 × 20 所需的 6,000 连接。
-2. **隐蔽木桶 B — AWS VPC NAT 网关端口分配上限**：L2 折合每次入口请求向单一外部支付/反欺诈端点（固定 `IP:443/TCP`）发起 1.5 次出口调用，全部经由绑定 1 个主 EIP 的公有 NAT 网关出网。AWS VPC 文档说明，NAT 网关每个 IPv4 地址对每个唯一目标（目标 IP + 端口 + 协议三元组）最多支持 55,000 并发连接[[14]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)[[15]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html)。若单次调用含握手、RTT 与端口回收的平均驻留时间 $`W = 2.4\text{ s}`$，由 Little 定律 $`L = \lambda W`$ 得最大外部吞吐：
+1. **隐蔽木桶 A — Amazon RDS PostgreSQL 默认连接上限**：L3 共用一台 32 GiB 内存主库。AWS RDS 官方文档规定 PostgreSQL 默认 `max_connections` 为 `LEAST({DBInstanceClassMemory/9531392}, 5000)`[[6]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)，实际实例中 `DBInstanceClassMemory` 会先扣除 OS 与 RDS 管理进程预留内存，略小于标称规格。按 32 GiB（$`34{,}359{,}738{,}368\text{ bytes}`$）标称上限折算为 3,604 连接（实际默认值略低）。以 PostgreSQL 15 及以下默认扣除 5 个保留槽位计（3 个 `superuser_reserved_connections` 加 2 个 `rds.rds_superuser_reserved_connections`，PostgreSQL 16+ 改由原生 `reserved_connections` 管理），业务可用至多 3,599 连接。按每 L3 副本连接池 20 条计算，最多挂载 $`\lfloor 3{,}599 / 20 \rfloor = 179`$ 个 L3 副本，超出即拒连。即使紧急升配至 128 GiB（除法原始值 14,419），仍被 5,000 默认硬帽封顶（可用 4,995），依旧低于 300 副本 × 20 所需的 6,000 连接。
+2. **隐蔽木桶 B — AWS VPC NAT 网关端口分配上限**：L2 折合每次入口请求向单一外部支付/反欺诈端点（固定 `IP:443/TCP`）发起 1.5 次出口调用，全部经由绑定 1 个主 EIP 的公有 NAT 网关出网。AWS VPC 文档说明，NAT 网关每个 IPv4 地址对每个唯一目标（目标 IP + 端口 + 协议三元组）最多支持 55,000 并发连接[[5]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)[[21]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html)。若单次调用含握手、RTT 与端口回收的平均驻留时间 $`W = 2.4\text{ s}`$，由 Little 定律 $`L = \lambda W`$ 得最大外部吞吐：
 
 $$\lambda_{\text{ext,max}} = \frac{55{,}000}{2.4} = 22{,}916.7\text{ req/s}$$
 
@@ -289,26 +289,26 @@ $$\lambda_{\text{ext,max}} = \frac{55{,}000}{2.4} = 22{,}916.7\text{ req/s}$$
 
 ![前端扩至 4.50× 仍无用，NAT 1.53× 先锁死全链路](assets/13-capacity-modeling-demand-forecast/fig-08.svg)
 
-若未设重试预算，过载还会触发二次放大：NAT 端口耗尽引发超时后，L2 默认重试 2 次（共 3 次尝试）会让 L3 有效扇出从 15× 跳至 45×。即使入口被挡在 15,278 req/s，L3 实时需求也冲到 687,500 req/s（现有 200 副本上限的 2.29×），将应用层与数据库一并拖垮。Google SRE Book《Handling Overload》为此要求把重试比例严格纳入客户端重试预算与自适应限流[[3]](https://sre.google/sre-book/handling-overload/)。
+若未设重试预算，过载还会触发二次放大：NAT 端口耗尽引发超时后，L2 默认重试 2 次（共 3 次尝试）会让 L3 有效扇出从 15× 跳至 45×。即使入口被挡在 15,278 req/s，L3 实时需求也冲到 687,500 req/s（现有 200 副本上限的 2.29×），将应用层与数据库一并拖垮。Google SRE Book《Handling Overload》为此要求把重试比例严格纳入客户端重试预算与自适应限流[[8]](https://sre.google/sre-book/handling-overload/)。
 
-对症治理的代价极低：给公有 NAT 网关关联第 2 个 Elastic IP（AWS 默认配额即支持 2 个 EIP，调配额上限 8 个 IPv4 共 440,000 连接[[14]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)）并启用 Keep-Alive/HTTP2 复用，仅 2 EIP 就可将出口上限提至 30,556 req/s（3.06×）。在 L3 前加装 PgBouncer 或 Amazon RDS Proxy 做事务级连接复用（详见兄弟书 `DATA-04`），即可斩断副本数与数据库物理连接的线性绑定。
+对症治理的代价极低：给公有 NAT 网关关联第 2 个 Elastic IP（AWS 默认配额即支持 2 个 EIP，调配额上限 8 个 IPv4 共 440,000 连接[[5]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)）并启用 Keep-Alive/HTTP2 复用，仅 2 EIP 就可将出口上限提至 30,556 req/s（3.06×）。在 L3 前加装 PgBouncer 或 Amazon RDS Proxy 做事务级连接复用（详见兄弟书 `DATA-04`），即可斩断副本数与数据库物理连接的线性绑定。
 
 ### 4.2 五类最容易漏扩的隐蔽资源与云配额清单
 
-AWS Well-Architected `REL01` 强调，服务配额旨在防止误开通与接口滥用，一旦未纳入容量清单就会在大促或故障切流时截断全部弹性[[9]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/manage-service-quotas-and-constraints.html)。容量审计清单需强制覆盖以下五类隐蔽瓶颈：
+AWS Well-Architected `REL01` 强调，服务配额旨在防止误开通与接口滥用，一旦未纳入容量清单就会在大促或故障切流时截断全部弹性[[22]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/manage-service-quotas-and-constraints.html)。容量审计清单需强制覆盖以下五类隐蔽瓶颈：
 
-1. **出口 NAT 端口与跨 VPC 网关**：AWS 公有 NAT 网关带宽由 5 Gbps 自动扩至 100 Gbps、包转发由 100 万 pps 扩至 1,000 万 pps，却对单 IPv4 单目的地硬卡 55,000 并发连接[[14]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)。跨 VPC 的 Transit Gateway 同样存在突发爬坡速度上限，陡峭回归高峰可能超越其自动扩容速率[[23]](https://slack.engineering/slacks-outage-on-january-4th-2021/)。
-2. **数据库连接公式与静态重启约束**：除 PostgreSQL 的 `LEAST({DBInstanceClassMemory/9531392}, 5000)` 外，RDS MariaDB 10.5+ 采用 `LEAST({DBInstanceClassMemory/25165760}, 12000)`[[16]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)；且 RDS PostgreSQL 的 `max_connections` 属静态参数，调整需重启主库，临阵无法热改。
-3. **负载均衡器 Target 与规则配额**：AWS ALB 官方配额为单 ALB 默认 1,000 Targets（可申请调高）与 100 Target Groups（不可调高）[[17]](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html)。Kubernetes 采用 `ip` 模式将海量细粒度 Pod 直接注册到 ALB 时，大促扩容容易超出 1,000 Targets 软上限。
-4. **操作系统内核句柄、线程与端口表**：含 `nofile`、`kernel.threads-max`、`pids.max`、`net.ipv4.ip_local_port_range` 与 `nf_conntrack_max`。第 5.1 节 Slack `provision-service` 超出 Linux open files[[23]](https://slack.engineering/slacks-outage-on-january-4th-2021/) 与第 5.2 节 Kinesis 超出 OS 线程上限[[24]](https://aws.amazon.com/message/11201/) 均落在此类。
+1. **出口 NAT 端口与跨 VPC 网关**：AWS 公有 NAT 网关带宽由 5 Gbps 自动扩至 100 Gbps、包转发由 100 万 pps 扩至 1,000 万 pps，却对单 IPv4 单目的地硬卡 55,000 并发连接[[5]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)。跨 VPC 的 Transit Gateway 同样存在突发爬坡速度上限，陡峭回归高峰可能超越其自动扩容速率[[7]](https://slack.engineering/slacks-outage-on-january-4th-2021/)。
+2. **数据库连接公式与静态重启约束**：除 PostgreSQL 的 `LEAST({DBInstanceClassMemory/9531392}, 5000)` 外，RDS MariaDB 10.5+ 采用 `LEAST({DBInstanceClassMemory/25165760}, 12000)`[[6]](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)；且 RDS PostgreSQL 的 `max_connections` 属静态参数，调整需重启主库，临阵无法热改。
+3. **负载均衡器 Target 与规则配额**：AWS ALB 官方配额为单 ALB 默认 1,000 Targets（可申请调高）与 100 Target Groups（不可调高）[[23]](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html)。Kubernetes 采用 `ip` 模式将海量细粒度 Pod 直接注册到 ALB 时，大促扩容容易超出 1,000 Targets 软上限。
+4. **操作系统内核句柄、线程与端口表**：含 `nofile`、`kernel.threads-max`、`pids.max`、`net.ipv4.ip_local_port_range` 与 `nf_conntrack_max`。第 5.1 节 Slack `provision-service` 超出 Linux open files[[7]](https://slack.engineering/slacks-outage-on-january-4th-2021/) 与第 5.2 节 Kinesis 超出 OS 线程上限[[2]](https://aws.amazon.com/message/11201/) 均落在此类。
 5. **共享网络地址与解析配额**：VPC 子网剩余 IPv4 决定 Pod 扩容硬上限（前缀碎片化见 `PLT-09`）；此外 CoreDNS/VPC Resolver 吞吐、KMS 加解密 QPS 与遥测上报管线均会在翻倍扩容时同步承压。
 
 ### 4.3 从电子表格到意图驱动容量规划（Auxon 与 NALSD）
 
-微服务跨过百级规模后，手工电子表格维护扇出关系注定落后于架构演进。Google SRE Book 第 18 章介绍的 Auxon 系统提出了意图驱动容量规划（Intent-Based Capacity Planning）方法[[1]](https://sre.google/sre-book/software-engineering-in-sre/)：
+微服务跨过百级规模后，手工电子表格维护扇出关系注定落后于架构演进。Google SRE Book 第 18 章介绍的 Auxon 系统提出了意图驱动容量规划（Intent-Based Capacity Planning）方法[[24]](https://sre.google/sre-book/software-engineering-in-sre/)：
 
 - **声明服务意图**：各团队以配置语言或 API 声明性能基准、上下游依赖扇出、故障域冗余目标与业务优先级，而不再手工拼凑机房装箱清单。
-- **线性规划自动装箱**：Auxon 将全站服务意图、需求预测、供给与单价编译为混合整数规划或线性规划问题（MILP/LP），由求解器自动产出全局资源分配计划[[1]](https://sre.google/sre-book/software-engineering-in-sre/)。
+- **线性规划自动装箱**：Auxon 将全站服务意图、需求预测、供给与单价编译为混合整数规划或线性规划问题（MILP/LP），由求解器自动产出全局资源分配计划[[24]](https://sre.google/sre-book/software-engineering-in-sre/)。
 - **依赖图自动传播**：任一上游调整增长预期或新增调用边，系统自动沿依赖图重算所有下游副本与配额缺口。
 
 中小平台可将这一思想落地为版本化的 `capacity.yaml` 约定：每个服务登记单实例压测容量、依赖扇出与绑定的 RDS/NAT/ALB 配额引用，CI 定期运行 DAG 传播脚本自动暴露最短木桶，再交由 `PLT-14` 生产压测做实证核验。
@@ -321,9 +321,9 @@ AWS Well-Architected `REL01` 强调，服务配额旨在防止误开通与接口
 
 ### 5.1 【公开事故】Slack 2021 年 1 月 4 日假期回归高峰中断：冷缓存、Transit Gateway 隐蔽瓶颈与自动扩缩误缩容
 
-2021 年 2 月 1 日，Slack 工程团队在官方博客复盘了新年假期后首个周一早高峰持续近 4 小时的全站中断[[23]](https://slack.engineering/slacks-outage-on-january-4th-2021/)。假期期间用户下线使流量跌入全年谷底；1 月 4 日早晨全球用户同步重连，客户端本地缓存均处于冷态（cold caches），首次拉取数据量远超平日，一夜之间从全年最低谷跳上最高峰之一，并叠加了整点与半点外部定时提醒的微高峰[[23]](https://slack.engineering/slacks-outage-on-january-4th-2021/)。
+2021 年 2 月 1 日，Slack 工程团队在官方博客复盘了新年假期后首个周一早高峰持续近 4 小时的全站中断[[7]](https://slack.engineering/slacks-outage-on-january-4th-2021/)。假期期间用户下线使流量跌入全年谷底；1 月 4 日早晨全球用户同步重连，客户端本地缓存均处于冷态（cold caches），首次拉取数据量远超平日，一夜之间从全年最低谷跳上最高峰之一，并叠加了整点与半点外部定时提醒的微高峰[[7]](https://slack.engineering/slacks-outage-on-january-4th-2021/)。
 
-最先触顶的木桶是负责互联 VPC 的 AWS Transit Gateway（TGW）：原本预期由云厂商透明扩容的 TGW 未能跟上回归流量斜率，在 Web 层与后端之间开始丢包。故障随之沿四步级联放大[[23]](https://slack.engineering/slacks-outage-on-january-4th-2021/)：
+最先触顶的木桶是负责互联 VPC 的 AWS Transit Gateway（TGW）：原本预期由云厂商透明扩容的 TGW 未能跟上回归流量斜率，在 Web 层与后端之间开始丢包。故障随之沿四步级联放大[[7]](https://slack.engineering/slacks-outage-on-january-4th-2021/)：
 
 1. **06:57 PST — 成功率下滑与观测中断**：消息发送成功率降至 99%（常态高于 99.999%），同时依赖同一网络的监控看板不可用，值班团队丧失实时视图。
 2. **07:00 PST 前后 — 低 CPU 假象触发误缩容**：网络丢包令 Web 层 Apache 工作线程大量阻塞等待，服务器 CPU 利用率不升反降；基于 CPU 的自动伸缩误判流量回落，竟在高峰前夕触发缩容（downscale），砍掉在线实例并掐断了排障工程师的 SSH 会话。
@@ -336,20 +336,20 @@ AWS Well-Architected `REL01` 强调，服务配额旨在防止误开通与接口
 
 ### 5.2 【公开事故】Amazon Kinesis 2020 年 11 月 25 日 US-EAST-1 中断：一次小规模扩容触发 O(N²) 线程耗尽
 
-2020 年 11 月 25 日，AWS US-EAST-1 爆发大规模 Amazon Kinesis Data Streams 中断，波及 Amazon Cognito、CloudWatch、Lambda、AutoScaling、EventBridge、ECS 与 EKS，并一度阻碍 AWS Service Health Dashboard 更新[[24]](https://aws.amazon.com/message/11201/)。官方报告为第 1.2 节的 USL 负扩展写下了最直接的注脚。
+2020 年 11 月 25 日，AWS US-EAST-1 爆发大规模 Amazon Kinesis Data Streams 中断，波及 Amazon Cognito、CloudWatch、Lambda、AutoScaling、EventBridge、ECS 与 EKS，并一度阻碍 AWS Service Health Dashboard 更新[[2]](https://aws.amazon.com/message/11201/)。官方报告为第 1.2 节的 USL 负扩展写下了最直接的注脚。
 
-Kinesis 后端已完成单元化隔离（back-end cell-clusters），前端则是一支负责鉴权、限流与请求路由的共享 `front-end` 舰队，每台节点需维护全量 `shard-map` 缓存；为此，每台前端服务器会为舰队内每一台其他前端服务器创建操作系统线程，构成典型的 $`O(N^2)`$ 全互联通信拓扑[[24]](https://aws.amazon.com/message/11201/)。
+Kinesis 后端已完成单元化隔离（back-end cell-clusters），前端则是一支负责鉴权、限流与请求路由的共享 `front-end` 舰队，每台节点需维护全量 `shard-map` 缓存；为此，每台前端服务器会为舰队内每一台其他前端服务器创建操作系统线程，构成典型的 $`O(N^2)`$ 全互联通信拓扑[[2]](https://aws.amazon.com/message/11201/)。
 
 - **02:44 AM – 03:47 AM PST**：团队对 US-EAST-1 前端舰队执行了一次相对小规模的容量扩容，存量节点随之发现新成员并建立通信线程。
 - **05:15 AM PST**：首批 Kinesis 读写错误告警响起。
 - **09:39 AM PST**：根因确认并非内存不足，而是新增容量使舰队中所有服务器同时超过操作系统允许的最大线程数上限，导致 `shard-map` 缓存无法构建、路由全面失效。
-- **10:07 AM 至 10:23 PM PST**：AWS 移除新增容量（未经进一步测试未贸然调高 OS 线程上限），加入引导期直连权威元数据存储的配置以加速重启，自 10:07 AM PST 起分批拉回前端舰队，错误率自午间起稳步回落，至 10:23 PM PST 完全恢复正常[[24]](https://aws.amazon.com/message/11201/)。
+- **10:07 AM 至 10:23 PM PST**：AWS 移除新增容量（未经进一步测试未贸然调高 OS 线程上限），加入引导期直连权威元数据存储的配置以加速重启，自 10:07 AM PST 起分批拉回前端舰队，错误率自午间起稳步回落，至 10:23 PM PST 完全恢复正常[[2]](https://aws.amazon.com/message/11201/)。
 
-AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用更大 CPU/内存规格机型以减少前端节点总数（直接压小 $`N`$）并补齐细粒度线程告警；中期将 `shard-map` 剥离至独立集群并加速前端舰队单元化拆分（Cellularization），切断单舰队全互联增长路径[[24]](https://aws.amazon.com/message/11201/)。
+AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用更大 CPU/内存规格机型以减少前端节点总数（直接压小 $`N`$）并补齐细粒度线程告警；中期将 `shard-map` 剥离至独立集群并加速前端舰队单元化拆分（Cellularization），切断单舰队全互联增长路径[[2]](https://aws.amazon.com/message/11201/)。
 
 ### 5.3 【厂商公告】Google Cloud 与 Niantic Pokémon GO 上线扩容（2016 年）：实际峰值超初始预估 50 倍时的动态架构应对
 
-2016 年 9 月 Google Cloud 官方工程博客与 Google《Site Reliability Workbook》第 11 章共同披露了 Pokémon GO 上线期的极端扩容过程[[5]](https://sre.google/workbook/managing-load/)[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。上线前，团队以核心状态库 Cloud Datastore 作为全局流量代理，设定了 1× 初始目标与约 5× 的最坏情况预估（worst-case estimate）。上线后全球流量迅速冲至初始目标的 50×，达到最坏预估的 10×[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。《Site Reliability Workbook》进一步指出，随着流量逼近峰值，由于前端代理过载掩盖，真实客户端需求甚至比此前已观测到的流量高出 200%[[5]](https://sre.google/workbook/managing-load/)。
+2016 年 9 月 Google Cloud 官方工程博客与 Google《Site Reliability Workbook》第 11 章共同披露了 Pokémon GO 上线期的极端扩容过程[[20]](https://sre.google/workbook/managing-load/)[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。上线前，团队以核心状态库 Cloud Datastore 作为全局流量代理，设定了 1× 初始目标与约 5× 的最坏情况预估（worst-case estimate）。上线后全球流量迅速冲至初始目标的 50×，达到最坏预估的 10×[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。《Site Reliability Workbook》进一步指出，随着流量逼近峰值，由于前端代理过载掩盖，真实客户端需求甚至比此前已观测到的流量高出 200%[[20]](https://sre.google/workbook/managing-load/)。
 
 面对 50× 级别的黑天鹅预测误差，单纯靠拉高安全系数 $`z`$ 并不经济。团队接住峰值靠的是把提前期 $`L`$ 与架构天花板同步推向极限：一方面由 Google CRE 依托云端弹性为 GKE 集群快速供给数万核计算资源，并借助托管 Cloud Datastore 消化底层压力；另一方面在不停服状态下在线升级 GKE 集群迎战日本区上线，并将入口从 Network Load Balancer 切换至吞吐更高、连接更快且更适配 HTTPS 的全球 HTTP/S Load Balancer[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。这明确划出了静态容量建模的适用边界：公式负责以最优成本覆盖 99% 置信区间内的趋势与周期高峰，而面对 10× 以上的外生爆发，防线在于短提前期云弹性、无单点架构与入口过载保护（见 `SRE-10`）。
 
@@ -426,53 +426,53 @@ AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用�
 
 ## 参考文献
 
-[1] Google. Site Reliability Engineering — Chapter 18: Software Engineering in SRE (Auxon) (2016) [https://sre.google/sre-book/software-engineering-in-sre/](https://sre.google/sre-book/software-engineering-in-sre/)
+[1] Neil J. Gunther. A General Theory of Computational Scalability Based on Rational Functions (arXiv:0808.1431) (2008) [https://arxiv.org/abs/0808.1431](https://arxiv.org/abs/0808.1431)
 
-[2] Google. Site Reliability Engineering — Chapter 20: Load Balancing in the Datacenter (2016) [https://sre.google/sre-book/load-balancing-datacenter/](https://sre.google/sre-book/load-balancing-datacenter/)
+[2] Amazon Web Services. Summary of the Amazon Kinesis Event in the Northern Virginia (US-EAST-1) Region (2020) [https://aws.amazon.com/message/11201/](https://aws.amazon.com/message/11201/)
 
-[3] Google. Site Reliability Engineering — Chapter 21: Handling Overload (2016) [https://sre.google/sre-book/handling-overload/](https://sre.google/sre-book/handling-overload/)
+[3] Amazon Web Services (AWS Builders' Library). Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
 
-[4] Google. Site Reliability Engineering — Chapter 22: Addressing Cascading Failures (2016) [https://sre.google/sre-book/addressing-cascading-failures/](https://sre.google/sre-book/addressing-cascading-failures/)
+[4] Amazon Web Services. AWS Well-Architected Reliability Pillar — REL11: Design your workload to withstand component failures (2025) [https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-your-workload-to-withstand-component-failures.html](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-your-workload-to-withstand-component-failures.html)
 
-[5] Google. The Site Reliability Workbook — Chapter 11: Managing Load (2018) [https://sre.google/workbook/managing-load/](https://sre.google/workbook/managing-load/)
+[5] Amazon Web Services. Amazon VPC User Guide: NAT gateway basics (2025) [https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)
 
-[6] Google. The Site Reliability Workbook — Chapter 12: Non-Abstract Large System Design (2018) [https://sre.google/workbook/non-abstract-design/](https://sre.google/workbook/non-abstract-design/)
+[6] Amazon Web Services. Amazon RDS User Guide: Quotas and constraints for Amazon RDS (2025) [https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)
 
-[7] Amazon Web Services (AWS Builders' Library). Static stability using Availability Zones (2019) [https://aws.amazon.com/builders-library/static-stability-using-availability-zones/](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)
+[7] Slack Engineering. Slack's Outage on January 4th 2021 (2021) [https://slack.engineering/slacks-outage-on-january-4th-2021/](https://slack.engineering/slacks-outage-on-january-4th-2021/)
 
-[8] Amazon Web Services (AWS Builders' Library). Using load shedding to avoid overload (2019) [https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/)
+[8] Google. Site Reliability Engineering — Chapter 21: Handling Overload (2016) [https://sre.google/sre-book/handling-overload/](https://sre.google/sre-book/handling-overload/)
 
-[9] Amazon Web Services. AWS Well-Architected Reliability Pillar — REL01: Manage service quotas and constraints (2025) [https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/manage-service-quotas-and-constraints.html](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/manage-service-quotas-and-constraints.html)
+[9] Google. The Site Reliability Workbook — Chapter 12: Non-Abstract Large System Design (2018) [https://sre.google/workbook/non-abstract-design/](https://sre.google/workbook/non-abstract-design/)
 
-[10] Amazon Web Services. AWS Well-Architected Reliability Pillar — REL10-BP03: Use bulkhead architectures to limit scope of impact (2025) [https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_use_bulkhead.html](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_use_bulkhead.html)
+[10] Google. Site Reliability Engineering — Chapter 20: Load Balancing in the Datacenter (2016) [https://sre.google/sre-book/load-balancing-datacenter/](https://sre.google/sre-book/load-balancing-datacenter/)
 
-[11] Amazon Web Services. AWS Well-Architected Reliability Pillar — REL11: Design your workload to withstand component failures (2025) [https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-your-workload-to-withstand-component-failures.html](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-your-workload-to-withstand-component-failures.html)
+[11] Amazon Web Services. AWS Well-Architected Reliability Pillar — REL10-BP03: Use bulkhead architectures to limit scope of impact (2025) [https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_use_bulkhead.html](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_use_bulkhead.html)
 
-[12] Amazon Web Services. Amazon EC2 Auto Scaling: Predictive scaling (2025) [https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html)
+[12] Amazon Web Services (AWS Builders' Library). Using load shedding to avoid overload (2019) [https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/)
 
-[13] Amazon Web Services. Amazon EC2 Auto Scaling: Target tracking scaling policies (2025) [https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html)
+[13] Brendan Gregg. The USE Method (2012) [https://www.brendangregg.com/usemethod.html](https://www.brendangregg.com/usemethod.html)
 
-[14] Amazon Web Services. Amazon VPC User Guide: NAT gateway basics (2025) [https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)
+[14] Meta. Prophet: Forecasting at Scale (2025) [https://github.com/meta/prophet](https://github.com/meta/prophet)
 
-[15] Amazon Web Services. Amazon VPC User Guide: Troubleshoot NAT gateways (2025) [https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html)
+[15] Amazon Web Services. Amazon EC2 Auto Scaling: Predictive scaling (2025) [https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html)
 
-[16] Amazon Web Services. Amazon RDS User Guide: Quotas and constraints for Amazon RDS (2025) [https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html)
+[16] Prometheus Documentation. PromQL Query Functions (2025) [https://prometheus.io/docs/prometheus/latest/querying/functions/](https://prometheus.io/docs/prometheus/latest/querying/functions/)
 
-[17] Amazon Web Services. Elastic Load Balancing: Quotas for your Application Load Balancers (2025) [https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html)
+[17] Kubernetes Documentation. Horizontal Pod Autoscaling (2025) [https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)
 
-[18] Brendan Gregg. The USE Method (2012) [https://www.brendangregg.com/usemethod.html](https://www.brendangregg.com/usemethod.html)
+[18] Amazon Web Services. Amazon EC2 Auto Scaling: Target tracking scaling policies (2025) [https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html)
 
-[19] Neil J. Gunther. A General Theory of Computational Scalability Based on Rational Functions (arXiv:0808.1431) (2008) [https://arxiv.org/abs/0808.1431](https://arxiv.org/abs/0808.1431)
+[19] Google. Site Reliability Engineering — Chapter 22: Addressing Cascading Failures (2016) [https://sre.google/sre-book/addressing-cascading-failures/](https://sre.google/sre-book/addressing-cascading-failures/)
 
-[20] Meta. Prophet: Forecasting at Scale (2025) [https://github.com/meta/prophet](https://github.com/meta/prophet)
+[20] Google. The Site Reliability Workbook — Chapter 11: Managing Load (2018) [https://sre.google/workbook/managing-load/](https://sre.google/workbook/managing-load/)
 
-[21] Kubernetes Documentation. Horizontal Pod Autoscaling (2025) [https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)
+[21] Amazon Web Services. Amazon VPC User Guide: Troubleshoot NAT gateways (2025) [https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html)
 
-[22] Prometheus Documentation. PromQL Query Functions (2025) [https://prometheus.io/docs/prometheus/latest/querying/functions/](https://prometheus.io/docs/prometheus/latest/querying/functions/)
+[22] Amazon Web Services. AWS Well-Architected Reliability Pillar — REL01: Manage service quotas and constraints (2025) [https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/manage-service-quotas-and-constraints.html](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/manage-service-quotas-and-constraints.html)
 
-[23] Slack Engineering. Slack's Outage on January 4th 2021 (2021) [https://slack.engineering/slacks-outage-on-january-4th-2021/](https://slack.engineering/slacks-outage-on-january-4th-2021/)
+[23] Amazon Web Services. Elastic Load Balancing: Quotas for your Application Load Balancers (2025) [https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html)
 
-[24] Amazon Web Services. Summary of the Amazon Kinesis Event in the Northern Virginia (US-EAST-1) Region (2020) [https://aws.amazon.com/message/11201/](https://aws.amazon.com/message/11201/)
+[24] Google. Site Reliability Engineering — Chapter 18: Software Engineering in SRE (Auxon) (2016) [https://sre.google/sre-book/software-engineering-in-sre/](https://sre.google/sre-book/software-engineering-in-sre/)
 
 [25] Google Cloud Blog. Bringing Pokémon GO to life on Google Cloud (2016) [https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)
 

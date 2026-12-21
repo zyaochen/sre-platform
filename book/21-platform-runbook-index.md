@@ -7,9 +7,9 @@
 ## 核心结论
 
 - **全书 23 篇合计 276 项 Runbook 与 209 张矢量图**：正文 21 篇（`PLT-01..20, 23`）共 878,644 字符（单篇 36,680–47,272）、189 张图、252 项 Runbook（前四阶段各 48 项、混沌与冷启动阶段 60 项）与 558 条引用。计入 `PLT-00` 概览 2 图及 `PLT-21`/`PLT-22` 各 9 图与各 12 项清单，全书共 276 项与 209 张 SVG。
-- **85 个案例含 64 起公开一手来源，双口径对账**：正文第 5 章共收录 32 起【公开事故】、1 起【公开事故·媒体报道】、10 起【厂商公告】、21 起【公开事件·审计报告】与 21 组【示意】，其中公开事故与审计报告合占 62.4%（53/85）。Google Cloud 2025-06-12 Service Control 全球中断跨 `PLT-18`（5.1）与 `PLT-19`（5.3）错位切入[[23]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)，按篇节计 64 篇次、按独立事件计 63 组。
+- **85 个案例含 64 起公开一手来源，双口径对账**：正文第 5 章共收录 32 起【公开事故】、1 起【公开事故·媒体报道】、10 起【厂商公告】、21 起【公开事件·审计报告】与 21 组【示意】，其中公开事故与审计报告合占 62.4%（53/85）。Google Cloud 2025-06-12 Service Control 全球中断跨 `PLT-18`（5.1）与 `PLT-19`（5.3）错位切入[[1]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)，按篇节计 64 篇次、按独立事件计 63 组。
 - **六大根因分布清晰**：爆炸半径失控 14 起（21.9%）、漂移与状态损毁 12 起（18.8%）、控制面自依赖 11 起（17.2%）、多租户与 API 饱和 10 起（15.6%）、容量与配额枯竭 10 起（15.6%）、冷启动与级联雪崩 7 起（10.9%）。
-- **真正放大平台故障的是自依赖与未演练的冷启动**：单次误删只在发布与身份工具同处故障域时锁死全局[[1]](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)[[6]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)[[7]](https://aws.amazon.com/message/12721/)；多年未冷启子系统加空缓存直开则会锁入亚稳态雪崩[[25]](https://aws.amazon.com/message/41926/)。纸面清单守不住 MTTR，必须落成 `check_book.py`、`arith.py`（30 公式）与季度实测演练。
+- **真正放大平台故障的是自依赖与未演练的冷启动**：单次误删只在发布与身份工具同处故障域时锁死全局[[2]](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)[[3]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)[[4]](https://aws.amazon.com/message/12721/)；多年未冷启子系统加空缓存直开则会锁入亚稳态雪崩[[5]](https://aws.amazon.com/message/41926/)。纸面清单守不住 MTTR，必须落成 `check_book.py`、`arith.py`（30 公式）与季度实测演练。
 
 ![五大正文阶段含252项Runbook，加两篇索引共276项](assets/21-platform-runbook-index/fig-01.svg)
 
@@ -435,7 +435,7 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 正文 `PLT-01..20, 23` 第 5 章共收录 85 个案例：32 起【公开事故】（37.65%）、1 起【公开事故·媒体报道】（1.18%）、10 起【厂商公告】（11.76%）、21 起【公开事件·审计报告】（24.71%）以及 21 组配套 `calc/NN.py` 的【示意】推演（24.71%）。其中公开事故与社区审计报告合计 53 起，占全书 62.4%。
 
-需要明确双口径：Google Cloud 2025-06-12 Service Control 全球中断同时在 [PLT-18](./18-dependency-mapping-hidden-couplings.md)（5.1 隐蔽全局控制面依赖）与 [PLT-19](./19-cloud-provider-outage-evacuation.md)（5.3 同云跨区撤离失效）两篇错位引用[[23]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)，因此按篇节计 64 篇次、按独立事件体系计 63 组独立事件或缺陷族。
+需要明确双口径：Google Cloud 2025-06-12 Service Control 全球中断同时在 [PLT-18](./18-dependency-mapping-hidden-couplings.md)（5.1 隐蔽全局控制面依赖）与 [PLT-19](./19-cloud-provider-outage-evacuation.md)（5.3 同云跨区撤离失效）两篇错位引用[[1]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)，因此按篇节计 64 篇次、按独立事件体系计 63 组独立事件或缺陷族。
 
 ![85个案例含64起公开一手来源，公开事故与审计报告占62.4%](assets/21-platform-runbook-index/fig-04.svg)
 
@@ -450,7 +450,7 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |篇节|类|案例与核心失效机制|
 |---|---|---|
 |[01·5.1](01-iac-state-blast-radius.md)|事故|DataTalks.Club(2026-02)：本地状态覆盖+`-auto-approve` 误删全栈与 RDS(24h)|
-|[01·5.2](01-iac-state-blast-radius.md)|事故|Google Cloud GCVE/UniSuper(2024-05)：参数留空触发 1 年销毁，靠独立备份救回[[2]](https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident)|
+|[01·5.2](01-iac-state-blast-radius.md)|事故|Google Cloud GCVE/UniSuper(2024-05)：参数留空触发 1 年销毁，靠独立备份救回[[6]](https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident)|
 |[04·5.1](04-immutable-infra-image-factory.md)|媒体|Knight Capital SMARS(2012-08，SEC 3-15570)：漏布第 8 台雪花机 45m 损 4.6 亿美元|
 |[07·5.1](07-gitops-at-scale.md)|审计|Argo CD v2.11 AppSet(2024-05)：多生成器报错批量误删(PR `#18781`)|
 |[07·5.2](07-gitops-at-scale.md)|审计|Argo CD `#3473`/`#3484` 与 Flux `#3148`(2020)：空输出驱动全量 Prune 误删|
@@ -494,14 +494,14 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |[18·5.2](18-dependency-mapping-hidden-couplings.md)|事故|Cloudflare PDX-04(2023-11-02)：边缘静态稳定存活，控制面现单机房单点|
 |[18·5.3](18-dependency-mapping-hidden-couplings.md)|审计|CoreDNS `#4309/#5131/#8070/#8411` 与 Envoy `#9856`：过期回退与 xDS 死锁|
 |[19·5.1](19-cloud-provider-outage-evacuation.md)|事故|Google Cloud `europe-west9`(2023-04-25)：巴黎断电致 Spanner 失多数派与 IAM 中断|
-|[19·5.2](19-cloud-provider-outage-evacuation.md)|事故|AWS Lambda(2023-06-13)：单单元扩容缺陷级联波及 STS、SAML 与控制台[[24]](https://aws.amazon.com/message/061323/)|
+|[19·5.2](19-cloud-provider-outage-evacuation.md)|事故|AWS Lambda(2023-06-13)：单单元扩容缺陷级联波及 STS、SAML 与控制台[[7]](https://aws.amazon.com/message/061323/)|
 |[23·5.4](23-large-scale-migration-decommissioning.md)|事故|GitHub(2018-10)与 Slack(2021–2023)：43 s 断链切主双主分叉 vs 5m AZ 排空|
 
 #### 多租户与 API 饱和（10 起，15.6%）
 
 |篇节|类|案例与核心失效机制|
 |---|---|---|
-|[03·5.1](03-kubernetes-operators-crossplane.md)|审计|K8s `#105932`(2021)：Crossplane 700+ CRD 压垮 API OpenAPI 触发 GKE 修复[[5]](https://github.com/kubernetes/kubernetes/issues/105932)|
+|[03·5.1](03-kubernetes-operators-crossplane.md)|审计|K8s `#105932`(2021)：Crossplane 700+ CRD 压垮 API OpenAPI 触发 GKE 修复[[8]](https://github.com/kubernetes/kubernetes/issues/105932)|
 |[03·5.2](03-kubernetes-operators-crossplane.md)|审计|`provider-kubernetes` `#541`/`#543`(2026)：1,572 CRD 触发 2.8× 内存与 614 次风暴|
 |[06·5.2](06-artifact-registry-image-distribution.md)|事故|Red Hat Quay.io(2020-05)：元数据层无连接上限引爆数万 MySQL 连接风暴|
 |[06·5.3](06-artifact-registry-image-distribution.md)|审计|Spegel `#1159`/PR `#1227` 与 containerd `#6109`：陈旧 DHT 挂死与并发失控|
@@ -516,13 +516,13 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 |篇节|类|案例与核心失效机制|
 |---|---|---|
-|[13·5.2](13-capacity-modeling-demand-forecast.md)|事故|Amazon Kinesis(2020-11-25)：常规扩容触及全互联 OS 线程上限致全区中断[[17]](https://aws.amazon.com/message/11201/)|
+|[13·5.2](13-capacity-modeling-demand-forecast.md)|事故|Amazon Kinesis(2020-11-25)：常规扩容触及全互联 OS 线程上限致全区中断[[9]](https://aws.amazon.com/message/11201/)|
 |[13·5.3](13-capacity-modeling-demand-forecast.md)|公告|Google Cloud/Pokémon GO(2016-07)：峰值超预测 50× 靠弹性与在线切 LB 顶住|
 |[14·5.2](14-production-load-testing-shadowing.md)|公告|Stripe Envoy 压测与 Meta Kraken/Storm：生产回放与活流量排流探拐点|
 |[15·5.1](15-cloud-quotas-capacity-exhaustion.md)|事故|Neon(2025-05)：2/3 子网 IP 耗尽，盲设 `WARM_IP_TARGET=1` 撞冷却死锁|
 |[15·5.2](15-cloud-quotas-capacity-exhaustion.md)|事故|AWS `us-east-1`(2025-10)：控制面租约拥塞坍塌齐抛限流与容量不足|
 |[15·5.3](15-cloud-quotas-capacity-exhaustion.md)|审计|Karpenter `#8936`/`#8686`/`#9616`：限流误伤 ODCR、模板泄漏与绕过回退|
-|[16·5.1](16-cloud-finops-unit-economics.md)|公告|Grab(2023-07)：Kafka 跨区费占半壁，KIP-392 降跨区 25%(延迟 ≤500ms)[[21]](https://engineering.grab.com/zero-traffic-cost)|
+|[16·5.1](16-cloud-finops-unit-economics.md)|公告|Grab(2023-07)：Kafka 跨区费占半壁，KIP-392 降跨区 25%(延迟 ≤500ms)[[10]](https://engineering.grab.com/zero-traffic-cost)|
 |[16·5.2](16-cloud-finops-unit-economics.md)|事故|Grafana Loki(2024)：默认桶名碰撞致空 S3 桶 1,300 美元 403 账单|
 |[16·5.3](16-cloud-finops-unit-economics.md)|审计|Cilium `#41022`/`#47960` 与 Calico `#10430`：就近路由降本反致断流|
 |[23·5.1](23-large-scale-migration-decommissioning.md)|公告|Dropbox Magic Pocket(2013–2015)：逾 90% 约 500 PB 迁离 S3 叠 0.5 Tbps 双跑|
@@ -532,8 +532,8 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 |篇节|类|案例与核心失效机制|
 |---|---|---|
 |[13·5.1](13-capacity-modeling-demand-forecast.md)|事故|Slack(2021-01-04)：假期冷缓存叠 Transit Gateway 瓶颈与 CPU 误缩容|
-|[14·5.1](14-production-load-testing-shadowing.md)|事故|Discord(2026-03-25，3h17m)：17% 语音断连触发邮箱拥塞与压测验证[[18]](https://discord.com/blog/behind-the-scenes-of-the-3-25-26-voice-outage)|
-|[17·5.1](17-chaos-engineering-game-days.md)|事故|GitHub(2023-06，32m)：边缘活流量切流演练暴露备侧缺陷与 BGP 拖长[[22]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)|
+|[14·5.1](14-production-load-testing-shadowing.md)|事故|Discord(2026-03-25，3h17m)：17% 语音断连触发邮箱拥塞与压测验证[[11]](https://discord.com/blog/behind-the-scenes-of-the-3-25-26-voice-outage)|
+|[17·5.1](17-chaos-engineering-game-days.md)|事故|GitHub(2023-06，32m)：边缘活流量切流演练暴露备侧缺陷与 BGP 拖长[[12]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)|
 |[17·5.3](17-chaos-engineering-game-days.md)|公告|Wikimedia Switch_Datacenter 与 Google DiRT：半年无预告真实切换防腐烂|
 |[20·5.1](20-regional-cold-start-bootstrap.md)|事故|AWS S3 US-EAST-1(2017-02-28)：多年未冷启子系统慢恢复反锁健康面板|
 |[20·5.2](20-regional-cold-start-bootstrap.md)|事故|Slack(2022-02-22)：25% 空缓存触发 Vitess 放大与限流过早放宽二次过载|
@@ -575,23 +575,23 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 ### 5.1 因果链 A：IaC 误删 → 漂移碰撞 → 交付自依赖卡死 → 离线破窗重建
 
-起点常是未回填的带外急救或状态错配：三周漂移撞上重跑的过期流水线（GitLab `#15999` 计划列出 617 资源待销毁[[4]](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)），本地旧状态叠 `-auto-approve` 清空 VPC 与 RDS（DataTalks.Club[[1]](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)），或缺乏监测令 WAF 手改耗时 79 min 才定位（CircleCI[[3]](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)）。一旦 CI、Git 或 SSO 混部在同一故障域，就会陷入控制面自依赖，例如 Meta 2021 同步锁死主用、带外与内部工具[[6]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)，AWS 2021-12 阻塞内部部署[[7]](https://aws.amazon.com/message/12721/)。核心解法是物理正交的 Tier-0 离线破窗、S3 版本化秒级回滚与跨账号独立备份（`PLT-01/05/08`）。
+起点常是未回填的带外急救或状态错配：三周漂移撞上重跑的过期流水线（GitLab `#15999` 计划列出 617 资源待销毁[[13]](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)），本地旧状态叠 `-auto-approve` 清空 VPC 与 RDS（DataTalks.Club[[2]](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)），或缺乏监测令 WAF 手改耗时 79 min 才定位（CircleCI[[14]](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)）。一旦 CI、Git 或 SSO 混部在同一故障域，就会陷入控制面自依赖，例如 Meta 2021 同步锁死主用、带外与内部工具[[3]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)，AWS 2021-12 阻塞内部部署[[4]](https://aws.amazon.com/message/12721/)。核心解法是物理正交的 Tier-0 离线破窗、S3 版本化秒级回滚与跨账号独立备份（`PLT-01/05/08`）。
 
 ### 5.2 因果链 B：镜像拉取风暴 → 子网 IP 耗尽 → 共享控制面坍塌 → 单区撤离
 
-百节点突发扩容时，直连公网仓、无连接上限的自建库（Quay.io 数万连接打死 MySQL[[8]](https://www.redhat.com/en/blog/about-the-quay.io-outage-post-mortem)）或陈旧 P2P DHT（Spegel PR `#1227`[[9]](https://github.com/spegel-org/spegel/pull/1227)）会令 Pod 持续重试。重试耗尽子网 IP（Neon 2/3 子网耗尽且 `WARM_IP_TARGET=1` 撞死锁[[19]](https://neon.com/blog/postmortem-delayed-start-compute-operations)），叠云控租约拥塞齐抛限流与容量不足（AWS 2025-10[[20]](https://aws.amazon.com/message/101925/)）。高频轮询继而压垮 API Server 与 etcd（OpenAI 2024-12[[13]](https://status.openai.com/incidents/ctrsv3lwd797)；Zalando 180 副本 Skipper[[15]](https://engineering.zalando.com/posts/2025/02/scaling-beyond-limits-harnessing-route-server-for-a-stable-cluster.html)）。止损靠区域缓存加 P2P、APF 隔离与 15 min 温备单区撤离（`PLT-06/09/15/19`）。
+百节点突发扩容时，直连公网仓、无连接上限的自建库（Quay.io 数万连接打死 MySQL[[15]](https://www.redhat.com/en/blog/about-the-quay.io-outage-post-mortem)）或陈旧 P2P DHT（Spegel PR `#1227`[[16]](https://github.com/spegel-org/spegel/pull/1227)）会令 Pod 持续重试。重试耗尽子网 IP（Neon 2/3 子网耗尽且 `WARM_IP_TARGET=1` 撞死锁[[17]](https://neon.com/blog/postmortem-delayed-start-compute-operations)），叠云控租约拥塞齐抛限流与容量不足（AWS 2025-10[[18]](https://aws.amazon.com/message/101925/)）。高频轮询继而压垮 API Server 与 etcd（OpenAI 2024-12[[19]](https://status.openai.com/incidents/ctrsv3lwd797)；Zalando 180 副本 Skipper[[20]](https://engineering.zalando.com/posts/2025/02/scaling-beyond-limits-harnessing-route-server-for-a-stable-cluster.html)）。止损靠区域缓存加 P2P、APF 隔离与 15 min 温备单区撤离（`PLT-06/09/15/19`）。
 
 ### 5.3 因果链 C：异常配置 → 多集群共因扩散 → 同云跨区失效
 
 ![异常配置跨区共因扩散须由四道闸门逐层截断](assets/21-platform-runbook-index/fig-07.svg)
 
-全球同步分发让单条配置错误具备 100% 爆炸半径。Fastly 单条自助配置致 85% 全球网络报错[[16]](https://www.fastly.com/blog/summary-of-june-8-outage)；Argo CD AppSet 报错触发批量误删[[10]](https://github.com/argoproj/argo-cd/pull/18781)；Datadog 绕过通道的 OS 补丁清空 5 区域 Cilium 路由[[14]](https://www.datadoghq.com/blog/2023-03-08-multiregion-infrastructure-connectivity-issue/)。Cloudflare 两次配置中断倒逼其建成 Code Orange: Fail Small 体系[[11]](https://blog.cloudflare.com/18-november-2025-outage/)[[12]](https://blog.cloudflare.com/code-orange-fail-small-complete/)；Google Cloud 2025-06-12 Service Control 空字段秒级全球复制更划清同云容灾边界[[23]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)。截断须串联四道闸门：闸门 1 静态锁定 SemVer/Digest 禁空 Prune；闸门 2 三波次（`1% → 10% → 100%`）且金丝雀浸泡 ≥60 min；闸门 3 数据面落盘 LKG 与 CoreDNS 24 h `serve_stale`；闸门 4 预置离线静态开关并为核心链路评估异云退路。
+全球同步分发让单条配置错误具备 100% 爆炸半径。Fastly 单条自助配置致 85% 全球网络报错[[21]](https://www.fastly.com/blog/summary-of-june-8-outage)；Argo CD AppSet 报错触发批量误删[[22]](https://github.com/argoproj/argo-cd/pull/18781)；Datadog 绕过通道的 OS 补丁清空 5 区域 Cilium 路由[[23]](https://www.datadoghq.com/blog/2023-03-08-multiregion-infrastructure-connectivity-issue/)。Cloudflare 两次配置中断倒逼其建成 Code Orange: Fail Small 体系[[24]](https://blog.cloudflare.com/18-november-2025-outage/)[[25]](https://blog.cloudflare.com/code-orange-fail-small-complete/)；Google Cloud 2025-06-12 Service Control 空字段秒级全球复制更划清同云容灾边界[[1]](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)。截断须串联四道闸门：闸门 1 静态锁定 SemVer/Digest 禁空 Prune；闸门 2 三波次（`1% → 10% → 100%`）且金丝雀浸泡 ≥60 min；闸门 3 数据面落盘 LKG 与 CoreDNS 24 h `serve_stale`；闸门 4 预置离线静态开关并为核心链路评估异云退路。
 
 ### 5.4 因果链 D：冷启动循环死锁 → 空缓存 20 倍回源 → 亚稳态恢复死循环
 
 ![冷启动反向依赖与空缓存直开会形成亚稳态恢复死锁](assets/21-platform-runbook-index/fig-08.svg)
 
-稳态热缓存与存量令牌会掩盖反向依赖边。全区失电或多年未冷启子系统重启时（AWS S3 2017 大重启反锁健康面板[[25]](https://aws.amazon.com/message/41926/)），Tier-1 密钥库与 Webhook 反向互锁会卡死引导链。即便拉起应用，全冷直开入口令 95% 命中率迅速归 0%，源库负载立即放大 20x 远超 85% 红线；叠加超时重试与异步积压，系统被迫反复重启陷入亚稳态死循环。破环核心路径是 CI 固化 Kahn/Tarjan 无环校验、按 Tier 0→3 无环 DAG 拉起、冻结异步消费做热键预热，并以 5 步放量（`10% → 20% → 40% → 70% → 100%`）绑定自动校验平稳收口（`PLT-20`）。
+稳态热缓存与存量令牌会掩盖反向依赖边。全区失电或多年未冷启子系统重启时（AWS S3 2017 大重启反锁健康面板[[5]](https://aws.amazon.com/message/41926/)），Tier-1 密钥库与 Webhook 反向互锁会卡死引导链。即便拉起应用，全冷直开入口令 95% 命中率迅速归 0%，源库负载立即放大 20x 远超 85% 红线；叠加超时重试与异步积压，系统被迫反复重启陷入亚稳态死循环。破环核心路径是 CI 固化 Kahn/Tarjan 无环校验、按 Tier 0→3 无环 DAG 拉起、冻结异步消费做热键预热，并以 5 步放量（`10% → 20% → 40% → 70% → 100%`）绑定自动校验平稳收口（`PLT-20`）。
 
 ---
 
@@ -637,58 +637,56 @@ Runbook: {'声明式底座': 48, '交付与自依赖': 48, '多集群平台': 48
 
 以下精选全书五阶段代表性一手公开复盘与修复记录 25 条（均经 2026 年 12 月 HTTP 200 复验；完整 558 条正文引用见 `PLT-01..20, 23` 末章）。
 
-[1] Alexey Grigorev (DataTalks.Club). How I Dropped Our Production Database and Now Pay 10% More for AWS (2026) [原文](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)
+[1] Google Cloud Service Health. Incident `ow5i3PPK96RduMcb1SsW`: Service Control Global Outage (2025-06-12) [https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)
 
-[2] Google Cloud. Sharing details on a recent incident impacting one of our customers (2024) [原文](https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident)
+[2] Alexey Grigorev (DataTalks.Club). How I Dropped Our Production Database and Now Pay 10% More for AWS (2026) [https://alexeyondata.substack.com/p/how-i-dropped-our-production-database](https://alexeyondata.substack.com/p/how-i-dropped-our-production-database)
 
-[3] CircleCI. Post Incident Report: April 4, 2025 — CircleCI UI Loading & Build Triggering Issues (2025) [原文](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)
+[3] Santosh Janardhan (Meta). More details about the October 4 outage (2021) [https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
 
-[4] GitLab Infrastructure. Incident Review #15999: Site-Wide Outage — Stale Terraform Pipeline (2023) [原文](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)
+[4] AWS. Summary of the AWS Service Event in US-EAST-1 (2021-12-07) [https://aws.amazon.com/message/12721/](https://aws.amazon.com/message/12721/)
 
-[5] Kubernetes Community. Issue #105932: High CPU Utilization in kube-apiserver when a large number of CRDs are created (2021) [原文](https://github.com/kubernetes/kubernetes/issues/105932)
+[5] AWS. Summary of the Amazon S3 Service Disruption in US-EAST-1 (2017-02-28) [https://aws.amazon.com/message/41926/](https://aws.amazon.com/message/41926/)
 
-[6] Santosh Janardhan (Meta). More details about the October 4 outage (2021) [原文](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
+[6] Google Cloud. Sharing details on a recent incident impacting one of our customers (2024) [https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident](https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident)
 
-[7] AWS. Summary of the AWS Service Event in US-EAST-1 (2021-12-07) [原文](https://aws.amazon.com/message/12721/)
+[7] AWS. Summary of the AWS Lambda Service Event in US-EAST-1 (2023-06-13) [https://aws.amazon.com/message/061323/](https://aws.amazon.com/message/061323/)
 
-[8] Red Hat. About the Quay.io Outage: Post Mortem (2020) [原文](https://www.redhat.com/en/blog/about-the-quay.io-outage-post-mortem)
+[8] Kubernetes Community. Issue #105932: High CPU Utilization in kube-apiserver when a large number of CRDs are created (2021) [https://github.com/kubernetes/kubernetes/issues/105932](https://github.com/kubernetes/kubernetes/issues/105932)
 
-[9] Spegel Contributors. PR #1227: Race dials when making mirror requests (2026) [原文](https://github.com/spegel-org/spegel/pull/1227)
+[9] AWS. Summary of the Amazon Kinesis Event in US-EAST-1 (2020-11-25) [https://aws.amazon.com/message/11201/](https://aws.amazon.com/message/11201/)
 
-[10] Argo Project. PR #18781: fix(appset): revert "keep reconciling even when params error occurred" (#18212) (2024) [原文](https://github.com/argoproj/argo-cd/pull/18781)
+[10] Grab Engineering. Zero traffic cost for Kafka consumers (2023) [https://engineering.grab.com/zero-traffic-cost](https://engineering.grab.com/zero-traffic-cost)
 
-[11] Cloudflare. Cloudflare outage on November 18, 2025 (2025) [原文](https://blog.cloudflare.com/18-november-2025-outage/)
+[11] Discord Engineering. You've Got (Too Much) Mail: Behind the Scenes of the 3/25/26 Voice Outage (2026) [https://discord.com/blog/behind-the-scenes-of-the-3-25-26-voice-outage](https://discord.com/blog/behind-the-scenes-of-the-3-25-26-voice-outage)
 
-[12] Cloudflare. Code Orange: Fail Small is complete (2026) [原文](https://blog.cloudflare.com/code-orange-fail-small-complete/)
+[12] GitHub. GitHub Availability Report: June 2023 (2023) [https://github.blog/news-insights/company-news/github-availability-report-june-2023/](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)
 
-[13] OpenAI Status. API, ChatGPT & Sora December 11, 2024 Post-Mortem (2024) [原文](https://status.openai.com/incidents/ctrsv3lwd797)
+[13] GitLab Infrastructure. Incident Review #15999: Site-Wide Outage — Stale Terraform Pipeline (2023) [https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/15999)
 
-[14] Datadog. 2023-03-08 Multi-Region Infrastructure Connectivity Incident (2023) [原文](https://www.datadoghq.com/blog/2023-03-08-multiregion-infrastructure-connectivity-issue/)
+[14] CircleCI. Post Incident Report: April 4, 2025 — CircleCI UI Loading & Build Triggering Issues (2025) [https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208](https://discuss.circleci.com/t/post-incident-report-april-4-2025-circleci-ui-loading-build-triggering-issues/53208)
 
-[15] Zalando Engineering. Scaling Beyond Limits: Harnessing Route Server for a Stable Cluster (2025) [原文](https://engineering.zalando.com/posts/2025/02/scaling-beyond-limits-harnessing-route-server-for-a-stable-cluster.html)
+[15] Red Hat. About the Quay.io Outage: Post Mortem (2020) [https://www.redhat.com/en/blog/about-the-quay.io-outage-post-mortem](https://www.redhat.com/en/blog/about-the-quay.io-outage-post-mortem)
 
-[16] Fastly. Summary of June 8 Outage (2021) [原文](https://www.fastly.com/blog/summary-of-june-8-outage)
+[16] Spegel Contributors. PR #1227: Race dials when making mirror requests (2026) [https://github.com/spegel-org/spegel/pull/1227](https://github.com/spegel-org/spegel/pull/1227)
 
-[17] AWS. Summary of the Amazon Kinesis Event in US-EAST-1 (2020-11-25) [原文](https://aws.amazon.com/message/11201/)
+[17] Neon. Post-Mortem: Delayed Start Compute Operations in AWS us-east-1 (2025) [https://neon.com/blog/postmortem-delayed-start-compute-operations](https://neon.com/blog/postmortem-delayed-start-compute-operations)
 
-[18] Discord Engineering. You've Got (Too Much) Mail: Behind the Scenes of the 3/25/26 Voice Outage (2026) [原文](https://discord.com/blog/behind-the-scenes-of-the-3-25-26-voice-outage)
+[18] AWS. Summary of the Amazon DynamoDB Service Disruption in US-EAST-1 (2025-10) [https://aws.amazon.com/message/101925/](https://aws.amazon.com/message/101925/)
 
-[19] Neon. Post-Mortem: Delayed Start Compute Operations in AWS us-east-1 (2025) [原文](https://neon.com/blog/postmortem-delayed-start-compute-operations)
+[19] OpenAI Status. API, ChatGPT & Sora December 11, 2024 Post-Mortem (2024) [https://status.openai.com/incidents/ctrsv3lwd797](https://status.openai.com/incidents/ctrsv3lwd797)
 
-[20] AWS. Summary of the Amazon DynamoDB Service Disruption in US-EAST-1 (2025-10) [原文](https://aws.amazon.com/message/101925/)
+[20] Zalando Engineering. Scaling Beyond Limits: Harnessing Route Server for a Stable Cluster (2025) [https://engineering.zalando.com/posts/2025/02/scaling-beyond-limits-harnessing-route-server-for-a-stable-cluster.html](https://engineering.zalando.com/posts/2025/02/scaling-beyond-limits-harnessing-route-server-for-a-stable-cluster.html)
 
-[21] Grab Engineering. Zero traffic cost for Kafka consumers (2023) [原文](https://engineering.grab.com/zero-traffic-cost)
+[21] Fastly. Summary of June 8 Outage (2021) [https://www.fastly.com/blog/summary-of-june-8-outage](https://www.fastly.com/blog/summary-of-june-8-outage)
 
-[22] GitHub. GitHub Availability Report: June 2023 (2023) [原文](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)
+[22] Argo Project. PR #18781: fix(appset): revert "keep reconciling even when params error occurred" (#18212) (2024) [https://github.com/argoproj/argo-cd/pull/18781](https://github.com/argoproj/argo-cd/pull/18781)
 
-[23] Google Cloud Service Health. Incident `ow5i3PPK96RduMcb1SsW`: Service Control Global Outage (2025-06-12) [原文](https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW)
+[23] Datadog. 2023-03-08 Multi-Region Infrastructure Connectivity Incident (2023) [https://www.datadoghq.com/blog/2023-03-08-multiregion-infrastructure-connectivity-issue/](https://www.datadoghq.com/blog/2023-03-08-multiregion-infrastructure-connectivity-issue/)
 
-[24] AWS. Summary of the AWS Lambda Service Event in US-EAST-1 (2023-06-13) [原文](https://aws.amazon.com/message/061323/)
+[24] Cloudflare. Cloudflare outage on November 18, 2025 (2025) [https://blog.cloudflare.com/18-november-2025-outage/](https://blog.cloudflare.com/18-november-2025-outage/)
 
-[25] AWS. Summary of the Amazon S3 Service Disruption in US-EAST-1 (2017-02-28) [原文](https://aws.amazon.com/message/41926/)
+[25] Cloudflare. Code Orange: Fail Small is complete (2026) [https://blog.cloudflare.com/code-orange-fail-small-complete/](https://blog.cloudflare.com/code-orange-fail-small-complete/)
 
 ---
 
 上一篇：[PLT-23｜混沌与冷启动｜计划内大规模迁移与退服工程：整机房搬迁、双写对账、僵尸流量清理与下线验收](./23-large-scale-migration-decommissioning.md) · [目录](./README.md) · 下一篇：[PLT-22｜索引｜平台工程可靠性算术速查：爆炸半径、镜像分发、容量冗余与冷启动公式](./22-platform-arithmetic.md)
-
-
