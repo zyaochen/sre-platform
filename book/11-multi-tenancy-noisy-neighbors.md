@@ -139,7 +139,7 @@ spec:
           namespaces: ["tenant-*"]
 ```
 
-配置时需规避优先级反转死锁：如果某个准入 Webhook 或聚合 `APIService` 在处理请求时反过来回调 `kube-apiserver`，且两者共享同一限流优先级层，高负载下可能互等锁死[[2]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)（Webhook 防自锁见 [SEC-15](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)）。
+配置时需规避优先级反转死锁：如果某个准入 Webhook 或聚合 `APIService` 在处理请求时反过来回调 `kube-apiserver`，且两者共享同一限流优先级层，高负载下可能互等锁死[[2]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)。
 
 ### 1.3 APF 拦不住的内存暗礁：WatchList、流式编码与大 LIST 估席
 
@@ -159,7 +159,7 @@ spec:
 
 CPU 属于可压缩资源，触达 `Limits` 只会被内核节流；内存属于不可压缩资源，耗尽后只能由 `kubelet` 驱逐或 Linux OOM Killer 强杀[[7]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。Kubernetes 按资源声明将 Pod 分为 Guaranteed（每容器 CPU/内存 `Requests == Limits`）、Burstable（部分声明或 `Requests < Limits`）与 BestEffort（均未声明）三档 QoS[[15]](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/)。
 
-当节点可用内存逼近硬驱逐阈值时，`kubelet` 立即发起节点压力驱逐。Linux 默认阈值为 `memory.available < 100 MiB`，口径为 `node.status.capacity[memory] - node.stats.memory.workingSet`。硬驱逐既不遵守 `PodDisruptionBudget`（PDB），也不等待 `terminationGracePeriodSeconds`，而是 0 秒立即终止[[6]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。排序分两档：第一档优先清退实际用量超出 `Requests` 的 BestEffort 与 Burstable Pod，先按较低 `Priority`、再按超出幅度从大到小排序。仅当第一档清空仍不足时，才按 `Priority` 从低到高驱逐 Guaranteed 及未超 `Requests` 的 Burstable Pod[[6]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)（容器 OOM 归因细则见 [SYS-15](https://zyaochen.github.io/sre-system/15-kubelet-qos-eviction/)）。
+当节点可用内存逼近硬驱逐阈值时，`kubelet` 立即发起节点压力驱逐。Linux 默认阈值为 `memory.available < 100 MiB`，口径为 `node.status.capacity[memory] - node.stats.memory.workingSet`。硬驱逐既不遵守 `PodDisruptionBudget`（PDB），也不等待 `terminationGracePeriodSeconds`，而是 0 秒立即终止[[6]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。排序分两档：第一档优先清退实际用量超出 `Requests` 的 BestEffort 与 Burstable Pod，先按较低 `Priority`、再按超出幅度从大到小排序。仅当第一档清空仍不足时，才按 `Priority` 从低到高驱逐 Guaranteed 及未超 `Requests` 的 Burstable Pod[[6]](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/)。
 
 ### 2.2 节点内存超卖比算例：独立二项分布与相关性 Beta-Binomial 模型
 
@@ -213,10 +213,10 @@ $$T_{\text{DiskPressure}} = \frac{80.0 \times 1024}{25.0} = 3{,}276.8\text{ s} \
 
 ### 3.1 四类原生隔离策略的能力边界与落地顺序
 
-- **`ResourceQuota`（聚合配额）**：在准入时校验命名空间内 CPU、内存、`ephemeral-storage`、PVC 及对象总数（`count/pods`、`count/secrets`、`services.loadbalancers`），保护计算配额与 `etcd` 空间（见 [DATA-08](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)）。但它既不驱逐存量 Pod 也不限 API QPS，且启用后要求所有新 Pod 显式申报对应资源，否则准入报错[[17]](https://kubernetes.io/docs/concepts/policy/resource-quotas/)。
+- **`ResourceQuota`（聚合配额）**：在准入时校验命名空间内 CPU、内存、`ephemeral-storage`、PVC 及对象总数（`count/pods`、`count/secrets`、`services.loadbalancers`），保护计算配额与 `etcd` 空间。但它既不驱逐存量 Pod 也不限 API QPS，且启用后要求所有新 Pod 显式申报对应资源，否则准入报错[[17]](https://kubernetes.io/docs/concepts/policy/resource-quotas/)。
 - **`LimitRange`（单容器默认值与超卖锁）**：为未填资源的容器注入 `defaultRequest`/`default`，并以 `maxLimitRequestRatio` 封顶单容器 `Limit/Request` 倍数[[16]](https://kubernetes.io/docs/concepts/policy/limit-range/)。新建命名空间时需先下发 `LimitRange` 再下发 `ResourceQuota`，避免存量清单直接 `FailedCreate`。
 - **`PriorityClass` 作用域配额（防抢占越权）**：高优先级 Pod 在资源不足时可抢占踢出同机低优邻居[[18]](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)。官方文档要求通过带 `scopeSelector` 的 `ResourceQuota` 将普通租户使用系统级或平台高优类的 Pod 配额锁为 0[[18]](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)。
-- **`NetworkPolicy`（东西向默认拒绝）**：Kubernetes 默认允许跨命名空间任意互通；需自动注入默认拒绝 Ingress/Egress 的基线策略，再按白名单放行 DNS 与授权依赖[[19]](https://kubernetes.io/docs/concepts/services-networking/network-policies/)（CNI 需具备执行能力，排障见 [NET-17](https://zyaochen.github.io/sre-network/17-netpol-ebpf-observability/)）。
+- **`NetworkPolicy`（东西向默认拒绝）**：Kubernetes 默认允许跨命名空间任意互通；需自动注入默认拒绝 Ingress/Egress 的基线策略，再按白名单放行 DNS 与授权依赖[[19]](https://kubernetes.io/docs/concepts/services-networking/network-policies/)。
 
 ![Namespace 仅隔离名称，须叠加四类原生保护机制才封住数据面](assets/11-multi-tenancy-noisy-neighbors/fig-06.svg)
 
@@ -284,7 +284,7 @@ CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方�
 ### 4.1 四级隔离梯度：从软隔离到虚拟控制面与硬集群
 
 1. **L1 软隔离（共享控制面 + 共享节点 + Namespace/APF/Capsule）**：成本最低、利用率最高，适用于同一组织内高度互信的无状态微服务、测试环境及小体量长尾租户（<12 vCPU）；无法解决同名 CRD 版本冲突、Webhook 全局波及或内核级干扰。
-2. **L2 强数据面隔离（共享控制面 + 独立节点池 + Taint/Toleration + NetworkPolicy）**：通过租户专属节点池与准入注入的 `nodeSelector`/容忍度，完全切断同机内存 OOM、磁盘写满与内核 cgroup 噪声。如需更强沙箱，可叠加 Kata/gVisor（见 [SYS-13](https://zyaochen.github.io/sre-system/13-sandbox-microvm/)），并天然支持按节点池分摊云账单。其代价是仍共享 API/etcd/CRD，且每个专池独立凑整与 N+1 冗余带来可观的碎片税。
+2. **L2 强数据面隔离（共享控制面 + 独立节点池 + Taint/Toleration + NetworkPolicy）**：通过租户专属节点池与准入注入的 `nodeSelector`/容忍度，完全切断同机内存 OOM、磁盘写满与内核 cgroup 噪声。如需更强沙箱，可叠加 Kata/gVisor，并天然支持按节点池分摊云账单。其代价是仍共享 API/etcd/CRD，且每个专池独立凑整与 N+1 冗余带来可观的碎片税。
 3. **L3 虚拟控制面隔离（vCluster：`L3a` 共享宿主节点 / `L3b` 独立节点池）**：Loft Labs 开源的 vCluster 在宿主集群租户命名空间内运行独立 `kube-apiserver`、Controller Manager 与存储。Syncer 把底层 Pod、PVC、Service 同步到宿主调度，而把 CRD、RBAC、Namespace 留在虚拟控制面内消化[[22]](https://www.vcluster.com/docs/vcluster/overview/architecture)。租户获得虚拟 `cluster-admin` 并隔离 API/CRD 爆炸半径；工作节点可选默认 Shared Nodes（L3a）或 Private Nodes（L3b，独立节点与独立 CNI/CSI）。宿主侧仍需为每个 Syncer ServiceAccount 配专属 APF `FlowSchema` 与宿主 `ResourceQuota`，防海量 Pod 同步反压宿主调度器。
 4. **L4 硬隔离（每租户独立云集群 / 独立云账户 / VPC）**：控制面、etcd、节点、网络、云配额与账单完全物理分离，面向金融/医疗合规、外部不可信 SaaS 客户、核心 Tier-0 业务及体量足以摊薄固定费用的大租户。
 
@@ -388,19 +388,6 @@ CNCF 沙箱项目 Project Capsule 已成为当前软多租户治理的主流方�
 - 单大集群规模上限与 Cell 化拆分：[PLT-09｜多集群平台｜多集群舰队架构与规模拐点：单大集群上限、Cell 化拆分与跨集群流量治理](./09-multi-cluster-fleet-architecture.md)
 - CRD 膨胀对控制面的压力核算：[PLT-03｜声明式基础设施｜声明式云资源控制器：Crossplane、ACK 与 CRD 规模化的控制面代价](./03-kubernetes-operators-crossplane.md)
 - 多租户云账单分摊与 FinOps 经济性：[PLT-16｜容量与经济性｜云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md)
-
-兄弟书目交叉对照：
-
-- Kubernetes 控制循环与工作负载生命周期总览：[SRE-18｜云原生｜Kubernetes 时代的 SRE：控制循环、声明式与工作负载生命周期](https://zyaochen.github.io/sre-runbook/18-kubernetes-sre/)
-- 单集群控制面过载数学、Informer 重新 List 风暴与工作队列限速：[CTL-11｜伸缩与编排｜Kubernetes 控制面过载：Informer 重新 List 风暴、API 优先级与公平性、工作队列限速](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/)
-- 单机 kubelet QoS 驱逐水线与容器 OOM 归因：[SYS-15｜集群与混部｜Kubelet 资源治理：QoS 分级、WorkingSet 口径、驱逐水线与容器 OOM 归因](https://zyaochen.github.io/sre-system/15-kubelet-qos-eviction/)
-- 单机 Linux cgroup 混部、L3 Cache 与内存带宽隔离：[SYS-16｜集群与混部｜在离线混部与干扰治理：L3 Cache/内存带宽隔离（RDT）、BPF 调度器与算力回收](https://zyaochen.github.io/sre-system/16-colocation-isolation/)
-- 强隔离微虚机与沙箱运行时：[SYS-13｜容器运行时｜强隔离与安全沙箱：seccomp/Landlock、gVisor、Kata 与 Firecracker 微虚机](https://zyaochen.github.io/sre-system/13-sandbox-microvm/)
-- 控制面安全加固与准入 Webhook 防自锁：[SEC-14｜云原生与供应链｜Kubernetes 控制面安全加固：API Server 认证鉴权链、etcd 静态加密、Pod 安全标准与元数据 SSRF 封堵](https://zyaochen.github.io/sre-security/14-k8s-controlplane-security/) 与 [SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
-- NetworkPolicy 数据面执行与 DNS/eBPF 排障：[NET-17｜云原生｜云原生网络安全与可观测：NetworkPolicy、DNS 竞态与 eBPF 丢包追踪](https://zyaochen.github.io/sre-network/17-netpol-ebpf-observability/)
-- etcd BoltDB 存储配额锁死与 Watch 内存风暴：[DATA-08｜共识与协调｜元数据控制面高可用：etcd BoltDB 配额锁死、碎片压缩、Watch 内存风暴与 ZooKeeper 会话闪断](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)
-
----
 
 ## 参考文献
 

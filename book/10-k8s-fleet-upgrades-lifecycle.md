@@ -43,7 +43,7 @@
 | `kube-proxy` | 不新于 `apiserver`，最多旧 3 版 | 与同节点 `kubelet` 差亦 ≤3 版 | Service/EndpointSlice 转发异常 |
 | `kubectl` | 比 `apiserver` 新或旧 1 版 | HA 混合期仅 $`n`$ 与 $`n-1`$ 受支持 | OpenAPI 校验或 dry-run 报错 |
 
-原地升级顺序因此锁死为单向链条[[16]](https://kubernetes.io/releases/version-skew-policy/)：先逐台滚动 `kube-apiserver`（每次跨 1 个次版本），再对齐控制面控制器，最后推进 `kubelet` 与 `kube-proxy`。`kubelet` 最多允许落后 3 个次版本，便于把控制面升级与节点排空解耦在不同窗口；托管云仍建议节点组与控制面相差 ≤1 版。由于控制面不可原地跳升也无通用降级通道，落后 3 版的集群走原地升级需串行跑完 3 轮全流程。控制面过载与 etcd 约束详见 [CTL-11](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/) 与 [DATA-08](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)。
+原地升级顺序因此锁死为单向链条[[16]](https://kubernetes.io/releases/version-skew-policy/)：先逐台滚动 `kube-apiserver`（每次跨 1 个次版本），再对齐控制面控制器，最后推进 `kubelet` 与 `kube-proxy`。`kubelet` 最多允许落后 3 个次版本，便于把控制面升级与节点排空解耦在不同窗口；托管云仍建议节点组与控制面相差 ≤1 版。由于控制面不可原地跳升也无通用降级通道，落后 3 版的集群走原地升级需串行跑完 3 轮全流程。控制面过载与 etcd 约束详见 CTL-11 与 DATA-08。
 
 ### 1.2 Extended Support 账单跳涨：EKS 与 GKE 定价对比及舰队成本算术
 
@@ -144,7 +144,7 @@ $$T_{\text{fleet}} = T_{\text{prep}} + \sum_{w=0}^{3} \left( T_{\text{exec},w} +
 
 ### 3.1 500 节点原地滚动升级时长、并发度与 Surge 缓冲恒等式
 
-设集群规模 $`N = 500`$ 节点，每次同时并发处理 $`k`$ 台，单节点完整周转耗时 $`t_{\text{node}} = 8.0\text{ min}`$，控制面升级 $`t_{\text{cp}} = 25.0\text{ min}`$。算例基线按新实例引导就绪约 4–5 分钟、业务 `SIGTERM` 优雅停机与端点摘除约 3–4 分钟取值（单 Pod 优雅停机与探针竞态见 [RT-17](https://zyaochen.github.io/sre-runtime/17-graceful-shutdown-startup-probes/)）。批次与总耗时为：
+设集群规模 $`N = 500`$ 节点，每次同时并发处理 $`k`$ 台，单节点完整周转耗时 $`t_{\text{node}} = 8.0\text{ min}`$，控制面升级 $`t_{\text{cp}} = 25.0\text{ min}`$。算例基线按新实例引导就绪约 4–5 分钟、业务 `SIGTERM` 优雅停机与端点摘除约 3–4 分钟取值。批次与总耗时为：
 
 $$B(k) = \left\lceil \frac{N}{k} \right\rceil, \qquad T_{\text{dataplane}}(k) = B(k) \cdot t_{\text{node}}, \qquad T_{\text{total}}(k) = t_{\text{cp}} + T_{\text{dataplane}}(k)$$
 
@@ -160,7 +160,7 @@ $$E_{\text{surge}}(k) = k \cdot \frac{T_{\text{dataplane}}(k)}{60} = k \cdot \le
 
 $$u_{\text{after}}(k) = u_{\text{avg}} \cdot \frac{N}{N - k}$$
 
-一旦 $`u_{\text{after}}(k)`$ 越过 85% 安全水位，被驱逐 Pod 会卡在 `Pending` 或触发剩余节点连续 OOMKill（底层 Kubelet 驱逐机制见 [SYS-15](https://zyaochen.github.io/sre-system/15-kubelet-qos-eviction/)）。
+一旦 $`u_{\text{after}}(k)`$ 越过 85% 安全水位，被驱逐 Pod 会卡在 `Pending` 或触发剩余节点连续 OOMKill。
 
 运行 `python3 calc/10.py` 得出 $`N=500, t_{\text{node}}=8\text{ min}, t_{\text{cp}}=25\text{ min}`$ 全量对照：
 
@@ -265,9 +265,9 @@ sum by (group, version, resource, removed_release) (
 
 内置 API 归零后，仍有三类基础组件会在升级中引发数据面与控制面故障：
 
-- **CNI 版本阶跃约束**：CNI 掌控 Pod IP 分配与节点路由（原理见 [NET-14](https://zyaochen.github.io/sre-network/14-container-cni/)）。Amazon VPC CNI 官方明确建议每次只向上更新一个次版本，并对照 `major.minor.patch-eksbuild.build` 兼容表与控制面/节点组协同推进[[24]](https://docs.aws.amazon.com/eks/latest/userguide/managing-vpc-cni.html)。跨多版跳升或旧版 CNI 跑在新节点上，极易诱发 IPAMD 分配失败、前缀碎片重试（见 [PLT-09](./09-multi-cluster-fleet-architecture.md) 案例 5.3）或路由丢失。
+- **CNI 版本阶跃约束**：CNI 掌控 Pod IP 分配与节点路由。Amazon VPC CNI 官方明确建议每次只向上更新一个次版本，并对照 `major.minor.patch-eksbuild.build` 兼容表与控制面/节点组协同推进[[24]](https://docs.aws.amazon.com/eks/latest/userguide/managing-vpc-cni.html)。跨多版跳升或旧版 CNI 跑在新节点上，极易诱发 IPAMD 分配失败、前缀碎片重试（见 [PLT-09](./09-multi-cluster-fleet-architecture.md) 案例 5.3）或路由丢失。
 - **CSI 驱动与 Sidecar 偏斜**：EBS/PD/Ceph CSI 依赖 `csi-provisioner`、`csi-attacher`、`csi-resizer` 等 Sidecar 监听 Storage API。控制面移除旧接口而 CSI Controller 未同步升级时，节点排空迁移有状态 Pod 会卡在 `Multi-Attach error` 或挂卷超时。
-- **单副本 `failurePolicy: Fail` Webhook 自锁**：Kyverno、Gatekeeper 或业务准入 Webhook 若设为 `failurePolicy: Fail`，且仅 1 副本或全部副本恰好落在同批排空节点上，排空终止 Webhook Pod 后 API Server 会拒绝所有新建 Pod 请求。连替换 Webhook 自身的新 Pod 也过不了校验，整集群随即自锁。高可用防死锁与原生 CEL 准入替代见 [SEC-15](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/) 与 [SEC-14](https://zyaochen.github.io/sre-security/14-k8s-controlplane-security/)。
+- **单副本 `failurePolicy: Fail` Webhook 自锁**：Kyverno、Gatekeeper 或业务准入 Webhook 若设为 `failurePolicy: Fail`，且仅 1 副本或全部副本恰好落在同批排空节点上，排空终止 Webhook Pod 后 API Server 会拒绝所有新建 Pod 请求。连替换 Webhook 自身的新 Pod 也过不了校验，整集群随即自锁。高可用防死锁与原生 CEL 准入替代见 SEC-15 与 SEC-14。
 
 ---
 
@@ -347,16 +347,6 @@ sum by (group, version, resource, removed_release) (
 - [PLT-09｜多集群平台｜多集群舰队架构与规模拐点：单大集群上限、Cell 化拆分与跨集群流量治理](./09-multi-cluster-fleet-architecture.md)
 - [PLT-11｜多集群平台｜多租户平台隔离与噪声邻居治理：APF 优先级公平、配额超卖、Namespace 边界与虚拟集群](./11-multi-tenancy-noisy-neighbors.md)
 - [PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md)
-
-### 兄弟书稿相关篇目
-- [RT-17｜韧性与诊断｜优雅启动、预热与零中断停机：JIT 预热、端点收敛竞态、SIGTERM 排空预算与探针陷阱](https://zyaochen.github.io/sre-runtime/17-graceful-shutdown-startup-probes/)
-- [SRE-18｜云原生｜Kubernetes 时代的 SRE：控制循环、声明式与工作负载生命周期](https://zyaochen.github.io/sre-runbook/18-kubernetes-sre/)
-- [SRE-09｜地基｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/)
-- [CTL-11｜伸缩与编排｜Kubernetes 控制面过载：Informer 重新 List 风暴、API 优先级与公平性、工作队列限速](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/)
-- [DATA-08｜共识与协调｜元数据控制面高可用：etcd BoltDB 配额锁死、碎片压缩、Watch 内存风暴与 ZooKeeper 会话闪断](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)
-- [SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
-- [NET-14｜云原生｜容器网络基础设施：Netns、veth、IPVLAN 与 CNI 数据面选型](https://zyaochen.github.io/sre-network/14-container-cni/)
-- [SYS-15｜集群与混部｜Kubelet 资源治理：QoS 分级、WorkingSet 口径、驱逐水线与容器 OOM 归因](https://zyaochen.github.io/sre-system/15-kubelet-qos-eviction/)
 
 ## 参考文献
 

@@ -377,17 +377,6 @@ histogram_quantile(0.99,
 - [PLT-21｜索引｜平台工程 Runbook 总表与公开事故案例库](./21-platform-runbook-index.md)
 - [PLT-22｜索引｜平台工程可靠性算术速查：爆炸半径、镜像分发、容量冗余与冷启动公式](./22-platform-arithmetic.md)
 
-兄弟书稿相关篇章：
-- [FAC-02｜供电｜UPS 与柴油发电机：电池放电时长、柴发启动带载、燃料储备与切换失败](https://zyaochen.github.io/sre-facility/02-ups-generator/)
-- [FAC-08｜制冷｜制冷中断后的热时间常数：升温速率、蓄冷、温度告警阈值与有序关机次序](https://zyaochen.github.io/sre-facility/08-thermal-ride-through/)
-- [CTL-03｜控制论基础｜亚稳态故障：触发与维持效应、迟滞环、重试放大与恢复所需的降载深度](https://zyaochen.github.io/sre-control/03-metastable-failures/)
-- [CTL-20｜算力与流量保护｜全局切流作为控制器：切流速率、缓存冷启动、惊群与切回的迟滞](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)
-- [DATA-08｜共识与协调｜元数据控制面高可用：etcd BoltDB 配额锁死、碎片压缩、Watch 内存风暴与 ZooKeeper 会话闪断](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)
-- [SEC-07｜身份与机密｜零信任网络与工作负载身份：BeyondCorp 去边界架构、SPIFFE/SPIRE 短周期签发与跨集群身份联邦](https://zyaochen.github.io/sre-security/07-spiffe-zero-trust/)
-- [SRE-16｜韧性｜演练与混沌工程：从 game day 到持续验证](https://zyaochen.github.io/sre-runbook/16-chaos-drills/)
-
----
-
 ## 参考文献
 
 [1] Aaron Joyner, Jon McCune, Vitaliy Shipitsyn et al. (Google). Building Secure and Reliable Systems, Chapter 9: Design for Recovery (2020) [https://google.github.io/building-secure-and-reliable-systems/raw/ch09.html](https://google.github.io/building-secure-and-reliable-systems/raw/ch09.html)

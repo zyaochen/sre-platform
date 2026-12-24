@@ -80,24 +80,6 @@
 | 计划内整机房搬迁或跨云迁徙卡在双写对账、最后 10% 僵尸流量退服拖延与合规碎盘销毁 | PLT-23 | PLT-18、PLT-19、PLT-22 第 5 章 |
 | 值班定界要查现成命令与同类公开事故，或容量与架构评审要一键复算公式 | PLT-21、PLT-22 | 对应正文第 6 章与 `calc/NN.py` |
 
-## 与系列其他书的分工
-
-本书专注通用云原生与基础设施平台工程：声明式 IaC 状态与漂移、CI/CD 与制品供应链、GitOps 与 Break-Glass、多集群多租户平台、容量压测与 FinOps，以及混沌演练与区域级冷启动。下表是正文中外链交给兄弟书展开的部分。
-
-| 主题 | 在这里 | 在别处 |
-|---|---|---|
-| 变更管理、容量与过载、混沌演练、K8s SRE、Everything as Code 与云容灾方法论导论 | 引用 SRE-09、SRE-10、SRE-16、SRE-18、SRE-20、SRE-22 的原则，展开为平台机制、算术与 Runbook | [SRE-RunBook](https://zyaochen.github.io/sre-runbook/) |
-| 协议栈、Clos 机房、跨区骨干、CNI/eBPF 与万卡 RDMA 网络 | PLT-09、PLT-16、PLT-19 只关注多集群逻辑互联、跨 AZ 流量计费与区域撤离，底层传输协议与物理网络外链 | [SRE-Network](https://zyaochen.github.io/sre-network/) |
-| Linux 内核调度、虚拟内存、容器运行时与单机 GPU 节点硬件自愈 | PLT-04、PLT-10、PLT-11 聚焦镜像工厂、节点滚动升级与多租户控制面隔离，单机内核与容器运行时外链 | [SRE-System](https://zyaochen.github.io/sre-system/) |
-| etcd / ZooKeeper 分布式共识存储引擎与数据库内核一致性 | PLT-09、PLT-10 聚焦多集群控制面切分、CRD 膨胀与舰队升级编排 | [SRE-Data](https://zyaochen.github.io/sre-data/) DATA-08 |
-| IAM/RBAC 攻防、K8s 安全加固、Admission Webhook 策略与 SLSA/Sigstore 加密签名 | 本书聚焦交付可用性、构建/制品分发瓶颈、多租户资源隔离与离线应急逃生 | [SRE-Security](https://zyaochen.github.io/sre-security/) SEC-08、SEC-14 至 SEC-16 |
-| 遥测采集背压、高基数 TSDB、列式日志、尾部采样、持续剖析与可观测 FinOps | PLT-14、PLT-17 聚焦生产压测与混沌稳态校验，可观测数据管线与监控基础设施工程外链 | [SRE-Observability](https://zyaochen.github.io/sre-observability/) |
-| 单闭环控制器动力学、HPA/VPA 振荡、K8s API 过载数学、异常配置与金丝雀序贯检验 | 本书聚焦集群之上的 IaC 状态架构、交付供应链、多集群舰队与区域冷启动 | [SRE-Control](https://zyaochen.github.io/sre-control/) CTL-09 至 CTL-16 |
-| 物理机房供电、制冷与底层物理故障域划分 | PLT-09、PLT-19、PLT-20 聚焦云账户/VPC/区域逻辑故障域、云控制面逃生与软件栈冷启动 | [SRE-Facility](https://zyaochen.github.io/sre-facility/) FAC-11 |
-| 单服务语言运行时（JVM/Go/Python/Node.js）与 GPU/LLM 专属 AI 基础设施 | 本书聚焦通用云与 Kubernetes 平台工程、交付供应链与容量经济性 | [SRE-Runtime](https://zyaochen.github.io/sre-runtime/)、[SRE-AI Infra](https://zyaochen.github.io/sre-ai-infra/) |
-| 全球边缘接入、Anycast/DNS/多 CDN 编排、多级缓存护源、移动端弱网韧性与 95 计费 FinOps | 本书聚焦云内 IaC/CI-CD/多集群平台与区域冷启动，全球边缘分发与端侧韧性外链 | [SRE-Edge](https://zyaochen.github.io/sre-edge/) |
-| 分布式算法演进史、22 起跨层大停机逐分钟解剖、50 道开放架构推演题与 TLA+/DES 形式化仿真 | 本书聚焦一线值班排障、定量算术与 Runbook，协议理论、跨层全栈事故、评审推演与形式化仿真外链五卷编外体系 | [分布式算法演进录](https://zyaochen.github.io/distributed-algorithms/)、[世界级生产事故解剖录](https://zyaochen.github.io/outage-anatomy/)、[SRE 架构评审与故障推演](https://zyaochen.github.io/sre-review-drills/)、[可靠性形式化验证与故障仿真](https://zyaochen.github.io/reliability-verification/)、[生产故障现场取证与排障实录](https://zyaochen.github.io/sre-debugging-labs/) |
-
 ## 限制
 
 - 事实与数字只取公开来源：云厂商官方事故复盘（AWS、Google Cloud、Cloudflare、GitHub、Fastly、Slack、Discord、Datadog、OpenAI、CircleCI、GitLab、Neon 等）、开源平台项目文档与 GitHub 一手 Issue/PR（Terraform、OpenTofu、Crossplane、Kubernetes、Argo CD、Flux、Spegel、containerd、Envoy、Karpenter、Cilium、Calico、Chaos Mesh、CoreDNS、Vault、etcd 等）、安全公告与监管公开文件。正文每个事实附内联引用，可逐条核对。

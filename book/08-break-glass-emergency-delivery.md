@@ -10,7 +10,7 @@
 - **事后状态回填缺位会让破窗止损反噬为二次事故**：未暂停直接手改集群时，Argo CD Watch 触发的 `selfHeal` 约 5.0 s 即覆写回故障态（纯 180 s 轮询期望 90.0 s）[[9]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)。Flux `#6168` 证实合入回填 PR 后直接 `flux resume` 未先刷新源，在 60 s 轮询下以 66.67% 概率命中旧缓存并在最长 40 s 竞态窗内重推故障配置[[10]](https://github.com/fluxcd/flux2/issues/6168)。忘记恢复同步同样危险：按单应用日均 0.4 次 Git 变更计，暂停 24 h 碰撞概率为 32.97%，拖到 72 h 达 69.88%（1.20 次冲突提交），30 天达 99.9994%；执行 24 h 回填 SLA 与持续告警可把舰队年增僵尸暂停从 8.64 个压至 0.36 个（降 24.0×）。
 - **破窗通道共享故障域或未经演练，会在关键时刻失效**：Cloudflare 2025-11-18 与 2025-12-05 两起全球配置事故暴露 Zero Trust/Turnstile 循环自锁与 killswitch 无灰度反致 28% 流量 500，倒逼其为 18 个核心服务重建独立破窗通路，并于 2026-04-07 组织逾 200 名工程师全员演练[[11]](https://blog.cloudflare.com/18-november-2025-outage/)[[12]](https://blog.cloudflare.com/5-december-2025-outage/)[[13]](https://blog.cloudflare.com/code-orange-fail-small-complete/)。Google Cloud 2019-06-02 网络控制面退服（Incident #19009）表明，排障工具与拥塞网络争抢链路且丢失控制面配置，会把恢复拉长至 3 小时 19 分钟至 4 小时 25 分钟[[14]](https://status.cloud.google.com/incident/cloud-networking/19009)。
 
-本篇落在全书「交付与自依赖」维度的收官一环。前几篇 [PLT-05](./05-cicd-pipeline-resilience.md)、[PLT-06](./06-artifact-registry-image-distribution.md) 与 [PLT-07](./07-gitops-at-scale.md) 分别治理 CI 控制面、制品分发与大规模 GitOps 协调的常规韧性，本篇承接常规链路全部失效或过慢时的预建破窗止损与事后状态对账。与兄弟书 [SRE-Security](https://zyaochen.github.io/sre-security/) 中 [SEC-08](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)、[SEC-13](https://zyaochen.github.io/sre-security/13-bastion-ssh-audit/) 侧重 IAM 最小权限与堡垒机审计不同，本篇聚焦可靠性视角的低依赖应急通道、静态逃生开关与 GitOps 回填机制。
+本篇落在全书「交付与自依赖」维度的收官一环。前几篇 [PLT-05](./05-cicd-pipeline-resilience.md)、[PLT-06](./06-artifact-registry-image-distribution.md) 与 [PLT-07](./07-gitops-at-scale.md) 分别治理 CI 控制面、制品分发与大规模 GitOps 协调的常规韧性，本篇承接常规链路全部失效或过慢时的预建破窗止损与事后状态对账。与兄弟书 SRE-Security 中 SEC-08、SEC-13 侧重 IAM 最小权限与堡垒机审计不同，本篇聚焦可靠性视角的低依赖应急通道、静态逃生开关与 GitOps 回填机制。
 
 ![三层正交破窗架构把止损从 35.0 分钟压至 8.0 分钟](assets/08-break-glass-emergency-delivery/fig-01.svg)
 
@@ -206,7 +206,7 @@ kubectl rollout status deployment/payment-gateway -n prod-core --timeout=120s
 
 ### 3.3 解除准入 Webhook 死锁：避免安全策略反锁破窗操作
 
-策略引擎（Kyverno、OPA Gatekeeper 或自研 Webhook）若设为 `failurePolicy: Fail` 且未留豁免边界，一旦 Webhook 自身后端不可达，`kube-apiserver` 会拒绝集群内一切变更与回滚请求，造成典型自锁[[8]](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/)（详见兄弟篇 [SEC-15](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)）。常态设计落实三条防线：
+策略引擎（Kyverno、OPA Gatekeeper 或自研 Webhook）若设为 `failurePolicy: Fail` 且未留豁免边界，一旦 Webhook 自身后端不可达，`kube-apiserver` 会拒绝集群内一切变更与回滚请求，造成典型自锁[[8]](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/)。常态设计落实三条防线：
 
 1. **命名空间与主体显式豁免**：利用 `namespaceSelector` 排除 `kube-system`、策略命名空间及破窗控制器命名空间，并配合 CEL `matchConditions` 对受完整审计的破窗主体放行[[8]](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/)。
 2. **收紧 `timeoutSeconds`**：把默认 10 s 超时压至 2–3 s，避免串行失联 Webhook 拖垮 API 响应。
@@ -223,7 +223,7 @@ kubectl delete validatingwebhookconfiguration policy-guard
 最高等级的逃生不依赖向业务集群推送新版本，而是拨动独立数据面上的静态应急杠杆[[2]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_emergency_levers.html)：
 
 - **数据面可用区切流（Zonal Shift）**：Amazon Application Recovery Controller（ARC）Zonal Shift 提供低依赖的区域数据面 API，与 ARC 多区域 Routing Control 的五区独立数据面集群分别对应单区与跨区恢复能力。单 AZ 发生电力、硬件或丢包故障时，运维人员通过一条带临时过期窗（最长 72 小时）的指令即可经 DNS 健康状态更新将 ALB/NLB/EKS 流量迁离受损 AZ。前提是健康 AZ 按 `REL11-BP05` 平时已预留承接容量，故障期无需触发 Auto Scaling 扩容[[6]](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_static_stability.html)[[7]](https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html)。
-- **客户端 Fail-Stale（沿用 LKG）与安全下发三原则**：动态配置下发遇到格式损坏、体积超限或配置源失联时，客户端应优先停留在本地签名 LKG 快照继续服务（fail stale）[[13]](https://blog.cloudflare.com/code-orange-fail-small-complete/)。Google SRE Workbook《Configuration Design and Best Practices》则从配置变更安全角度要求具备渐进灰度、自包含可回滚以及丧失运维控制权时自动回滚或止步的能力[[20]](https://sre.google/workbook/configuration-design/)（详见 [CTL-13](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/) 与 [CTL-16](https://zyaochen.github.io/sre-control/16-feature-flags-kill-switch/)）。
+- **客户端 Fail-Stale（沿用 LKG）与安全下发三原则**：动态配置下发遇到格式损坏、体积超限或配置源失联时，客户端应优先停留在本地签名 LKG 快照继续服务（fail stale）[[13]](https://blog.cloudflare.com/code-orange-fail-small-complete/)。Google SRE Workbook《Configuration Design and Best Practices》则从配置变更安全角度要求具备渐进灰度、自包含可回滚以及丧失运维控制权时自动回滚或止步的能力[[20]](https://sre.google/workbook/configuration-design/)。
 - **应急开关自身极简化与灰度化**：熔断开关仅保留布尔位或固定权重表，不夹带复杂规则解析，高危全局开关默认分细胞灰度生效并在季度演练中做开/关双向实测。
 
 ---
@@ -443,14 +443,6 @@ gotk_resource_info{customresource_kind="Kustomization", exported_namespace="flux
 - [PLT-05｜交付与自依赖｜CI/CD 流水线可用性与自依赖破局：当发布系统挂在事故同一条船上](./05-cicd-pipeline-resilience.md) — 拆解发布控制面自依赖拓扑与 Meta/AWS 复盘。
 - [PLT-07｜交付与自依赖｜大规模 GitOps 协调运维：ArgoCD/Flux 同步瓶颈、仓库结构与防全局错配](./07-gitops-at-scale.md) — 展开 Argo CD/Flux 内部缓存、分片与防空输出 Prune 策略。
 - [PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md) — 将破窗止损延伸至区域清零后的 Tier-0 冷启动 DAG。
-
-### 兄弟书相关篇目
-- [SEC-08｜身份与机密｜细粒度授权与策略引擎：RBAC/ABAC/Zanzibar 关系模型、云 IAM 提权路径收敛与 OPA 评估延迟治理](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)
-- [SEC-13｜主机与内核｜生产运维访问与不可篡改审计：SSH CA 短期证书、JIT 临时提权、会话录屏与 WORM 审计防擦除](https://zyaochen.github.io/sre-security/13-bastion-ssh-audit/)
-- [SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
-- [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
-- [CTL-16｜变更控制｜功能开关与熔断开关：评估一致性、开关依赖、过期开关清理与开关系统自身故障](https://zyaochen.github.io/sre-control/16-feature-flags-kill-switch/)
-- [SRE-07｜地基｜事故管理：指挥体系、沟通与先止损](https://zyaochen.github.io/sre-runbook/07-incident-management/) 与 [SRE-09｜地基｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/)
 
 ---
 

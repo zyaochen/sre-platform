@@ -10,7 +10,7 @@
 - **波次间强 SLO 校验机制才是压低爆炸半径的核心杠杆**：200 集群、错配概率 $`p=2.0\%`$、年均 500 次发布下，全量同步坏变更影响 200 集群、年度全局故障概率达 99.996%。1 → 20 → 200 三波次若仅靠 Pod Ready 弱校验机制（$`d_1=0.40, d_2=0.30`$），仍有 42.00% 穿透全局（年概率 98.53%）。配齐 SLO 与观察窗强校验机制（$`d_1=0.85, d_2=0.80`$）后，坏变更期望受损面降至 9.25 集群（4.62%，缩小 21.6 倍），年概率降至 25.92%，叠合入前校验机制与四波次可压至 3.68%[[8]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。
 - **Fail-Closed 防误删机制需覆盖 CI 写入端与控制器同步端**：Argo CD v2.11 回归（`#18212`/`#18780`/PR `#18781`）证明生成器遇到部分错误即需中止协调[[9]](https://github.com/argoproj/argo-cd/pull/18781)。Argo CD `#3473`/`#3484` 与 Flux `#3148` 证明上游脚本或 `kustomize | envsubst` 吐空会把自动 Prune 变成跨集群清空器[[10]](https://github.com/argoproj/argo-cd/issues/3484)[[11]](https://github.com/fluxcd/flux/issues/3148)。生产环境保持 `allowEmpty: false`、`Prune=false`、`preserveResourcesOnDeletion: true` 与 CI `set -o pipefail`[[1]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)[[12]](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/)[[13]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Controlling-Resource-Modification/)。
 
-本篇落在全书「交付与自依赖」维度的编排核心。前两篇 [PLT-05](./05-cicd-pipeline-resilience.md) 与 [PLT-06](./06-artifact-registry-image-distribution.md) 分别治理 CI 控制面自依赖与镜像拉取风暴，下一篇 [PLT-08](./08-break-glass-emergency-delivery.md) 承接 GitOps 控制面失灵时的 Break-Glass 离线逃生。与兄弟书 [SRE-Control](https://zyaochen.github.io/sre-control/) 中 [CTL-12](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)、[CTL-13](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/) 侧重单控制器队列动力学和异常配置不同，本篇聚焦多集群 GitOps 引擎内部瓶颈、仓库拓扑与集群波次晋级。
+本篇落在全书「交付与自依赖」维度的编排核心。前两篇 [PLT-05](./05-cicd-pipeline-resilience.md) 与 [PLT-06](./06-artifact-registry-image-distribution.md) 分别治理 CI 控制面自依赖与镜像拉取风暴，下一篇 [PLT-08](./08-break-glass-emergency-delivery.md) 承接 GitOps 控制面失灵时的 Break-Glass 离线逃生。与兄弟书 SRE-Control 中 CTL-12、CTL-13 侧重单控制器队列动力学和异常配置不同，本篇聚焦多集群 GitOps 引擎内部瓶颈、仓库拓扑与集群波次晋级。
 
 ![大规模 GitOps 靠四层隔离守住性能与爆炸半径](assets/07-gitops-at-scale/fig-01.svg)
 
@@ -136,7 +136,7 @@ $$M_{\text{max}}(S) = M_{\text{base}} + \gamma \cdot \frac{C}{S} \cdot m_{\text{
 
 ### 2.3 Watch 断链重连风暴与 Flux 的无状态分片对比
 
-Controller 内存吃紧常通过 Kubernetes Informer 断链重连演变为双向雪崩（底层 API Server 过载原理见 [CTL-11](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/)）。分片 Pod 因 OOM 重启或跨区链路闪断收到 `410 Gone` 后，会向管辖的所有目标集群并发发起全量 `LIST`。未过滤单分片场景下，单次重启即产生 450,000 对象、6.01 GiB 原始反序列化载荷（过滤后仍达 2.80 GiB），直接触发目标集群 `kube-apiserver` 的 APF 429 限流与延迟抬升。同时反序列化尖峰会把 Controller 再次推向 OOM，陷入「重启 → Re-List → 再 OOM」死循环，堵死 25 个同步工作线程并将全舰队同步拖过 12.80 min。切分至 6 分片并过滤噪声后，单分片重启仅影响 20 个集群、Re-List 载荷压至 0.54 GiB（降至未优化前的 9.0%），单点故障被锁在 1/6 舰队内。
+Controller 内存吃紧常通过 Kubernetes Informer 断链重连演变为双向雪崩。分片 Pod 因 OOM 重启或跨区链路闪断收到 `410 Gone` 后，会向管辖的所有目标集群并发发起全量 `LIST`。未过滤单分片场景下，单次重启即产生 450,000 对象、6.01 GiB 原始反序列化载荷（过滤后仍达 2.80 GiB），直接触发目标集群 `kube-apiserver` 的 APF 429 限流与延迟抬升。同时反序列化尖峰会把 Controller 再次推向 OOM，陷入「重启 → Re-List → 再 OOM」死循环，堵死 25 个同步工作线程并将全舰队同步拖过 12.80 min。切分至 6 分片并过滤噪声后，单分片重启仅影响 20 个集群、Re-List 载荷压至 0.54 GiB（降至未优化前的 9.0%），单点故障被锁在 1/6 舰队内。
 
 ![Watch 断链触发全量 List 并阻塞集群同步](assets/07-gitops-at-scale/fig-05.svg)
 
@@ -176,7 +176,7 @@ Flux 官方仓库结构指南系统比较了 Monorepo、Repo per environment 与
 
 - **纯 GitOps 拉模式的优势区间**：集群高权凭据留在集群或受控管理面内不向外部 CI 暴露；持续协调自动修复手工漂移（参见 [PLT-02](./02-config-drift-reconciliation.md)）；百集群同步由分布式控制器并行消化，不阻塞少量 CI Runner。
 - **纯 GitOps 拉模式的典型短板**：
-  1. **与动态控制器抢写（Sync Fight）**：若 Git 清单写死 `Deployment.spec.replicas: 3` 而集群挂了 HPA 扩到 10，一旦开启 `selfHeal: true`（默认 5 秒自愈[[1]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)）却未忽略 `/spec/replicas`，控制器就会每隔几秒把扩容后的 Pod 缩回 3 个，直接拉高业务 5xx（HPA 振荡详见 [CTL-09](https://zyaochen.github.io/sre-control/09-autoscaling-loops/)）。
+  1. **与动态控制器抢写（Sync Fight）**：若 Git 清单写死 `Deployment.spec.replicas: 3` 而集群挂了 HPA 扩到 10，一旦开启 `selfHeal: true`（默认 5 秒自愈[[1]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)）却未忽略 `/spec/replicas`，控制器就会每隔几秒把扩容后的 Pod 缩回 3 个，直接拉高业务 5xx。
   2. **数据库迁移与不可变 Job 回滚鸿沟**：`Job.spec.template` 不可变且 Schema 变更单向演进，`git revert` 只能回退 Deployment 镜像而无法自动逆转已执行的 `ALTER TABLE`。
   3. **跨系统强时序动作**：如「摘外部 DNS → 等连接排空 60 s → 切云数据库主备 → 拉起新服务」这类强步骤依赖，用最终一致循环表达极易失控。
 - **推荐形态：混合架构（CI 推制品与强时序编排 + GitOps 拉终态收敛）**：由 CI 或工作流引擎完成构建、安全验签与向后兼容的 Expand-Contract 数据库迁移，再将渲染校验后的清单推入 OCI Registry。Argo CD / Flux 专职多集群波次拉取与终态自愈；极端控制面瘫痪场景另走独立于 GitOps 的离线旁路（详见 [PLT-08](./08-break-glass-emergency-delivery.md)）。
@@ -258,7 +258,7 @@ spec:
           maxUpdate: 10%
 ```
 
-落地 `RollingSync` 需注意两条机制约束[[8]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。第一，生成的子 Application 会强制禁用 `spec.syncPolicy.automated`，统一由 ApplicationSet 控制器按波次触发 Sync 并等整步达到 `Healthy` 后再推进。第二，`RollingSync` 仅凭资源 `Healthy` 状态判定推进；要实现强 SLO 校验机制，需在集群内联动 Argo Rollouts `AnalysisTemplate` 使对象在指标验收期间维持 `Progressing`（详见 [CTL-14](https://zyaochen.github.io/sre-control/14-progressive-delivery-controllers/)），或由外置晋级流水线在波次间插入 15–30 min SLO 校验再推进下一波次引用。
+落地 `RollingSync` 需注意两条机制约束[[8]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。第一，生成的子 Application 会强制禁用 `spec.syncPolicy.automated`，统一由 ApplicationSet 控制器按波次触发 Sync 并等整步达到 `Healthy` 后再推进。第二，`RollingSync` 仅凭资源 `Healthy` 状态判定推进；要实现强 SLO 校验机制，需在集群内联动 Argo Rollouts `AnalysisTemplate` 使对象在指标验收期间维持 `Progressing`，或由外置晋级流水线在波次间插入 15–30 min SLO 校验再推进下一波次引用。
 
 Flux CD 在单集群内靠 `Kustomization.spec.dependsOn` 叠加健康检查控制先后顺序[[25]](https://fluxcd.io/flux/components/kustomize/kustomizations/)。在集群内自治的多集群舰队中，则由外部晋级流水线按波次将已验签的不可变 OCI Digest 依次写入 Wave 1 → Wave 2 → Wave 3 的 `OCIRepository` 引用，既满足强 SLO 观察窗，又不引入中心 Hub 单点。
 
@@ -270,7 +270,7 @@ Flux CD 在单集群内靠 `Kustomization.spec.dependsOn` 叠加健康检查控�
 2. **有状态资产与 CRD 显式禁删**：为数据库 StatefulSet、PVC、Namespace 与会触发全集群 CR 级联销毁的 CRD 写入 `argocd.argoproj.io/sync-options: Prune=false`，Flux 侧对应 `kustomize.toolkit.fluxcd.io/prune: disabled`。关键应用还应设置 `PrunePropagationPolicy=orphan` 或 `PruneLast=true`[[12]](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/)。
 3. **收紧 ApplicationSet 与 Kustomization 删除策略**：生产 ApplicationSet 应将 `spec.syncPolicy.applicationsSync` 设为 `create-update`（或 `create-only`）并开启 `preserveResourcesOnDeletion: true`，阻断删父对象连带清光子应用[[13]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Controlling-Resource-Modification/)。Flux 核心基础设施 `Kustomization` 则应将 `.spec.deletionPolicy` 从默认 `MirrorPrune` 显式改为 `Orphan`[[25]](https://fluxcd.io/flux/components/kustomize/kustomizations/)。
 4. **CI 写入端强制 `pipefail` 与删减比例阈值**：自动回写配置仓的脚本首行固定写 `set -Eeuo pipefail`，提交前校验渲染对象数 > 0 且单次删减比例超过 10% 时阻断合入转人工双审。
-5. **集群侧准入控制备用保障**：借助 Admission Webhook 或 CEL 策略拦截对受保护 Namespace、CRD 与生产 PVC 的批量删除（见 [SEC-15](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)）。
+5. **集群侧准入控制备用保障**：借助 Admission Webhook 或 CEL 策略拦截对受保护 Namespace、CRD 与生产 PVC 的批量删除。
 
 ---
 
@@ -436,18 +436,6 @@ kustomize build . | envsubst '${CLUSTER} ${STAGE} ${LINE}'
 - [PLT-06｜交付与自依赖｜制品库、镜像分发与大规模拉取风暴：OCI Registry 高可用、限流熔断与 P2P 加速](./06-artifact-registry-image-distribution.md)
 - [PLT-08｜交付与自依赖｜应急变更通道与 Break-Glass 工程：离线回滚、静态配置逃生与事后状态回填](./08-break-glass-emergency-delivery.md)
 - [PLT-09｜多集群平台｜多集群舰队架构与规模拐点：单大集群上限、Cell 化拆分与跨集群流量治理](./09-multi-cluster-fleet-architecture.md)
-
-兄弟书相关篇章：
-- [CTL-11｜伸缩与编排｜Kubernetes 控制面过载：Informer 重新 List 风暴、API 优先级与公平性、工作队列限速](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/)
-- [CTL-12｜伸缩与编排｜协调循环与自动化爆炸半径：选主、reconcile 风暴、级联驱逐与速率限制](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)
-- [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
-- [CTL-14｜变更控制｜渐进发布控制器：Argo Rollouts 与 Flagger 分析阶段、自动回滚判据与回滚本身的风险](https://zyaochen.github.io/sre-control/14-progressive-delivery-controllers/)
-- [SRE-09｜地基｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/)
-- [SRE-20｜云原生｜一切即代码：IaC、GitOps、策略即代码与平台工程](https://zyaochen.github.io/sre-runbook/20-everything-as-code/)
-- [SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
-- [SEC-16｜云原生与供应链｜软件供应链安全：依赖投毒路径、SLSA 构建等级、SBOM 漏洞定界、Sigstore 无密钥签名与部署验签](https://zyaochen.github.io/sre-security/16-supply-chain-slsa-sigstore/)
-
----
 
 ## 参考文献
 

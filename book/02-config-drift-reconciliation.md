@@ -213,7 +213,7 @@ AWS CloudFormation Drift Detection 的两条文档约束尤为关键：若某项
 
 ### 3.1 自动纠偏为何会演变为「人机控制拉锯战」
 
-凌晨 02:10，遭遇突发攻击或合作方出口切换，值班 SRE 通过 Break-Glass 临时调整了 WAF 速率阈值或安全组白名单，02:14 业务恢复。若该状态域开启了每 15 分钟一次的自动纠偏，02:15 巡检 Runner 发现线上与 Git 不符便自动回滚急救规则；02:18 告警复响，SRE 重新手改；02:30 自动化再次抹除，人与控制器随即陷入振荡拉锯（单控制器冲突与速率约束见 [CTL-12](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)）。
+凌晨 02:10，遭遇突发攻击或合作方出口切换，值班 SRE 通过 Break-Glass 临时调整了 WAF 速率阈值或安全组白名单，02:14 业务恢复。若该状态域开启了每 15 分钟一次的自动纠偏，02:15 巡检 Runner 发现线上与 Git 不符便自动回滚急救规则；02:18 告警复响，SRE 重新手改；02:30 自动化再次抹除，人与控制器随即陷入振荡拉锯。
 
 根源在于语义缺失：IaC 引擎只能判别「云端与 Git 不一致」，无法分辨「是云端错了（误操作/越权），还是 Git 过时了（合法急救/外部控制器动态调优）」。HCP Terraform 官方文档同样明确坚持只读上报原则：只展示漂移与建议差异，不替用户自动执行回写，始终把撤销漂移还是更新代码的决定权交给人[[12]](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health)。
 
@@ -469,14 +469,6 @@ GitLab `#15999` 留下两条硬教训。第一，Plan 与流水线的时效性�
 - GitOps 持续协调与大规模漂移收敛：[PLT-07｜交付与自依赖｜大规模 GitOps 协调运维：ArgoCD/Flux 同步瓶颈、仓库结构与防全局错配](./07-gitops-at-scale.md)
 - 受审计应急变更通道与事后状态回填：[PLT-08｜交付与自依赖｜应急变更通道与 Break-Glass 工程：离线回滚、静态配置逃生与事后状态回填](./08-break-glass-emergency-delivery.md)
 - 云厂商限流令牌桶与多账户配额体系：[PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md)
-
-兄弟书目交叉对照：
-
-- 变更治理与 IaC 方法论总览：[SRE-09｜地基｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/) 与 [SRE-20｜云原生｜一切即代码：IaC、GitOps、策略即代码与平台工程](https://zyaochen.github.io/sre-runbook/20-everything-as-code/)
-- 自动纠偏振荡、控制冲突与协调爆炸半径：[CTL-12｜伸缩与编排｜协调循环与自动化爆炸半径：选主、reconcile 风暴、级联驱逐与速率限制](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/) 与 [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
-- 封堵带外控制台写权限的云 IAM 与 SCP 最小权限模型：[SEC-08｜身份与机密｜细粒度授权与策略引擎：RBAC/ABAC/Zanzibar 关系模型、云 IAM 提权路径收敛与 OPA 评估延迟治理](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)
-
----
 
 ## 参考文献
 
