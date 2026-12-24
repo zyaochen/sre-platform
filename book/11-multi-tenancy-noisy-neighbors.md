@@ -10,7 +10,7 @@
 - **本地临时盘（`ephemeral-storage`）驱逐绕过 PDB 且存在句柄漏计盲区**：200 GiB 根盘在余量 80 GiB 时，25 MiB/s 失控写日志只需 54.61 分钟即触及 `nodefs.available < 10%`[[7]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。受未关闭 Issue #83107 影响，已删但保持打开句柄的文件对 kubelet 不可见，会率先清退同机无辜邻居[[8]](https://github.com/kubernetes/kubernetes/issues/83107)。
 - **四级隔离梯度存在清晰的单租户经济拐点**：按 2026 年 12 月 AWS EKS / GKE 定价（标准 73.00 USD/month、扩展支持 438.00 USD/month），10 个中等租户（24 vCPU / 96 GiB）共享大集群月费 9,949.20 USD，vCluster 共享节点仅 10,229.52 USD（+2.82%），独立节点池 14,714.64 USD（+47.90%）。独立 10 集群标准支持为 15,396.00 USD（+54.75%）、扩展支持达 19,046.00 USD（+84.66%）；单租户达 96–144 vCPU 后，独立集群标准溢价收窄至 17.82%–9.94%[[9]](https://aws.amazon.com/eks/pricing/)[[10]](https://cloud.google.com/kubernetes-engine/pricing)。
 
-本篇衔接全书「多集群平台」爆炸半径与「容量与经济性」主线。[PLT-09](./09-multi-cluster-fleet-architecture.md) 与 [PLT-10](./10-k8s-fleet-upgrades-lifecycle.md) 讨论集群舰队拆分与升级，本篇深入单集群内部的多租户隔离边界。单机内核 cgroup/RDT 隔离见 `SYS-16`，认证鉴权与安全加固见 `SEC-14`，本篇聚焦平台层的 APF 控制面隔离、配额超卖概率与虚拟集群选型。
+本篇衔接全书「多集群平台」爆炸半径与「容量与经济性」主线。[PLT-09](./09-multi-cluster-fleet-architecture.md) 与 [PLT-10](./10-k8s-fleet-upgrades-lifecycle.md) 讨论集群舰队拆分与升级，本篇深入单集群内部的多租户隔离边界。本篇聚焦平台层的 APF 控制面隔离、配额超卖概率与虚拟集群选型。
 
 ![共享集群多租户隔离须按控制面、数据面与账单分层设防](assets/11-multi-tenancy-noisy-neighbors/fig-01.svg)
 

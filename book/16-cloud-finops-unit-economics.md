@@ -10,7 +10,7 @@
 - **3-AZ N+1 是多区容灾的性价比拐点**：400 节点峰值基线（单 AZ 99.90%、区域共因 $`\beta = 5\%`$）下，2-AZ 无余量伪多活年停机恶化至 1,024.45 min（99.8051%）。3-AZ N+1（600 节点、2.04M USD/year）将可用性提至 99.9947%（停机 27.70 min，1,687 USD/min），比 2-AZ N+1（2.58M USD）年省 540,000 USD。4-AZ N+2 受限于 26.28 min 共因底线，增量单价达 464,671 USD/min；双区域双活（4.56M USD，停机 2.63 min）增量单价 100,508 USD/min。
 - **单位业务成本才是 SRE 与财务的共同语言**：遵循 FinOps Foundation 单位经济学与 FOCUS 规范[[11]](https://www.finops.org/framework/capabilities/unit-economics/)[[12]](https://focus.finops.org/)，月订单从 Q1 的 1.2 亿单涨至 Q4 的 2.4 亿单、总账单从 1.20M 升至 1.98M USD（+65.0%）时，每万单成本从 100.00 USD 降至 82.50 USD（-17.5%）。若砍掉 480,000 USD/month 的 N+1 余量，单次 4 小时高峰 AZ 故障损失 200 万单（3,200,000 USD），抹平 6.67 个月节约。
 
-本篇落在全书「容量与经济性」维度的收口位置。前序 [PLT-13](./13-capacity-modeling-demand-forecast.md)、[PLT-14](./14-production-load-testing-shadowing.md) 与 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 解决了需求预测、压测拐点与云库存限流；本篇聚焦通用云平台网络、计算、存储的 FinOps 与容灾权衡。GPU 与每百万 Token 成本见 AI-19，可观测性遥测降本见 OBS-20。
+本篇落在全书「容量与经济性」维度的收口位置。前序 [PLT-13](./13-capacity-modeling-demand-forecast.md)、[PLT-14](./14-production-load-testing-shadowing.md) 与 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 解决了需求预测、压测拐点与云库存限流；本篇聚焦通用云平台网络、计算、存储的 FinOps 与容灾权衡。
 
 ![云平台 FinOps 用四层完整链路把可靠性与单位成本放进同一套算术](assets/16-cloud-finops-unit-economics/fig-01.svg)
 
@@ -110,7 +110,7 @@ load_assignment:
 outlier_detection: { consecutive_5xx: 5, interval: 10s, base_ejection_time: 30s, max_ejection_percent: 35 }
 ```
 
-关于 Kubernetes 服务转发与东西向网格底层实现，与 NET-16。
+关于 Kubernetes 服务转发与东西向网格底层实现。
 
 ### 1.3 有状态中间件的跨区大户：Kafka KIP-392 就近消费与 VPC 端点排障
 
@@ -124,7 +124,7 @@ outlier_detection: { consecutive_5xx: 5, interval: 10s, base_ejection_time: 30s,
 | 5 | 6.00 | 2.67 | 55.56% |
 | 8 | 8.00 | 2.67 | 66.67% |
 
-启用 KIP-392 需把握三项边界：一是端到端延迟会增加一轮副本同步耗时（第 5.1 节实测最高 +500 ms）；二是机架标识需统一取 AWS 跨账号一致的物理 AZ ID（如 `use1-az1`），而非账户随机映射的逻辑 AZ Name；三是维护 Broker 前单靠迁走 Leader 不再清空读流量，还需驱逐其 Follower[[19]](https://engineering.grab.com/zero-traffic-cost)。机制细节另见 DATA-16。
+启用 KIP-392 需把握三项边界：一是端到端延迟会增加一轮副本同步耗时（第 5.1 节实测最高 +500 ms）；二是机架标识需统一取 AWS 跨账号一致的物理 AZ ID（如 `use1-az1`），而非账户随机映射的逻辑 AZ Name；三是维护 Broker 前单靠迁走 Leader 不再清空读流量，还需驱逐其 Follower[[19]](https://engineering.grab.com/zero-traffic-cost)。
 
 排障定位方面，除 Cost Explorer 过滤 `DataTransfer-Regional-Bytes` 联合 VPC Flow Logs 离线关联外，Kubernetes 1.35+ 的 Amazon EKS 已支持基于 CloudWatch Network Flow Monitor 的 Container Network Observability，通过 eBPF 探针在 Flow Table 按 `Local AZ`、`Remote AZ` 与 Pod 维度近实时锁定 Top 跨 AZ 对话方与 NAT Gateway 流量来源[[2]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)。
 
@@ -199,7 +199,7 @@ spec:
   disruption: { consolidationPolicy: WhenEmptyOrUnderutilized, consolidateAfter: 3m, budgets: [{ nodes: "10%" }] }
 ```
 
-落地约束包含三条：Spot 池跨 ≥6 个实例族防同批回收，并校验 Spot→OD 回退链路，避开 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 所述限流缺陷；监听 2 分钟通知后 5 秒内 `cordon`、90 秒内排空连接；数据库主从、etcd 与单副本有状态组件不入 Spot 池。扩缩容控制环时延与缓冲模型见 CTL-09 与 CTL-10。
+落地约束包含三条：Spot 池跨 ≥6 个实例族防同批回收，并校验 Spot→OD 回退链路，避开 [PLT-15](./15-cloud-quotas-capacity-exhaustion.md) 所述限流缺陷；监听 2 分钟通知后 5 秒内 `cordon`、90 秒内排空连接；数据库主从、etcd 与单副本有状态组件不入 Spot 池。
 
 ---
 
@@ -268,8 +268,6 @@ $$s_{\text{breakeven}} = \frac{2.5}{0.01265} \approx 197.63\text{ KB}$$
 }
 ```
 
-对象存储纠删码与元数据成本见 DATA-18。
-
 ### 3.3 防误删的自动回收状态机：标记、冷静期、快照归档与 IaC 状态同步
 
 孤儿清理不可直接硬删，否则会误伤冷备卷或引发 IaC 重建漂移（见 [PLT-02](./02-config-drift-reconciliation.md)）。生产回收器采用四阶段状态机。阶段 1 为白名单过滤，跳过 `finops/keep=true`、`dr/role=cold-standby` 及近 7 天有卸载记录的卷。阶段 2 为软标记与通知，写入 `finops/scheduled-gc=<date+14d>` 进入 14 天冷静期并通知 `owner`。阶段 3 先归档再销毁：EBS 卷先创建 30 天自动过期最终快照确认 `completed` 后再删卷，LB 核验 14 天零流量再释放。阶段 4 对 `managed-by=terraform/opentofu` 资源自动提移除或 `removed` 块 PR，防下次 `apply` 复原。
@@ -295,7 +293,7 @@ $$s_{\text{breakeven}} = \frac{2.5}{0.01265} \approx 197.63\text{ KB}$$
 
 ![3-AZ N+1 性价比最优，跨区双活每省 1 分钟停机需 10 万美元](assets/16-cloud-finops-unit-economics/fig-07.svg)
 
-四条定量判断清晰浮现。第一，2-AZ 满载无余量任一区宕机即 200% 过载，串联不可用率把停机拉长至 1,024.45 min（99.8051%），属于花钱买劣化。第二，3-AZ N+1 仅用 50% 冗余（600 节点）就把年停机压到 27.70 min（1,687 USD/min），比 2-AZ N+1（800 节点、2.58M USD）年省 540,000 USD。第三，4-AZ N+2 撞上 26.28 min 区域共因天花板，多花 660,000 USD/year 只省 1.42 min（增量 464,671 USD/min，约 464.7k USD/min）。第四，双区域双活多花 2,520,000 USD/year 省下 25.07 min（增量 100,508 USD/min，约 100.5k USD/min），仅当每分钟全站停机损失高于约 100,000 USD/min 时才具备正向 ROI。物理设施可用性见 FAC-04，单区撤离 RTO 算术见 [PLT-19](./19-cloud-provider-outage-evacuation.md)。
+四条定量判断清晰浮现。第一，2-AZ 满载无余量任一区宕机即 200% 过载，串联不可用率把停机拉长至 1,024.45 min（99.8051%），属于花钱买劣化。第二，3-AZ N+1 仅用 50% 冗余（600 节点）就把年停机压到 27.70 min（1,687 USD/min），比 2-AZ N+1（800 节点、2.58M USD）年省 540,000 USD。第三，4-AZ N+2 撞上 26.28 min 区域共因天花板，多花 660,000 USD/year 只省 1.42 min（增量 464,671 USD/min，约 464.7k USD/min）。第四，双区域双活多花 2,520,000 USD/year 省下 25.07 min（增量 100,508 USD/min，约 100.5k USD/min），仅当每分钟全站停机损失高于约 100,000 USD/min 时才具备正向 ROI。单区撤离 RTO 算术见 [PLT-19](./19-cloud-provider-outage-evacuation.md)。
 
 ### 4.2 单位业务成本（Unit Economics）与 FOCUS/OpenCost 分摊体系
 
@@ -338,7 +336,7 @@ FROM infra i JOIN orders o ON i.m = o.m ORDER BY 1, 2;
 
 $$\text{单次故障直接毛利损失} = 500{,}000\text{ 单/h} \times 4\text{ h} \times 1.60\text{ USD/单} = 3{,}200{,}000\text{ USD}$$
 
-一次 4 小时事故即抹平 $`3{,}200{,}000 / 480{,}000 \approx 6.67\text{ 个月}`$ 的名义节约。把容灾余量单列科目、并与期望停机损失直接对冲，才能阻止把容灾缓冲区当成「空闲浪费」砍掉。容量过载与公有云失效基础另见 SRE-10 与 SRE-22。
+一次 4 小时事故即抹平 $`3{,}200{,}000 / 480{,}000 \approx 6.67\text{ 个月}`$ 的名义节约。把容灾余量单列科目、并与期望停机损失直接对冲，才能阻止把容灾缓冲区当成「空闲浪费」砍掉。
 
 ---
 
@@ -463,7 +461,6 @@ $$\text{单次故障直接毛利损失} = 500{,}000\text{ 单/h} \times 4\text{ 
 - [PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md)
 - [PLT-19｜混沌与冷启动｜云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md)
 
-**兄弟书相关章节**
 ---
 
 ## 参考文献

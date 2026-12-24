@@ -10,7 +10,7 @@
 - **对可精简镜像而言，源头瘦身往往带来最高的综合回报**：多阶段构建把镜像从 1.8 GiB 压至 220 MiB（缩减 88.1%、缩小 8.38 倍）[[11]](https://docs.docker.com/build/building/multi-stage/)，单节点 1 Gbps 扩容从 29.25 s 缩至 4.81 s（快 6.1 倍），100 Mbps 拥塞链路下从 168.41 s 降至 21.42 s（快 7.9 倍）。按月均 60,000 次冷拉取计，可少传 95,109.4 GiB（102,122.9 GB），省下跨 AZ 费 1,361.64 USD/month、NAT 费 4,595.53 USD/month 或公网出网费 9,191.06 USD/month[[12]](https://aws.amazon.com/ecr/pricing/)[[13]](https://aws.amazon.com/vpc/pricing/)。
 - **惰性加载与节点并发参数均有硬拐点**：FAST '16 Slacker 论文测得拉取占启动耗时 76% 但仅读 6.4% 数据[[14]](https://www.usenix.org/conference/fast16/technical-sessions/presentation/harter)，eStargz / AWS SOCI 在 15% 启动读取下把 1.8 GiB 冷启动压至 7.20 s（快 4.1 倍）[[15]](https://github.com/containerd/stargz-snapshotter)[[16]](https://aws.amazon.com/blogs/containers/under-the-hood-lazy-loading-container-images-with-seekable-oci-and-aws-fargate/)，但读 85% 时反慢至 32.24 s。节点打开并行拉取却漏设 `maxParallelImagePulls`[[17]](https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/)[[18]](https://github.com/kubernetes/kubernetes/pull/115220)时，500 节点并发流从 1,500 条放大到 9,000 条，极易压垮内部 Registry 元数据层。
 
-本篇承接 `PLT-05` 的「交付与自依赖」维度，从流水线控制面下沉到制品库与镜像分发数据面。如果制品库挂在受影响故障域、直连公网受限流约束或缺乏横向分发能力，事故期间的自动扩容与应急回滚都会被整批锁死在 `ImagePullBackOff`。本篇聚焦通用微服务与平台 OCI 镜像分发；百 GB 级大模型权重分发与 GPU 预热详见兄弟书 `AI-12`。
+本篇承接 `PLT-05` 的「交付与自依赖」维度，从流水线控制面下沉到制品库与镜像分发数据面。如果制品库挂在受影响故障域、直连公网受限流约束或缺乏横向分发能力，事故期间的自动扩容与应急回滚都会被整批锁死在 `ImagePullBackOff`。本篇聚焦通用微服务与平台 OCI 镜像分发。
 
 ![制品分发四层防线把大规模拉取风暴消化在集群本地](assets/06-artifact-registry-image-distribution/fig-01.svg)
 
@@ -112,7 +112,7 @@ $$N_{\text{crit}} = \left\lfloor \frac{Q_{\text{eff}} - R_{\text{bg}}}{I \cdot m
 
 ### 1.4 重试退避与并发流放大：为何拉取失败会把故障转成持续高压
 
-拉取失败后，kubelet 将 Pod 置入 `ImagePullBackOff`，以源码默认初始 10 s 步长（`imageBackOffPeriod = 10s`）按 `10 s → 20 s → 40 s → 80 s → 160 s → 300 s` 指数退避，并在官方文档说明的 300 秒（5 分钟）封顶后持续重试[[5]](https://kubernetes.io/docs/concepts/containers/images/)。由 `calc/06.py` 算得，500 个受阻 Pod 在前 30 秒内（$`t=0,10,30\text{ s}`$）会连续轰出 1,500 次失败请求；封顶后稳态仍保持 1.67 req/s（100 req/min）背景冲击，不断拖慢故障中内部 Registry 的恢复（重试预算控制论分析见 `CTL-07`）。
+拉取失败后，kubelet 将 Pod 置入 `ImagePullBackOff`，以源码默认初始 10 s 步长（`imageBackOffPeriod = 10s`）按 `10 s → 20 s → 40 s → 80 s → 160 s → 300 s` 指数退避，并在官方文档说明的 300 秒（5 分钟）封顶后持续重试[[5]](https://kubernetes.io/docs/concepts/containers/images/)。由 `calc/06.py` 算得，500 个受阻 Pod 在前 30 秒内（$`t=0,10,30\text{ s}`$）会连续轰出 1,500 次失败请求；封顶后稳态仍保持 1.67 req/s（100 req/min）背景冲击，不断拖慢故障中内部 Registry 的恢复。
 
 节点并发乘法同样危险。集群总活跃 Blob 流等于「节点数 × 单节点并行镜像数 × 单镜像并发层数」。kubelet 默认 `serializeImagePulls: true`[[17]](https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/)，containerd 默认 `max_concurrent_downloads = 3`[[19]](https://github.com/containerd/containerd/blob/main/docs/cri/config.md)。若仅将 `serializeImagePulls` 改为 `false` 而未设 `maxParallelImagePulls`（默认 `nil` 不设限），500 节点的并发流就会急剧放大：
 
@@ -164,7 +164,7 @@ OCI Image Spec 将清单、配置与层定义为基于 SHA-256 的内容寻址�
 - **回滚失效**：目标回滚标签被覆盖或被 GC 清理，导致紧急回滚触发 `ImagePullBackOff`。
 - **多余校验风暴**：`:latest` 默认 `imagePullPolicy: Always`，每次容器重启都触发远端校验；改为 `registry.internal/team/app:v2.3.1@sha256:9f86d0...` 与 `IfNotPresent` 后，本地已存在的 Digest 零网络请求直接启动[[5]](https://kubernetes.io/docs/concepts/containers/images/)。
 
-配套需在制品库开启 Tag Immutability（禁止覆盖生产语义版本标签）与基于「集群在线 Digest 白名单 + 最近 N 个版本」的留存策略，防垃圾回收误删正在运行或待回滚镜像（镜像签名与 SBOM 验签详见 `SEC-16`）。
+配套需在制品库开启 Tag Immutability（禁止覆盖生产语义版本标签）与基于「集群在线 Digest 白名单 + 最近 N 个版本」的留存策略，防垃圾回收误删正在运行或待回滚镜像。
 
 ### 2.3 镜像分层瘦身与经济性算术：1.8 GiB 到 220 MiB 的延迟与月度账单对照
 
@@ -269,7 +269,7 @@ ENTRYPOINT ["/ordersvc"]
 
 ![惰性加载在启动读 15% 时快 4.1 倍，读 85% 时反慢于全量](assets/06-artifact-registry-image-distribution/fig-08.svg)
 
-在 100 Mbps 拥塞链路上，读 15% 的懒加载将耗时从 168.41 s 压至 28.07 s（快 6.0 倍），仍略慢于 220 MiB 瘦身的 21.42 s。决策边界因此清晰：凡能瘦身至 300 MiB 以下的通用微服务优先瘦身；大于 1 GiB 且启动读取率低于 75%–80% 的重型基底适合 SOCI / eStargz；启动顺序读完 >80% 内容的负载应改用 P2P 或 Parallel Pull 并行分块全量拉取。此外，FUSE 按需读取在后台回填完成前持续依赖远端可读与 CRI 凭据有效，长生命周期容器需保证凭据自动刷新与后台全量预取（底层 OverlayFS 与 Snapshotter 详见 `SYS-12`）。
+在 100 Mbps 拥塞链路上，读 15% 的懒加载将耗时从 168.41 s 压至 28.07 s（快 6.0 倍），仍略慢于 220 MiB 瘦身的 21.42 s。决策边界因此清晰：凡能瘦身至 300 MiB 以下的通用微服务优先瘦身；大于 1 GiB 且启动读取率低于 75%–80% 的重型基底适合 SOCI / eStargz；启动顺序读完 >80% 内容的负载应改用 P2P 或 Parallel Pull 并行分块全量拉取。此外，FUSE 按需读取在后台回填完成前持续依赖远端可读与 CRI 凭据有效，长生命周期容器需保证凭据自动刷新与后台全量预取。
 
 ### 4.2 kubelet 与 containerd 并发限制：精确配置 `maxParallelImagePulls` 与压缩解压预算
 

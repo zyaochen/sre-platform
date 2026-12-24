@@ -10,7 +10,7 @@
 - **事后状态回填缺位会让破窗止损反噬为二次事故**：未暂停直接手改集群时，Argo CD Watch 触发的 `selfHeal` 约 5.0 s 即覆写回故障态（纯 180 s 轮询期望 90.0 s）[[9]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)。Flux `#6168` 证实合入回填 PR 后直接 `flux resume` 未先刷新源，在 60 s 轮询下以 66.67% 概率命中旧缓存并在最长 40 s 竞态窗内重推故障配置[[10]](https://github.com/fluxcd/flux2/issues/6168)。忘记恢复同步同样危险：按单应用日均 0.4 次 Git 变更计，暂停 24 h 碰撞概率为 32.97%，拖到 72 h 达 69.88%（1.20 次冲突提交），30 天达 99.9994%；执行 24 h 回填 SLA 与持续告警可把舰队年增僵尸暂停从 8.64 个压至 0.36 个（降 24.0×）。
 - **破窗通道共享故障域或未经演练，会在关键时刻失效**：Cloudflare 2025-11-18 与 2025-12-05 两起全球配置事故暴露 Zero Trust/Turnstile 循环自锁与 killswitch 无灰度反致 28% 流量 500，倒逼其为 18 个核心服务重建独立破窗通路，并于 2026-04-07 组织逾 200 名工程师全员演练[[11]](https://blog.cloudflare.com/18-november-2025-outage/)[[12]](https://blog.cloudflare.com/5-december-2025-outage/)[[13]](https://blog.cloudflare.com/code-orange-fail-small-complete/)。Google Cloud 2019-06-02 网络控制面退服（Incident #19009）表明，排障工具与拥塞网络争抢链路且丢失控制面配置，会把恢复拉长至 3 小时 19 分钟至 4 小时 25 分钟[[14]](https://status.cloud.google.com/incident/cloud-networking/19009)。
 
-本篇落在全书「交付与自依赖」维度的收官一环。前几篇 [PLT-05](./05-cicd-pipeline-resilience.md)、[PLT-06](./06-artifact-registry-image-distribution.md) 与 [PLT-07](./07-gitops-at-scale.md) 分别治理 CI 控制面、制品分发与大规模 GitOps 协调的常规韧性，本篇承接常规链路全部失效或过慢时的预建破窗止损与事后状态对账。与兄弟书 SRE-Security 中 SEC-08、SEC-13 侧重 IAM 最小权限与堡垒机审计不同，本篇聚焦可靠性视角的低依赖应急通道、静态逃生开关与 GitOps 回填机制。
+本篇落在全书「交付与自依赖」维度的收官一环。前几篇 [PLT-05](./05-cicd-pipeline-resilience.md)、[PLT-06](./06-artifact-registry-image-distribution.md) 与 [PLT-07](./07-gitops-at-scale.md) 分别治理 CI 控制面、制品分发与大规模 GitOps 协调的常规韧性，本篇承接常规链路全部失效或过慢时的预建破窗止损与事后状态对账。
 
 ![三层正交破窗架构把止损从 35.0 分钟压至 8.0 分钟](assets/08-break-glass-emergency-delivery/fig-01.svg)
 

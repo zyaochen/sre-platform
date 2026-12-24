@@ -41,7 +41,7 @@ Kubernetes 云资源控制器通过 CustomResourceDefinition（CRD）把云端�
 
 ### 1.2 持续协调循环解剖：Watch、Observe、Diff、Act 与 Requeue
 
-单个 Managed Resource（MR）在控制器内沿六个步骤持续循环（单控制器工作队列限速与振荡数学见兄弟书 `CTL-11` 与 `CTL-12`）：
+单个 Managed Resource（MR）在控制器内沿六个步骤持续循环：
 
 1. **Watch 或定时入队**：集群内 `spec` 变更与删除由 Informer Watch 秒级触发；即使集群无变更，定时器到期后对象也会重新入队以探测云端外部漂移。
 2. **Observe 读云端真实态**：向云厂商发出 `Describe*`/`Get*`/`ListTags*` 请求拉取真实属性。为捕获云控制台的手工改动，每次 Observe 均实打实消耗云 API 配额。
@@ -114,7 +114,7 @@ CRD 膨胀同步拖慢所有客户端的 API 发现。传统发现流程需先 `
 
 ### 2.3 持续协调的 etcd 写放大：状态抖动如何耗尽 MVCC 配额
 
-健康协调循环在云端无漂移时仅做只读 Observe，不写 etcd。但生产中三类反模式会把纯读轮询变成高频写放大（etcd 存储与压缩机制见兄弟书 `DATA-08`）：每次 Observe 强行刷新 `status` 时间戳或未排序标签列表，GitOps 与 `LateInitialize`/Mutating Webhook 争夺同一字段形成 Fight Loop，以及限流报错导致 `Ready`/`Synced` 条件高频翻转。
+健康协调循环在云端无漂移时仅做只读 Observe，不写 etcd。但生产中三类反模式会把纯读轮询变成高频写放大：每次 Observe 强行刷新 `status` 时间戳或未排序标签列表，GitOps 与 `LateInitialize`/Mutating Webhook 争夺同一字段形成 Fight Loop，以及限流报错导致 `Ready`/`Synced` 条件高频翻转。
 
 按 `calc/03.py` 模型 3，设 $`N = 2{,}000`$ 个 MR、单对象 etcd 序列化体积示意 $`s_{\text{obj}} = 6.0\text{ KiB}`$、auto-compaction 窗口 5 分钟（300 s），状态抖动写回率 $`\gamma`$ 决定 etcd 写入速率与日写入量：
 
@@ -267,7 +267,7 @@ Kubernetes 删除托管云资源遵循三条底层语义[[18]](https://kubernete
 
 ### 4.3 四道纵深防删架构与无损解卡流程
 
-参照 `PLT-01` 的纵深思路，将防删铺成四道正交防线（准入保护详见兄弟书 `SEC-15`）：
+参照 `PLT-01` 的纵深思路，将防删铺成四道正交防线：
 
 1. **Kubernetes 原生 CEL `ValidatingAdmissionPolicy`（事前阻断）**：不依赖易自锁的外部 Webhook，直接对带 `platform.example.io/protected: "true"` 标签的 Namespace、XR 与核心 MR 拦截 `DELETE` 操作，要求经审批流程摘除标签后再执行退服。
 

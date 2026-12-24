@@ -37,7 +37,7 @@ AWS 白皮书《Availability with dependencies》把依赖严格划分为强依�
 2. **跨区同步调用的鉴权、风控与计费服务**：交易网关虽按多 AZ 部署，但令牌校验（OIDC Introspection）、设备指纹风控或实时计费仅部署在单主区，且 SDK 保留默认 30 s 超时。跨区专线抖动便会迅速拖垮全部从区网关。
 3. **第三方 SaaS Webhook 与外部身份提供方**：反欺诈评分、税务/支付回调或外部 KMS 被放进同步 HTTP 处理器。这类边既不在 CMDB 清册中，又普遍缺少链路插桩，常在外部限流或证书过期时以 504 形式集中暴露。
 4. **共用根 DNS 解析器与未隔离的集群 DNS**：双活集群共享同一组递归 DNS 或权威解析控制面，节点侧无本地缓存与过期续服。上游权威失联后，即便同机房后端 IP 完全健康，新建连接仍会在 `getaddrinfo` 阶段大面积失败[[8]](https://www.rfc-editor.org/rfc/rfc8767)[[12]](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/)。
-5. **单区日志、审计与监控采集阻塞**：同步审计写库、阻塞式容器 `stdout` 管道或直连单区日志接收端的客户端 SDK 落入请求热路径。下游磁盘满或跨区断链产生背压时，业务工作线程在写锁或有界缓冲上直接挂死（采集背压机制见《SRE-Observability》的 `OBS-03` 与 `OBS-10`）。
+5. **单区日志、审计与监控采集阻塞**：同步审计写库、阻塞式容器 `stdout` 管道或直连单区日志接收端的客户端 SDK 落入请求热路径。下游磁盘满或跨区断链产生背压时，业务工作线程在写锁或有界缓冲上直接挂死。
 
 ![双活应用层背后往往藏着五类跨区共享隐蔽强依赖](assets/18-dependency-mapping-hidden-couplings/fig-03.svg)
 
@@ -85,7 +85,7 @@ $$A_{\text{serial}} = A_{\text{base}} \times A_{\text{hid}} = 0.9999^{5} \times 
 | 2,000 ms 同步超时 | 2,045.0 ms | 1,022.5 | 511.25% | 5.11× |
 | 30,000 ms 默认超时 | 30,045.0 ms | 15,022.5 | 7,511.25% | 75.11× |
 
-稳态下线程池仅占 11.25%（22.5 线程）；使用 50 ms 超时降级时，最坏占用仅增至 47.5 线程（23.75%），熔断器跳闸后迅速回落。相反，保留 2,000 ms 或 30,000 ms 默认超时，并发需求很快冲到池容量的 5.11 倍乃至 75.11 倍，请求在触及 `catch` 降级分支前就已被排队溢出和网关 504 全面吞噬（超时与重试预算理论详见《SRE-RunBook》的 `SRE-15`）。
+稳态下线程池仅占 11.25%（22.5 线程）；使用 50 ms 超时降级时，最坏占用仅增至 47.5 线程（23.75%），熔断器跳闸后迅速回落。相反，保留 2,000 ms 或 30,000 ms 默认超时，并发需求很快冲到池容量的 5.11 倍乃至 75.11 倍，请求在触及 `catch` 降级分支前就已被排队溢出和网关 504 全面吞噬。
 
 ### 1.4 深度健康检查与未演练 Fallback 的反作用
 
@@ -147,7 +147,7 @@ service:
       exporters: [prometheus/servicegraph]
 ```
 
-多副本 Collector 部署时需前置按 `traceID` 一致性哈希分片的 `loadbalancing` Exporter，否则父子 Span 落入不同实例会造成边指标静默丢失（尾采样与 Trace 路由详见《SRE-Observability》的 `OBS-12`）。
+多副本 Collector 部署时需前置按 `traceID` 一致性哈希分片的 `loadbalancing` Exporter，否则父子 Span 落入不同实例会造成边指标静默丢失。
 
 ### 2.3 内核级零侵入测绘：Cilium Hubble eBPF 连接图谱
 
@@ -164,7 +164,7 @@ hubble observe --namespace checkout-prod --protocol dns --last 2000
 hubble observe --namespace checkout-prod --protocol http --verdict DROPPED --last 500
 ```
 
-eBPF 全量流图谱（开销与 RingBuf 边界详见《SRE-Observability》的 `OBS-04`）把漏检率压至 0.00%，但它只能证明「连接存在」，无法证明「断开后主业务是否存活」。
+eBPF 全量流图谱把漏检率压至 0.00%，但它只能证明「连接存在」，无法证明「断开后主业务是否存活」。
 
 ![单一手段均有盲区，三层互补才能区分活连接与真强依赖](assets/18-dependency-mapping-hidden-couplings/fig-05.svg)
 
@@ -246,7 +246,7 @@ $$A_{\text{win}}(T, D_{\text{cp}}) = \begin{cases} 1 - \dfrac{D_{\text{cp}}}{2T}
 
 物理可用区失联时的静态稳定取决于预置余量与零共享单点[[6]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)[[9]](https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-redundancy.html)。AWS 白皮书《Availability with redundancy》指出，满足单 AZ 失联零扩容，3 AZ 所需额外余量比 2 AZ 减半（50% vs 100%）[[9]](https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-redundancy.html)。
 
-以峰值需求 $`C_{\text{peak}} = 120`$ 单位的生产集群为例，各独立 AZ 年可用率为 99.9%（物理故障域边界见《SRE-Facility》的 `FAC-11`）。若 3 AZ 不留余量（每区 40 单位），单区断电后存活 2 区仅有 80 单位，立刻承受 150.0% 过载（33.3% 容量缺口）。按 $`N_{\text{az}} - 1`$ 静态稳定预置容量，再对照背后潜伏 1 个 99.9% 共享单点时的可用性崩塌（`calc/18.py` 模型 3）：
+以峰值需求 $`C_{\text{peak}} = 120`$ 单位的生产集群为例，各独立 AZ 年可用率为 99.9%。若 3 AZ 不留余量（每区 40 单位），单区断电后存活 2 区仅有 80 单位，立刻承受 150.0% 过载（33.3% 容量缺口）。按 $`N_{\text{az}} - 1`$ 静态稳定预置容量，再对照背后潜伏 1 个 99.9% 共享单点时的可用性崩塌（`calc/18.py` 模型 3）：
 
 | 可用区数 | 每区预置容量 | 总容量（冗余比） | 纯多 AZ 可用率 | 纯多 AZ 年停机 | 叠加 99.9% 单点后可用率 | 叠加单点年停机 | 停机放大 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -272,7 +272,7 @@ Envoy 通过 xDS（LDS/RDS/CDS/EDS）订阅控制面配置，协议层采用版�
 
 1. **冷启动本地 LKG 备用保障**：运行中实例靠内存延续，但控制面失联期间新拉起的 Pod 若只配远端 xDS 会陷入空路由。边缘网关宜挂载经版本校验的本地文件快照（`path_config_source`）或启动只读快照边车，保障冷启动仍可加载存量路由。
 2. **网络层熔断备用保障应用超时漏配**：在 Envoy `Cluster` 中配置 `circuit_breakers`（`max_connections`、`max_pending_requests`、`max_requests`、`max_retries`），下游慢悬挂积压越限时由代理层直接快速失败返回 503，防止上游线程池耗尽[[20]](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking)。
-3. **监控静默冻结**：静态稳定最大的副作用是控制面断联时业务 200 指标完全无感。需持续监控 `update_rejected`、`update_failure`、`connected_state`，并将 `/config_dump` 版本戳与控制面最新版本对账，确保 60 秒内暴露同步停滞（异常配置防护与 LKG 校验机制详见《SRE-Control》的 `CTL-13`）。
+3. **监控静默冻结**：静态稳定最大的副作用是控制面断联时业务 200 指标完全无感。需持续监控 `update_rejected`、`update_failure`、`connected_state`，并将 `/config_dump` 版本戳与控制面最新版本对账，确保 60 秒内暴露同步停滞。
 
 ### 4.2 解析层静态稳定：NodeLocal DNSCache 与 CoreDNS RFC 8767 `serve_stale` 四计时器协同
 
@@ -320,11 +320,11 @@ DNS 是破坏面最广的底层隐蔽单点。上游权威失联时，5–30 s �
 | Tier-2 异步旁路 | 合规审计、营销积分、三方 Webhook | 仅允许本地事务 Outbox / 消息队列 | 主链路 0 ms 同步阻塞 | 本地队列缓冲，恢复后限速追平 | 每月出口黑洞验零阻塞 |
 | Tier-3 控制观测 | 配置下发、策略推送、日志/Trace | 异步拉推 + 磁盘 LKG + 有界缓冲 | 缓冲满丢弃遥测，绝不反压主线程 | 冻结变更与遥测，现存流量零影响 | 季度控制面断连演练 |
 
-功能开关与熔断旋钮自身一旦部署在强耦合路径上也会成为二级单点（开关评估一致性与自身故障应对见《SRE-Control》的 `CTL-16`）。客户端侧需内置静态默认值与磁盘缓存，确保开关控制面失联时数据面仍保持最后有效态且可由本地应急配置切换[[6]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)[[18]](https://www.usenix.org/conference/osdi23/presentation/meza)。
+功能开关与熔断旋钮自身一旦部署在强耦合路径上也会成为二级单点。客户端侧需内置静态默认值与磁盘缓存，确保开关控制面失联时数据面仍保持最后有效态且可由本地应急配置切换[[6]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)[[18]](https://www.usenix.org/conference/osdi23/presentation/meza)。
 
 ### 4.4 观测面与状态页的正交独立故障域
 
-公开事故反复提醒：告警引擎、值班通告与公开状态页不宜托管在与被监控业务共享同一控制面或 IAM 的主生产账号下，否则主平台故障时会同步失明并锁死通告入口。观测独立故障域与 Dead Man's Switch 心跳详见《SRE-Observability》的 `OBS-05` 及本书 `PLT-05`/`PLT-08`。硬验收标准是季度演练阻断主账号控制面后，带外告警在 2 分钟内触达且状态页可独立发布首条公告。
+公开事故反复提醒：告警引擎、值班通告与公开状态页不宜托管在与被监控业务共享同一控制面或 IAM 的主生产账号下，否则主平台故障时会同步失明并锁死通告入口。硬验收标准是季度演练阻断主账号控制面后，带外告警在 2 分钟内触达且状态页可独立发布首条公告。
 
 ---
 

@@ -43,7 +43,7 @@
 | `kube-proxy` | 不新于 `apiserver`，最多旧 3 版 | 与同节点 `kubelet` 差亦 ≤3 版 | Service/EndpointSlice 转发异常 |
 | `kubectl` | 比 `apiserver` 新或旧 1 版 | HA 混合期仅 $`n`$ 与 $`n-1`$ 受支持 | OpenAPI 校验或 dry-run 报错 |
 
-原地升级顺序因此锁死为单向链条[[16]](https://kubernetes.io/releases/version-skew-policy/)：先逐台滚动 `kube-apiserver`（每次跨 1 个次版本），再对齐控制面控制器，最后推进 `kubelet` 与 `kube-proxy`。`kubelet` 最多允许落后 3 个次版本，便于把控制面升级与节点排空解耦在不同窗口；托管云仍建议节点组与控制面相差 ≤1 版。由于控制面不可原地跳升也无通用降级通道，落后 3 版的集群走原地升级需串行跑完 3 轮全流程。控制面过载与 etcd 约束详见 CTL-11 与 DATA-08。
+原地升级顺序因此锁死为单向链条[[16]](https://kubernetes.io/releases/version-skew-policy/)：先逐台滚动 `kube-apiserver`（每次跨 1 个次版本），再对齐控制面控制器，最后推进 `kubelet` 与 `kube-proxy`。`kubelet` 最多允许落后 3 个次版本，便于把控制面升级与节点排空解耦在不同窗口；托管云仍建议节点组与控制面相差 ≤1 版。由于控制面不可原地跳升也无通用降级通道，落后 3 版的集群走原地升级需串行跑完 3 轮全流程。
 
 ### 1.2 Extended Support 账单跳涨：EKS 与 GKE 定价对比及舰队成本算术
 
@@ -267,7 +267,7 @@ sum by (group, version, resource, removed_release) (
 
 - **CNI 版本阶跃约束**：CNI 掌控 Pod IP 分配与节点路由。Amazon VPC CNI 官方明确建议每次只向上更新一个次版本，并对照 `major.minor.patch-eksbuild.build` 兼容表与控制面/节点组协同推进[[24]](https://docs.aws.amazon.com/eks/latest/userguide/managing-vpc-cni.html)。跨多版跳升或旧版 CNI 跑在新节点上，极易诱发 IPAMD 分配失败、前缀碎片重试（见 [PLT-09](./09-multi-cluster-fleet-architecture.md) 案例 5.3）或路由丢失。
 - **CSI 驱动与 Sidecar 偏斜**：EBS/PD/Ceph CSI 依赖 `csi-provisioner`、`csi-attacher`、`csi-resizer` 等 Sidecar 监听 Storage API。控制面移除旧接口而 CSI Controller 未同步升级时，节点排空迁移有状态 Pod 会卡在 `Multi-Attach error` 或挂卷超时。
-- **单副本 `failurePolicy: Fail` Webhook 自锁**：Kyverno、Gatekeeper 或业务准入 Webhook 若设为 `failurePolicy: Fail`，且仅 1 副本或全部副本恰好落在同批排空节点上，排空终止 Webhook Pod 后 API Server 会拒绝所有新建 Pod 请求。连替换 Webhook 自身的新 Pod 也过不了校验，整集群随即自锁。高可用防死锁与原生 CEL 准入替代见 SEC-15 与 SEC-14。
+- **单副本 `failurePolicy: Fail` Webhook 自锁**：Kyverno、Gatekeeper 或业务准入 Webhook 若设为 `failurePolicy: Fail`，且仅 1 副本或全部副本恰好落在同批排空节点上，排空终止 Webhook Pod 后 API Server 会拒绝所有新建 Pod 请求。连替换 Webhook 自身的新 Pod 也过不了校验，整集群随即自锁。
 
 ---
 

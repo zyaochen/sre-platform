@@ -102,7 +102,7 @@ $$\frac{E[T]}{E[S]} = 1 + \frac{\rho}{1 - \rho} \cdot \frac{1 + c_s^2}{2}$$
 
 标定单实例安全有效容量 $`C_{\text{unit}}`$ 需采用 Brendan Gregg 的 USE 方法（Utilization, Saturation, Errors），对每一项资源检查利用率、饱和度与错误数[[13]](https://www.brendangregg.com/usemethod.html)：
 
-- **Utilization（利用率）**：资源处于繁忙状态的时间或空间占比。时延敏感型无状态服务的稳态目标利用率通常锚定在 50%–65%，有状态存储层压低至 40%–55%（排队论控制约束详见兄弟书 `CTL-02`）。
+- **Utilization（利用率）**：资源处于繁忙状态的时间或空间占比。时延敏感型无状态服务的稳态目标利用率通常锚定在 50%–65%，有状态存储层压低至 40%–55%。
 - **Saturation（饱和度）**：资源无法立即消化而排队的额外工作量（如 CPU run-queue、Linux PSI `some avg10`、磁盘 I/O 队列、连接池等待队列）。平均 CPU 仅 55% 时，单核软中断打满或磁盘排队陡增同样标志拐点已至。
 - **Errors（错误数）**：OOM Kill、网卡丢包、NAT 端口分配失败、数据库连接拒绝或云 API 限流计数。任一维度的错误计数离零，即表明该维度已先于 CPU 触顶。
 
@@ -174,7 +174,7 @@ $$C_{\text{target}} = \left[ D_0 (1 + g)^L \cdot M_{\text{season}} + z \cdot \si
 
 $$SS_{\text{var}} = z \cdot \sqrt{L \cdot \sigma_m^2 + (\Delta D)^2 \cdot \sigma_{\text{LT}}^2}$$
 
-`calc/13.py` 算出此时 99% 安全库存由 4,834.5 升至 5,448.2 req/s（额外抬高 12.7%）。对交付周期长达数季度的稀缺 GPU 与机房供电（详见兄弟书 `AI-20` 与 `FAC-19`），交付期不确定性往往比需求误差本身更具破坏力。
+`calc/13.py` 算出此时 99% 安全库存由 4,834.5 升至 5,448.2 req/s（额外抬高 12.7%）。对交付周期长达数季度的稀缺 GPU 与机房供电，交付期不确定性往往比需求误差本身更具破坏力。
 
 ### 2.3 供给延迟与冷启动窗口：为何自动扩缩兜不住大促开场前 5 分钟
 
@@ -189,7 +189,7 @@ $$\text{desiredReplicas} = \left\lceil \text{currentReplicas} \times \frac{\text
 3. 容器镜像拉取解压（并发风暴见 `PLT-06`）：45 s；
 4. 应用冷启动、建连池与缓存预热：45 s。
 
-四段合计 $`T_{\text{scale}} = 240\text{ s}`$（4.00 min）。若开场流量在 20,000 req/s 基线上以 $`R_{\text{ramp}} = 1{,}500\text{ req/s/min}`$ 爬坡，在首批冷机就绪前的 4.00 分钟空白窗内，存量实例需独自吸收 $`\Delta Q = 6{,}000\text{ req/s}`$ 增量，所需静态缓冲 Headroom 下限高达 30.0%（远超常态 15%）。改用预测式预置加预热池（节点 15 s 激活、镜像预置 0 s 拉取、指标 30 s、暖机 30 s）后，总延迟压至 $`T_{\text{warm}} = 75\text{ s}`$（1.25 min），窗口增量降至 1,875 req/s，最小 Headroom 同步压低至 9.4%。预测式托底配动态式备用保障的控制环动力学详见兄弟书 `CTL-09` 与 `CTL-10`。
+四段合计 $`T_{\text{scale}} = 240\text{ s}`$（4.00 min）。若开场流量在 20,000 req/s 基线上以 $`R_{\text{ramp}} = 1{,}500\text{ req/s/min}`$ 爬坡，在首批冷机就绪前的 4.00 分钟空白窗内，存量实例需独自吸收 $`\Delta Q = 6{,}000\text{ req/s}`$ 增量，所需静态缓冲 Headroom 下限高达 30.0%（远超常态 15%）。改用预测式预置加预热池（节点 15 s 激活、镜像预置 0 s 拉取、指标 30 s、暖机 30 s）后，总延迟压至 $`T_{\text{warm}} = 75\text{ s}`$（1.25 min），窗口增量降至 1,875 req/s，最小 Headroom 同步压低至 9.4%。
 
 ---
 
@@ -252,7 +252,7 @@ $$B_{\text{base}} > K(K - 1) \cdot F_{\text{az}}$$
 $`K/(K-1)`$ 公式适用于无状态池与均匀分片层（例如 Google Workbook 中靠 ECMP 均匀分包、直接按 N+1 建模的 Maglev[[20]](https://sre.google/workbook/managing-load/)），但有状态层呈现不同几何特性：
 
 - **主从关系型数据库（Active-Standby）**：写流量汇聚在单主实例，异区热备待命[[3]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)，写容量静态冗余恒为 100%（2×），增加第 3 个 AZ 仅能扩展只读副本，无法把主库写冗余压至 50%。
-- **Raft / Paxos 法定人数集群**：多数派提交需存活 $`\lfloor M/2 \rfloor + 1`$ 节点。3 节点跨 3 AZ 容忍 1 区失联，5 节点跨 5 AZ 才容忍 2 区失联；4 节点跨 4 AZ 多数派门槛升至 3，容错数仍是 1，白耗 33% 副本与同步开销（详参兄弟书 `DATA-06`、`DATA-10` 与 `FAC-11`）。
+- **Raft / Paxos 法定人数集群**：多数派提交需存活 $`\lfloor M/2 \rfloor + 1`$ 节点。3 节点跨 3 AZ 容忍 1 区失联，5 节点跨 5 AZ 才容忍 2 区失联；4 节点跨 4 AZ 多数派门槛升至 3，容错数仍是 1，白耗 33% 副本与同步开销。
 
 因此，成熟平台普遍采用分层非对称冗余：无状态计算层按规模在 3 AZ 与 4 AZ 间取经济拐点并启用同区亲和路由，共识控制面锁定奇数 3 AZ（或 5 AZ），关系型主库保持 100% 写冗余热备配独立只读池。
 
@@ -291,7 +291,7 @@ $$\lambda_{\text{ext,max}} = \frac{55{,}000}{2.4} = 22{,}916.7\text{ req/s}$$
 
 若未设重试预算，过载还会触发二次放大：NAT 端口耗尽引发超时后，L2 默认重试 2 次（共 3 次尝试）会让 L3 有效扇出从 15× 跳至 45×。即使入口被挡在 15,278 req/s，L3 实时需求也冲到 687,500 req/s（现有 200 副本上限的 2.29×），将应用层与数据库一并拖垮。Google SRE Book《Handling Overload》为此要求把重试比例严格纳入客户端重试预算与自适应限流[[8]](https://sre.google/sre-book/handling-overload/)。
 
-对症治理的代价极低：给公有 NAT 网关关联第 2 个 Elastic IP（AWS 默认配额即支持 2 个 EIP，调配额上限 8 个 IPv4 共 440,000 连接[[5]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)）并启用 Keep-Alive/HTTP2 复用，仅 2 EIP 就可将出口上限提至 30,556 req/s（3.06×）。在 L3 前加装 PgBouncer 或 Amazon RDS Proxy 做事务级连接复用（详见兄弟书 `DATA-04`），即可斩断副本数与数据库物理连接的线性绑定。
+对症治理的代价极低：给公有 NAT 网关关联第 2 个 Elastic IP（AWS 默认配额即支持 2 个 EIP，调配额上限 8 个 IPv4 共 440,000 连接[[5]](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html)）并启用 Keep-Alive/HTTP2 复用，仅 2 EIP 就可将出口上限提至 30,556 req/s（3.06×）。在 L3 前加装 PgBouncer 或 Amazon RDS Proxy 做事务级连接复用，即可斩断副本数与数据库物理连接的线性绑定。
 
 ### 4.2 五类最容易漏扩的隐蔽资源与云配额清单
 
@@ -351,7 +351,7 @@ AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用�
 
 2016 年 9 月 Google Cloud 官方工程博客与 Google《Site Reliability Workbook》第 11 章共同披露了 Pokémon GO 上线期的极端扩容过程[[20]](https://sre.google/workbook/managing-load/)[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。上线前，团队以核心状态库 Cloud Datastore 作为全局流量代理，设定了 1× 初始目标与约 5× 的最坏情况预估（worst-case estimate）。上线后全球流量迅速冲至初始目标的 50×，达到最坏预估的 10×[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。《Site Reliability Workbook》进一步指出，随着流量逼近峰值，由于前端代理过载掩盖，真实客户端需求甚至比此前已观测到的流量高出 200%[[20]](https://sre.google/workbook/managing-load/)。
 
-面对 50× 级别的黑天鹅预测误差，单纯靠拉高安全系数 $`z`$ 并不经济。团队接住峰值靠的是把提前期 $`L`$ 与架构天花板同步推向极限：一方面由 Google CRE 依托云端弹性为 GKE 集群快速供给数万核计算资源，并借助托管 Cloud Datastore 消化底层压力；另一方面在不停服状态下在线升级 GKE 集群迎战日本区上线，并将入口从 Network Load Balancer 切换至吞吐更高、连接更快且更适配 HTTPS 的全球 HTTP/S Load Balancer[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。这明确划出了静态容量建模的适用边界：公式负责以最优成本覆盖 99% 置信区间内的趋势与周期高峰，而面对 10× 以上的外生爆发，防线在于短提前期云弹性、无单点架构与入口过载保护（见 `SRE-10`）。
+面对 50× 级别的黑天鹅预测误差，单纯靠拉高安全系数 $`z`$ 并不经济。团队接住峰值靠的是把提前期 $`L`$ 与架构天花板同步推向极限：一方面由 Google CRE 依托云端弹性为 GKE 集群快速供给数万核计算资源，并借助托管 Cloud Datastore 消化底层压力；另一方面在不停服状态下在线升级 GKE 集群迎战日本区上线，并将入口从 Network Load Balancer 切换至吞吐更高、连接更快且更适配 HTTPS 的全球 HTTP/S Load Balancer[[25]](https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)。这明确划出了静态容量建模的适用边界：公式负责以最优成本覆盖 99% 置信区间内的趋势与周期高峰，而面对 10× 以上的外生爆发，防线在于短提前期云弹性、无单点架构与入口过载保护。
 
 ### 5.4 【示意】大促前漏算 1:3:5 扇出与 NAT/RDS 硬配额的零点过载推演
 

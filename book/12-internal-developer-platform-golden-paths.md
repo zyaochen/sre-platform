@@ -210,7 +210,7 @@ Google SRE Book 第 5 章将 Toil 界定为手工、重复、可自动化、中�
 
 Backstage Software Templates 的 `spec.parameters` JSONSchema 只在「第 0 天建仓」生效[[22]](https://backstage.io/docs/features/software-templates/writing-templates/)。第 2 天之后，开发者可以直接提 Git PR 删掉 `pdb.yaml` 或改大数据库规格，值班人员可能直接 `kubectl apply` 绕过门户，甚至门户自身的策略引擎也会出现类型绕过漏洞（如第 5 章的 `GHSA-pwpw-w423-mv45`）[[12]](https://github.com/backstage/backstage/security/advisories/GHSA-pwpw-w423-mv45)。
 
-纵深防御将职责明确切分：门户表单与 Helm `values.schema.json` 负责左移友好提示；具备最终否决权的底线校验机制部署在 Kubernetes v1.30+ 原生稳定的 `ValidatingAdmissionPolicy` 与 Terraform Plan OPA 校验机制中。原生 CEL 在 `kube-apiserver` 进程内求值，避免外置 Webhook 故障锁死集群，且规范禁止策略匹配自身定义资源[[10]](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)；Webhook 防死锁细节见兄弟书 SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘。
+纵深防御将职责明确切分：门户表单与 Helm `values.schema.json` 负责左移友好提示；具备最终否决权的底线校验机制部署在 Kubernetes v1.30+ 原生稳定的 `ValidatingAdmissionPolicy` 与 Terraform Plan OPA 校验机制中。原生 CEL 在 `kube-apiserver` 进程内求值，避免外置 Webhook 故障锁死集群，且规范禁止策略匹配自身定义资源[[10]](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)；Webhook 防死锁细节｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘。
 
 ![门户表单与集群准入双重校验机制把配置误逃逸从 12% 压到 1%](assets/12-internal-developer-platform-golden-paths/fig-07.svg)
 
@@ -348,7 +348,7 @@ Backstage 架构分为 Core、App 与 Plugins 三层[[23]](https://backstage.io/
   - `10:36`：禁用该配置后服务开始恢复（官方披露 49 分钟内 95% 网络恢复正常）。
   - `11:00`：多数服务恢复；`12:35` 事故缓解，`12:44` 状态页关闭；`17:25` 开始全网推送永久补丁[[26]](https://www.fastly.com/blog/summary-of-june-8-outage)。
 
-Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前预判并加速向 WebAssembly / Compute@Edge 等强隔离运行时演进[[26]](https://www.fastly.com/blog/summary-of-june-8-outage)。对内部 IDP 而言，这起事故给出最直接的警示：静态校验「合法」绝不等于运行时安全。若数百个业务共用同一套平台模板与同步分发管道而缺乏按故障域/租户环的分阶段推送，单业务一次合法自助提交就足以引爆平台层潜伏的全局共因故障。配置分阶段推送与异常载荷防护详见兄弟书 CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关。
+Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前预判并加速向 WebAssembly / Compute@Edge 等强隔离运行时演进[[26]](https://www.fastly.com/blog/summary-of-june-8-outage)。对内部 IDP 而言，这起事故给出最直接的警示：静态校验「合法」绝不等于运行时安全。若数百个业务共用同一套平台模板与同步分发管道而缺乏按故障域/租户环的分阶段推送，单业务一次合法自助提交就足以引爆平台层潜伏的全局共因故障。
 
 ### 5.2 【厂商公告】Bitnami 公共目录退场（#35164）、ingress-nginx 次版本违约（#12622）与 Helm 补丁禁用外部 Schema 引用（GHSA-93vf-7wpc-3qjq / #33046）
 

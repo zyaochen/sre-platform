@@ -38,7 +38,7 @@
 3. **CI Runner 构建执行器**：执行代码拉取、编译、单测与镜像打包。外部托管 Runner 依赖厂商单区调度器[[17]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)；自建 Runner 常被直接混部在生产 Kubernetes 集群或共享 VPC。
 4. **公网外部依赖源（npm / PyPI / Maven / Docker Hub）**：非封闭构建每次都会向公网拉取数十个传递依赖与基础镜像层，暴露在源站中断、撤包与共享 NAT 出口限流之下[[18]](https://docs.npmjs.com/policies/unpublish)[[9]](https://docs.docker.com/docker-hub/usage/pulls/)。
 5. **制品与镜像库（OCI Registry）**：接收新镜像清单与二进制层，并向生产节点提供拉取。单区部署或挂在故障对象存储上会导致新旧版本一并无法下发。
-6. **CD 编排控制器**：读取目标声明并驱动滚动更新或金丝雀切流（渐进交付控制器内部的序贯检验与自动回滚数学见兄弟书 CTL-14）。若控制器单实例运行或与目标同集群，业务过载会先打垮控制器。
+6. **CD 编排控制器**：读取目标声明并驱动滚动更新或金丝雀切流。若控制器单实例运行或与目标同集群，业务过载会先打垮控制器。
 7. **目标生产集群控制面**：接收变更并调度 Pod。当目标集群整区失联时，前 6 跳完好也无法在故障区内写入，需由静态稳定性与跨区切流接管。
 
 前 6 个控制面组件构成严格的逻辑「与」串联结构，任一环节失灵即阻断基于重新构建的止损路径。
@@ -174,7 +174,7 @@ AWS 多账号白皮书《Organizing Your AWS Environment Using Multiple Accounts
 CI Runner 与身份入口是最常悄然回流到生产故障域的两类组件（$`m = 2`$）：
 
 - **独立集群运行短生命周期 Runner**：GitHub 官方文档说明，Actions Runner Controller（ARC）作为 Kubernetes Operator 编排与自动扩缩自托管 Runner，依托短生命周期（ephemeral）容器快速、干净地启停，消除长驻宿主机污染与脏状态[[3]](https://docs.github.com/en/actions/concepts/runners/actions-runner-controller)。GitLab Runner 官方同样支持 Docker、`docker-autoscaler` 与 Kubernetes 执行器[[4]](https://docs.gitlab.com/runner/)。将 Runner 集群放在独立交付账号的专用 VPC 中，既防止构建突发成为生产微服务的噪声邻居（见 `PLT-11`），又避免生产集群失稳反噬构建能力。若日常使用外部托管 SaaS CI，则应急回滚路径不能强依赖外部 CI 排队或 PR 必过检查（见第 5 章 5.3 节复盘）[[17]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)[[16]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。
-- **预置脱离企业 SSO 的独立应急身份**：2021 年 AWS US-EAST-1 事故期间，STS 经 OIDC 为第三方 IdP 签发凭证的高延迟直接造成联合登录与控制台失灵[[14]](https://aws.amazon.com/message/12721/)。交付控制面需为值班 SRE 预留存于独立硬件密钥/保险库中的受审计应急身份，在常规 SSO 故障时直连独立 CD 控制器或目标集群执行回滚（Break-Glass 细则见 `PLT-08`，最小权限收敛见 SEC-08）。
+- **预置脱离企业 SSO 的独立应急身份**：2021 年 AWS US-EAST-1 事故期间，STS 经 OIDC 为第三方 IdP 签发凭证的高延迟直接造成联合登录与控制台失灵[[14]](https://aws.amazon.com/message/12721/)。交付控制面需为值班 SRE 预留存于独立硬件密钥/保险库中的受审计应急身份，在常规 SSO 故障时直连独立 CD 控制器或目标集群执行回滚。
 
 ### 2.4 避免「纸面备用保障」：把灾备交付路径变成日常在用路径
 

@@ -78,8 +78,6 @@ Martin Fowler 同日（2012 年 7 月 10 日）撰写《Phoenix Server》（由 
 | OS 升级模式 | `apt`/`yum` 逐包原地改 | 整机销毁替换（AMI） | A/B 分区翻转 或 AMI 替换 | 整包原子升级 + 自动回退 |
 | 适用场景 | 遗留非云原生单体 | 通用 VM 与定制内核 | AWS EKS / ECS 容器舰队 | 裸金属、多云与自建 K8s |
 
-与兄弟书稿的边界：单机 UEFI 引导、`systemd` 关键路径、`kpatch` 内核热补丁、`kdump` 与 Watchdog 详见《SRE-System》SYS-09｜硬件与虚拟化｜启动链路与内核韧性：UEFI、systemd、kpatch 热补丁、kdump 与 Watchdog；本篇聚焦平台层镜像工厂、烘焙策略与千节点舰队的不可变替换。
-
 ---
 
 ## 第 2 章 · Golden Image 镜像工厂全生命周期与分层烘焙架构
@@ -97,7 +95,7 @@ Martin Fowler 同日（2012 年 7 月 10 日）撰写《Phoenix Server》（由 
 
 1. **基线拉取**：锁定发行版官方账号 ID（Owner）与最小基础镜像，拒绝未校验的公开社区 AMI。
 2. **离线烘焙**：在无公网入向端口的隔离构建子网内，经受控私有软件包镜像缓存完成 OS 补丁、内核参数固化（`/etc/sysctl.d/`）、`containerd`/`kubelet` 安装、核心系统容器镜像预拉（`pause`、CNI、CSI、日志/监控代理）与 CIS 加固。构建末清理临时凭证、SSH 主机密钥、`/etc/machine-id` 与 `/var/lib/cloud/instances`。
-3. **CVE 扫描与 SBOM 归档**：生成 SBOM 并运行 Amazon Inspector / Trivy / Grype 扫描，命中未豁免 Critical/High CVE 直接中断分发。SLSA 签名与 SBOM 定界详见 SEC-16｜云原生与供应链｜软件供应链安全：依赖投毒路径、SLSA 构建等级、SBOM 漏洞定界、Sigstore 无密钥签名与部署验签。
+3. **CVE 扫描与 SBOM 归档**：生成 SBOM 并运行 Amazon Inspector / Trivy / Grype 扫描，命中未豁免 Critical/High CVE 直接中断分发。
 4. **金丝雀实机验证**：在独立校验子网拉起新 AMI 实机，验收内核版本、SELinux/只读挂载状态、`cloud-init status --wait` 退出码、`kubelet` 就绪耗时与 IMDSv2 强制策略。
 5. **多区加密复制与模板绑定**：按目标生产区域各自的 KMS CMK 加密复制 AMI，经 AWS RAM 共享至生产账号，并将新 AMI ID 写入 SSM Parameter Store 或 HCP Packer 频道，生成带明确整数版本号的 Launch Template。
 6. **波次替换与生命周期淘汰**：驱动 ASG Instance Refresh 或 Karpenter AMI Drift 替换存量节点；由生命周期策略定时废弃、禁用并注销过期 AMI 及快照[[19]](https://docs.aws.amazon.com/imagebuilder/latest/userguide/manage-image-lifecycles.html)。
@@ -316,7 +314,7 @@ $$\text{FillRate (credits/h)} = \min\!\left(10,\ \frac{1024}{S_{\text{GiB}}}\rig
 
 ![1000节点升级改用渐进检查点可将6.42小时窗口压缩至2.68小时](assets/04-immutable-infra-image-factory/fig-07.svg)
 
-渐进检查点将首波爆炸半径从 50 台缩至 10 台、早期累计浸泡拉长至 60 min，同时把全舰队总耗时由 6.42 h（385.00 min）压缩至 2.68 h（161.00 min），提速 2.4 倍。并行度上限受三道边界制约：集群容量余量与云端 Surge 配额（详见 `PLT-15`）、有状态应用 PDB `disruptionsAllowed`（详见 `PLT-10`），以及早期波次的金丝雀统计判停灵敏度，详见 CTL-15｜变更控制｜金丝雀的统计判定：样本量与功效、SPRT 与 mSPRT 序贯检验、多重比较与偷看问题。
+渐进检查点将首波爆炸半径从 50 台缩至 10 台、早期累计浸泡拉长至 60 min，同时把全舰队总耗时由 6.42 h（385.00 min）压缩至 2.68 h（161.00 min），提速 2.4 倍。并行度上限受三道边界制约：集群容量余量与云端 Surge 配额（详见 `PLT-15`）、有状态应用 PDB `disruptionsAllowed`（详见 `PLT-10`），以及早期波次的金丝雀统计判停灵敏度。
 
 ### 4.2 AWS Auto Scaling Instance Refresh 与回滚的三个真实默认值陷阱
 
