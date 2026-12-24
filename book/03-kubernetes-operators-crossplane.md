@@ -371,16 +371,6 @@ spec:
 - 多集群舰队架构与单集群规模拐点：[PLT-09｜多集群平台｜多集群舰队架构与规模拐点：单大集群上限、Cell 化拆分与跨集群流量治理](./09-multi-cluster-fleet-architecture.md)
 - 云厂商配额、API 限流与多账号隔离：[PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md)
 
-兄弟书目交叉对照：
-
-- Kubernetes 控制面过载、Informer Relist 与 APF 流控：[CTL-11｜伸缩与编排｜Kubernetes 控制面过载：Informer 重新 List 风暴、API 优先级与公平性、工作队列限速](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/)
-- 协调循环的自动化爆炸半径数学与速率限流：[CTL-12｜伸缩与编排｜协调循环与自动化爆炸半径：选主、reconcile 风暴、级联驱逐与速率限制](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)
-- etcd BoltDB 配额锁死、压缩与 Watch 内存风暴：[DATA-08｜共识与协调｜元数据控制面高可用：etcd BoltDB 配额锁死、碎片压缩、Watch 内存风暴与 ZooKeeper 会话闪断](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)
-- CEL 原生准入保护与防 Webhook 集群自锁：[SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)
-- Kubernetes 控制循环与一切即代码方法论：[SRE-18｜云原生｜Kubernetes 时代的 SRE：控制循环、声明式与工作负载生命周期](https://zyaochen.github.io/sre-runbook/18-kubernetes-sre/) 与 [SRE-20｜云原生｜一切即代码：IaC、GitOps、策略即代码与平台工程](https://zyaochen.github.io/sre-runbook/20-everything-as-code/)
-
----
-
 ## 参考文献
 
 [1] Crossplane. Managed Resources and Management Policies (2026) [https://docs.crossplane.io/latest/managed-resources/managed-resources/](https://docs.crossplane.io/latest/managed-resources/managed-resources/)

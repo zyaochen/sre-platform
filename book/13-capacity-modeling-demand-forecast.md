@@ -414,16 +414,6 @@ AWS 事后采取的整改措施精准指向 $`N`$ 与 $`\kappa`$：短期换用�
 - 跨 AZ 流量费、预留承诺与单位业务成本优化：[PLT-16｜容量与经济性｜云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md)
 - 区域级撤离的跨区预置容量与 RTO 算术：[PLT-19｜混沌与冷启动｜云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md)
 
-兄弟书目交叉对照：
-
-- 容量与过载保护方法论导论：[SRE-10｜地基｜容量与过载：排队论、利用率与压测](https://zyaochen.github.io/sre-runbook/10-capacity-overload/)
-- 排队论拐点与自动扩缩控制动力学：[CTL-02｜控制论基础｜排队论给控制器的约束：利特尔定律、利用率拐点、尾延迟放大与滞后信号](https://zyaochen.github.io/sre-control/02-queueing-for-controllers/)、[CTL-09｜伸缩与编排｜自动扩缩控制环：HPA 算法与稳定窗口、KEDA 事件驱动、节点扩缩时延与冷启动](https://zyaochen.github.io/sre-control/09-autoscaling-loops/) 与 [CTL-10｜伸缩与编排｜预测式扩缩与容量缓冲：预测误差、提前量、缓冲量算术与预测失效时的回退](https://zyaochen.github.io/sre-control/10-predictive-scaling-headroom/)
-- 数据库连接池 Little 定律算术：[DATA-04｜存储引擎｜连接池、执行计划与雪崩保护：Little 定律算池容量、统计失真、计划跳变与 SQL 熔断](https://zyaochen.github.io/sre-data/04-pool-slowquery-overload/)
-- 物理故障域与超长供应链电力/GPU 容量规划：[FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/)、[FAC-19｜AI 设施｜电力容量与供应链：电网接入、交付周期、选址约束与容量规划提前量](https://zyaochen.github.io/sre-facility/19-power-capacity-supply-chain/) 与 [AI-20｜Agent 与 AI 经济性｜GPU 机群容量规划与多区域容灾：交付周期、配额枯竭、跨区流量切换与架构演进](https://zyaochen.github.io/sre-ai-infra/20-gpu-fleet-capacity-planning/)
-- 同城多活与跨地域流量逃逸：[NET-12｜多数据中心｜多活与跨地域网络：光速时延下限、同城双活、异地单元化与流量逃逸](https://zyaochen.github.io/sre-network/12-multi-dc-ha/)
-
----
-
 ## 参考文献
 
 [1] Neil J. Gunther. A General Theory of Computational Scalability Based on Rational Functions (arXiv:0808.1431) (2008) [https://arxiv.org/abs/0808.1431](https://arxiv.org/abs/0808.1431)

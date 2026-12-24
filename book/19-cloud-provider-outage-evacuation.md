@@ -405,16 +405,6 @@ $$C_{\text{breakeven}} = \frac{\Delta \text{Cost}_{\text{annual}}}{f \cdot (T_{\
 - [PLT-18｜混沌与冷启动｜隐蔽依赖发现与控制面隔离：静态稳定性、强弱依赖降级与隐性单点审计](./18-dependency-mapping-hidden-couplings.md) — 事前审计单区控制面、IAM 与共享后端隐性耦合。
 - [PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md) — 区域归零后按无环 DAG 分层重建的冷启动工程。
 
-### 兄弟书相关篇目
-
-- [SRE-11｜韧性｜容灾的目标：RTO/RPO、容灾等级与成本](https://zyaochen.github.io/sre-runbook/11-dr-objectives/) — RTO/RPO 与容灾分级方法论导论。
-- [SRE-12｜韧性｜多活与单元化：从主备到 cell 架构](https://zyaochen.github.io/sre-runbook/12-multi-active-cells/) — 多活路由与单元化拆分原则。
-- [SRE-13｜韧性｜流量调度与故障切换：DNS、Anycast、全局负载均衡与切流](https://zyaochen.github.io/sre-runbook/13-traffic-failover/) — DNS、Anycast 与全局负载均衡切流机制。
-- [SRE-22｜云原生｜云也会坏：公有云事故、多区域与多云的取舍、FinOps](https://zyaochen.github.io/sre-runbook/22-cloud-also-fails/) — 公有云故障边界与多云战略概览。
-- [CTL-20｜算力与流量保护｜全局切流作为控制器：切流速率、缓存冷启动、惊群与切回的迟滞](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/) — 全局切流反馈速率控制与迟滞防震荡数学。
-- [FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/) — 机房、楼栋与园区的物理故障域相关性。
-- [DATA-15｜缓存与流存储｜缓存与数据库一致性：Cache-Aside 并发脏写、延迟双删盲区、CDC 异步失效与 Lease 租约保护机制](https://zyaochen.github.io/sre-data/15-cache-db-consistency/) — 缓存击穿与冷启动数据库防护。
-
 ---
 
 ## 参考文献

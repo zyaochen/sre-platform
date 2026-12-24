@@ -210,7 +210,7 @@ Google SRE Book 第 5 章将 Toil 界定为手工、重复、可自动化、中�
 
 Backstage Software Templates 的 `spec.parameters` JSONSchema 只在「第 0 天建仓」生效[[22]](https://backstage.io/docs/features/software-templates/writing-templates/)。第 2 天之后，开发者可以直接提 Git PR 删掉 `pdb.yaml` 或改大数据库规格，值班人员可能直接 `kubectl apply` 绕过门户，甚至门户自身的策略引擎也会出现类型绕过漏洞（如第 5 章的 `GHSA-pwpw-w423-mv45`）[[12]](https://github.com/backstage/backstage/security/advisories/GHSA-pwpw-w423-mv45)。
 
-纵深防御将职责明确切分：门户表单与 Helm `values.schema.json` 负责左移友好提示；具备最终否决权的底线校验机制部署在 Kubernetes v1.30+ 原生稳定的 `ValidatingAdmissionPolicy` 与 Terraform Plan OPA 校验机制中。原生 CEL 在 `kube-apiserver` 进程内求值，避免外置 Webhook 故障锁死集群，且规范禁止策略匹配自身定义资源[[10]](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)；Webhook 防死锁细节见兄弟书 [SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)。
+纵深防御将职责明确切分：门户表单与 Helm `values.schema.json` 负责左移友好提示；具备最终否决权的底线校验机制部署在 Kubernetes v1.30+ 原生稳定的 `ValidatingAdmissionPolicy` 与 Terraform Plan OPA 校验机制中。原生 CEL 在 `kube-apiserver` 进程内求值，避免外置 Webhook 故障锁死集群，且规范禁止策略匹配自身定义资源[[10]](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)；Webhook 防死锁细节见兄弟书 SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘。
 
 ![门户表单与集群准入双重校验机制把配置误逃逸从 12% 压到 1%](assets/12-internal-developer-platform-golden-paths/fig-07.svg)
 
@@ -348,7 +348,7 @@ Backstage 架构分为 Core、App 与 Plugins 三层[[23]](https://backstage.io/
   - `10:36`：禁用该配置后服务开始恢复（官方披露 49 分钟内 95% 网络恢复正常）。
   - `11:00`：多数服务恢复；`12:35` 事故缓解，`12:44` 状态页关闭；`17:25` 开始全网推送永久补丁[[26]](https://www.fastly.com/blog/summary-of-june-8-outage)。
 
-Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前预判并加速向 WebAssembly / Compute@Edge 等强隔离运行时演进[[26]](https://www.fastly.com/blog/summary-of-june-8-outage)。对内部 IDP 而言，这起事故给出最直接的警示：静态校验「合法」绝不等于运行时安全。若数百个业务共用同一套平台模板与同步分发管道而缺乏按故障域/租户环的分阶段推送，单业务一次合法自助提交就足以引爆平台层潜伏的全局共因故障。配置分阶段推送与异常载荷防护详见兄弟书 [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)。
+Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前预判并加速向 WebAssembly / Compute@Edge 等强隔离运行时演进[[26]](https://www.fastly.com/blog/summary-of-june-8-outage)。对内部 IDP 而言，这起事故给出最直接的警示：静态校验「合法」绝不等于运行时安全。若数百个业务共用同一套平台模板与同步分发管道而缺乏按故障域/租户环的分阶段推送，单业务一次合法自助提交就足以引爆平台层潜伏的全局共因故障。配置分阶段推送与异常载荷防护详见兄弟书 CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关。
 
 ### 5.2 【厂商公告】Bitnami 公共目录退场（#35164）、ingress-nginx 次版本违约（#12622）与 Helm 补丁禁用外部 Schema 引用（GHSA-93vf-7wpc-3qjq / #33046）
 
@@ -493,14 +493,6 @@ Fastly 在复盘中反思称，即便触发条件特殊，平台方仍应提前�
 - [PLT-10｜多集群平台｜Kubernetes 舰队升级与 API 弃用治理：原地升级 vs 蓝绿重建、节点滚动排空与 PDB 死锁](./10-k8s-fleet-upgrades-lifecycle.md)：黄金路径中 PDB 默认值错配如何导致集群滚动排空死锁。
 - [PLT-11｜多集群平台｜多租户平台隔离与噪声邻居治理：APF 优先级公平、配额超卖、Namespace 边界与虚拟集群](./11-multi-tenancy-noisy-neighbors.md)：多租户共享集群的控制面公平性与隔离机制。
 - [PLT-13｜容量与经济性｜容量建模与需求预测：业务指标映射、季节性高峰、提前期安全库存与瓶颈木桶](./13-capacity-modeling-demand-forecast.md)：从平台抽象治理过渡到下一阶段的容量建模与安全库存算术。
-
-### 兄弟书稿参考
-
-- [SRE-20｜云原生｜一切即代码：IaC、GitOps、策略即代码与平台工程](https://zyaochen.github.io/sre-runbook/20-everything-as-code/)：Everything as Code 与平台工程的方法论总览。
-- [SRE-09｜地基｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/)：分阶段灰度、冷静期与回滚的通用变更原则。
-- [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)：应对类似 Fastly 2021 合法配置触发潜伏缺陷的配置分阶段推送设计。
-- [SEC-15｜云原生与供应链｜准入控制保护机制与防死锁设计：CEL 原生准入、Kyverno/Gatekeeper failurePolicy 抉择与集群自锁复盘](https://zyaochen.github.io/sre-security/15-admission-webhook-resilience/)：CEL 原生准入与外置 Webhook `failurePolicy` 的防集群自锁细节。
-- [SEC-16｜云原生与供应链｜软件供应链安全：依赖投毒路径、SLSA 构建等级、SBOM 漏洞定界、Sigstore 无密钥签名与部署验签](https://zyaochen.github.io/sre-security/16-supply-chain-slsa-sigstore/)：黄金路径私有 OCI 制品的签名验签与供应链定界。
 
 ---
 

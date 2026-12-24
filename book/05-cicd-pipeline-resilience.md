@@ -38,7 +38,7 @@
 3. **CI Runner 构建执行器**：执行代码拉取、编译、单测与镜像打包。外部托管 Runner 依赖厂商单区调度器[[17]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)；自建 Runner 常被直接混部在生产 Kubernetes 集群或共享 VPC。
 4. **公网外部依赖源（npm / PyPI / Maven / Docker Hub）**：非封闭构建每次都会向公网拉取数十个传递依赖与基础镜像层，暴露在源站中断、撤包与共享 NAT 出口限流之下[[18]](https://docs.npmjs.com/policies/unpublish)[[9]](https://docs.docker.com/docker-hub/usage/pulls/)。
 5. **制品与镜像库（OCI Registry）**：接收新镜像清单与二进制层，并向生产节点提供拉取。单区部署或挂在故障对象存储上会导致新旧版本一并无法下发。
-6. **CD 编排控制器**：读取目标声明并驱动滚动更新或金丝雀切流（渐进交付控制器内部的序贯检验与自动回滚数学见兄弟书 [CTL-14](https://zyaochen.github.io/sre-control/14-progressive-delivery-controllers/)）。若控制器单实例运行或与目标同集群，业务过载会先打垮控制器。
+6. **CD 编排控制器**：读取目标声明并驱动滚动更新或金丝雀切流（渐进交付控制器内部的序贯检验与自动回滚数学见兄弟书 CTL-14）。若控制器单实例运行或与目标同集群，业务过载会先打垮控制器。
 7. **目标生产集群控制面**：接收变更并调度 Pod。当目标集群整区失联时，前 6 跳完好也无法在故障区内写入，需由静态稳定性与跨区切流接管。
 
 前 6 个控制面组件构成严格的逻辑「与」串联结构，任一环节失灵即阻断基于重新构建的止损路径。
@@ -113,7 +113,7 @@ $$P(\text{Block} \mid E_{\text{prod}}) = \gamma \cdot \left[1 - (1 - c)^{m} A^{n
 - **通告与控制面依赖数据面存储**：2017 年 2 月 28 日 AWS US-EAST-1 S3 中断中，09:37 至 11:37 PST 整整两小时 AWS 无法更新 Service Health Dashboard（SHD）单项服务状态，原因在于 SHD 管理控制台依赖本区 S3，事后 AWS 将 SHD 重构为跨多区域运行[[19]](https://aws.amazon.com/message/41926/)。发布工单、审批流或日志若挂在生产主库上，同样会在事故期失灵。
 - **高可用多机房中的非显性单区依赖**：2023 年 11 月 2 日 Cloudflare 控制面中断复盘披露，尽管控制面部署在俄勒冈州 Hillsboro 周边三座独立数据中心，但租用机房 `PDX-04` 电力全失后，部分关键系统仍因非显性依赖（non-obvious dependencies）整体不可用。当日 17:57 UTC 才在灾备机房恢复大部分控制面（全量恢复至 11 月 4 日 04:25 UTC），且切灾备时遭遇重试惊群效应[[20]](https://blog.cloudflare.com/post-mortem-on-cloudflare-control-plane-and-analytics-outage/)。
 - **同云账号共享 API 令牌桶与 NAT 出口**：CI 节点池若与生产集群同属一个云账号与同一区域，大规模重建引发的 EC2/STS 限流（见 `PLT-01`、`PLT-15`）或共享 NAT 端口耗尽会直接阻塞构建与凭证换签。
-- **企业 SSO、内部 DNS 与动态准入 Webhook 环路**：回滚动作若需经过生产网络内的企业 IdP，或目标集群 Admission Webhook 指向故障中的业务服务，`kubectl apply` 会在入站校验期超时被拒（详见 `PLT-08` 与 [SEC-16](https://zyaochen.github.io/sre-security/16-supply-chain-slsa-sigstore/)）。
+- **企业 SSO、内部 DNS 与动态准入 Webhook 环路**：回滚动作若需经过生产网络内的企业 IdP，或目标集群 Admission Webhook 指向故障中的业务服务，`kubectl apply` 会在入站校验期超时被拒。
 
 ---
 
@@ -174,7 +174,7 @@ AWS 多账号白皮书《Organizing Your AWS Environment Using Multiple Accounts
 CI Runner 与身份入口是最常悄然回流到生产故障域的两类组件（$`m = 2`$）：
 
 - **独立集群运行短生命周期 Runner**：GitHub 官方文档说明，Actions Runner Controller（ARC）作为 Kubernetes Operator 编排与自动扩缩自托管 Runner，依托短生命周期（ephemeral）容器快速、干净地启停，消除长驻宿主机污染与脏状态[[3]](https://docs.github.com/en/actions/concepts/runners/actions-runner-controller)。GitLab Runner 官方同样支持 Docker、`docker-autoscaler` 与 Kubernetes 执行器[[4]](https://docs.gitlab.com/runner/)。将 Runner 集群放在独立交付账号的专用 VPC 中，既防止构建突发成为生产微服务的噪声邻居（见 `PLT-11`），又避免生产集群失稳反噬构建能力。若日常使用外部托管 SaaS CI，则应急回滚路径不能强依赖外部 CI 排队或 PR 必过检查（见第 5 章 5.3 节复盘）[[17]](https://github.blog/news-insights/company-news/github-availability-report-august-2026/)[[16]](https://github.blog/news-insights/company-news/github-availability-report-november-2026/)。
-- **预置脱离企业 SSO 的独立应急身份**：2021 年 AWS US-EAST-1 事故期间，STS 经 OIDC 为第三方 IdP 签发凭证的高延迟直接造成联合登录与控制台失灵[[14]](https://aws.amazon.com/message/12721/)。交付控制面需为值班 SRE 预留存于独立硬件密钥/保险库中的受审计应急身份，在常规 SSO 故障时直连独立 CD 控制器或目标集群执行回滚（Break-Glass 细则见 `PLT-08`，最小权限收敛见 [SEC-08](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)）。
+- **预置脱离企业 SSO 的独立应急身份**：2021 年 AWS US-EAST-1 事故期间，STS 经 OIDC 为第三方 IdP 签发凭证的高延迟直接造成联合登录与控制台失灵[[14]](https://aws.amazon.com/message/12721/)。交付控制面需为值班 SRE 预留存于独立硬件密钥/保险库中的受审计应急身份，在常规 SSO 故障时直连独立 CD 控制器或目标集群执行回滚（Break-Glass 细则见 `PLT-08`，最小权限收敛见 SEC-08）。
 
 ### 2.4 避免「纸面备用保障」：把灾备交付路径变成日常在用路径
 
@@ -369,7 +369,7 @@ AWS 将多数服务与客户业务运行在主网络（main AWS network），同
 
 2021 年 10 月 5 日，Meta 基础设施副总裁 Santosh Janardhan 在 Engineering at Meta 发布一手复盘《More details about the October 4 outage》，解析了 2021 年 10 月 4 日全球中断的自依赖死结[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
 
-常规维护中一条用于评估全球骨干网容量的命令意外切断所有骨干连接，令 Meta 全球数据中心彼此及对外失联，而本应拦下该命令的审计工具因缺陷失效[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。随后，边缘权威 DNS 服务器的健康保护逻辑因无法连通后端数据中心，自动撤回对外 BGP 路由通告（BGP 与 DNS 机制详见 [NET-11](https://zyaochen.github.io/sre-network/11-internet-bgp-anycast/) 与 [NET-04](https://zyaochen.github.io/sre-network/04-udp-quic-dns-tls/)），使全球互联网全部丢失可达路径[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
+常规维护中一条用于评估全球骨干网容量的命令意外切断所有骨干连接，令 Meta 全球数据中心彼此及对外失联，而本应拦下该命令的审计工具因缺陷失效[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。随后，边缘权威 DNS 服务器的健康保护逻辑因无法连通后端数据中心，自动撤回对外 BGP 路由通告，使全球互联网全部丢失可达路径[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
 
 恢复阶段暴露出极端形态的自依赖：第一，网络全断令常规远程与带外（out-of-band）管理通道同时失效；第二，DNS 完全失联直接击垮了平时用于调查和处置事故的大批内部工具[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。团队不得不派遣工程师亲赴机房，但高强度物理门禁与硬件/路由器防篡改加固反过来拉长了激活现场应急接入的时间[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。骨干网连通后，面对单座机房数十兆瓦（tens of megawatts）级别的功耗回落，团队凭借长期「storm」断服演练经验分步恢复流量，避免了二次全站崩溃[[15]](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)。
 
@@ -427,15 +427,6 @@ AWS 将多数服务与客户业务运行在主网络（main AWS network），同
 - 控制面完全失灵时的离线应急旁路：[PLT-08｜交付与自依赖｜应急变更通道与 Break-Glass 工程：离线回滚、静态配置逃生与事后状态回填](./08-break-glass-emergency-delivery.md)
 - 隐蔽依赖发现与系统级控制面隔离：[PLT-18｜混沌与冷启动｜隐蔽依赖发现与控制面隔离：静态稳定性、强弱依赖降级与隐性单点审计](./18-dependency-mapping-hidden-couplings.md)
 - 区域级完全失电后的零依赖冷启动：[PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md)
-
-兄弟书目交叉对照：
-
-- 变更管理与公有云容灾原则：[SRE-09｜地基｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/) 与 [SRE-22｜云原生｜云也会坏：公有云事故、多区域与多云的取舍、FinOps](https://zyaochen.github.io/sre-runbook/22-cloud-also-fails/)
-- 渐进发布控制器判据与异常配置防护：[CTL-14｜变更控制｜渐进发布控制器：Argo Rollouts 与 Flagger 分析阶段、自动回滚判据与回滚本身的风险](https://zyaochen.github.io/sre-control/14-progressive-delivery-controllers/) 与 [CTL-13｜变更控制｜配置秒级推送与异常载荷防护：分阶段推送、配置校验、最后已知良好版本与全局开关](https://zyaochen.github.io/sre-control/13-config-push-poison-pill/)
-- 供应链签名验签与最小权限 IAM 收敛：[SEC-16｜云原生与供应链｜软件供应链安全：依赖投毒路径、SLSA 构建等级、SBOM 漏洞定界、Sigstore 无密钥签名与部署验签](https://zyaochen.github.io/sre-security/16-supply-chain-slsa-sigstore/) 与 [SEC-08｜身份与机密｜细粒度授权与策略引擎：RBAC/ABAC/Zanzibar 关系模型、云 IAM 提权路径收敛与 OPA 评估延迟治理](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)
-- BGP 边界路由、DNS 解析链路与物理故障域：[NET-11｜多数据中心｜互联网边界与全局调度：自治系统、Peering、BGP 劫持泄露、Anycast 与 GSLB](https://zyaochen.github.io/sre-network/11-internet-bgp-anycast/)、[NET-04｜基础｜UDP、QUIC 与应用层握手：DNS 全链路、TLS 1.3 与 HTTP/3](https://zyaochen.github.io/sre-network/04-udp-quic-dns-tls/) 与 [FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/)
-
----
 
 ## 参考文献
 

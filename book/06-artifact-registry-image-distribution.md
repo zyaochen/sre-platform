@@ -382,16 +382,6 @@ Docker 官方事后将两项措施置顶：一是扩展缓存层（Caching Strat
 - 跨 AZ 与 NAT 流量费用的 FinOps 建模：[PLT-16｜容量与经济性｜云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md)
 - 区域级零依赖冷启动与 Tier-0 制品破环：[PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md)
 
-兄弟书目交叉对照：
-
-- 数十至数百 GiB 大模型权重分发与 RDMA/GPU 预热边界：[AI-12｜在线推理集群｜大模型冷启动、权重分发与推理自动伸缩：数十 GB 镜像拉取、P2P/RDMA 加载与队列信号扩缩](https://zyaochen.github.io/sre-ai-infra/12-model-weight-distribution-scaling/)
-- 宿主机 OverlayFS、Snapshotter 与 CRI 拉取底层链路：[SYS-12｜容器运行时｜镜像存储与运行时链路：OverlayFS、按需拉取、containerd、runc 与 PLEG](https://zyaochen.github.io/sre-system/12-overlayfs-oci-cri/)
-- 镜像签名、SLSA 构建等级与 SBOM 部署验签：[SEC-16｜云原生与供应链｜软件供应链安全：依赖投毒路径、SLSA 构建等级、SBOM 漏洞定界、Sigstore 无密钥签名与部署验签](https://zyaochen.github.io/sre-security/16-supply-chain-slsa-sigstore/)
-- 重试放大算术与客户端自适应限流：[CTL-07｜过载与准入｜重试预算与截止时间传播：重试放大算术、客户端自适应限流与 deadline 透传](https://zyaochen.github.io/sre-control/07-retry-budget-deadline/)
-- Kubernetes 工作负载生命周期与声明式导论：[SRE-18｜云原生｜Kubernetes 时代的 SRE：控制循环、声明式与工作负载生命周期](https://zyaochen.github.io/sre-runbook/18-kubernetes-sre/)
-
----
-
 ## 参考文献
 
 [1] Cloud Native Computing Foundation (CNCF). CNCF Announces Dragonfly's Graduation (2026) [https://www.cncf.io/announcements/2026/01/14/cloud-native-computing-foundation-announces-dragonflys-graduation/](https://www.cncf.io/announcements/2026/01/14/cloud-native-computing-foundation-announces-dragonflys-graduation/)

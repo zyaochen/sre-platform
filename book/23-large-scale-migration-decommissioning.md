@@ -352,14 +352,6 @@ GitHub 2018 年 10 月 21 日持续 24 小时 11 分钟的降级复盘揭示了�
 - [PLT-19｜混沌与冷启动｜云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md)
 - [PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md)
 
-兄弟书稿相关篇章：
-- [DATA-11｜数据库与多活｜水平分片与无锁变更：一致性哈希与双写迁移、gh-ost 在线 DDL 与元数据锁（MDL）阻塞链](https://zyaochen.github.io/sre-data/11-sharding-online-ddl/)
-- [CTL-20｜算力与流量保护｜全局切流作为控制器：切流速率、缓存冷启动、惊群与切回的迟滞](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)
-- [SEC-07｜身份与机密｜零信任网络与工作负载身份：BeyondCorp 去边界架构、SPIFFE/SPIRE 短周期签发与跨集群身份联邦](https://zyaochen.github.io/sre-security/07-spiffe-zero-trust/)
-- [FAC-02｜供电｜UPS 与柴油发电机：电池放电时长、柴发启动带载、燃料储备与切换失败](https://zyaochen.github.io/sre-facility/02-ups-generator/)
-
----
-
 ## 参考文献
 
 [1] Raymond Blum, Rhandeev Singh (ed. Betsy Beyer, Google SRE). Site Reliability Engineering, Chapter 26: Data Integrity: What You Read Is What You Wrote (2016) [https://sre.google/sre-book/data-integrity/](https://sre.google/sre-book/data-integrity/)

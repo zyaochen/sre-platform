@@ -10,7 +10,7 @@
 - **多实例族替代方案的有效性取决于跨池相关性 $`\rho`$ 而非规格数**：单族可用概率 $`p = 0.70`$ 时，4 种独立规格（$`\rho = 0`$）成功率达 99.19%；同族跨尺寸使 $`\rho = 0.50`$ 时，4–6 种候选仍被锁在 84.59%–84.96%。唯有跨代、跨芯片与跨 AZ 把 $`\rho`$ 压至 0.10 以下，4 族回退才迎来 96.27% 拐点[[8]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-fleet-allocation-strategy.html)[[9]](https://karpenter.sh/docs/concepts/nodepools/)。
 - **分层 ODCR 加批处理填槽兼得硬保障与经济性**：在 3 AZ 共 90 台 `m6i.4xlarge` 覆盖 30 台单 AZ 切流缺口的示意基线下，全量空置 ODCR 按需年耗 201,830.40 USD（约 20.18 万 USD），叠加 1 年 SP 28% 示意折后仍达 145,317.89 USD（约 14.5 万 USD）。改用「15 台 P0 ODCR 加 80% 批处理填槽 + 15 台 P1 走 4 族回退」后，年度综合成本降至 16,396.29 USD（净预留 14,531.79 + 期望损失 1,864.50），较全量空置 ODCR+SP 年省 88.7%[[10]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html)。
 
-本篇落在全书「容量与经济性」供给侧节点：[PLT-13](./13-capacity-modeling-demand-forecast.md) 与 [PLT-14](./14-production-load-testing-shadowing.md) 解决需求建模与拐点压测，本篇直面云供给侧配额、限流与库存天花板，[PLT-16](./16-cloud-finops-unit-economics.md) 收口为 FinOps 经济体系。GPU 专属供应链与训练配额由 [AI-20｜Agent 与 AI 经济性｜GPU 机群容量规划与多区域容灾：交付周期、配额枯竭、跨区流量切换与架构演进](https://zyaochen.github.io/sre-ai-infra/20-gpu-fleet-capacity-planning/) 展开，本篇聚焦通用计算、VPC 子网、云 API 与通用实例族治理。
+本篇落在全书「容量与经济性」供给侧节点：[PLT-13](./13-capacity-modeling-demand-forecast.md) 与 [PLT-14](./14-production-load-testing-shadowing.md) 解决需求建模与拐点压测，本篇直面云供给侧配额、限流与库存天花板，[PLT-16](./16-cloud-finops-unit-economics.md) 收口为 FinOps 经济体系。GPU 专属供应链与训练配额由 AI-20｜Agent 与 AI 经济性｜GPU 机群容量规划与多区域容灾：交付周期、配额枯竭、跨区流量切换与架构演进 展开，本篇聚焦通用计算、VPC 子网、云 API 与通用实例族治理。
 
 ![云弹性受配额、令牌桶与物理库存三堵硬墙分层约束](assets/15-cloud-quotas-capacity-exhaustion/fig-01.svg)
 
@@ -46,7 +46,7 @@ AWS 与 GCP 均按「账户/项目 × 区域（Account/Project × Region）」�
 
 ### 1.2 子网 `/22` 与 Amazon VPC CNI 算术：为何 1,019 个可用 IP 只能托起 16 台默认节点
 
-在 Kubernetes 平台上，比 vCPU 配额更早耗尽的往往是 VPC 子网 IPv4 地址。容器网络数据面机制见 [NET-14｜云原生｜容器网络基础设施：Netns、veth、IPVLAN 与 CNI 数据面选型](https://zyaochen.github.io/sre-network/14-container-cni/)。Amazon VPC CNI（`aws-node` / `ipamd`）为每个非 `hostNetwork` Pod 分配真实 VPC 子网 IPv4，免去 Overlay 封装开销，却把 Pod 密度与子网 CIDR 深度耦合[[19]](https://docs.aws.amazon.com/eks/latest/userguide/cni-increase-ip-addresses.html)[[2]](https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html)。
+在 Kubernetes 平台上，比 vCPU 配额更早耗尽的往往是 VPC 子网 IPv4 地址。容器网络数据面机制见 NET-14｜云原生｜容器网络基础设施：Netns、veth、IPVLAN 与 CNI 数据面选型。Amazon VPC CNI（`aws-node` / `ipamd`）为每个非 `hostNetwork` Pod 分配真实 VPC 子网 IPv4，免去 Overlay 封装开销，却把 Pod 密度与子网 CIDR 深度耦合[[19]](https://docs.aws.amazon.com/eks/latest/userguide/cni-increase-ip-addresses.html)[[2]](https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html)。
 
 按 AWS VPC 规范，每个 IPv4 子网保留前 4 个与最后 1 个地址，`/22` 子网（1,024 地址）实际可用地址数为[[1]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)：
 
@@ -158,7 +158,7 @@ $$r_{\text{poll}} = \frac{M \cdot q}{T} \cdot (1 - h), \qquad r_{\text{headroom}
 
 GCP 官方 VM 排障文档明确划分了两者边界：提高项目配额无法解决 `ZONE_RESOURCE_POOL_EXHAUSTED`。配额只是行政用量天花板（越限报 HTTP 429 `QUOTA_EXCEEDED`），剩余配额不等于物理留槽，而资源可用性错误反映目标可用区当下确实没有空闲物理 CPU、内存或本地 SSD 满足该请求[[18]](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-vm-creation)。
 
-物理库存枯竭在线上呈现三大特征。其一为单 AZ 故障期的全城抢占共振：物理故障域相关性分析见 [FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/)，区域内数千租户在单 AZ 异常的同一分钟涌向邻近健康 AZ 抢同款主流机型，迅速抽干物理母机池。其二为停机重启失容：未绑预留的实例执行 Stop→Start 会释放原宿主机，AWS 明确指出重启已停止实例同样可能触发 `InsufficientInstanceCapacity`[[14]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/troubleshooting-launch.html)。其三为状态页盲区：局部机型短缺常被云厂商归类为供需波动，公开状态页维持全绿，运维只能依赖集群内 `Pending` Pod 时长、Karpenter `NoCompatibleInstanceTypes`[[25]](https://karpenter.sh/docs/troubleshooting/) 或 GCP MIG 实例错误列表及 `AVAILABLE_ZONES` 提示主动感知[[18]](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-vm-creation)。
+物理库存枯竭在线上呈现三大特征。其一为单 AZ 故障期的全城抢占共振：物理故障域相关性分析见 FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障，区域内数千租户在单 AZ 异常的同一分钟涌向邻近健康 AZ 抢同款主流机型，迅速抽干物理母机池。其二为停机重启失容：未绑预留的实例执行 Stop→Start 会释放原宿主机，AWS 明确指出重启已停止实例同样可能触发 `InsufficientInstanceCapacity`[[14]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/troubleshooting-launch.html)。其三为状态页盲区：局部机型短缺常被云厂商归类为供需波动，公开状态页维持全绿，运维只能依赖集群内 `Pending` Pod 时长、Karpenter `NoCompatibleInstanceTypes`[[25]](https://karpenter.sh/docs/troubleshooting/) 或 GCP MIG 实例错误列表及 `AVAILABLE_ZONES` 提示主动感知[[18]](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-vm-creation)。
 
 ### 3.2 单实例族 vs 四族回退的概率模型：相关性 $`\rho`$ 如何决定天花板
 
@@ -239,7 +239,7 @@ spec:
           values: ["us-east-1a", "us-east-1b", "us-east-1c"]
 ```
 
-在非 Kubernetes 的 AWS EC2 Fleet / Auto Scaling Group 场景，首选 `price-capacity-optimized` 分配策略（先筛最深厚的物理空闲池再择优价格）或纯保供型 `capacity-optimized`，避开旧式 `lowest-price` 扎堆热门断货池的问题[[8]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-fleet-allocation-strategy.html)。在 Kubernetes Cluster Autoscaler（CA）集群中，宜按跨代跨芯片拆建 4 个同 CPU/内存配比的独立节点组并启用 `--expander=priority`，当首选组因库存枯竭进入扩容退避期时自动顺延至备选组[[26]](https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md)。扩缩控制环退避机制详见 [CTL-09｜伸缩与编排｜自动扩缩控制环：HPA 算法与稳定窗口、KEDA 事件驱动、节点扩缩时延与冷启动](https://zyaochen.github.io/sre-control/09-autoscaling-loops/)。
+在非 Kubernetes 的 AWS EC2 Fleet / Auto Scaling Group 场景，首选 `price-capacity-optimized` 分配策略（先筛最深厚的物理空闲池再择优价格）或纯保供型 `capacity-optimized`，避开旧式 `lowest-price` 扎堆热门断货池的问题[[8]](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-fleet-allocation-strategy.html)。在 Kubernetes Cluster Autoscaler（CA）集群中，宜按跨代跨芯片拆建 4 个同 CPU/内存配比的独立节点组并启用 `--expander=priority`，当首选组因库存枯竭进入扩容退避期时自动顺延至备选组[[26]](https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md)。扩缩控制环退避机制详见 CTL-09｜伸缩与编排｜自动扩缩控制环：HPA 算法与稳定窗口、KEDA 事件驱动、节点扩缩时延与冷启动。
 
 ---
 
@@ -356,13 +356,6 @@ spec:
 - [PLT-14｜容量与经济性｜全链路生产压测与流量回放：影子流量隔离、写操作染色防污染与真实拐点探测](./14-production-load-testing-shadowing.md)
 - [PLT-16｜容量与经济性｜云平台 FinOps 与可靠性成本权衡：跨 AZ 流量费、预留承诺优化与单位业务成本](./16-cloud-finops-unit-economics.md)
 - [PLT-19｜混沌与冷启动｜云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md)
-- [SRE-10｜地基｜容量与过载：排队论、利用率与压测](https://zyaochen.github.io/sre-runbook/10-capacity-overload/)
-- [SRE-22｜云原生｜云也会坏：公有云事故、多区域与多云的取舍、FinOps](https://zyaochen.github.io/sre-runbook/22-cloud-also-fails/)
-- [CTL-09｜伸缩与编排｜自动扩缩控制环：HPA 算法与稳定窗口、KEDA 事件驱动、节点扩缩时延与冷启动](https://zyaochen.github.io/sre-control/09-autoscaling-loops/)
-- [NET-14｜云原生｜容器网络基础设施：Netns、veth、IPVLAN 与 CNI 数据面选型](https://zyaochen.github.io/sre-network/14-container-cni/)
-- [FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/)
-- [AI-20｜Agent 与 AI 经济性｜GPU 机群容量规划与多区域容灾：交付周期、配额枯竭、跨区流量切换与架构演进](https://zyaochen.github.io/sre-ai-infra/20-gpu-fleet-capacity-planning/)
-
 ---
 
 ## 参考文献

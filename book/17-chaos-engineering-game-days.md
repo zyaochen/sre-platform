@@ -40,7 +40,7 @@
 
 ### 1.2 统计功效与观测窗口算术：1% 流量在低 QPS 服务上为何得出假阴性
 
-缩小实验组流量能压低爆炸半径，却会拉长检出退化所需时间。设对照组基线错误率为 $`p_0`$，待检出的退化错误率为 $`p_1 = p_0 + \Delta`$，双侧显著性水平 $`\alpha = 0.05`$（$`z_{1-\alpha/2} \approx 1.960`$）、功效 $`1 - \beta = 0.80`$（$`z_{1-\beta} \approx 0.842`$），均值 $`\bar{p} = (p_0 + p_1)/2`$。由双比例 Z 检验公式，每组最小样本量 $`n`$ 与观测时长 $`T_{\text{obs}} = n / (Q \cdot f)`$ 如下，序贯检验细节见 [CTL-15｜变更控制｜金丝雀的统计判定：样本量与功效、SPRT 与 mSPRT 序贯检验、多重比较与偷看问题](https://zyaochen.github.io/sre-control/15-canary-sequential-testing/)：
+缩小实验组流量能压低爆炸半径，却会拉长检出退化所需时间。设对照组基线错误率为 $`p_0`$，待检出的退化错误率为 $`p_1 = p_0 + \Delta`$，双侧显著性水平 $`\alpha = 0.05`$（$`z_{1-\alpha/2} \approx 1.960`$）、功效 $`1 - \beta = 0.80`$（$`z_{1-\beta} \approx 0.842`$），均值 $`\bar{p} = (p_0 + p_1)/2`$。由双比例 Z 检验公式，每组最小样本量 $`n`$ 与观测时长 $`T_{\text{obs}} = n / (Q \cdot f)`$ 如下，序贯检验细节见 CTL-15｜变更控制｜金丝雀的统计判定：样本量与功效、SPRT 与 mSPRT 序贯检验、多重比较与偷看问题：
 
 $$n = \left\lceil \frac{\left(z_{1-\alpha/2}\sqrt{2\bar{p}(1-\bar{p})} + z_{1-\beta}\sqrt{p_0(1-p_0) + p_1(1-p_1)}\right)^2}{(p_1 - p_0)^2} \right\rceil$$
 
@@ -90,7 +90,7 @@ $$\Delta B = f \cdot e_{\text{exp}} \cdot T_{\text{abort}}, \qquad \text{BudgetS
 结果清晰划定了安全边界的数学红线：
 1. **60 s 中止把 1%–10% 流量实验稳锁在 0.5% 红线内**：99.95% SLO 下，1%/5%/10% 流量在 60 s 内止损的最坏消耗分别仅 0.05%、0.23% 与 0.46%，处于单次实验 0.5%（6.48 s）月度红线之内；一旦放大到 25% 流量（1.16%）或中止拖到 180 s（10% 流量达 1.39%），即越过单次红线。
 2. **缺失自动中止会把可控实验变成灾难**：若退回人工 600 s（10 min）处置，10% 流量最坏耗去 4.63% 预算，100% 全量实验一次直接吞掉 46.30%；若演变为 32 min（1,920 s）级全量中断，消耗高达 99.95% 月度预算的 148.15%。
-3. **99.99% 核心服务同步收紧切片**：4.32 min 预算下，10% 流量 + 60 s 中止占比达 2.31%，常态演练宜收紧到 1% 流量 + 30–60 s 中止（0.12%–0.23%），且月度剩余错误预算低于 20% 时冻结非应急注入。错误预算政策详见 [SRE-02｜地基｜可靠性从写下目标开始：SLI、SLO 与错误预算的算术](https://zyaochen.github.io/sre-runbook/02-slo-math/)。
+3. **99.99% 核心服务同步收紧切片**：4.32 min 预算下，10% 流量 + 60 s 中止占比达 2.31%，常态演练宜收紧到 1% 流量 + 30–60 s 中止（0.12%–0.23%），且月度剩余错误预算低于 20% 时冻结非应急注入。错误预算政策详见 SRE-02｜地基｜可靠性从写下目标开始：SLI、SLO 与错误预算的算术。
 
 ![中止耗时拉长到 600 秒时，10% 流量实验最坏耗去 4.63% 预算](assets/17-chaos-engineering-game-days/fig-03.svg)
 
@@ -124,7 +124,7 @@ nsenter -t "$TARGET_PID" -n tc qdisc del dev eth0 root
 
 ### 2.2 进程与应用代理层：Envoy HTTP Fault Injection 的请求级切片
 
-验证上游超时、熔断与重试预算时，应用代理层比内核层更精准且可毫秒级撤回。Envoy 的 `type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault` 过滤器支持按目标 `upstream_cluster`、`downstream_nodes` 与 HTTP `headers` 精确匹配流量，注入延迟（`delay`）、HTTP/gRPC 错误中止（`abort`）与响应限速（`response_rate_limit`）[[17]](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)[[18]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto)。网格数据面细节见 [NET-16｜云原生｜南北网关与东西网格：Gateway API、Envoy、Sidecar 与 Ambient Mesh](https://zyaochen.github.io/sre-network/16-gateway-service-mesh/)。
+验证上游超时、熔断与重试预算时，应用代理层比内核层更精准且可毫秒级撤回。Envoy 的 `type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault` 过滤器支持按目标 `upstream_cluster`、`downstream_nodes` 与 HTTP `headers` 精确匹配流量，注入延迟（`delay`）、HTTP/gRPC 错误中止（`abort`）与响应限速（`response_rate_limit`）[[17]](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)[[18]](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto)。网格数据面细节见 NET-16｜云原生｜南北网关与东西网格：Gateway API、Envoy、Sidecar 与 Ambient Mesh。
 
 使用 Envoy 故障过滤器有三条官方安全边界：
 1. **置于过滤器链最前端**：`envoy.filters.http.fault` 放在 router 等其他过滤器之前才能截获真实入口路径[[17]](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/fault_filter)。
@@ -199,7 +199,7 @@ $$T_{\text{total}} = H \cdot (t_0 + \Delta d) + \sum_{i=1}^{M} R(k_i), \qquad P_
 
 ![每跳延迟跨过 70 ms 裕量悬崖后，3 层 RPC 超时率跃升十倍](assets/17-chaos-engineering-game-days/fig-05.svg)
 
-调用深度与无预算重试会进一步放大破坏。`calc/17.py` 显示，保持 110 ms 残余裕量，链路从 1 跳加深到 5 跳时，单向超时率从 5.00% 升至 22.62%，双向从 9.75% 升至 40.13%。若每层均配最多 2 次应用重试且无全局重试预算，单跳超时率升至 20% 时，到达最底层的流量放大倍数 $`(1 + q + q^2)^H`$ 在 3 层达 1.907×，在 5 层达 2.932×。重试预算与 deadline 透传详见 [CTL-07｜过载与准入｜重试预算与截止时间传播：重试放大算术、客户端自适应限流与 deadline 透传](https://zyaochen.github.io/sre-control/07-retry-budget-deadline/)。只跑单因素混沌实验会给人 0.00% 与 0.76% 的假安全感，复合注入才是测出裕量拐点的必需手段。
+调用深度与无预算重试会进一步放大破坏。`calc/17.py` 显示，保持 110 ms 残余裕量，链路从 1 跳加深到 5 跳时，单向超时率从 5.00% 升至 22.62%，双向从 9.75% 升至 40.13%。若每层均配最多 2 次应用重试且无全局重试预算，单跳超时率升至 20% 时，到达最底层的流量放大倍数 $`(1 + q + q^2)^H`$ 在 3 层达 1.907×，在 5 层达 2.932×。重试预算与 deadline 透传详见 CTL-07｜过载与准入｜重试预算与截止时间传播：重试放大算术、客户端自适应限流与 deadline 透传。只跑单因素混沌实验会给人 0.00% 与 0.76% 的假安全感，复合注入才是测出裕量拐点的必需手段。
 
 ---
 
@@ -209,7 +209,7 @@ $$T_{\text{total}} = H \cdot (t_0 + \Delta d) + \sum_{i=1}^{M} R(k_i), \qquad P_
 
 ### 3.1 中止链路端到端延迟拆解：为何「30 秒止损」常变成 150 秒
 
-一次自动中止依次跨越四段串联耗时：$`T_{\text{abort}} = t_{\text{emit}} + t_{\text{eval}} + t_{\text{dispatch}} + t_{\text{converge}}`$。指标采集（$`t_{\text{emit}}`$）通常占 5–15 s；告警评估（$`t_{\text{eval}}`$）是最大耗时来源，Prometheus 受 `evaluation_interval` 与 `for` 持续窗口约束[[6]](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/)，CloudWatch 标准指标按 60 s 周期聚合，常规 `2 out of 2`（120 s）或 `3 out of 3`（180 s）直接把评估段推高至 2–3 分钟（长窗口稀释效应见 [OBS-09](https://zyaochen.github.io/sre-observability/09-promql-recording-burnrate/) 与 Google SRE Workbook[[25]](https://sre.google/workbook/alerting-on-slos/)）。控制面下发（$`t_{\text{dispatch}}`$）通常耗 2–10 s，其中 AWS FIS 在停止实验时会先完成当前动作尚未结束的 post-actions，且已停实验无法恢复[[26]](https://docs.aws.amazon.com/fis/latest/userguide/stop-experiment.html)。数据面收敛（$`t_{\text{converge}}`$）对 Envoy/`tc` 仅需 3–10 s，对实例重启或 BGP 边界路由重收敛则可达数十分钟[[14]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。
+一次自动中止依次跨越四段串联耗时：$`T_{\text{abort}} = t_{\text{emit}} + t_{\text{eval}} + t_{\text{dispatch}} + t_{\text{converge}}`$。指标采集（$`t_{\text{emit}}`$）通常占 5–15 s；告警评估（$`t_{\text{eval}}`$）是最大耗时来源，Prometheus 受 `evaluation_interval` 与 `for` 持续窗口约束[[6]](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/)，CloudWatch 标准指标按 60 s 周期聚合，常规 `2 out of 2`（120 s）或 `3 out of 3`（180 s）直接把评估段推高至 2–3 分钟（长窗口稀释效应见 OBS-09 与 Google SRE Workbook[[25]](https://sre.google/workbook/alerting-on-slos/)）。控制面下发（$`t_{\text{dispatch}}`$）通常耗 2–10 s，其中 AWS FIS 在停止实验时会先完成当前动作尚未结束的 post-actions，且已停实验无法恢复[[26]](https://docs.aws.amazon.com/fis/latest/userguide/stop-experiment.html)。数据面收敛（$`t_{\text{converge}}`$）对 Envoy/`tc` 仅需 3–10 s，对实例重启或 BGP 边界路由重收敛则可达数十分钟[[14]](https://github.blog/news-insights/company-news/github-availability-report-june-2023/)。
 
 以单次实验最坏消耗不超过 99.95% 月度预算 0.5%（6.48 s 等效停机）为红线，`calc/17.py` Model 3 反推出六套架构对应的最大安全流量占比 $`f_{\max} = 6.48 / T_{\text{abort}}`$：
 
@@ -232,7 +232,7 @@ $$T_{\text{total}} = H \cdot (t_0 + \Delta d) + \sum_{i=1}^{M} R(k_i), \qquad P_
 2. **监控自依赖**：若 Prometheus、Alertmanager 或 Chaos Controller 部署在被注入故障的同一可用区或 CNI 网段，实验引发的断网会同步失明中止通道（控制面自依赖详见 `PLT-05` 与 `PLT-08`）。中止观测平面需跨区物理隔离，并辅以区外黑盒合成拨测。
 3. **中止器自身逻辑缺陷与负测试缺失**：Chaos Mesh `StatusCheck` 依据连续失败数对比 `failureThreshold`[[20]](https://chaos-mesh.org/docs/status-check-in-workflow/)，但社区开放缺陷 `#5306` 暴露出当 `recordsHistoryLimit < failureThreshold` 时，裁剪后的记录永远无法达到阈值，导致 `abortWithStatusCheck` 静默失效[[10]](https://github.com/chaos-mesh/chaos-mesh/issues/5306)。因此任何自动中止链路进生产前都需执行一次「中止开关负测试」：临时设定必然越界的假阈值（如延迟 > 1 ms），实测系统在设计秒数内真实叫停实验。
 
-在单实验约束之上，AWS FIS 为每账户每区域提供全局一键拉闸的 Safety Lever（默认 `disengaged`）；真实事故突发时切换为 `engaged` 即可立即停掉全部运行中实验并拒启新实验[[24]](https://docs.aws.amazon.com/fis/latest/userguide/safety-lever.html)。开关高可用设计详见 [CTL-16｜变更控制｜功能开关与熔断开关：评估一致性、开关依赖、过期开关清理与开关系统自身故障](https://zyaochen.github.io/sre-control/16-feature-flags-kill-switch/)：
+在单实验约束之上，AWS FIS 为每账户每区域提供全局一键拉闸的 Safety Lever（默认 `disengaged`）；真实事故突发时切换为 `engaged` 即可立即停掉全部运行中实验并拒启新实验[[24]](https://docs.aws.amazon.com/fis/latest/userguide/safety-lever.html)。开关高可用设计详见 CTL-16｜变更控制｜功能开关与熔断开关：评估一致性、开关依赖、过期开关清理与开关系统自身故障：
 
 ```bash
 aws fis update-safety-lever-state \
@@ -284,7 +284,7 @@ aws fis update-safety-lever-state \
 | 4. 止损实证度 | 靠人工口头止损，无自动中止 | 配了自动中止但未做负测试 | 60 s 级自动中止经负测验真 + 带外 TTL/拉闸 |
 | 5. 回归转化率 | 仅留文字报告，无缺陷单 | 建单但修复后未重跑验证 | 缺陷 100% 关联合入 PR，原样重跑转绿入回归 |
 
-推进路径按「业务关键度 × 爆炸半径与回滚复杂度」四象限展开。左上象限（核心强依赖 × 小半径切片）用 1%–5% Envoy 注入配 60 s 自动中止优先常态化；左下象限（边缘弱依赖 × 小半径）供业务团队自助演练清理与探针；右下象限（边缘弱依赖 × 大半径黑洞）专项验证优雅降级与静态稳定（详见 `PLT-18`）；右上象限（核心强依赖 × 单 AZ / 跨区切流）在前三象限缺陷清零且备妥 Safety Lever 后，按季度或半年执行预演与实战 GameDay。演练文化与组织机制见 [SRE-16｜韧性｜演练与混沌工程：从 game day 到持续验证](https://zyaochen.github.io/sre-runbook/16-chaos-drills/)。
+推进路径按「业务关键度 × 爆炸半径与回滚复杂度」四象限展开。左上象限（核心强依赖 × 小半径切片）用 1%–5% Envoy 注入配 60 s 自动中止优先常态化；左下象限（边缘弱依赖 × 小半径）供业务团队自助演练清理与探针；右下象限（边缘弱依赖 × 大半径黑洞）专项验证优雅降级与静态稳定（详见 `PLT-18`）；右上象限（核心强依赖 × 单 AZ / 跨区切流）在前三象限缺陷清零且备妥 Safety Lever 后，按季度或半年执行预演与实战 GameDay。演练文化与组织机制见 SRE-16｜韧性｜演练与混沌工程：从 game day 到持续验证。
 
 ![按业务关键度与爆炸半径分象限推进，先小切片再跨区盲演](assets/17-chaos-engineering-game-days/fig-08.svg)
 
@@ -356,14 +356,6 @@ Wikimedia 公开的 `Switch_Datacenter` 手册将双中心（`eqiad`/`codfw`）�
 - 控制面失灵时的破窗旁路：[PLT-08｜交付与自依赖｜应急变更通道与 Break-Glass 工程：离线回滚、静态配置逃生与事后状态回填](./08-break-glass-emergency-delivery.md)
 - 整区级撤离与跨区容量预置：[PLT-19｜混沌与冷启动｜云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md)
 - 从零拉起的无环冷启动演练：[PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md)
-
-兄弟书目交叉对照：
-
-- 混沌演练文化与错误预算基础：[SRE-16｜韧性｜演练与混沌工程：从 game day 到持续验证](https://zyaochen.github.io/sre-runbook/16-chaos-drills/) 与 [SRE-02｜地基｜可靠性从写下目标开始：SLI、SLO 与错误预算的算术](https://zyaochen.github.io/sre-runbook/02-slo-math/)
-- 重试放大、统计序贯检验与熔断开关：[CTL-07｜过载与准入｜重试预算与截止时间传播：重试放大算术、客户端自适应限流与 deadline 透传](https://zyaochen.github.io/sre-control/07-retry-budget-deadline/)、[CTL-15｜变更控制｜金丝雀的统计判定：样本量与功效、SPRT 与 mSPRT 序贯检验、多重比较与偷看问题](https://zyaochen.github.io/sre-control/15-canary-sequential-testing/) 与 [CTL-16｜变更控制｜功能开关与熔断开关：评估一致性、开关依赖、过期开关清理与开关系统自身故障](https://zyaochen.github.io/sre-control/16-feature-flags-kill-switch/)
-- 告警评估窗口盲区与服务网格代理：[OBS-09｜时序与高基数｜时序查询算术与慢查询治理：rate/increase 窗口盲区、子查询扫描放大、Recording Rule 分层与规则评估延迟](https://zyaochen.github.io/sre-observability/09-promql-recording-burnrate/) 与 [NET-16｜云原生｜南北网关与东西网格：Gateway API、Envoy、Sidecar 与 Ambient Mesh](https://zyaochen.github.io/sre-network/16-gateway-service-mesh/)
-
----
 
 ## 参考文献
 

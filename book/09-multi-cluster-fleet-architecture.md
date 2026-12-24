@@ -329,20 +329,6 @@ Datadog 常规发布严格按区域、集群、节点蓝绿替换，但这条被
 - 单集群内部多租户 APF 公平性与噪声邻居隔离：[PLT-11｜多集群平台｜多租户平台隔离与噪声邻居治理：APF 优先级公平、配额超卖、Namespace 边界与虚拟集群](./11-multi-tenancy-noisy-neighbors.md)
 - 区域级云故障撤离与跨区容量预置：[PLT-19｜混沌与冷启动｜云厂商区域故障与逃生工程：单区撤离 RTO 算术、跨区容量预置与多云现实边界](./19-cloud-provider-outage-evacuation.md)
 
-兄弟书相关深潜章节：
-
-- 多活与 Cell 单元化基础方法论：[SRE-12｜韧性｜多活与单元化：从主备到 cell 架构](https://zyaochen.github.io/sre-runbook/12-multi-active-cells/)
-- Kubernetes 控制循环与 SRE 导论：[SRE-18｜云原生｜Kubernetes 时代的 SRE：控制循环、声明式与工作负载生命周期](https://zyaochen.github.io/sre-runbook/18-kubernetes-sre/)
-- etcd BoltDB 配额、碎片整理与 Watch 内存风暴底层机制：[DATA-08｜共识与协调｜元数据控制面高可用：etcd BoltDB 配额锁死、碎片压缩、Watch 内存风暴与 ZooKeeper 会话闪断](https://zyaochen.github.io/sre-data/08-etcd-zk-controlplane/)
-- Kubernetes 控制面 Informer 重新 List 风暴与队列限速数学：[CTL-11｜伸缩与编排｜Kubernetes 控制面过载：Informer 重新 List 风暴、API 优先级与公平性、工作队列限速](https://zyaochen.github.io/sre-control/11-k8s-control-plane-overload/)
-- 全局流量切换控制器与缓存冷启动迟滞：[CTL-20｜算力与流量保护｜全局切流作为控制器：切流速率、缓存冷启动、惊群与切回的迟滞](https://zyaochen.github.io/sre-control/20-global-traffic-shift-control/)
-- 容器 CNI 网络架构与 VPC 路由数据面：[NET-14｜云原生｜容器网络基础设施：Netns、veth、IPVLAN 与 CNI 数据面选型](https://zyaochen.github.io/sre-network/14-container-cni/)
-- Kubernetes 服务转发与 eBPF Socket 负载均衡：[NET-15｜云原生｜Kubernetes 服务转发：从 iptables、IPVS、nftables 到 eBPF Socket LB](https://zyaochen.github.io/sre-network/15-k8s-service-ebpf/)
-- 物理机房、园区与可用区的相关故障域分析：[FAC-11｜灾害与故障域｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/)
-- 跨集群分布式时序聚合与防查询扇出保护：[OBS-08｜时序与高基数｜分布式时序基础设施架构：Thanos/Mimir/VictoriaMetrics 读写分片、对象存储块去重、查询扇出保护与预聚合](https://zyaochen.github.io/sre-observability/08-distributed-tsdb-ha/)
-
----
-
 ## 参考文献
 
 [1] Kubernetes Documentation. Considerations for large clusters (2026) [https://kubernetes.io/docs/setup/best-practices/cluster-large/](https://kubernetes.io/docs/setup/best-practices/cluster-large/)

@@ -769,11 +769,6 @@ origin_DB_amplification=50.00x
 - [PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md)
 - [PLT-23｜混沌与冷启动｜计划内大规模迁移与退服工程：整机房搬迁、双写对账、僵尸流量清理与下线验收](./23-large-scale-migration-decommissioning.md)
 - [PLT-21｜索引｜平台工程 Runbook 总表与公开事故案例库](./21-platform-runbook-index.md)
-- [SRE-28｜索引｜可靠性算术速查：七组公式、适用条件与复算脚本](https://zyaochen.github.io/sre-runbook/28-reliability-arithmetic/)
-- [CTL-22｜索引｜控制工程算术速查：七组公式、适用条件与复算脚本](https://zyaochen.github.io/sre-control/22-control-arithmetic/)
-- [AI-22｜索引｜AI 基础设施可靠性算术速查：池化、ETTR、KV 显存与成本公式](https://zyaochen.github.io/sre-ai-infra/22-ai-arithmetic/)
-- [DATA-22｜索引｜数据工程算术速查：七组公式、适用条件与复算脚本](https://zyaochen.github.io/sre-data/22-data-arithmetic/)
-- [FAC-22｜索引｜设施工程算术速查：七组公式、适用条件与复算脚本](https://zyaochen.github.io/sre-facility/22-facility-arithmetic/)
 
 ## 参考文献
 

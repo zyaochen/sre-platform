@@ -471,15 +471,6 @@ authz if { score < blast_radius_limit; not touches_iam }
 - 云厂商限流与配额治理深潜：[PLT-15｜容量与经济性｜云厂商配额、API 限流与弹性枯竭：库存不足、实例族替代矩阵与预留容量策略](./15-cloud-quotas-capacity-exhaustion.md)
 - 跨层单向无环约定在区域冷启动中的实战：[PLT-20｜混沌与冷启动｜区域级冷启动与零依赖 Bootstrap：Tier-0 依赖破环、启动顺序编排与从零恢复演练](./20-regional-cold-start-bootstrap.md)
 
-兄弟书目交叉对照：
-
-- 声明式基础设施方法论与演进原则：[SRE-20｜一切即代码：IaC、GitOps、策略即代码与平台工程](https://zyaochen.github.io/sre-runbook/20-everything-as-code/) 与 [SRE-09｜变更是头号故障源：发布、灰度、回滚与冻结](https://zyaochen.github.io/sre-runbook/09-change-management/)
-- 自动化协调循环的爆炸半径与刹车机制：[CTL-12｜协调循环与自动化爆炸半径：选主、reconcile 风暴、级联驱逐与速率限制](https://zyaochen.github.io/sre-control/12-reconcile-automation-blast-radius/)
-- 最小权限 IAM/RBAC 与 OIDC 短期联合身份设计：[SEC-08｜细粒度授权与策略引擎：RBAC/ABAC/Zanzibar 关系模型、云 IAM 提权路径收敛与 OPA 评估延迟治理](https://zyaochen.github.io/sre-security/08-iam-rbac-policy/)
-- 物理故障域与跨区隔离模型：[FAC-11｜物理故障域：机房、楼、园区与可用区的距离、共享基础设施与相关故障](https://zyaochen.github.io/sre-facility/11-physical-fault-domains/)
-
----
-
 ## 参考文献
 
 [1] HashiCorp. Terraform CLI Documentation: terraform plan Command (2025) [https://developer.hashicorp.com/terraform/cli/commands/plan](https://developer.hashicorp.com/terraform/cli/commands/plan)
