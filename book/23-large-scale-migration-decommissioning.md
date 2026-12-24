@@ -10,7 +10,7 @@
 - **主动 eBPF 画像叠加分级黑洞预演把长尾退服压缩 68%**：1,000 服务整机房退服，前 90%（700 无状态 + 200 有状态）仅需 18.0 周；剩下 100 项长尾（硬编码 IP、长缓存 DNS、未登记 Cron、外部白名单）若靠被动工单催办（4 项/周）需 25.0 周（占总工期 43.0 周的 58.1%）。改用 eBPF/NetFlow 画像配三轮分级黑洞预演（15 min → 1 h → 24 h）与租约强切，长尾清零压至 8.0 周，总工期降为 26.0 周（省 17.0 周 / 39.5%）[[4]](https://docs.cilium.io/en/stable/observability/hubble/)[[5]](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html)。
 - **五层逆向摘除防告警风暴，合规销毁靠加密擦除与等待期保护机制解耦速度与风险**：500 台服务器（4,000 块 16 TB 盘，64.0 PB）若先下电再清监控，6,080 条告警源会淹没真实跨区误伤，且 IaC 会自动重建已删实例。按「72 h 零流冻结 → 摘除 IaC `removed`/监控/CMDB/IAM → 计算排空 → 存储归档与 NIST SP 800-88 Rev. 2 加密擦除 → 撤 BGP 与碎盘」五层执行，误告警归零，64 PB 擦除从单遍覆写 22.22 h（另约 60 块坏盘）压至秒级毁密配 7–30 天 KMS 等待期[[6]](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf)[[7]](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html)[[8]](https://developer.hashicorp.com/terraform/language/block/removed)。
 
-在全书体系中，本篇填补三处分工空白：兄弟书 `DATA-11` 聚焦单库在线 DDL 与分片扩容，`PLT-19` 解决故障态单区撤离（分钟级止血），`PLT-20` 解决断电或归零冷启动；本篇则覆盖跨度数月的「计划内大规模迁移与彻底退服」——既要在 100% 在线、零丢数下搬走整机房或跨云基础设施，又要顶住长尾阻力完成逻辑销号与物理合规销毁。
+在全书体系中，`PLT-19` 解决故障态单区撤离（分钟级止血），`PLT-20` 解决断电或归零冷启动；本篇则覆盖跨度数月的「计划内大规模迁移与彻底退服」——既要在 100% 在线、零丢数下搬走整机房或跨云基础设施，又要顶住长尾阻力完成逻辑销号与物理合规销毁。
 
 ![大规模迁移与退服是五阶段完整链路，最后 10% 退服决定真实收益](assets/23-large-scale-migration-decommissioning/fig-01.svg)
 

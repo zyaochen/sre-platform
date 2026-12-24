@@ -86,7 +86,7 @@
 
 Tier 0 是在无外部云控制面、无在线数据库与身份中心时，仅凭物理设备本地磁盘与离线安全媒介即可点亮的最小信任根，其设计法则是把一切动态发现降维为静态确定性：
 
-- **物理网络与静态路由种子（`T0-NET`）**：与机房机电侧（`FAC-02`）完成供电稳压交接后，先点亮 TOR/Leaf-Spine 交换机与带外管理网（OOB）。边界路由器保持公网 BGP 路由撤销态以挡住外部流量，仅用静态路由打通控制面内部管理 VLAN，不依赖容器内 SDN 控制器[[10]](https://www.usenix.org/conference/nsdi24/presentation/liu-bingzhe)。
+- **物理网络与静态路由种子（`T0-NET`）**：与机房机电侧完成供电稳压交接后，先点亮 TOR/Leaf-Spine 交换机与带外管理网（OOB）。边界路由器保持公网 BGP 路由撤销态以挡住外部流量，仅用静态路由打通控制面内部管理 VLAN，不依赖容器内 SDN 控制器[[10]](https://www.usenix.org/conference/nsdi24/presentation/liu-bingzhe)。
 - **最小本地权威 DNS 与静态解析种子（`T0-DNS`）**：核心基础设施域名（KMS、etcd 对等节点、本地种子镜像库）在 Tier 0 专用主机上通过只读静态区文件解析，并在 Tier 0/1 主机 `/etc/hosts` 烘焙静态 IP 作为零跳备用保障，不依赖动态服务发现集群。
 - **离线根 CA、Shamir 门限解封与本地引导镜像（`T0-PKI`）**：以 HashiCorp Vault 为例，服务冷启动后默认处于密封（Sealed）状态，内存中没有明文根密钥[[14]](https://developer.hashicorp.com/vault/docs/concepts/seal)。若区域 Vault 依赖本区另一套在线 KMS 做 Auto-unseal，冷启动时会立即陷入死锁。Tier 0 保留离线根 CA 与基于 Shamir 秘密共享切分的门限解封分片（如 5 份取 3 份）或独立跨区 HSM 恢复密钥，无须任何区域在线身份服务即可完成 `T1-KMS` 解封[[14]](https://developer.hashicorp.com/vault/docs/concepts/seal)。同时，引导主机本地磁盘预置拉起 Tier 1 与 `T2-K8S` 所需的最小核心容器镜像包（OCI tarball），完全脱离在线制品库。
 - **Static Pod 打破容器控制面自依赖**：Kubernetes `kubeadm` 引导机制展示了最经典的零依赖破环：Static Pod 直接由单机 `kubelet` 读取本地 `/etc/kubernetes/manifests/` 静态清单拉起并监护，全程无须 `kube-apiserver` 观察或调度[[3]](https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/)[[4]](https://kubernetes.io/docs/concepts/workloads/pods/)。`kubeadm init` 先生成证书，再写出 `etcd.yaml` 与三个控制面静态清单，待法定多数派就绪后再交由常规 API 对象接管上层工作负载[[3]](https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/)。
@@ -197,7 +197,7 @@ $$A(h_0) = \frac{Q_{\text{db,cold}}}{Q_{\text{db,steady}}} = \frac{1}{1 - h_0}$$
 | 98% | 2,000 QPS | 4,800 QPS | 100,000 QPS | 50.0× | 20.83× |
 | 99% | 1,000 QPS | 2,400 QPS | 100,000 QPS | 100.0× | 41.67× |
 
-稳态命中率越高，冷启动直开的穿透灾难越惨烈：95% 命中率放大 20.0×（8.33× 容量），99% 命中率放大 100.0×（41.67× 容量）。在主基线下，一旦数据库队列饱和超时，上游默认的 2 次重试（3 倍放大）会把尝试负载冲至 300,000 QPS（25.00× 容量）[[21]](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)。正如 Bronson 等人在 ACM HotOS '21《Metastable Failures in Distributed Systems》所刻画的亚稳态陷阱：数据库超时导致缓存无法回填，0% 命中率作为正反馈维持效应把系统钉死在过载态，唯有按比例深度切除入口流量才能脱困[[7]](https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf)（控制论分析详见兄弟书 `CTL-03`、`CTL-20`）。
+稳态命中率越高，冷启动直开的穿透灾难越惨烈：95% 命中率放大 20.0×（8.33× 容量），99% 命中率放大 100.0×（41.67× 容量）。在主基线下，一旦数据库队列饱和超时，上游默认的 2 次重试（3 倍放大）会把尝试负载冲至 300,000 QPS（25.00× 容量）[[21]](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)。正如 Bronson 等人在 ACM HotOS '21《Metastable Failures in Distributed Systems》所刻画的亚稳态陷阱：数据库超时导致缓存无法回填，0% 命中率作为正反馈维持效应把系统钉死在过载态，唯有按比例深度切除入口流量才能脱困[[7]](https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf)。
 
 ### 3.2 5 步渐进预热放量模型与过早跳档反例
 
@@ -240,7 +240,7 @@ $$h(V) = h_0 \cdot \left(1 - e^{-V / V_0}\right), \quad Q_{\text{db,peak},k} = f
 
 ### 3.4 入口放量四道闸门与防惊群代理配置
 
-落地层面，入口与通信层协同布置四道防惊群闸门。首先，全局 GSLB 按 10%→20%→40%→70%→100% 绑定数据库指标自动步进；入口代理对冷启动新实例开启慢启动权重爬升并优先弃载低优写接口（见 `CTL-06`）。其次，应用与缓存代理启用请求合并（Singleflight，同一热键只放行 1 条回源 SQL）与负缓存[[6]](https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies)，并配合随机 TTL 抖动防止周期性集体失效。最后，客户端强制带抖动的指数退避与本地令牌桶限流重试[[21]](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)，同时配置重试预算（如 ≤ 10%）[[5]](https://sre.google/sre-book/addressing-cascading-failures/)；冷启放量期网关对限流请求返回 `HTTP 503` 与自定义禁重试响应头（如 `x-cold-start-no-retry: 1`）阻断立即重试。
+落地层面，入口与通信层协同布置四道防惊群闸门。首先，全局 GSLB 按 10%→20%→40%→70%→100% 绑定数据库指标自动步进；入口代理对冷启动新实例开启慢启动权重爬升并优先弃载低优写接口。其次，应用与缓存代理启用请求合并（Singleflight，同一热键只放行 1 条回源 SQL）与负缓存[[6]](https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies)，并配合随机 TTL 抖动防止周期性集体失效。最后，客户端强制带抖动的指数退避与本地令牌桶限流重试[[21]](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)，同时配置重试预算（如 ≤ 10%）[[5]](https://sre.google/sre-book/addressing-cascading-failures/)；冷启放量期网关对限流请求返回 `HTTP 503` 与自定义禁重试响应头（如 `x-cold-start-no-retry: 1`）阻断立即重试。
 
 ```yaml
 # Envoy Cluster: 冷启动新实例 120s 慢启动爬坡 + 全集群 10% 重试预算硬封顶
@@ -305,7 +305,7 @@ histogram_quantile(0.99,
 ) > 0.15
 ```
 
-跨层交接边界同样清晰。向下承接机房物理黑启动（UPS 切换、柴发带载与制冷热时间常数归属兄弟书 `FAC-02`、`FAC-08`、`FAC-11`），待机电侧确认供电稳压与冷通道温度达标后，软件层再启动 `T0-NET` 并分批控功率加电。向右衔接 `PLT-19` 单区逃生（事故发生第一时间切流保活）与 `CTL-20` 全局切流（仅当冷启动内部自检全绿后再按 5 步预热切回流量）。
+跨层交接边界同样清晰。向下承接机房物理黑启动，待机电侧确认供电稳压与冷通道温度达标后，软件层再启动 `T0-NET` 并分批控功率加电。向右衔接 `PLT-19` 单区逃生（事故发生第一时间切流保活） 全局切流（仅当冷启动内部自检全绿后再按 5 步预热切回流量）。
 
 ---
 

@@ -10,7 +10,7 @@
 - **波次间强 SLO 校验机制才是压低爆炸半径的核心杠杆**：200 集群、错配概率 $`p=2.0\%`$、年均 500 次发布下，全量同步坏变更影响 200 集群、年度全局故障概率达 99.996%。1 → 20 → 200 三波次若仅靠 Pod Ready 弱校验机制（$`d_1=0.40, d_2=0.30`$），仍有 42.00% 穿透全局（年概率 98.53%）。配齐 SLO 与观察窗强校验机制（$`d_1=0.85, d_2=0.80`$）后，坏变更期望受损面降至 9.25 集群（4.62%，缩小 21.6 倍），年概率降至 25.92%，叠合入前校验机制与四波次可压至 3.68%[[8]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。
 - **Fail-Closed 防误删机制需覆盖 CI 写入端与控制器同步端**：Argo CD v2.11 回归（`#18212`/`#18780`/PR `#18781`）证明生成器遇到部分错误即需中止协调[[9]](https://github.com/argoproj/argo-cd/pull/18781)。Argo CD `#3473`/`#3484` 与 Flux `#3148` 证明上游脚本或 `kustomize | envsubst` 吐空会把自动 Prune 变成跨集群清空器[[10]](https://github.com/argoproj/argo-cd/issues/3484)[[11]](https://github.com/fluxcd/flux/issues/3148)。生产环境保持 `allowEmpty: false`、`Prune=false`、`preserveResourcesOnDeletion: true` 与 CI `set -o pipefail`[[1]](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)[[12]](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/)[[13]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Controlling-Resource-Modification/)。
 
-本篇落在全书「交付与自依赖」维度的编排核心。前两篇 [PLT-05](./05-cicd-pipeline-resilience.md) 与 [PLT-06](./06-artifact-registry-image-distribution.md) 分别治理 CI 控制面自依赖与镜像拉取风暴，下一篇 [PLT-08](./08-break-glass-emergency-delivery.md) 承接 GitOps 控制面失灵时的 Break-Glass 离线逃生。与兄弟书 SRE-Control 中 CTL-12、CTL-13 侧重单控制器队列动力学和异常配置不同，本篇聚焦多集群 GitOps 引擎内部瓶颈、仓库拓扑与集群波次晋级。
+本篇落在全书「交付与自依赖」维度的编排核心。前两篇 [PLT-05](./05-cicd-pipeline-resilience.md) 与 [PLT-06](./06-artifact-registry-image-distribution.md) 分别治理 CI 控制面自依赖与镜像拉取风暴，下一篇 [PLT-08](./08-break-glass-emergency-delivery.md) 承接 GitOps 控制面失灵时的 Break-Glass 离线逃生。
 
 ![大规模 GitOps 靠四层隔离守住性能与爆炸半径](assets/07-gitops-at-scale/fig-01.svg)
 
