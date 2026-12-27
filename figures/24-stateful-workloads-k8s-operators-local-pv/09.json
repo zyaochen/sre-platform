@@ -1,0 +1,64 @@
+{
+  "type": "milestones",
+  "aspect": "wide",
+  "title": "上游机制演进印证：有状态编排成败系于 Fencing、维护窗与快照预热校验",
+  "subtitle": "2018–2026 六项公开一手上游规范与 Operator 机制演进，补齐有状态工作负载的核心故障域短板",
+  "items": [
+    {
+      "when": "2018–2019",
+      "title": "WaitForFirstConsumer & Local PV GA",
+      "lines": [
+        "K8s v1.14 Local PV GA + 延迟卷绑定",
+        "根治多 AZ 调度与 PVC 先绑定冲突"
+      ],
+      "tone": "main"
+    },
+    {
+      "when": "2019–2020",
+      "title": "CSI VolumeSnapshot & AWS EBS FSR",
+      "lines": [
+        "K8s v1.20 VolumeSnapshot GA 标准化快照",
+        "AWS EBS FSR 预热池消除冷盘首读延迟"
+      ],
+      "tone": "good"
+    },
+    {
+      "when": "2022–2023",
+      "title": "Non-Graceful Node Shutdown GA",
+      "lines": [
+        "KEP-2268 于 K8s v1.28 GA",
+        "引入 out-of-service Taint 破除永久 Terminating"
+      ],
+      "tone": "good"
+    },
+    {
+      "when": "2023–2024",
+      "title": "Strimzi StrimziPodSet 与暂停护栏",
+      "lines": [
+        "用 StrimziPodSet 替代裸 StatefulSet 精确控序",
+        "提供 pause-reconciliation 阻断升级风暴"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "when": "2024–2025",
+      "title": "CloudNativePG Fencing 与维护窗",
+      "lines": [
+        "内置节点维护窗复用 PVC 防无谓重建",
+        "支持单实例/整群注解 Fencing 阻断脑裂"
+      ],
+      "tone": "good"
+    },
+    {
+      "when": "2025–2026",
+      "title": "StatefulSet PVC 保留策略 GA",
+      "lines": [
+        "K8s v1.32 persistentVolumeClaimRetentionPolicy GA",
+        "精细区分缩容与删除时的 PVC 留存生命周期"
+      ],
+      "tone": "main",
+      "now": true
+    }
+  ],
+  "source": "来源：Kubernetes KEP-2268/官方文档、CloudNativePG、Strimzi 与 AWS EBS 公开文档"
+}

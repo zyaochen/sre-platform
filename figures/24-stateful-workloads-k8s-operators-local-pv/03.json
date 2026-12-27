@@ -1,0 +1,74 @@
+{
+  "type": "line",
+  "aspect": "wide",
+  "title": "8 TB Local NVMe 限速重建拉长暴露窗至 11.11 小时，百群舰队年失多数派率升至 14.3%",
+  "subtitle": "示意基线：100 个有状态集群、每群年均 12 次 Local PV 节点替换、安全限速 200 MB/s；改 5 副本风险降逾 4,700 倍",
+  "x": {
+    "title": "单副本 Local NVMe 数据量（200 MB/s 限速对应 1.39–22.22 h）",
+    "labels": [
+      "1 TB",
+      "2 TB",
+      "4 TB",
+      "8 TB",
+      "16 TB"
+    ]
+  },
+  "y": {
+    "title": "百群舰队年度至少 1 次失多数派概率（%）",
+    "min": 0,
+    "max": 30,
+    "unit": "%"
+  },
+  "series": [
+    {
+      "name": "3 副本 · 高磨耗 AFR 5%",
+      "values": [
+        1.91,
+        3.78,
+        7.42,
+        14.28,
+        26.52
+      ],
+      "tone": "risk",
+      "area": true,
+      "labels": true
+    },
+    {
+      "name": "3 副本 · 常规 AFR 2%",
+      "values": [
+        0.76,
+        1.52,
+        3.01,
+        5.94,
+        11.52
+      ],
+      "tone": "contrast",
+      "labels": true
+    },
+    {
+      "name": "5 副本 · 高磨耗 AFR 5%",
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.01
+      ],
+      "tone": "good",
+      "labels": false
+    }
+  ],
+  "notes": [
+    {
+      "series": 0,
+      "index": 3,
+      "text": "8 TB 3 副本：14.28%/年（126.8 ppm/次）"
+    },
+    {
+      "series": 2,
+      "index": 3,
+      "text": "5 副本仅 0.003%/年（降 4,760 倍）"
+    }
+  ],
+  "source": "来源：本文 Local PV 副本重建与法定人数丢失模型（calc/24.py Model 1）"
+}

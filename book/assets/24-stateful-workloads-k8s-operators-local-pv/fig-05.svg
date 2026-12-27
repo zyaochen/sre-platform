@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 482" width="1300" height="482">
+<rect x="0" y="0" width="1300" height="482" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">节点维护三方死锁须由五步维护状态机拆解：先降权切主再驱逐重建</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">把粗暴 kubectl drain 替换为应用感知的五态流水线，消除计划外选主与 PDB 零容忍僵死</text>
+<rect x="40" y="162" width="173.9" height="256" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="step"/>
+<circle cx="189.9" cy="188" r="13" fill="#E1EAFF" stroke="#3370FF" stroke-width="2"/>
+<text x="189.9" y="192.5" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">1</text>
+<text x="60" y="202.3" font-size="18" fill="#1F2329" font-weight="bold">降权与优</text>
+<text x="60" y="230.3" font-size="18" fill="#1F2329" font-weight="bold">雅切主</text>
+<text x="60" y="259.9" font-size="14" fill="#646A73">调用 Operator</text>
+<text x="60" y="281.9" font-size="14" fill="#646A73">API 切主</text>
+<text x="60" y="303.9" font-size="14" fill="#646A73">等待在途事务排空</text>
+<text x="60" y="325.9" font-size="14" fill="#646A73">避免触发超时选主</text>
+<text x="60" y="347.9" font-size="14" fill="#646A73">抖动</text>
+<rect x="301.5" y="162" width="173.9" height="256" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="step"/>
+<circle cx="451.4" cy="188" r="13" fill="#FFF1E0" stroke="#FF8800" stroke-width="2"/>
+<text x="451.4" y="192.5" font-size="13" fill="#D46B08" font-weight="bold" text-anchor="middle">2</text>
+<text x="321.5" y="202.3" font-size="18" fill="#1F2329" font-weight="bold">复制滞后</text>
+<text x="321.5" y="230.3" font-size="18" fill="#1F2329" font-weight="bold">硬校验</text>
+<text x="321.5" y="259.9" font-size="14" fill="#646A73">确认全部备库</text>
+<text x="321.5" y="281.9" font-size="14" fill="#646A73">Lag = 0</text>
+<text x="321.5" y="303.9" font-size="14" fill="#646A73">核验当前法定人数</text>
+<text x="321.5" y="325.9" font-size="14" fill="#646A73">满编</text>
+<text x="321.5" y="347.9" font-size="14" fill="#646A73">缺副本则直接阻断</text>
+<text x="321.5" y="369.9" font-size="14" fill="#646A73">维护</text>
+<rect x="563" y="162" width="173.9" height="256" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="step"/>
+<circle cx="713" cy="188" r="13" fill="#F5F6F7" stroke="#BBBFC4" stroke-width="2"/>
+<text x="713" y="192.5" font-size="13" fill="#646A73" font-weight="bold" text-anchor="middle">3</text>
+<text x="583" y="200.1" font-size="16" fill="#1F2329" font-weight="bold">标记维护与</text>
+<text x="583" y="225.1" font-size="16" fill="#1F2329" font-weight="bold">Cordon</text>
+<text x="583" y="253.9" font-size="14" fill="#646A73">写维护窗注解防</text>
+<text x="583" y="275.9" font-size="14" fill="#646A73">误报</text>
+<text x="583" y="297.9" font-size="14" fill="#646A73">kubectl cordon 封</text>
+<text x="583" y="319.9" font-size="14" fill="#646A73">锁调度</text>
+<text x="583" y="341.9" font-size="14" fill="#646A73">拓扑非重叠选批</text>
+<text x="583" y="363.9" font-size="14" fill="#646A73">（K≤3）</text>
+<rect x="824.6" y="162" width="173.9" height="256" rx="12" fill="#FEF1F1" stroke="#F54A45" stroke-width="2" data-role="step"/>
+<circle cx="974.5" cy="188" r="13" fill="#FEF1F1" stroke="#F54A45" stroke-width="2"/>
+<text x="974.5" y="192.5" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">4</text>
+<text x="844.6" y="200.1" font-size="16" fill="#1F2329" font-weight="bold">限时驱逐与</text>
+<text x="844.6" y="225.1" font-size="16" fill="#1F2329" font-weight="bold">重挂/重建</text>
+<text x="844.6" y="253.9" font-size="14" fill="#646A73">云盘：CSI 摘挂</text>
+<text x="844.6" y="275.9" font-size="14" fill="#646A73">≤ 6 m</text>
+<text x="844.6" y="297.9" font-size="14" fill="#646A73">Local PV：跨机重</text>
+<text x="844.6" y="319.9" font-size="14" fill="#646A73">建 ≤ 100 m</text>
+<text x="844.6" y="341.9" font-size="14" fill="#646A73">超时立即暂停升</text>
+<text x="844.6" y="363.9" font-size="14" fill="#646A73">级链</text>
+<rect x="1086.1" y="162" width="173.9" height="256" rx="12" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="step"/>
+<circle cx="1236" cy="188" r="13" fill="#E4FAE1" stroke="#34C724" stroke-width="2"/>
+<text x="1236" y="192.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">5</text>
+<text x="1106.1" y="202.3" font-size="18" fill="#1F2329" font-weight="bold">法定人数</text>
+<text x="1106.1" y="230.3" font-size="18" fill="#1F2329" font-weight="bold">验签放行</text>
+<text x="1106.1" y="259.9" font-size="14" fill="#646A73">新副本 LSN/Raft</text>
+<text x="1106.1" y="281.9" font-size="14" fill="#646A73">追平</text>
+<text x="1106.1" y="303.9" font-size="14" fill="#646A73">PDB</text>
+<text x="1106.1" y="325.9" font-size="14" fill="#646A73">allowedDisruption</text>
+<text x="1106.1" y="347.9" font-size="14" fill="#646A73">s ≥ 1</text>
+<text x="1106.1" y="369.9" font-size="14" fill="#646A73">放行下一非重叠</text>
+<text x="1106.1" y="391.9" font-size="14" fill="#646A73">批次</text>
+<polyline points="219.9,290 285.5,290" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="285.5,284 295.5,290 285.5,296" fill="#8F959E"/>
+<text x="257.7" y="281" font-size="12" fill="#646A73" text-anchor="middle">主已迁出</text>
+<polyline points="481.4,290 547,290" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="547,284 557,290 547,296" fill="#8F959E"/>
+<text x="519.2" y="281" font-size="12" fill="#646A73" text-anchor="middle">满编无滞后</text>
+<polyline points="743,290 808.6,290" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="808.6,284 818.6,290 808.6,296" fill="#8F959E"/>
+<text x="780.8" y="281" font-size="12" fill="#646A73" text-anchor="middle">批内无重叠</text>
+<polyline points="1004.5,290 1070.1,290" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1070.1,284 1080.1,290 1070.1,296" fill="#8F959E"/>
+<text x="1042.3" y="281" font-size="12" fill="#646A73" text-anchor="middle">副本追平</text>
+<polyline points="40,156 40,148 737,148 737,156" fill="none" stroke="#82A7FC" stroke-width="1.5"/>
+<rect x="300.5" y="138" width="176" height="20" fill="#FAFBFD"/>
+<text x="388.5" y="152.5" font-size="13" fill="#245BDB" font-weight="bold" text-anchor="middle">应用与控制面准入闸门</text>
+<polyline points="824.6,156 824.6,148 1260,148 1260,156" fill="none" stroke="#8EE085" stroke-width="1.5"/>
+<rect x="954.3" y="138" width="176" height="20" fill="#FAFBFD"/>
+<text x="1042.3" y="152.5" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">数据面重建与健康闭环</text>
+<text x="40" y="458" font-size="12" fill="#646A73" data-role="source">来源：CloudNativePG / Strimzi / TiDB 维护规范与本文模型（calc/24.py Model 3）</text>
+</svg>

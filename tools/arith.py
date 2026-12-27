@@ -17,13 +17,15 @@
   python3 tools/arith.py wave_blast 200 1 20 0.01 0.80          # 3-wave progressive sync expected blast area
   python3 tools/arith.py breakglass_slo 8 66 99.99              # Break-glass vs blocked CI Sev-1 budget burn
 
-  # Stage 3: Multi-Cluster Platforms (PLT-09..12)
+  # Stage 3: Multi-Cluster Platforms (PLT-09..12, 24)
   python3 tools/arith.py cell_count 0.80 0.10                   # Minimum Cell clusters for cap & max loss
   python3 tools/arith.py cidr_nodes 16 24                       # Max nodes under VPC /prefix and node /pod_prefix
   python3 tools/arith.py upgrade_drain 500 10 8                 # In-place rolling drain duration & surge nodes
   python3 tools/arith.py apf_seats 600 100 0.20                 # APF concurrency seats & borrowing cap
   python3 tools/arith.py mem_overcommit 1.5 0.95 16             # Multi-tenant memory overcommit OOM risk
   python3 tools/arith.py template_blast 200 0.02 0.85           # Floating vs pinned golden-path template blast
+  python3 tools/arith.py pv_rebuild_quorum 8.0 200 3 0.05 100 12  # Local PV rebuild window & fleet quorum-loss prob
+  python3 tools/arith.py snapshot_rto 2.0 250 6.0 15.0 80.0     # CSI snapshot hydration + WAL PITR real RTO (min)
 
   # Stage 4: Capacity & Economics (PLT-13..16)
   python3 tools/arith.py az_redundancy 3                        # N+1 multi-AZ overhead fraction (1/(M-1))
@@ -227,6 +229,61 @@ def template_blast(services, p_defect, canary_catch):
     return e_float, e_pinned, (1.0 - e_pinned / e_float) * 100.0 if e_float > 0 else 0.0
 
 
+def pv_rebuild_quorum(
+    disk_tb, rebuild_mbs, replicas, afr, clusters=100, maint_per_yr=12.0
+):
+    """Local PV replica rebuild duration (h) and fleet annual Raft/Paxos quorum-loss probability."""
+    d_tb = float(disk_tb)
+    bw = float(rebuild_mbs)
+    r = int(replicas)
+    afr_f = float(afr)
+    n_cl = int(clusters)
+    maint = float(maint_per_yr)
+    if d_tb <= 0.0 or bw <= 0.0:
+        raise ValueError("disk_tb and rebuild_mbs must be > 0")
+    if r < 3 or r % 2 == 0:
+        raise ValueError("replicas must be an odd integer >= 3")
+    if not 0.0 <= afr_f < 1.0:
+        raise ValueError("afr must be in [0, 1)")
+    t_rebuild_h = (d_tb * 1_000_000.0 / bw) / 3_600.0
+    lam_h = afr_f / 8_760.0
+    f_tol = (r - 1) // 2
+    peers = r - 1
+    q = 1.0 - math.exp(-lam_h * t_rebuild_h)
+    p_cond = sum(
+        math.comb(peers, k) * (q**k) * ((1.0 - q) ** (peers - k))
+        for k in range(f_tol, peers + 1)
+    )
+    fleet_events = n_cl * (r * afr_f + maint)
+    p_fleet_yr = 1.0 - (1.0 - p_cond) ** fleet_events
+    return t_rebuild_h, p_cond, fleet_events, p_fleet_yr
+
+
+def snapshot_rto(
+    snap_tb,
+    hydrate_mbs,
+    snap_interval_h,
+    wal_gen_mbs,
+    wal_replay_mbs,
+    meta_verify_min=3.5,
+):
+    """Real database disaster-recovery RTO (min) from CSI VolumeSnapshot hydration + WAL PITR."""
+    d_tb = float(snap_tb)
+    h_bw = float(hydrate_mbs)
+    s_int = float(snap_interval_h)
+    w_gen = float(wal_gen_mbs)
+    w_rep = float(wal_replay_mbs)
+    mv = float(meta_verify_min)
+    if d_tb <= 0.0 or h_bw < 0.0 or s_int < 0.0 or w_gen < 0.0 or w_rep <= 0.0:
+        raise ValueError("invalid snapshot_rto parameters")
+    t_hydrate_min = 0.0 if h_bw == 0.0 else (d_tb * 1_000_000.0 / h_bw) / 60.0
+    wal_mb = w_gen * s_int * 3_600.0
+    wal_gb = wal_mb / 1_000.0
+    t_wal_min = (wal_mb / w_rep) / 60.0
+    total_rto_min = mv + t_hydrate_min + t_wal_min
+    return t_hydrate_min, wal_gb, t_wal_min, total_rto_min
+
+
 def az_redundancy(az_count):
     """N+1 single-AZ failover extra capacity overhead = 1 / (M - 1)."""
     m = int(az_count)
@@ -379,7 +436,12 @@ def selftest():
     assert abs(mig_catchup(500, 40, 0.80, 2.0, 3.0, 0.40)[5] - 86.805556) < 1e-3
     assert math.isinf(mig_catchup(500, 40, 0.80, 2.0, 3.0, 2.00)[5])
     assert abs(overlap_payback(400000, 300000, 4, 0.75, 150000, 6)[2] - 38.5) < 1e-9
-    print("arith.py selftest OK (30 formulas + chapter runner)")
+    t_reb, _, _, p_ql = pv_rebuild_quorum(8.0, 200, 3, 0.05, 100, 12)
+    assert abs(t_reb - 11.111111) < 1e-3
+    assert abs(p_ql * 100.0 - 14.2822) < 0.01
+    assert abs(snapshot_rto(2.0, 250, 6.0, 15.0, 80.0)[3] - 204.333333) < 1e-3
+    assert abs(snapshot_rto(2.0, 0, 1.0, 15.0, 80.0)[3] - 14.75) < 1e-6
+    print("arith.py selftest OK (32 formulas + chapter runner)")
 
 
 def main(argv=None):
@@ -459,6 +521,16 @@ def main(argv=None):
         ef, ep, red = template_blast(*f)
         print(
             f"floating_E={ef:.2f} svcs, pinned_canary_E={ep:.2f} svcs, reduction={red:.1f}%"
+        )
+    elif cmd == "pv_rebuild_quorum":
+        tr, pc, fe, pf = pv_rebuild_quorum(*f)
+        print(
+            f"T_rebuild={tr:.2f} h, P_ql_event={pc * 1e6:.3f} ppm, fleet_events={fe:.1f}/yr, fleet_P_yr={pf * 100:.4f}%"
+        )
+    elif cmd == "snapshot_rto":
+        th, wg, tw, tot = snapshot_rto(*f)
+        print(
+            f"hydrate={th:.2f} min, WAL={wg:.1f} GB ({tw:.2f} min), total_RTO={tot:.2f} min ({tot / 60.0:.2f} h)"
         )
     elif cmd == "az_redundancy":
         oh, nc = az_redundancy(*f)

@@ -1,0 +1,76 @@
+{
+  "type": "flow",
+  "aspect": "wide",
+  "title": "节点维护三方死锁须由五步维护状态机拆解：先降权切主再驱逐重建",
+  "subtitle": "把粗暴 kubectl drain 替换为应用感知的五态流水线，消除计划外选主与 PDB 零容忍僵死",
+  "numbered": true,
+  "steps": [
+    {
+      "title": "降权与优雅切主",
+      "lines": [
+        "调用 Operator API 切主",
+        "等待在途事务排空",
+        "避免触发超时选主抖动"
+      ],
+      "tone": "main"
+    },
+    {
+      "title": "复制滞后硬校验",
+      "lines": [
+        "确认全部备库 Lag = 0",
+        "核验当前法定人数满编",
+        "缺副本则直接阻断维护"
+      ],
+      "tone": "contrast"
+    },
+    {
+      "title": "标记维护与 Cordon",
+      "lines": [
+        "写维护窗注解防误报",
+        "kubectl cordon 封锁调度",
+        "拓扑非重叠选批（K≤3）"
+      ],
+      "tone": "base"
+    },
+    {
+      "title": "限时驱逐与重挂/重建",
+      "lines": [
+        "云盘：CSI 摘挂 ≤ 6 m",
+        "Local PV：跨机重建 ≤ 100 m",
+        "超时立即暂停升级链"
+      ],
+      "tone": "risk",
+      "emph": true
+    },
+    {
+      "title": "法定人数验签放行",
+      "lines": [
+        "新副本 LSN/Raft 追平",
+        "PDB allowedDisruptions ≥ 1",
+        "放行下一非重叠批次"
+      ],
+      "tone": "good"
+    }
+  ],
+  "labels": [
+    "主已迁出",
+    "满编无滞后",
+    "批内无重叠",
+    "副本追平"
+  ],
+  "groups": [
+    {
+      "from": 0,
+      "to": 2,
+      "label": "应用与控制面准入闸门",
+      "tone": "main"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "数据面重建与健康闭环",
+      "tone": "good"
+    }
+  ],
+  "source": "来源：CloudNativePG / Strimzi / TiDB 维护规范与本文模型（calc/24.py Model 3）"
+}

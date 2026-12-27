@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 488" width="1300" height="488">
+<rect x="0" y="0" width="1300" height="488" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="27" fill="#1F2329" font-weight="bold" data-role="title">无限制重建虽压缩窗口但令前台 P99 飙升超 11 倍，需在带宽限速与副本数间取舍</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">8 TB Local NVMe 共享 2,000 MB/s I/O 池（前台基线 ρ=0.45、P99=4.0 ms）；1,500 MB/s 时 ρ=1.20 直接饱和超时</text>
+<rect x="334.6" y="130" width="12" height="12" rx="3" fill="#F54A45"/>
+<text x="352.6" y="141" font-size="13" fill="#646A73">前台读/写 P99 延迟（ms）</text>
+<rect x="553.3" y="130" width="12" height="12" rx="3" fill="#3370FF"/>
+<text x="571.3" y="141" font-size="13" fill="#646A73">8 TB 副本重建窗口（小时）</text>
+<text x="320.6" y="186.9" font-size="14" fill="#1F2329" text-anchor="end">200 MB/s 保守限速（总利用率 0.55）</text>
+<rect x="334.6" y="160" width="925.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.6" y="160" width="95.6" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="438.2" y="174.5" font-size="13" fill="#646A73">4.89</text>
+<rect x="334.6" y="184" width="925.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.6" y="184" width="217.3" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="559.9" y="198.5" font-size="13" fill="#646A73">11.11</text>
+<text x="320.6" y="250.9" font-size="14" fill="#1F2329" text-anchor="end">500 MB/s 推荐平衡档（总利用率 0.70）</text>
+<rect x="334.6" y="224" width="925.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.6" y="224" width="143.3" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="486" y="238.5" font-size="13" fill="#646A73">7.33</text>
+<rect x="334.6" y="248" width="925.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.6" y="248" width="86.8" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="429.4" y="262.5" font-size="13" fill="#646A73">4.44</text>
+<text x="320.6" y="314.9" font-size="14" fill="#1F2329" text-anchor="end">800 MB/s 紧绷档（总利用率 0.85）</text>
+<rect x="334.6" y="288" width="925.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.6" y="288" width="286.9" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="629.5" y="302.5" font-size="13" fill="#646A73">14.67</text>
+<rect x="334.6" y="312" width="925.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.6" y="312" width="54.4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="397" y="326.5" font-size="13" fill="#646A73">2.78</text>
+<text x="320.6" y="378.9" font-size="14" fill="#1F2329" text-anchor="end">1,000 MB/s 逼近饱和（总利用率 0.95）</text>
+<rect x="334.6" y="352" width="925.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.6" y="352" width="860.5" height="20" rx="4" fill="#F54A45" data-role="bar"/>
+<text x="1203.1" y="366.5" font-size="13" fill="#646A73">44</text>
+<rect x="334.6" y="376" width="925.4" height="20" rx="4" fill="#F2F3F5" data-role="track"/>
+<rect x="334.6" y="376" width="43.4" height="20" rx="4" fill="#3370FF" data-role="bar"/>
+<text x="386" y="390.5" font-size="13" fill="#646A73">2.22</text>
+<line x1="530.2" y1="154" x2="530.2" y2="402" stroke="#8F959E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="530.2" y="420" font-size="12" fill="#646A73" text-anchor="middle">10 ms 在线 P99 SLO 红线</text>
+<text x="40" y="464" font-size="12" fill="#646A73" data-role="source">来源：本文共享 I/O 池 M/M/1 队列模型（calc/24.py Model 1）</text>
+</svg>

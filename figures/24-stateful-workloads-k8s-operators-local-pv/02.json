@@ -1,0 +1,80 @@
+{
+  "type": "sequence",
+  "aspect": "wide",
+  "title": "NodeLost 后无 Fencing 的 StatefulSet Pod 将永久卡在 Terminating",
+  "subtitle": "Kubernetes 宁可牺牲副本数也不冒险双主脑裂；带外确认宿主机断电并打 out-of-service Taint 后才安全重建",
+  "actors": [
+    {
+      "name": "失联节点",
+      "sub": "kubelet 断连",
+      "tone": "risk"
+    },
+    {
+      "name": "Node Controller",
+      "sub": "心跳与驱逐"
+    },
+    {
+      "name": "StatefulSet 控制器",
+      "sub": "at-most-one 护栏",
+      "tone": "main"
+    },
+    {
+      "name": "带外 Fencing",
+      "sub": "IPMI / 云 API",
+      "tone": "good"
+    },
+    {
+      "name": "CSI 与新节点",
+      "sub": "卷重挂与重建"
+    }
+  ],
+  "messages": [
+    {
+      "from": "失联节点",
+      "to": "Node Controller",
+      "text": "心跳中断 40 s → Node Unknown"
+    },
+    {
+      "from": "Node Controller",
+      "to": "StatefulSet 控制器",
+      "text": "300 s 到期 → 标 Terminating"
+    },
+    {
+      "from": "StatefulSet 控制器",
+      "to": "StatefulSet 控制器",
+      "text": "拒绝重建防双主（永久卡死）"
+    },
+    {
+      "from": "带外 Fencing",
+      "to": "失联节点",
+      "text": "IPMI/云 API 断电核验（120 s）"
+    },
+    {
+      "from": "带外 Fencing",
+      "to": "Node Controller",
+      "text": "打 out-of-service Taint（10 s）"
+    },
+    {
+      "from": "Node Controller",
+      "to": "CSI 与新节点",
+      "text": "GC 强删旧 Pod 并卸旧卷"
+    },
+    {
+      "from": "StatefulSet 控制器",
+      "to": "CSI 与新节点",
+      "text": "同 AZ 重建 Pod + 重挂追平（280 s）",
+      "reply": true
+    }
+  ],
+  "sections": [
+    {
+      "at": 0,
+      "label": "默认停滞期（340 s 进 Terminating 后无限等待）"
+    },
+    {
+      "at": 3,
+      "label": "安全 Fencing 恢复（280 s / 4.67 min，0% 脑裂风险）"
+    }
+  ],
+  "source": "来源：Kubernetes Node Shutdown / KEP-2268 规范与本文算例（calc/24.py Model 2）"
+}

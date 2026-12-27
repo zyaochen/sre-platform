@@ -1,7 +1,7 @@
 {
   "type": "layers",
-  "title": "五组 30 个公式子命令覆盖平台工程全栈可靠性算术",
-  "subtitle": "对应全书 PLT-01..20 与 PLT-23 正文、tools/arith.py 30 个公式入口及 run NN 章节脚本",
+  "title": "五组 32 个公式子命令覆盖平台工程全栈可靠性算术",
+  "subtitle": "对应全书 PLT-01..20 与 PLT-23..24 正文、tools/arith.py 32 个公式入口及 run NN 章节脚本",
   "source": "来源：SRE-Platform tools/arith.py 与全书 1–5 阶段篇目",
   "arrows": true,
   "layers": [
@@ -45,20 +45,20 @@
     },
     {
       "name": "多集群平台",
-      "note": "PLT-09..12（6 式）",
+      "note": "PLT-09..12, 24（8 式）",
       "tone": "main",
       "items": [
         {
-          "label": "cell_count / cidr_nodes",
-          "sub": "Cell 数量与 CIDR 上限"
+          "label": "cell_count / cidr / drain",
+          "sub": "Cell、CIDR 与排空窗口"
         },
         {
-          "label": "upgrade_drain / apf_seats",
-          "sub": "排空窗口与 APF 席位"
+          "label": "apf / mem_over / template",
+          "sub": "APF、内存超卖与模板波及"
         },
         {
-          "label": "mem_overcommit / template",
-          "sub": "内存超卖与模板波及"
+          "label": "pv_rebuild / snapshot_rto",
+          "sub": "Local PV 重建与快照 RTO"
         }
       ]
     },

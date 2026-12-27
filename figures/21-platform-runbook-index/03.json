@@ -1,8 +1,8 @@
 {
   "type": "layers",
-  "title": "252项正文Runbook构成从声明式基础设施到迁移退服的五层防线",
-  "subtitle": "前四层各 4 篇 48 项、顶层 5 篇 60 项，下层决定状态与交付边界，上层验证容量、冷启动与退服完整链路",
-  "source": "来源：本书 PLT-01..20 与 PLT-23 五阶段架构与 Runbook 分布",
+  "title": "264项正文Runbook构成从声明式基础设施到迁移退服的五层防线",
+  "subtitle": "五层覆盖22篇正文，下层决定状态、交付与有状态平台边界，上层验证容量、冷启动与退服完整链路",
+  "source": "来源：本书 PLT-01..20 与 PLT-23..24 五阶段架构与 Runbook 分布",
   "arrows": true,
   "layers": [
     {
@@ -45,7 +45,7 @@
     },
     {
       "name": "多集群平台",
-      "note": "PLT-09..12 · 48项",
+      "note": "PLT-09..12, 24 · 60项",
       "tone": "main",
       "items": [
         {
@@ -53,12 +53,12 @@
           "sub": "Cell 化 / 四波次滚动"
         },
         {
-          "label": "多租户噪声隔离",
-          "sub": "APF 席位 / 内存超卖 ≤ 1.25"
+          "label": "多租户隔离与 IDP",
+          "sub": "APF 席位 / SemVer 锁定"
         },
         {
-          "label": "IDP 黄金路径保护机制",
-          "sub": "SemVer 锁定 / CEL 准入"
+          "label": "有状态与 Local PV",
+          "sub": "Fencing / 五步维护 / 快照预热"
         }
       ]
     },
