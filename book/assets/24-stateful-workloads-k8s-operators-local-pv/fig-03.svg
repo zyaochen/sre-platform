@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 568" width="1300" height="568">
+<rect x="0" y="0" width="1300" height="568" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="24" fill="#1F2329" font-weight="bold" data-role="title">8 TB Local NVMe 限速重建拉长暴露窗至 11.11 小时，百群舰队年失多数派率升至 14.3%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">示意基线：100 个有状态集群、每群年均 12 次 Local PV 节点替换、安全限速 200 MB/s；改 5 副本风险降逾 4,700 倍</text>
+<text x="40" y="140" font-size="12" fill="#646A73">百群舰队年度至少 1 次失多数派概率（%）</text>
+<line x1="72.4" y1="452" x2="989.9" y2="452" stroke="#C9CDD4" stroke-width="1"/>
+<text x="62.4" y="456" font-size="12" fill="#646A73" text-anchor="end">0</text>
+<line x1="72.4" y1="352" x2="989.9" y2="352" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="356" font-size="12" fill="#646A73" text-anchor="end">10</text>
+<line x1="72.4" y1="252" x2="989.9" y2="252" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="256" font-size="12" fill="#646A73" text-anchor="end">20</text>
+<line x1="72.4" y1="152" x2="989.9" y2="152" stroke="#EFF0F1" stroke-width="1"/>
+<text x="62.4" y="156" font-size="12" fill="#646A73" text-anchor="end">30</text>
+<text x="72.4" y="474" font-size="12" fill="#646A73" text-anchor="middle">1 TB</text>
+<text x="301.8" y="474" font-size="12" fill="#646A73" text-anchor="middle">2 TB</text>
+<text x="531.2" y="474" font-size="12" fill="#646A73" text-anchor="middle">4 TB</text>
+<text x="760.5" y="474" font-size="12" fill="#646A73" text-anchor="middle">8 TB</text>
+<text x="989.9" y="474" font-size="12" fill="#646A73" text-anchor="middle">16 TB</text>
+<text x="531.2" y="498" font-size="12" fill="#646A73" text-anchor="middle">单副本 Local NVMe 数据量（200 MB/s 限速对应 1.39–22.22 h）</text>
+<polygon points="72.4,432.9 301.8,414.2 531.2,377.8 760.5,309.2 989.9,186.8 989.9,452 72.4,452" fill="#FEF1F1" fill-opacity="0.6"/>
+<polyline points="72.4,432.9 301.8,414.2 531.2,377.8 760.5,309.2 989.9,186.8" fill="none" stroke="#F54A45" stroke-width="2.5"/>
+<circle cx="72.4" cy="432.9" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<circle cx="301.8" cy="414.2" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="301.8" y="402.2" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">3.78%</text>
+<circle cx="531.2" cy="377.8" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="531.2" y="399.8" font-size="12" fill="#D83931" font-weight="bold" text-anchor="middle">7.42%</text>
+<circle cx="760.5" cy="309.2" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<text x="768.5" y="329.2" font-size="12" fill="#D83931" font-weight="bold">14.28%</text>
+<circle cx="989.9" cy="186.8" r="4" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="series-point"/>
+<polyline points="72.4,444.4 301.8,436.8 531.2,421.9 760.5,392.6 989.9,336.8" fill="none" stroke="#FF8800" stroke-width="2.5"/>
+<circle cx="72.4" cy="444.4" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<circle cx="301.8" cy="436.8" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<text x="309.8" y="426.8" font-size="12" fill="#D46B08" font-weight="bold">1.52%</text>
+<circle cx="531.2" cy="421.9" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<text x="531.2" y="443.9" font-size="12" fill="#D46B08" font-weight="bold" text-anchor="middle">3.01%</text>
+<circle cx="760.5" cy="392.6" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<text x="760.5" y="414.6" font-size="12" fill="#D46B08" font-weight="bold" text-anchor="middle">5.94%</text>
+<circle cx="989.9" cy="336.8" r="4" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="series-point"/>
+<polyline points="72.4,452 301.8,452 531.2,452 760.5,452 989.9,451.9" fill="none" stroke="#34C724" stroke-width="2.5"/>
+<circle cx="72.4" cy="452" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="301.8" cy="452" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="531.2" cy="452" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="760.5" cy="452" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<circle cx="989.9" cy="451.9" r="4" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="series-point"/>
+<text x="1001.9" y="187.8" font-size="13" fill="#D83931" font-weight="bold">3 副本 · 高磨耗 AFR 5%</text>
+<text x="1001.9" y="203.8" font-size="12" fill="#D83931">26.52%</text>
+<text x="1001.9" y="337.8" font-size="13" fill="#D46B08" font-weight="bold">3 副本 · 常规 AFR 2%</text>
+<text x="1001.9" y="353.8" font-size="12" fill="#D46B08">11.52%</text>
+<text x="1001.9" y="456.4" font-size="13" fill="#2EA121" font-weight="bold">5 副本 · 高磨耗 AFR 5%</text>
+<text x="752.5" y="299.2" font-size="13" fill="#D83931" font-weight="bold" text-anchor="end">8 TB 3 副本：14.28%/年（126.8 ppm/次）</text>
+<text x="760.5" y="440" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">5 副本仅 0.003%/年（降 4,760 倍）</text>
+<text x="40" y="544" font-size="12" fill="#646A73" data-role="source">来源：本文 Local PV 副本重建与法定人数丢失模型（calc/24.py Model 1）</text>
+</svg>

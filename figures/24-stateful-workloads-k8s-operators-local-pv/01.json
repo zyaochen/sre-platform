@@ -1,0 +1,105 @@
+{
+  "type": "layers",
+  "aspect": "wide",
+  "title": "有状态基础设施横跨身份、本地盘、排空预算、Operator与快照五道故障域边界",
+  "subtitle": "从上到下覆盖控制面编排、排空调度、身份语义、介质重建与灾备快照五层可靠性约束",
+  "arrows": true,
+  "layers": [
+    {
+      "name": "L5 灾备快照层",
+      "note": "真实 RTO 算术",
+      "tone": "good",
+      "items": [
+        {
+          "label": "CSI VolumeSnapshot 一致性",
+          "sub": "L5-SNAP · LSN 对齐与崩溃一致",
+          "tone": "good"
+        },
+        {
+          "label": "块拉取预热与 WAL 回放",
+          "sub": "L5-RTO · 拆穿 30 s 秒建 PVC 幻觉",
+          "tone": "good"
+        }
+      ]
+    },
+    {
+      "name": "L4 Operator 控制面",
+      "note": "防全群同步漂移",
+      "tone": "contrast",
+      "items": [
+        {
+          "label": "CRD Schema 与 Spec 哈希护栏",
+          "sub": "L4-CRD · 阻断 120 群同步重启风暴",
+          "tone": "contrast"
+        },
+        {
+          "label": "分波灰度与 Pause 维护窗",
+          "sub": "L4-WAVE · 爆炸半径压低 96.2%",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "name": "L3 排空与预算层",
+      "note": "破三方死锁",
+      "tone": "risk",
+      "items": [
+        {
+          "label": "PDB 与非重叠并发批次",
+          "sub": "L3-PDB · K=6 随机排空死锁率 99.3%",
+          "tone": "risk"
+        },
+        {
+          "label": "五步有状态维护状态机",
+          "sub": "L3-FSM · 切主 → 滞后=0 → 驱逐 → 验签",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "L2 存储介质层",
+      "note": "Local PV vs 云盘",
+      "tone": "main",
+      "items": [
+        {
+          "label": "Local NVMe 重建窗与限速",
+          "sub": "L2-NVME · 8 TB @ 200 MB/s 耗 11.11 h",
+          "tone": "main"
+        },
+        {
+          "label": "法定人数丢失率权衡",
+          "sub": "L2-QL · 3 副本 14.3% vs 5 副本 0.003%",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "name": "L1 身份与拓扑层",
+      "note": "At-Most-One 语义",
+      "tone": "base",
+      "items": [
+        {
+          "label": "Ordinal 编号与 Headless DNS",
+          "sub": "L1-ID · NodeLost 永久 Terminating",
+          "tone": "base"
+        },
+        {
+          "label": "带外 Fencing 与 AZ 亲和绑定",
+          "sub": "L1-FENCE · out-of-service Taint 4.67 m 恢复",
+          "tone": "base"
+        }
+      ]
+    }
+  ],
+  "side": {
+    "title": "跨层红线",
+    "tone": "extra",
+    "items": [
+      "严禁无 Fencing 强删 Pod",
+      "Local PV 严控单盘容量与重建限速",
+      "排空必须拓扑非重叠且先切主",
+      "Operator 升级强制金丝雀分波"
+    ]
+  },
+  "source": "来源：本文 PLT-24 五层故障域治理模型汇总（calc/24.py）"
+}

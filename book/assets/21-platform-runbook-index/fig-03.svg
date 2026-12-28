@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1200 744" width="1200" height="744">
 <rect x="0" y="0" width="1200" height="744" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
-<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">252项正文Runbook构成从声明式基础设施到迁移退服的五层防线</text>
-<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">前四层各 4 篇 48 项、顶层 5 篇 60 项，下层决定状态与交付边界，上层验证容量、冷启动与退服完整链路</text>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">264项正文Runbook构成从声明式基础设施到迁移退服的五层防线</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">五层覆盖22篇正文，下层决定状态、交付与有状态平台边界，上层验证容量、冷启动与退服完整链路</text>
 <rect x="40" y="128" width="1120" height="88" rx="12" fill="#FFF5EB" stroke="#FFBA6B" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="168.8" font-size="18" fill="#D46B08" font-weight="bold">混沌与冷启动</text>
 <text x="60" y="190.2" font-size="12" fill="#646A73">PLT-17..20, 23 · 60项</text>
@@ -32,16 +32,16 @@
 <polygon points="594,347 600,357 606,347" fill="#8F959E"/>
 <rect x="40" y="360" width="1120" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
 <text x="60" y="400.8" font-size="18" fill="#245BDB" font-weight="bold">多集群平台</text>
-<text x="60" y="422.2" font-size="12" fill="#646A73">PLT-09..12 · 48项</text>
+<text x="60" y="422.2" font-size="12" fill="#646A73">PLT-09..12, 24 · 60项</text>
 <rect x="239.2" y="376" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
 <text x="386" y="399" font-size="14" fill="#1F2329" text-anchor="middle">舰队拆分与升级治理</text>
 <text x="386" y="419" font-size="12" fill="#646A73" text-anchor="middle">Cell 化 / 四波次滚动</text>
 <rect x="544.8" y="376" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="691.6" y="399" font-size="14" fill="#1F2329" text-anchor="middle">多租户噪声隔离</text>
-<text x="691.6" y="419" font-size="12" fill="#646A73" text-anchor="middle">APF 席位 / 内存超卖 ≤ 1.25</text>
+<text x="691.6" y="399" font-size="14" fill="#1F2329" text-anchor="middle">多租户隔离与 IDP</text>
+<text x="691.6" y="419" font-size="12" fill="#646A73" text-anchor="middle">APF 席位 / SemVer 锁定</text>
 <rect x="850.4" y="376" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="layer-chip"/>
-<text x="997.2" y="399" font-size="14" fill="#1F2329" text-anchor="middle">IDP 黄金路径保护机制</text>
-<text x="997.2" y="419" font-size="12" fill="#646A73" text-anchor="middle">SemVer 锁定 / CEL 准入</text>
+<text x="997.2" y="399" font-size="14" fill="#1F2329" text-anchor="middle">有状态与 Local PV</text>
+<text x="997.2" y="419" font-size="12" fill="#646A73" text-anchor="middle">Fencing / 五步维护 / 快照预热</text>
 <polyline points="600,451 600,463" fill="none" stroke="#8F959E" stroke-width="1.5"/>
 <polygon points="594,463 600,473 606,463" fill="#8F959E"/>
 <rect x="40" y="476" width="1120" height="88" rx="12" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="layer"/>
@@ -70,5 +70,5 @@
 <rect x="850.4" y="608" width="293.6" height="56" rx="8" fill="#FFFFFF" stroke="#F98E8B" stroke-width="1" data-role="layer-chip"/>
 <text x="997.2" y="631" font-size="14" fill="#1F2329" text-anchor="middle">不可变镜像工厂</text>
 <text x="997.2" y="651" font-size="12" fill="#646A73" text-anchor="middle">离线烘焙 / 8.42h 应急重建</text>
-<text x="40" y="720" font-size="12" fill="#646A73" data-role="source">来源：本书 PLT-01..20 与 PLT-23 五阶段架构与 Runbook 分布</text>
+<text x="40" y="720" font-size="12" fill="#646A73" data-role="source">来源：本书 PLT-01..20 与 PLT-23..24 五阶段架构与 Runbook 分布</text>
 </svg>

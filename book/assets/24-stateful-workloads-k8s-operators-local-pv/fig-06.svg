@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 508" width="1300" height="508">
+<rect x="0" y="0" width="1300" height="508" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">随机并行排空越过非重叠约束后，90 节点舰队 PDB 碰撞死锁概率直逼 99.3%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">示意基线：90 节点承载 30 个三副本 StatefulSet（minAvailable=2）；仅拓扑非重叠分批或 K=1 可实现零碰撞</text>
+<rect x="40" y="128" width="1220" height="316" rx="12" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1" data-role="table"/>
+<rect x="41" y="129" width="1218" height="43" rx="11" fill="#F5F6F7"/>
+<rect x="41" y="160" width="1218" height="12" fill="#F5F6F7"/>
+<rect x="41" y="382" width="1218" height="61" rx="11" fill="#F0FBEF"/>
+<rect x="41" y="382" width="11" height="11" fill="#F0FBEF"/>
+<rect x="1248" y="382" width="11" height="11" fill="#F0FBEF"/>
+<line x1="40" y1="172" x2="1260" y2="172" stroke="#DEE0E3" stroke-width="1"/>
+<line x1="41" y1="214" x2="1259" y2="214" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="256" x2="1259" y2="256" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="298" x2="1259" y2="298" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="340" x2="1259" y2="340" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="382" x2="1259" y2="382" stroke="#EFF0F1" stroke-width="1"/>
+<line x1="41" y1="382" x2="1259" y2="382" stroke="#8EE085" stroke-width="1"/>
+<rect x="40" y="128" width="1220" height="316" rx="12" fill="none" stroke="#DEE0E3" stroke-width="1"/>
+<text x="58" y="155" font-size="14" fill="#1F2329" font-weight="bold">并发排空节点数 K</text>
+<text x="291.2" y="155" font-size="14" fill="#1F2329" font-weight="bold">总批次数</text>
+<text x="465.5" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">单集群批内碰撞率</text>
+<text x="638.1" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">单批触发死锁概率</text>
+<text x="829.5" y="155" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">整轮升级至少死锁 1 次</text>
+<text x="952.6" y="155" font-size="14" fill="#1F2329" font-weight="bold">工程判定</text>
+<text x="58" y="197.9" font-size="14" fill="#1F2329">K = 1（严格串行）</text>
+<text x="291.2" y="197.9" font-size="14" fill="#1F2329">90 批</text>
+<text x="465.5" y="197.9" font-size="14" fill="#1F2329" text-anchor="middle">0.0000%</text>
+<text x="638.1" y="197.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">0.00%</text>
+<text x="829.5" y="197.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">0.00%</text>
+<text x="952.6" y="197.9" font-size="14" fill="#1F2329">绝对安全但 Local PV 需 150 h</text>
+<text x="58" y="239.9" font-size="14" fill="#1F2329">K = 2（随机选机）</text>
+<text x="291.2" y="239.9" font-size="14" fill="#1F2329">45 批</text>
+<text x="465.5" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">0.0749%</text>
+<text x="638.1" y="239.9" font-size="14" fill="#1F2329" text-anchor="middle">2.22%</text>
+<text x="829.5" y="239.9" font-size="14" fill="#D46B08" font-weight="bold" text-anchor="middle">63.64%</text>
+<text x="952.6" y="239.9" font-size="14" fill="#1F2329">过半升级必然触发 PDB 卡死</text>
+<text x="58" y="281.9" font-size="14" fill="#1F2329">K = 3（随机选机）</text>
+<text x="291.2" y="281.9" font-size="14" fill="#1F2329">30 批</text>
+<text x="465.5" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">0.2230%</text>
+<text x="638.1" y="281.9" font-size="14" fill="#1F2329" text-anchor="middle">6.48%</text>
+<text x="829.5" y="281.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">86.59%</text>
+<text x="952.6" y="281.9" font-size="14" fill="#1F2329">高概率死锁，禁止盲目并发</text>
+<text x="58" y="323.9" font-size="14" fill="#1F2329">K = 6（随机选机）</text>
+<text x="291.2" y="323.9" font-size="14" fill="#1F2329">15 批</text>
+<text x="465.5" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">1.0895%</text>
+<text x="638.1" y="323.9" font-size="14" fill="#1F2329" text-anchor="middle">28.01%</text>
+<text x="829.5" y="323.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">99.28%</text>
+<text x="952.6" y="323.9" font-size="14" fill="#1F2329">几乎必死锁，阻塞整个窗口</text>
+<text x="58" y="365.9" font-size="14" fill="#1F2329">K = 9（随机选机）</text>
+<text x="291.2" y="365.9" font-size="14" fill="#1F2329">10 批</text>
+<text x="465.5" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">2.5536%</text>
+<text x="638.1" y="365.9" font-size="14" fill="#1F2329" text-anchor="middle">53.98%</text>
+<text x="829.5" y="365.9" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">99.96%</text>
+<text x="952.6" y="365.9" font-size="14" fill="#1F2329">灾难级阻塞，违背单集群预算</text>
+<text x="58" y="406.9" font-size="14" fill="#2EA121" font-weight="bold">K = 3（拓扑非重叠编</text>
+<text x="58" y="428.9" font-size="14" fill="#2EA121" font-weight="bold">排）</text>
+<text x="291.2" y="417.9" font-size="14" fill="#2EA121" font-weight="bold">30 批</text>
+<text x="465.5" y="417.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">0.0000%</text>
+<text x="638.1" y="417.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">0.00%</text>
+<text x="829.5" y="417.9" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">0.00%</text>
+<text x="952.6" y="406.9" font-size="14" fill="#2EA121" font-weight="bold">推荐：云盘 3.0 h / Local PV</text>
+<text x="952.6" y="428.9" font-size="14" fill="#2EA121" font-weight="bold">50.0 h</text>
+<text x="40" y="484" font-size="12" fill="#646A73" data-role="source">来源：本文 90 节点/30 集群 PDB 碰撞组合概率模型（calc/24.py Model 3）</text>
+</svg>

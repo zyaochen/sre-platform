@@ -88,6 +88,33 @@ class ArithTest(unittest.TestCase):
         self.assertAlmostEqual(ep, 0.617, places=4)
         self.assertAlmostEqual(red, 84.575, places=3)
 
+        # PLT-24 Model 1: pv_rebuild_quorum
+        tr, pc, fe, pf = arith.pv_rebuild_quorum(8.0, 200, 3, 0.05, 100, 12)
+        self.assertAlmostEqual(tr, 11.1111, places=3)
+        self.assertAlmostEqual(pc * 1e6, 126.831, places=2)
+        self.assertAlmostEqual(fe, 1215.0, places=3)
+        self.assertAlmostEqual(pf * 100.0, 14.2822, places=3)
+        _, _, _, pf5 = arith.pv_rebuild_quorum(8.0, 200, 5, 0.05, 100, 12)
+        self.assertLess(pf5 * 100.0, 0.005)
+        with self.assertRaises(ValueError):
+            arith.pv_rebuild_quorum(8.0, 200, 4, 0.05)
+        with self.assertRaises(ValueError):
+            arith.pv_rebuild_quorum(0.0, 200, 3, 0.05)
+
+        # PLT-24 Model 5: snapshot_rto
+        th, wg, tw, tot = arith.snapshot_rto(2.0, 250, 6.0, 15.0, 80.0)
+        self.assertAlmostEqual(th, 133.3333, places=3)
+        self.assertAlmostEqual(wg, 324.0, places=3)
+        self.assertAlmostEqual(tw, 67.5, places=3)
+        self.assertAlmostEqual(tot, 204.3333, places=3)
+        th_fsr, wg_1h, tw_1h, tot_fsr = arith.snapshot_rto(2.0, 0, 1.0, 15.0, 80.0)
+        self.assertEqual(th_fsr, 0.0)
+        self.assertAlmostEqual(wg_1h, 54.0, places=3)
+        self.assertAlmostEqual(tw_1h, 11.25, places=3)
+        self.assertAlmostEqual(tot_fsr, 14.75, places=4)
+        with self.assertRaises(ValueError):
+            arith.snapshot_rto(2.0, -1, 6.0, 15.0, 80.0)
+
     def test_stage4_capacity_and_economics(self):
         oh, nc = arith.az_redundancy(3)
         self.assertAlmostEqual(oh, 0.5)
@@ -184,7 +211,7 @@ class ArithTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             arith.overlap_payback(300000, 300000, 4, 0.75, 150000, 0)
 
-    def test_all_thirty_cli_subcommands_and_selftest(self):
+    def test_all_thirty_two_cli_subcommands_and_selftest(self):
         valid_calls = [
             ["state_plan", "3000", "4", "100", "20", "0.40", "10", "0.12"],
             ["lock_queue", "18.07", "2.4", "0.5"],
@@ -204,6 +231,9 @@ class ArithTest(unittest.TestCase):
             ["apf_seats", "600", "100", "0.20"],
             ["mem_overcommit", "1.5", "0.95", "16"],
             ["template_blast", "200", "0.02", "0.85"],
+            ["pv_rebuild_quorum", "8.0", "200", "3", "0.05", "100", "12"],
+            ["snapshot_rto", "2.0", "250", "6.0", "15.0", "80.0"],
+            ["snapshot_rto", "2.0", "0", "1.0", "15.0", "80.0"],
             ["az_redundancy", "3"],
             ["cap_stock", "1000", "0.05", "3", "120", "1.96"],
             ["drain_stress", "3", "0.50"],

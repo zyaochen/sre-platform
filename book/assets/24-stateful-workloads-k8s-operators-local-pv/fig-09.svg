@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 660" width="1300" height="660">
+<rect x="0" y="0" width="1300" height="660" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">上游机制演进印证：有状态编排成败系于 Fencing、维护窗与快照预热校验</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">2018–2026 六项公开一手上游规范与 Operator 机制演进，补齐有状态工作负载的核心故障域短板</text>
+<line x1="40" y1="362" x2="1260" y2="362" stroke="#C9CDD4" stroke-width="2"/>
+<line x1="141.7" y1="354" x2="141.7" y2="334" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="40" y="128" width="300" height="206" rx="12" fill="#FFFFFF" stroke="#82A7FC" stroke-width="1" data-role="milestone"/>
+<circle cx="141.7" cy="362" r="7" fill="#3370FF" stroke="#FFFFFF" stroke-width="2"/>
+<text x="56" y="156.6" font-size="13" fill="#245BDB" font-weight="bold">2018–2019</text>
+<text x="56" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">WaitForFirstConsumer</text>
+<text x="56" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">&amp; Local PV GA</text>
+<text x="56" y="230.6" font-size="13" fill="#646A73">K8s v1.14 Local PV GA + 延迟卷绑定</text>
+<text x="56" y="250.6" font-size="13" fill="#646A73">根治多 AZ 调度与 PVC 先绑定冲突</text>
+<line x1="345" y1="370" x2="345" y2="390" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="195" y="390" width="300" height="206" rx="12" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="milestone"/>
+<circle cx="345" cy="362" r="7" fill="#34C724" stroke="#FFFFFF" stroke-width="2"/>
+<text x="211" y="418.6" font-size="13" fill="#2EA121" font-weight="bold">2019–2020</text>
+<text x="211" y="446.1" font-size="16" fill="#1F2329" font-weight="bold">CSI VolumeSnapshot &amp;</text>
+<text x="211" y="471.1" font-size="16" fill="#1F2329" font-weight="bold">AWS EBS FSR</text>
+<text x="211" y="492.6" font-size="13" fill="#646A73">K8s v1.20 VolumeSnapshot GA 标准化</text>
+<text x="211" y="512.5" font-size="13" fill="#646A73">快照</text>
+<text x="211" y="532.5" font-size="13" fill="#646A73">AWS EBS FSR 预热池消除冷盘首读延迟</text>
+<line x1="548.3" y1="354" x2="548.3" y2="334" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="398.3" y="128" width="300" height="206" rx="12" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="milestone"/>
+<circle cx="548.3" cy="362" r="7" fill="#34C724" stroke="#FFFFFF" stroke-width="2"/>
+<text x="414.3" y="156.6" font-size="13" fill="#2EA121" font-weight="bold">2022–2023</text>
+<text x="414.3" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">Non-Graceful Node</text>
+<text x="414.3" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">Shutdown GA</text>
+<text x="414.3" y="230.6" font-size="13" fill="#646A73">KEP-2268 于 K8s v1.28 GA</text>
+<text x="414.3" y="250.6" font-size="13" fill="#646A73">引入 out-of-service Taint 破除永久</text>
+<text x="414.3" y="270.6" font-size="13" fill="#646A73">Terminating</text>
+<line x1="751.7" y1="370" x2="751.7" y2="390" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="601.7" y="390" width="300" height="206" rx="12" fill="#FFFFFF" stroke="#FFBA6B" stroke-width="1" data-role="milestone"/>
+<circle cx="751.7" cy="362" r="7" fill="#FF8800" stroke="#FFFFFF" stroke-width="2"/>
+<text x="617.7" y="418.6" font-size="13" fill="#D46B08" font-weight="bold">2023–2024</text>
+<text x="617.7" y="446.1" font-size="16" fill="#1F2329" font-weight="bold">Strimzi StrimziPodSet</text>
+<text x="617.7" y="471.1" font-size="16" fill="#1F2329" font-weight="bold">与暂停护栏</text>
+<text x="617.7" y="492.6" font-size="13" fill="#646A73">用 StrimziPodSet 替代裸 StatefulSet 精</text>
+<text x="617.7" y="512.5" font-size="13" fill="#646A73">确控序</text>
+<text x="617.7" y="532.5" font-size="13" fill="#646A73">提供 pause-reconciliation 阻断升级风暴</text>
+<line x1="955" y1="354" x2="955" y2="334" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="805" y="128" width="300" height="206" rx="12" fill="#FFFFFF" stroke="#8EE085" stroke-width="1" data-role="milestone"/>
+<circle cx="955" cy="362" r="7" fill="#34C724" stroke="#FFFFFF" stroke-width="2"/>
+<text x="821" y="156.6" font-size="13" fill="#2EA121" font-weight="bold">2024–2025</text>
+<text x="821" y="184.1" font-size="16" fill="#1F2329" font-weight="bold">CloudNativePG Fencing 与</text>
+<text x="821" y="209.1" font-size="16" fill="#1F2329" font-weight="bold">维护窗</text>
+<text x="821" y="230.6" font-size="13" fill="#646A73">内置节点维护窗复用 PVC 防无谓重建</text>
+<text x="821" y="250.6" font-size="13" fill="#646A73">支持单实例/整群注解 Fencing 阻断脑裂</text>
+<line x1="1158.3" y1="370" x2="1158.3" y2="390" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="960" y="390" width="300" height="206" rx="12" fill="#E1EAFF" stroke="#3370FF" stroke-width="2" data-role="milestone"/>
+<circle cx="1158.3" cy="362" r="13" fill="#E1EAFF" stroke="#82A7FC" stroke-width="1"/>
+<circle cx="1158.3" cy="362" r="7" fill="#3370FF" stroke="#FFFFFF" stroke-width="2"/>
+<text x="976" y="418.6" font-size="13" fill="#245BDB" font-weight="bold">2025–2026</text>
+<text x="976" y="446.1" font-size="16" fill="#1F2329" font-weight="bold">StatefulSet PVC 保留策</text>
+<text x="976" y="471.1" font-size="16" fill="#1F2329" font-weight="bold">略 GA</text>
+<text x="976" y="492.6" font-size="13" fill="#646A73">K8s v1.32</text>
+<text x="976" y="512.5" font-size="13" fill="#646A73">persistentVolumeClaimRetentionPolicy</text>
+<text x="976" y="532.5" font-size="13" fill="#646A73">GA</text>
+<text x="976" y="552.5" font-size="13" fill="#646A73">精细区分缩容与删除时的 PVC 留存生命</text>
+<text x="976" y="572.5" font-size="13" fill="#646A73">周期</text>
+<text x="40" y="636" font-size="12" fill="#646A73" data-role="source">来源：Kubernetes KEP-2268/官方文档、CloudNativePG、Strimzi 与 AWS EBS 公开文档</text>
+</svg>

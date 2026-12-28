@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 667" width="1300" height="667">
+<rect x="0" y="0" width="1300" height="667" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">NodeLost 后无 Fencing 的 StatefulSet Pod 将永久卡在 Terminating</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">Kubernetes 宁可牺牲副本数也不冒险双主脑裂；带外确认宿主机断电并打 out-of-service Taint 后才安全重建</text>
+<line x1="162" y1="186" x2="162" y2="603" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="62" y="128" width="200" height="58" rx="8" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1.5" data-role="actor"/>
+<text x="162" y="153" font-size="14" fill="#D83931" font-weight="bold" text-anchor="middle">失联节点</text>
+<text x="162" y="172" font-size="12" fill="#646A73" text-anchor="middle">kubelet 断连</text>
+<line x1="406" y1="186" x2="406" y2="603" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="306" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="406" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">Node Controller</text>
+<text x="406" y="172" font-size="12" fill="#646A73" text-anchor="middle">心跳与驱逐</text>
+<line x1="650" y1="186" x2="650" y2="603" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="550" y="128" width="200" height="58" rx="8" fill="#F0F4FF" stroke="#82A7FC" stroke-width="1.5" data-role="actor"/>
+<text x="650" y="153" font-size="14" fill="#245BDB" font-weight="bold" text-anchor="middle">StatefulSet 控制器</text>
+<text x="650" y="172" font-size="12" fill="#646A73" text-anchor="middle">at-most-one 护栏</text>
+<line x1="894" y1="186" x2="894" y2="603" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="794" y="128" width="200" height="58" rx="8" fill="#F0FBEF" stroke="#8EE085" stroke-width="1.5" data-role="actor"/>
+<text x="894" y="153" font-size="14" fill="#2EA121" font-weight="bold" text-anchor="middle">带外 Fencing</text>
+<text x="894" y="172" font-size="12" fill="#646A73" text-anchor="middle">IPMI / 云 API</text>
+<line x1="1138" y1="186" x2="1138" y2="603" stroke="#C9CDD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="1038" y="128" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#DEE0E3" stroke-width="1.5" data-role="actor"/>
+<text x="1138" y="153" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="middle">CSI 与新节点</text>
+<text x="1138" y="172" font-size="12" fill="#646A73" text-anchor="middle">卷重挂与重建</text>
+<rect x="40" y="204" width="304.8" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="192.4" y="220.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">默认停滞期（340 s 进 Terminating 后无限等待）</text>
+<line x1="352.8" y1="216" x2="1260" y2="216" stroke="#EFF0F1" stroke-width="1"/>
+<text x="172" y="254.6" font-size="13" fill="#1F2329">心跳中断 40 s → Node Unknown</text>
+<polyline points="162,263 394,263" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="394,257 404,263 394,269" fill="#8F959E"/>
+<text x="416" y="295.6" font-size="13" fill="#1F2329">300 s 到期 → 标 Terminating</text>
+<polyline points="406,304 638,304" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="638,298 648,304 638,310" fill="#8F959E"/>
+<text x="660" y="336.6" font-size="13" fill="#1F2329">拒绝重建防双主（永久卡死）</text>
+<polyline points="650,345 676,345 676,363 664,363" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="664,357 654,363 664,369" fill="#8F959E"/>
+<rect x="40" y="387" width="335.4" height="24" rx="12" fill="#F5F6F7" stroke="#DEE0E3" stroke-width="1" data-role="pill"/>
+<text x="207.7" y="403.2" font-size="12" fill="#646A73" text-anchor="middle" data-role="pill">安全 Fencing 恢复（280 s / 4.67 min，0% 脑裂风险）</text>
+<line x1="383.4" y1="399" x2="1260" y2="399" stroke="#EFF0F1" stroke-width="1"/>
+<text x="884" y="437.6" font-size="13" fill="#1F2329" text-anchor="end">IPMI/云 API 断电核验（120 s）</text>
+<polyline points="894,446 174,446" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="174,440 164,446 174,452" fill="#8F959E"/>
+<text x="884" y="478.6" font-size="13" fill="#1F2329" text-anchor="end">打 out-of-service Taint（10 s）</text>
+<polyline points="894,487 418,487" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="418,481 408,487 418,493" fill="#8F959E"/>
+<text x="416" y="519.5" font-size="13" fill="#1F2329">GC 强删旧 Pod 并卸旧卷</text>
+<polyline points="406,528 1126,528" fill="none" stroke="#8F959E" stroke-width="2"/>
+<polygon points="1126,522 1136,528 1126,534" fill="#8F959E"/>
+<text x="660" y="560.5" font-size="13" fill="#1F2329">同 AZ 重建 Pod + 重挂追平</text>
+<text x="660" y="580.5" font-size="13" fill="#1F2329">（280 s）</text>
+<polyline points="650,589 1126,589" fill="none" stroke="#8F959E" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="1126,583 1136,589 1126,595" fill="#8F959E"/>
+<text x="40" y="643" font-size="12" fill="#646A73" data-role="source">来源：Kubernetes Node Shutdown / KEP-2268 规范与本文算例（calc/24.py Model 2）</text>
+</svg>

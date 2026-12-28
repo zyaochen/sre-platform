@@ -1,0 +1,138 @@
+{
+  "type": "timeline",
+  "aspect": "wide",
+  "title": "CSI 快照秒建 PVC 只是控制面幻觉，2 TB 数据库真实 RTO 受制于拉块预热与 WAL 回放",
+  "subtitle": "示意基线：2 TB 数据库、WAL 生成 15 MB/s、回放 80 MB/s；未预热冷盘延迟加载使有效 SLO 恢复拖至 279.3 min",
+  "axis": {
+    "min": 0,
+    "max": 290,
+    "ticks": [
+      0,
+      15,
+      48,
+      104,
+      204,
+      279
+    ],
+    "unit": "min"
+  },
+  "lanes": [
+    {
+      "label": "冷盘未预热 + 6h WAL",
+      "spans": [
+        {
+          "start": 0,
+          "end": 68,
+          "text": "建卷+6h WAL (68m)",
+          "tone": "base"
+        },
+        {
+          "start": 68,
+          "end": 279.3,
+          "text": "500 GB 热集随机拉块 P99 违约 (208.3m)",
+          "tone": "risk",
+          "emph": true
+        }
+      ]
+    },
+    {
+      "label": "GP3 250MB/s + 6h WAL",
+      "spans": [
+        {
+          "start": 0,
+          "end": 133.8,
+          "text": "2 TB 顺序预热 (133.3m)",
+          "tone": "base"
+        },
+        {
+          "start": 133.8,
+          "end": 204.3,
+          "text": "324 GB WAL (67.5m)",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "label": "1000MB/s + 6h WAL",
+      "spans": [
+        {
+          "start": 0,
+          "end": 33.8,
+          "text": "预热 33.3m",
+          "tone": "base"
+        },
+        {
+          "start": 33.8,
+          "end": 104.3,
+          "text": "6h WAL 回放 (67.5m)",
+          "tone": "contrast"
+        }
+      ]
+    },
+    {
+      "label": "1000MB/s + 1h WAL",
+      "spans": [
+        {
+          "start": 0,
+          "end": 33.8,
+          "text": "预热 33.3m",
+          "tone": "base"
+        },
+        {
+          "start": 33.8,
+          "end": 48.1,
+          "text": "1h WAL",
+          "tone": "main"
+        }
+      ]
+    },
+    {
+      "label": "EBS FSR + 1h WAL",
+      "spans": [
+        {
+          "start": 0,
+          "end": 14.8,
+          "text": "零拉块 + 11.3m WAL",
+          "tone": "good",
+          "emph": true
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "at": 15,
+      "label": "FSR (14.8m)",
+      "tone": "good"
+    },
+    {
+      "at": 104,
+      "label": "1000MB/s+6h (104.3m)",
+      "tone": "base"
+    },
+    {
+      "at": 279,
+      "label": "未预热冷盘 (279.3m)",
+      "tone": "risk"
+    }
+  ],
+  "legend": [
+    {
+      "label": "顺序预热与基础步骤",
+      "tone": "base"
+    },
+    {
+      "label": "WAL 回放窗口",
+      "tone": "contrast"
+    },
+    {
+      "label": "冷盘延迟加载违约期",
+      "tone": "risk"
+    },
+    {
+      "label": "FSR 达标恢复",
+      "tone": "good"
+    }
+  ],
+  "source": "来源：AWS EBS FSR / Initialize 规范与本文 2 TB 快照恢复模型（calc/24.py Model 5）"
+}

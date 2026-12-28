@@ -719,6 +719,197 @@
     reset() { stopPlayback(); this.sel = 1; this.render(); },
   };
 
+  /* =========================================================================
+     TAB 8: 前沿新章实验室（PLT-24 / PLT-23）
+     ========================================================================= */
+
+  const FRONTIER_SCENARIOS = [
+    {
+      id: "plt24-quorum",
+      chapter: "PLT-24",
+      href: "../24-stateful-workloads-k8s-operators-local-pv/",
+      name: "Local NVMe 重建窗口与丢多数派概率",
+      xLabel: "单实例数据盘容量 (TB)",
+      yLabel: "100 集群年丢多数派 (%)",
+      xMin: 1,
+      xMax: 16,
+      xStep: 1,
+      xDefault: 4,
+      critX: 8,
+      critNote: "8 TB @ 200 MB/s · 14.28%/年",
+      riskName: "3 副本 AFR 5%（无治理）",
+      safeName: "5 副本 AFR 5%（抗双盘故障）",
+      xs: [1, 2, 4, 8, 16],
+      riskYs: [1.91, 3.78, 7.42, 14.28, 26.52],
+      safeYs: [0.00, 0.00, 0.00, 0.00, 0.01],
+      unit: "%",
+      blurb: "calc/24.py 实算：Local NVMe 单盘 8 TB 按 200 MB/s 限速重建耗时 11.11 h；3 副本 AFR 5% 下 100 套集群年丢多数派概率达 14.28%（16 TB 升至 26.52%），升至 5 副本或切 CSI 快照可把风险压低三个数量级。",
+    },
+    {
+      id: "plt24-pdb",
+      chapter: "PLT-24 · PDB",
+      href: "../24-stateful-workloads-k8s-operators-local-pv/",
+      name: "节点并行升级批次 K 与 PDB 死锁概率",
+      xLabel: "每批并行 Drain 节点数 K",
+      yLabel: "撞 PDB 死锁概率 (%)",
+      xMin: 1,
+      xMax: 9,
+      xStep: 1,
+      xDefault: 1,
+      critX: 2,
+      critNote: "K≥2 整轮死锁跃升至 63.6%",
+      riskName: "整轮升级总死锁概率",
+      safeName: "单批次撞锁概率",
+      xs: [1, 2, 3, 6, 9],
+      riskYs: [0.00, 63.64, 86.59, 99.28, 99.96],
+      safeYs: [0.00, 2.22, 6.48, 28.01, 53.98],
+      unit: "%",
+      blurb: "calc/24.py Model 3：90 节点混部 30 套 3 副本有状态集群时，随机并行 Drain K=2 台节点，整轮升级触发 PDB + Local PV 三向死锁的概率即达 63.64%（K=3 达 86.59%）；必须拓扑感知分批或串行驱逐。",
+    },
+    {
+      id: "plt23-tail",
+      chapter: "PLT-23",
+      href: "../23-large-scale-migration-decommissioning/",
+      name: "旧系统长尾拖延与迁移回本周期",
+      xLabel: "旧平台退服拖延月数 T_tail (月)",
+      yLabel: "迁移回本周期 (月)",
+      xMin: 0,
+      xMax: 12,
+      xStep: 1,
+      xDefault: 2,
+      critX: 6,
+      critNote: "拖延 6 月总回本超 3 年",
+      riskName: "总回本点（含迁移期）",
+      safeName: "纯摊销期（不含迁移期）",
+      xs: [0, 2, 4, 6, 9, 12],
+      riskYs: [14.5, 22.5, 30.5, 38.5, 50.5, 62.5],
+      safeYs: [10.5, 16.5, 22.5, 28.5, 37.5, 46.5],
+      unit: " 月",
+      blurb: "calc/23.py Model 2：旧平台 $400k/月 迁向 $300k/月，按期关停 14.5 个月回本；最后 10% 长尾若拖延 6 个月，总回本点拉长至 38.5 个月，24 个月净亏损 $1.45M。",
+    },
+  ];
+
+  function interpSeries(xs, ys, x) {
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+    for (let i = 0; i < xs.length - 1; i++) {
+      if (x >= xs[i] && x <= xs[i + 1]) {
+        const t = (x - xs[i]) / (xs[i + 1] - xs[i]);
+        return ys[i] + t * (ys[i + 1] - ys[i]);
+      }
+    }
+    return ys[ys.length - 1];
+  }
+
+  const tabFrontier = {
+    scenIdx: 0,
+    x: FRONTIER_SCENARIOS[0].xDefault,
+    render() {
+      const s = FRONTIER_SCENARIOS[this.scenIdx % FRONTIER_SCENARIOS.length];
+      if (this.x < s.xMin || this.x > s.xMax) this.x = s.xDefault;
+      const W = 780, H = 430;
+      const x0 = 74, x1 = W - 46, y0 = 64, y1 = 286;
+      const allYs = [...s.riskYs, ...s.safeYs];
+      const minY = Math.min(0, ...allYs);
+      const maxY = Math.max(...allYs) * 1.12 || 1;
+      const px = (xv) => x0 + ((xv - s.xMin) / (s.xMax - s.xMin)) * (x1 - x0);
+      const py = (yv) => y1 - ((yv - minY) / (maxY - minY)) * (y1 - y0);
+
+      let svg = "";
+      svg += svgText(W / 2, 24, `${s.chapter} · ${s.name}`, { size: 13.5, weight: 800, fill: "var(--ink)" });
+      svg += sketchLine(x0, y1, x1, y1, { seed: `fr-ax-${s.id}`, stroke: "var(--ink)", width: 2, single: true });
+      svg += sketchLine(x0, y1, x0, y0, { seed: `fr-ay-${s.id}`, stroke: "var(--ink)", width: 2, single: true });
+      svg += svgText(x0 - 10, y0 - 6, s.yLabel, { size: 10, mono: true, fill: "var(--ink-muted)", anchor: "end" });
+      svg += svgText((x0 + x1) / 2, y1 + 24, s.xLabel, { size: 10.5, mono: true, fill: "var(--ink-muted)" });
+
+      const cx = px(s.critX);
+      svg += sketchLine(cx, y1, cx, y0, { seed: `fr-cr-${s.id}`, stroke: "var(--amber-stroke)", width: 1.8, dashed: "6 4", single: true });
+      svg += svgText(Math.min(x1 - 54, Math.max(x0 + 54, cx)), y0 + 10, s.critNote, { size: 10, mono: true, weight: 700, fill: "var(--amber-text)" });
+
+      for (let i = 0; i < s.xs.length - 1; i++) {
+        svg += sketchLine(px(s.xs[i]), py(s.riskYs[i]), px(s.xs[i + 1]), py(s.riskYs[i + 1]), { seed: `fr-r-${s.id}-${i}`, stroke: "var(--red-stroke)", width: 2.8 });
+        svg += sketchLine(px(s.xs[i]), py(s.safeYs[i]), px(s.xs[i + 1]), py(s.safeYs[i + 1]), { seed: `fr-g-${s.id}-${i}`, stroke: "var(--green-stroke)", width: 2.4, dashed: "6 4" });
+      }
+      const curRisk = interpSeries(s.xs, s.riskYs, this.x);
+      const curSafe = interpSeries(s.xs, s.safeYs, this.x);
+      const curPx = px(this.x);
+      svg += sketchLine(curPx, y1, curPx, y0, { seed: `fr-cur-${s.id}`, stroke: "var(--blue-stroke)", width: 2, dashed: "4 4", single: true });
+      svg += sketchCircle(curPx, py(curRisk), 7, { seed: `fr-pr-${s.id}`, fill: "var(--red-fill)", stroke: "var(--red-stroke)", width: 2.4, shadow: true });
+      svg += sketchCircle(curPx, py(curSafe), 6, { seed: `fr-pg-${s.id}`, fill: "var(--green-fill)", stroke: "var(--green-stroke)", width: 2.2 });
+
+      svg += sketchLine(x0 + 10, y1 + 48, x0 + 38, y1 + 48, { seed: `fr-lr-${s.id}`, stroke: "var(--red-stroke)", width: 2.8, single: true });
+      svg += svgText(x0 + 46, y1 + 52, `${s.riskName}: ${curRisk.toFixed(2)}${s.unit}`, { size: 10.5, mono: true, fill: "var(--red-text)", anchor: "start" });
+      svg += sketchLine(W / 2 + 10, y1 + 48, W / 2 + 38, y1 + 48, { seed: `fr-lg-${s.id}`, stroke: "var(--green-stroke)", width: 2.4, dashed: "5 3", single: true });
+      svg += svgText(W / 2 + 46, y1 + 52, `${s.safeName}: ${curSafe.toFixed(2)}${s.unit}`, { size: 10.5, mono: true, fill: "var(--green-text)", anchor: "start" });
+
+      const crossed = this.x >= s.critX;
+      svg += sketchRect(x0, y1 + 72, x1 - x0, 44, {
+        seed: `fr-box-${s.id}`,
+        fill: crossed ? "var(--red-fill)" : "var(--green-fill)",
+        stroke: crossed ? "var(--red-stroke)" : "var(--green-stroke)",
+        width: 1.8, shadow: true, rx: 8,
+      });
+      svg += svgText((x0 + x1) / 2, y1 + 98, crossed ? `⚠ 参数 ${this.x} 已跨过临界区（${s.critNote}）· 对比红/绿曲线落差` : `✓ 参数 ${this.x} 尚处安全区 · 继续向右拖动可触发临界拐点`, {
+        size: 11.5, weight: 800, fill: crossed ? "var(--red-text)" : "var(--green-text)",
+      });
+
+      $("stage-host").innerHTML = wrapSvg(W, H, svg);
+      setCaption(s.blurb, crossed);
+      setPlaybackUI(0, 0, false);
+      $("stage-title").textContent = `${s.chapter} · ${s.name}`;
+      $("stage-subtitle").textContent = "前沿补篇可拖参数实验室 · 红线无治理 vs 绿线护栏口径（全部源自 calc/ 实算）";
+      $("stage-header-extra").innerHTML = `<span class="stamp-badge" style="color:${crossed ? "var(--red-stroke)" : "var(--green-stroke)"}">${s.chapter}</span>`;
+
+      $("invariant-panel").innerHTML = renderStatusCard(
+        crossed ? "violated" : "ok",
+        crossed ? "已跨临界拐点" : "处于稳态安全区",
+        `${s.chapter} · x=${this.x}`,
+        [
+          { label: s.riskName, val: `${curRisk.toFixed(2)}${s.unit}`, cls: "red" },
+          { label: s.safeName, val: `${curSafe.toFixed(2)}${s.unit}`, cls: "green" },
+          { label: "临界阈值", val: s.critNote, cls: "blue" },
+        ]
+      );
+      if (crossed) awardBadge("frontier_lab");
+
+      const scenButtons = FRONTIER_SCENARIOS.length > 1
+        ? `<div class="ctrl-group"><div class="ctrl-label"><span>切换前沿新章场景</span></div><div class="seg-control">${FRONTIER_SCENARIOS.map((sc, i) => `<button class="seg-btn ${i === this.scenIdx ? "active" : ""}" data-fr-sc="${i}" type="button">${esc(sc.chapter)}</button>`).join("")}</div></div>`
+        : "";
+      $("controls-panel").innerHTML = `
+        <div class="panel-heading"><span>前沿新章参数调节</span></div>
+        ${scenButtons}
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>${esc(s.xLabel)} = <strong>${this.x}</strong></span></div>
+          <input type="range" id="fr-slider" min="${s.xMin}" max="${s.xMax}" step="${s.xStep}" value="${this.x}" style="width:100%" />
+        </div>
+      `;
+      $("controls-panel").querySelectorAll("[data-fr-sc]").forEach((b) => {
+        b.onclick = () => {
+          this.scenIdx = Number(b.dataset.frSc);
+          this.x = FRONTIER_SCENARIOS[this.scenIdx].xDefault;
+          this.render();
+        };
+      });
+      const sl = $("fr-slider");
+      if (sl) sl.oninput = () => { this.x = Number(sl.value); this.render(); };
+
+      $("explainer-panel").innerHTML = renderExplainer(
+        `${s.chapter} 为什么必须用定量曲线卡红线？`,
+        `<p>${esc(s.blurb)}</p>`,
+        s.href,
+        `阅读 ${s.chapter} 完整正文章节`
+      );
+    },
+    next() { stopPlayback(); },
+    prev() { stopPlayback(); },
+    seek() {},
+    reset() {
+      const s = FRONTIER_SCENARIOS[this.scenIdx % FRONTIER_SCENARIOS.length];
+      this.x = s.xDefault;
+      this.render();
+    },
+  };
+
   /* -- Badges & boot ----------------------------------------------------------- */
 
   const BADGES = {
@@ -727,12 +918,13 @@
     iac_l3: { icon: "🌋", name: "L3 好手", desc: "台阶 L3 OPA 拦截看爆炸半径压 ×10" },
     chain_deep: { icon: "🔗", name: "链超 8 环", desc: "推到 8+ 环节看级联 SLA 掉到 99%" },
     capacity_safe: { icon: "📈", name: "安全库存", desc: "看到 seasonal+trend+safety 的构成" },
-    finops_save: { icon: "💵", name: "FinOps 套杨", desc: "让承诺+Spot 节省超 30K/月" },
-    mig_done: { icon: "🌉", name: "完 迁移", desc: "拖到 day 70+ 看残留拨净" },
+    finops_save: { icon: "💵", name: "FinOps 套利", desc: "让承诺+Spot 节省超 30K/月" },
+    mig_done: { icon: "🌉", name: "完美迁移", desc: "拖到 day 70+ 看残留拔净" },
     platform_map: { icon: "🗺", name: "平台地图", desc: "打开平台时间剧场看全书结构" },
+    frontier_lab: { icon: "💾", name: "有状态护栏通关", desc: "在 PLT-24/23 实验台看穿 Local PV 丢多数派与 PDB 死锁拐点" },
   };
 
-  const TABS = [tabBudget, tabPull, tabIac, tabChain, tabCapacity, tabCloud, tabMig, tabTheater];
+  const TABS = [tabBudget, tabPull, tabIac, tabChain, tabCapacity, tabCloud, tabMig, tabTheater, tabFrontier];
 
   const TAB_STATE_FIELDS = {
     0: ["slo", "execMin", "incidents"],
@@ -743,6 +935,7 @@
     5: ["steadyVcpu", "burstVcpu", "spotDisc"],
     6: ["day", "ttlS"],
     7: ["sel"],
+    8: ["scenIdx", "x"],
   };
 
   PG.boot({

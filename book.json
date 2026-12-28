@@ -3,7 +3,7 @@
   "repo": "sre-platform",
   "github_user": "zyaochen",
   "author": "陈子瑶",
-  "description": "平台工程与云交付 SRE 专著：面向 IaC 状态与漂移、CI/CD 与控制面自依赖、多集群多租户平台、容量压测与 FinOps、混沌工程与区域冷启动的机制拆解、可复算算术与 Runbook。",
+  "description": "平台工程与云交付 SRE 专著：面向 IaC 状态与漂移、CI/CD 与控制面自依赖、多集群多租户与有状态平台、容量压测与 FinOps、混沌工程与区域冷启动的机制拆解、可复算算术与 Runbook。",
   "prefix": "PLT",
   "stages": [
     "声明式基础设施",

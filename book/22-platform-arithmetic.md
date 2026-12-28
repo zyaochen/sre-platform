@@ -2,32 +2,32 @@
 
 [上一篇：PLT-21｜索引｜平台工程 Runbook 总表与公开事故案例库](21-platform-runbook-index.md) ｜ [目录](README.md)
 
-> 平台工程方案评审常在非线性瓶颈上失准：状态锁利用率过 72% 后排队陡升、中心镜像直拉呈线性恶化、跨 AZ 转发税与全冷缓存回源放大往往超出直觉一个数量级。本篇将全书 21 篇正文（`PLT-01..20` 与 `PLT-23`）定量模型收束为 5 组共 30 个可执行子命令，封装于纯 Python 标准库脚本 `tools/arith.py` 并可经 `run <NN|all>` 直调 `calc/01..20.py` 与 `calc/23.py`，逐式给出数学表达、适用边界、实跑输出与敏感性对照。
+> 平台工程方案评审常在非线性瓶颈上失准：状态锁利用率过 72% 后排队陡升、中心镜像直拉呈线性恶化、跨 AZ 转发税与全冷缓存回源放大往往超出直觉一个数量级。本篇将全书 22 篇正文（`PLT-01..20` 与 `PLT-23..24`）定量模型收束为 5 组共 32 个可执行子命令，封装于纯 Python 标准库脚本 `tools/arith.py` 并可经 `run <NN|all>` 直调 `calc/01..20.py` 与 `calc/23..24.py`，逐式给出数学表达、适用边界、实跑输出与敏感性对照。
 
 ## 核心结论
 
 - **声明式基础设施受限于服务端令牌桶与锁排队**：3,000 资源刷新在 20 req/s 桶下需 867.2 s（14.45 min），并发从 10 调至 50 仅省 1.0 s[[1]](https://developer.hashicorp.com/terraform/cli/commands/plan)[[2]](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-throttling.html)。持锁 18.07 min 在 2.4 次/h 排队 29.45 min，切至 3.0 min 降至 0.26 min[[3]](https://developer.hashicorp.com/terraform/language/state/locking)；三层误删防线将共因 MTBF 从 5.0 年推至 2,222.2 年[[4]](https://www.openpolicyagent.org/docs/terraform)。
 - **交付自依赖与拉取风暴决定止损边界**：6 环节 99.9% 串行 CI/CD 年停 3,145.7 min[[5]](https://sre.google/sre-book/embracing-risk/)；99.99% 年度预算 52.56 min，Break-Glass 8 min 占 15.22%，受阻 CI 66 min 占 125.57%[[6]](https://sre.google/workbook/implementing-slos/)。500 节点拉 2.0 GiB 镜像中心需 16.84 min，P2P 9 跳仅 18.2 s（55.5 倍）[[7]](https://github.com/opencontainers/distribution-spec/blob/main/spec.md)[[8]](https://d7y.io/docs/next/)；三波同步把 200 集群坏变更波及降 93.9%[[9]](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/)。
-- **多集群受五道硬边界约束**：80% 水位与 ≤10% 损失需 10 Cells[[10]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html)；`/16` 配 `/24` 硬顶 256 节点（254 IP/节点）[[11]](https://kubernetes.io/docs/setup/best-practices/cluster-large/)；500 节点并发 10 排空需 400.0 min（6.67 h）[[12]](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)。APF 600 席下 100 标称借 20% 封顶 120 席并保底 480 席[[13]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)；3.0x 内存超卖令 OOM 概率飙至 8.1688%[[14]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)。
+- **多集群受五道硬边界与有状态约束**：80% 水位与 ≤10% 损失需 10 Cells[[10]](https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html)；`/16` 配 `/24` 硬顶 256 节点（254 IP/节点）[[11]](https://kubernetes.io/docs/setup/best-practices/cluster-large/)；500 节点并发 10 排空需 400.0 min（6.67 h）[[12]](https://kubernetes.io/docs/tasks/run-application/configure-pdb/)；APF 600 席借 20% 封顶 120 席[[13]](https://kubernetes.io/docs/concepts/cluster-administration/flow-control/)；3.0x 超卖令 OOM 概率飙至 8.1688%[[14]](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)；8 TB Local PV 3 副本限速重建 11.11 h 使百群年失多数派率升至 14.28%，5 副本降至 0.0030%，2 TB 快照真实 RTO 从 204.33 min 借 FSR+1 h 压至 14.75 min。
 - **多区冗余与 FinOps 有精确拐点**：N+1 开销 $`1/(M-1)`$ 由 2 AZ 的 100.00% 降至 3 AZ 50.00%、6 AZ 20.00%[[15]](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/)；AWS `/22` 子网余 1,019 IP，30 Pod/节点撑 32 节点[[16]](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html)。100 Gbps 66.67% 跨区月耗 432,022 USD，亲和压至 5% 仅 32,400 USD[[17]](https://aws.amazon.com/blogs/containers/track-inter-az-and-nat-gateway-traffic-with-eks-container-network-observability/)；40% 折扣报童最优覆盖 40.0%[[18]](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html)。
 - **混沌校验机制、冷缓存与迁移退服守住底线**：99.95% 月预算下 5% 流量 60 s 中止仅耗 3.00 s（0.231%）[[19]](https://principlesofchaos.org/)；1 条 99.5% 弱同步依赖年增 2,626.7 min 停机；95%/98% 冷缓存放大源库 20.00x/50.00x[[20]](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)；500 TB 在线迁移在 $`\rho=0.20`$ 下 86.81 h 收敛、$`\rho=0.90`$ 放大至 694.44 h，退服长尾拖延 6 个月会把 Day 0 回本从 14.5 个月推迟到 38.5 个月。
 
 ## 第 1 章 · 平台工程算术体系与工具用法
 
-平台工程横跨声明式基础设施、交付链路、多集群编排、容量经济与灾难冷启动五层。评审失准常源于用线性均值估算非线性瓶颈：令牌桶耗尽后的重试退避、趋近 1 的锁排队、幂次衰减的串行可用性、跨 AZ 转发税、$`1/(1-h)`$ 冷缓存冲击以及迁移追平的 $`1/(1-\rho)`$ 发散。全书将 21 篇正文核心模型收束在纯 Python 标准库脚本 `tools/arith.py` 中，提供单公式子命令（30 个）、章节完整仿真委托 `run <NN|all>`（执行 `calc/01..20.py` 与 `calc/23.py`）与内置回归自检 `--selftest`。
+平台工程横跨声明式基础设施、交付链路、多集群编排、容量经济与灾难冷启动五层。评审失准常源于用线性均值估算非线性瓶颈：令牌桶耗尽后的重试退避、趋近 1 的锁排队、幂次衰减的串行可用性、跨 AZ 转发税、$`1/(1-h)`$ 冷缓存冲击以及迁移追平的 $`1/(1-\rho)`$ 发散。全书将 22 篇正文核心模型收束在纯 Python 标准库脚本 `tools/arith.py` 中，提供单公式子命令（32 个）、章节完整仿真委托 `run <NN|all>`（执行 `calc/01..20.py` 与 `calc/23..24.py`）与内置回归自检 `--selftest`。
 
-![五组 30 个公式子命令覆盖平台工程全栈可靠性算术](assets/22-platform-arithmetic/fig-01.svg)
+![五组 32 个公式子命令覆盖平台工程全栈可靠性算术](assets/22-platform-arithmetic/fig-01.svg)
 
 ```text
 $ python3 tools/arith.py --selftest
-arith.py selftest OK (30 formulas + chapter runner)
+arith.py selftest OK (32 formulas + chapter runner)
 ```
 
-| 阶段 | 正文篇目 | 封装子命令（共 30 个） |
+| 阶段 | 正文篇目 | 封装子命令（共 32 个） |
 |---|---|---|
 | 1 · 声明式基础设施 | [PLT-01](./01-iac-state-blast-radius.md)–[PLT-04](./04-immutable-infra-image-factory.md) | `state_plan` `lock_queue` `blast_ccf` `drift_risk` `crd_poll` `image_wave` |
 | 2 · 交付与自依赖 | [PLT-05](./05-cicd-pipeline-resilience.md)–[PLT-08](./08-break-glass-emergency-delivery.md) | `pipeline_avail` `rollback_budget` `pull_storm` `gitops_poll` `wave_blast` `breakglass_slo` |
-| 3 · 多集群平台 | [PLT-09](./09-multi-cluster-fleet-architecture.md)–[PLT-12](./12-internal-developer-platform-golden-paths.md) | `cell_count` `cidr_nodes` `upgrade_drain` `apf_seats` `mem_overcommit` `template_blast` |
+| 3 · 多集群平台 | [PLT-09](./09-multi-cluster-fleet-architecture.md)–[PLT-12](./12-internal-developer-platform-golden-paths.md)、[PLT-24](./24-stateful-workloads-k8s-operators-local-pv.md) | `cell_count` `cidr_nodes` `upgrade_drain` `apf_seats` `mem_overcommit` `template_blast` `pv_rebuild_quorum` `snapshot_rto` |
 | 4 · 容量与经济性 | [PLT-13](./13-capacity-modeling-demand-forecast.md)–[PLT-16](./16-cloud-finops-unit-economics.md) | `az_redundancy` `cap_stock` `drain_stress` `subnet_pods` `fallback_avail` `cross_az_cost` `newsvendor_ri` |
 | 5 · 混沌与冷启动 | [PLT-17](./17-chaos-engineering-game-days.md)–[PLT-20](./20-regional-cold-start-bootstrap.md)、[PLT-23](./23-large-scale-migration-decommissioning.md) | `chaos_budget` `static_stab` `cold_cache` `mig_catchup` `overlap_payback` |
 
@@ -298,9 +298,9 @@ annual_budget=52.56 min, breakglass=15.22%, blocked_CI=125.57%
 | 99.95% 常规核心 | 8 / 66 | 99.95% | 262.80 | 3.04% | 25.11% |
 | 5 min 极速破窗 vs 2 h 阻塞 | 5 / 120 | 99.99% | 52.56 | 9.51% | 228.31% |
 
-## 第 4 章 · 阶段 3 公式速查：多集群平台（PLT-09..12）
+## 第 4 章 · 阶段 3 公式速查：多集群平台（PLT-09..12, 24）
 
-本阶段六个公式给出多集群平台不可逾越的五道硬红线与模板治理收益。
+本阶段八个公式给出多集群平台不可逾越的五道硬红线、模板治理收益，以及有状态 Local PV 重建与 CSI 快照恢复 RTO 算术。
 
 ![五道硬算术红线约束多集群规模、排空窗口与租户隔离](assets/22-platform-arithmetic/fig-06.svg)
 
@@ -423,6 +423,32 @@ floating_E=4.00 svcs, pinned_canary_E=0.62 svcs, reduction=84.6%
 | 标准基线 85% | 200 | 0.85 | 4.00 svcs | 0.62 svcs | 84.6% |
 | 强拦截 95% | 200 | 0.95 | 4.00 svcs | 0.22 svcs | 94.5% |
 | 500 服务大型 IDP | 500 | 0.85 | 10.00 svcs | 1.52 svcs | 84.8% |
+
+### 4.7 Local PV 副本重建窗与舰队失多数派概率（`pv_rebuild_quorum`）
+
+$$T_{\text{rebuild}} = \frac{D\cdot 10^6}{3600 B_{\text{rebuild}}}, \qquad P_{\text{ql}\mid\text{fail}}(R) = \sum_{k=f}^{R-1}\binom{R-1}{k} q^k(1-q)^{R-1-k}, \qquad P_{\text{fleet,yr}} = 1 - (1 - P_{\text{ql}\mid\text{fail}})^{N(R\cdot\text{AFR}+M)}$$
+
+物理含义：Local NVMe 单副本容量 $`D`$（TB）按 $`B_{\text{rebuild}}`$（MB/s）重建时，$`R`$ 副本共识集群（容错 $`f=(R-1)/2`$）在单次重建窗及百群舰队年度维护周期内丧失法定人数的概率（详见 [PLT-24](./24-stateful-workloads-k8s-operators-local-pv.md) 与 `run 24`）。
+
+```text
+$ python3 tools/arith.py pv_rebuild_quorum 8.0 200 3 0.05 100 12
+T_rebuild=11.11 h, P_ql_event=126.831 ppm, fleet_events=1215.0/yr, fleet_P_yr=14.2822%
+$ python3 tools/arith.py pv_rebuild_quorum 8.0 200 5 0.05 100 12
+T_rebuild=11.11 h, P_ql_event=0.024 ppm, fleet_events=1225.0/yr, fleet_P_yr=0.0030%
+```
+
+### 4.8 CSI 快照预热与 WAL 回放真实 RTO（`snapshot_rto`）
+
+$$\text{RTO}_{\text{real}} = T_{\text{mv}} + \frac{D_{\text{snap}}\cdot 10^6}{60 B_{\text{hydrate}}} + \frac{\lambda_{\text{wal}}\cdot 3600 T_{\text{int}}}{60 B_{\text{replay}}}$$
+
+物理含义：拆穿 30 s 建卷幻觉，量化快照卷顺序预热（`hydrate_mbs=0` 表示 EBS FSR 零拉块预热）与 WAL PITR 回放的真实 RTO（详见 [PLT-24](./24-stateful-workloads-k8s-operators-local-pv.md)）。
+
+```text
+$ python3 tools/arith.py snapshot_rto 2.0 250 6.0 15.0 80.0
+hydrate=133.33 min, WAL=324.0 GB (67.50 min), total_RTO=204.33 min (3.41 h)
+$ python3 tools/arith.py snapshot_rto 2.0 0 1.0 15.0 80.0
+hydrate=0.00 min, WAL=54.0 GB (11.25 min), total_RTO=14.75 min (0.25 h)
+```
 
 ## 第 5 章 · 阶段 4 与阶段 5 公式速查：容量经济性与混沌冷启动（PLT-13..20, 23）
 
@@ -662,11 +688,11 @@ overlap_invest=$2,850,000, payback_after_exit=28.5 mo, breakeven_day0=38.5 mo
 | 长尾停滞（6 月） | 6 个月 | $2,850,000 | 28.5 个月 | 38.5 个月 |
 | 放弃清理（12 月） | 12 个月 | $4,650,000 | 46.5 个月 | 62.5 个月 |
 
-## 第 6 章 · 全书 21 篇 `calc/NN.py` 对照表与端到端组合推演
+## 第 6 章 · 全书 22 篇 `calc/NN.py` 对照表与端到端组合推演
 
 需要离散事件仿真、非线性尾分布或 DAG 关键路径求解时，直接调用 `python3 tools/arith.py run <NN|all>` 运行对应章节脚本。
 
-### 6.1 `calc/01..20.py` 与 `calc/23.py` 映射总表
+### 6.1 `calc/01..20.py` 与 `calc/23..24.py` 映射总表
 
 | 命令 | 篇目 | 脚本仿真核心 |
 |---|---|---|
@@ -691,6 +717,7 @@ overlap_invest=$2,850,000, payback_after_exit=28.5 mo, breakeven_day0=38.5 mo
 | `run 19` | [PLT-19](./19-cloud-provider-outage-evacuation.md) | 撤离 RTO 关键路径、冷缓存、DR 对照与多云 |
 | `run 20` | [PLT-20](./20-regional-cold-start-bootstrap.md) | Kahn/Tarjan 验环、四层 DAG、预热与队列排空 |
 | `run 23` | [PLT-23](./23-large-scale-migration-decommissioning.md) | PB 迁移追平、双跑回本、对账误漏报、长尾退服与 800-88 擦除 |
+| `run 24` | [PLT-24](./24-stateful-workloads-k8s-operators-local-pv.md) | Local PV 重建失多数派、NodeLost Fencing、PDB 碰撞、Operator 波次与快照 RTO |
 
 ### 6.2 300 集群、3 区域平台工程端到端组合推演（【示意】）
 
@@ -748,14 +775,14 @@ origin_DB_amplification=50.00x
 
 ## 第 7 章 · 算术校准与复算 Runbook
 
-- [ ] **工具自检**：评审前跑 `python3 tools/arith.py --selftest`，确认零退出码与 30 式断言通过。
+- [ ] **工具自检**：评审前跑 `python3 tools/arith.py --selftest`，确认零退出码与 32 式断言通过。
 - [ ] **状态锁红线**：对生产状态跑 `state_plan` 与 `lock_queue`；`rho > 0.50` 或 `plan > 5 min` 须拆状态，禁用 `-parallelism` 或 `force-unlock` 掩盖。
 - [ ] **共因误删审计**：季度跑 `blast_ccf` 复核 $`\beta`$ 与三层独立性；`MTBF < 500 yr` 时收紧 OPA 豁免并补齐云侧删除保护。
 - [ ] **控制器配额审批**：Crossplane / ACK 纳管前跑 `crd_poll`；稳态 `quota_util > 40%` 即拉长 `poll-interval` 或拆账户。
 - [ ] **回滚与破窗校验机制**：SLO ≥99.95% 服务跑 `pipeline_avail`、`rollback_budget` 与 `breakglass_slo`；重建超预算 10% 或阻塞 CI 超 25% 强制不可变回滚与季度破窗演练。
 - [ ] **拉取风暴核验**：镜像 >1.5 GiB 或单波扩容 >200 节点前跑 `pull_storm`；中心直拉超 5 min 强制接入 P2P 与镜像瘦身。
 - [ ] **GitOps 轮询与波次**：应用超 1,000 或集群超 50 前跑 `gitops_poll` 与 `wave_blast`；配 Webhook + 长备用保障，三波削减率须 ≥90%。
-- [ ] **多集群天花板与排空**：建集群前跑 `cell_count`、`cidr_nodes`、`subnet_pods`；升级前跑 `upgrade_drain` 并清零 `maxUnavailable: 0` 阻塞 PDB。
+- [ ] **多集群天花板、排空与有状态**：建集群前跑 `cell_count`、`cidr_nodes`、`subnet_pods`；升级前跑 `upgrade_drain` 并清零 `maxUnavailable: 0` PDB；有状态 Local PV 与快照灾备跑 `pv_rebuild_quorum` 与 `snapshot_rto`。
 - [ ] **多租户 APF 与内存超卖**：接入新租户前跑 `apf_seats`、`mem_overcommit` 与 `run 11`；强制 `borrowingLimitPercent <= 20%`、超卖 ≤1.5x。
 - [ ] **容量库存与替代池**：季度容量评审跑 `az_redundancy`、`cap_stock`、`drain_stress` 与 `fallback_avail`；常态水位 <$`(M-1)/M`$，核心灾备池配 ODCR。
 - [ ] **跨 AZ 税与报童对账**：每月跑 `cross_az_cost` 与 `newsvendor_ri`；跨区超 15% 查亲和路由，Savings Plans 锚定折扣 $`d`$ 对应分位。

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Source Han Sans SC&quot;, Helvetica, Arial, sans-serif" viewBox="0 0 1300 487" width="1300" height="487">
+<rect x="0" y="0" width="1300" height="487" rx="16" fill="#FAFBFD" stroke="#DEE0E3" stroke-width="1" data-role="frame"/>
+<text x="40" y="58" font-size="28" fill="#1F2329" font-weight="bold" data-role="title">Operator Spec 哈希漂移波及全群，分波灰度将爆炸半径压低 96.2%</text>
+<text x="40" y="92" font-size="14" fill="#646A73" data-role="subtitle">示意基线：单套数据库 Operator 纳管 120 个三副本租户集群（360 Pod），主版本升级潜在缺陷率 p_bad = 5%</text>
+<rect x="40" y="128" width="390.7" height="295" rx="12" fill="#FEF1F1" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="71" cy="157" r="11" fill="#FFFFFF" stroke="#F54A45" stroke-width="2" data-role="card-id"/>
+<text x="71" y="162" font-size="13" fill="#D83931" font-weight="bold" text-anchor="middle">①</text>
+<text x="90" y="168.5" font-size="20" fill="#D83931" font-weight="bold" data-role="card-title">全局无护栏升级</text>
+<rect x="90" y="181" width="162.8" height="24" rx="12" fill="#FEF1F1" stroke="#F98E8B" stroke-width="1" data-role="pill"/>
+<text x="171.4" y="197.2" font-size="12" fill="#D83931" text-anchor="middle" data-role="pill">控制面风暴 + 100% 波及</text>
+<text x="90" y="223.6" font-size="13" fill="#646A73">全群同刻触发 Spec 哈希变更</text>
+<line x1="60" y1="245" x2="410.7" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="279" font-size="14" fill="#646A73">并发重启 Pod</text>
+<text x="410.7" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">120 个（全舰队 33.3%）</text>
+<line x1="60" y1="293" x2="410.7" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="317" font-size="14" fill="#646A73">并发切主次数</text>
+<text x="410.7" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">120 群同时主备倒换</text>
+<line x1="60" y1="331" x2="410.7" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="355" font-size="14" fill="#646A73">API 调谐峰值</text>
+<text x="410.7" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">360.0 req/s 突发冲击</text>
+<line x1="60" y1="369" x2="410.7" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="60" y="393" font-size="14" fill="#646A73">期望受损集群</text>
+<text x="410.7" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">6.00 个（无波次拦截）</text>
+<rect x="454.7" y="128" width="390.7" height="295" rx="12" fill="#FFF5EB" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<circle cx="485.7" cy="157" r="11" fill="#FFFFFF" stroke="#FF8800" stroke-width="2" data-role="card-id"/>
+<text x="485.7" y="162" font-size="13" fill="#D46B08" font-weight="bold" text-anchor="middle">②</text>
+<text x="504.7" y="168.5" font-size="20" fill="#D46B08" font-weight="bold" data-role="card-title">仅配单集群 PDB</text>
+<rect x="504.7" y="181" width="161.9" height="24" rx="12" fill="#FFF1E0" stroke="#FFBA6B" stroke-width="1" data-role="pill"/>
+<text x="585.6" y="197.2" font-size="12" fill="#D46B08" text-anchor="middle" data-role="pill">仍无法防跨租户同步重启</text>
+<text x="504.7" y="223.6" font-size="13" fill="#646A73">缺全局并发闸门与分波注解</text>
+<line x1="474.7" y1="245" x2="825.3" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="279" font-size="14" fill="#646A73">并发重启 Pod</text>
+<text x="825.3" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">120 个（跨群互不约束）</text>
+<line x1="474.7" y1="293" x2="825.3" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="317" font-size="14" fill="#646A73">并发切主次数</text>
+<text x="825.3" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">第 3 轮波峰仍集中爆发</text>
+<line x1="474.7" y1="331" x2="825.3" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="355" font-size="14" fill="#646A73">API 调谐峰值</text>
+<text x="825.3" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">360.0 req/s（照打 etcd）</text>
+<line x1="474.7" y1="369" x2="825.3" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="474.7" y="393" font-size="14" fill="#646A73">期望受损集群</text>
+<text x="825.3" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">6.00 个（PDB 不防逻辑缺陷）</text>
+<rect x="869.3" y="128" width="390.7" height="295" rx="12" fill="#F0FBEF" stroke="#C9CDD4" stroke-width="1.5" data-role="card"/>
+<rect x="881.3" y="127" width="366.7" height="3" rx="1.5" fill="#34C724" data-role="colorline"/>
+<circle cx="900.3" cy="157" r="11" fill="#FFFFFF" stroke="#34C724" stroke-width="2" data-role="card-id"/>
+<text x="900.3" y="162" font-size="13" fill="#2EA121" font-weight="bold" text-anchor="middle">③</text>
+<text x="919.3" y="168.5" font-size="20" fill="#2EA121" font-weight="bold" data-role="card-title">四波次 + Pause + 并发闸门</text>
+<rect x="919.3" y="181" width="164.7" height="24" rx="12" fill="#E4FAE1" stroke="#8EE085" stroke-width="1" data-role="pill"/>
+<text x="1001.7" y="197.2" font-size="12" fill="#2EA121" text-anchor="middle" data-role="pill">推荐：爆炸半径降 96.2%</text>
+<text x="919.3" y="223.6" font-size="13" fill="#646A73">2 → 10 → 36 → 72 渐进放量</text>
+<line x1="889.3" y1="245" x2="1240" y2="245" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="279" font-size="14" fill="#646A73">并发重启 Pod</text>
+<text x="1240" y="279" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">≤ 4 个（削减 96.7%）</text>
+<line x1="889.3" y1="293" x2="1240" y2="293" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="317" font-size="14" fill="#646A73">并发切主次数</text>
+<text x="1240" y="317" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">≤ 4 个（严限并发槽位）</text>
+<line x1="889.3" y1="331" x2="1240" y2="331" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="355" font-size="14" fill="#646A73">API 调谐峰值</text>
+<text x="1240" y="355" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">12.0 req/s（平稳无抖动）</text>
+<line x1="889.3" y1="369" x2="1240" y2="369" stroke="#EFF0F1" stroke-width="1"/>
+<text x="889.3" y="393" font-size="14" fill="#646A73">期望受损集群</text>
+<text x="1240" y="393" font-size="14" fill="#1F2329" font-weight="bold" text-anchor="end">0.23 个（85% 波次拦截）</text>
+<text x="40" y="463" font-size="12" fill="#646A73" data-role="source">来源：本文 120 租户 Operator 调谐爆炸半径模型（calc/24.py Model 4）</text>
+</svg>
